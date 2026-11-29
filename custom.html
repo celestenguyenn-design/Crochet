@@ -45,9 +45,9 @@
     <label>What would you like made? *</label><textarea name="description" required maxlength="5000" placeholder="e.g. A frog amigurumi holding a strawberry"></textarea>
     <div class="row">
       <div><label>Colors</label><input name="colors" maxlength="500"></div>
-      <div><label>Size</label><select name="size"><option value="">Choose one…</option><option>Keychain</option><option>Plushie</option></select></div>
+      <div id="size-box"><label>Size</label><select name="size"><option value="">Choose one…</option><option>Keychain</option><option>Plushie</option></select></div>
     </div>
-    <p class="muted" style="font-size:.9rem; margin:6px 0 0">📏 Size reference depends on if I'm freehanding or using a crochet pattern. If I use a pattern I don't own yet, its cost is added to your final price.</p>
+    <p class="muted" id="size-note" style="font-size:.9rem; margin:6px 0 0">📏 Size reference depends on if I'm freehanding or using a crochet pattern. If I use a pattern I don't own yet, its cost is added to your final price.</p>
     <label>Photos or inspiration (optional, up to 4)</label>
     <p class="muted" style="margin:0 0 6px; font-size:.9rem">A picture of the character, colors, or something similar you've seen helps a lot!</p>
     <label class="photo-drop" for="photos">📷 Tap to add photos</label>
@@ -105,8 +105,17 @@ if (!open) {
     e.target.style.display = "none"; document.getElementById("wl-done").style.display = "";
   });
 }
+// Keychain / Plushie size only applies to crochet pieces (not flowers or clay)
+const kindSel = document.querySelector("select[name=kind]");
+const paintSize = () => {
+  const crochet = /crochet/i.test(kindSel?.value || "");
+  document.getElementById("size-box")?.toggleAttribute("hidden", !crochet);
+  document.getElementById("size-note")?.toggleAttribute("hidden", !crochet);
+  if (!crochet && document.querySelector("select[name=size]")) document.querySelector("select[name=size]").value = "";
+};
+kindSel?.addEventListener("change", paintSize); paintSize();
 const kind = new URLSearchParams(location.search).get("kind");
-if (kind && open) { const sel = document.querySelector("[name=kind]"); if (![...sel.options].some((o) => o.value === kind)) sel.add(new Option(kind)); sel.value = kind; }
+if (kind && open) { const sel = document.querySelector("[name=kind]"); if (![...sel.options].some((o) => o.value === kind)) sel.add(new Option(kind)); sel.value = kind; paintSize(); }
 const item = new URLSearchParams(location.search).get("item");
 if (item && open) {
   const d = document.querySelector("textarea[name=description]");
