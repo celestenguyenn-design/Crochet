@@ -8,17 +8,24 @@
 //   FROM_EMAIL      – e.g. "hookedbyceleste <orders@hookedbyceleste.com>" once your
 //                     domain is verified in Resend. Until set, only you get emails
 //                     (customer confirmations need a verified domain).
+//
+// Also sends Seller app push notifications to the phones the owner turned them on for
+// (push_subscriptions table). The push keys are created here on first use and kept in the
+// admin-only private_settings table, so they never leave the server.
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import webpush from "npm:web-push@3.6.7";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const OWNER_EMAIL = Deno.env.get("OWNER_EMAIL");
 const FROM_EMAIL = Deno.env.get("FROM_EMAIL");
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const money = (c: number) => "$" + (c / 100).toFixed(2);
 
 async function send(to: string, subject: string, html: string, replyTo?: string) {
+  if (!RESEND_API_KEY || !to) return false; // email not set up: phone notifications still go out
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
@@ -28,15 +35,62 @@ async function send(to: string, subject: string, html: string, replyTo?: string)
   return res.ok;
 }
 
+// ---------- Seller app push notifications ----------
+const b64u = (u: Uint8Array) => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = (t: string) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((t.length + 3) % 4)), (c) => c.charCodeAt(0));
+async function vapidKeys() {
+  const read = async () => (await db.from("private_settings").select("vapid_public, vapid_private").eq("id", 1).maybeSingle()).data;
+  const have = await read();
+  if (have?.vapid_public && have?.vapid_private) return have;
+  const k = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const jwk: any = await crypto.subtle.exportKey("jwk", k.privateKey);
+  const pub = new Uint8Array([4, ...unb64u(jwk.x), ...unb64u(jwk.y)]);
+  await db.from("private_settings").update({ vapid_public: b64u(pub), vapid_private: jwk.d }).eq("id", 1).eq("vapid_public", "");
+  return await read(); // if two calls raced, both use whichever key was saved first
+}
+async function push(kind: string, msg: { title: string; body: string; url?: string; tag?: string }, s: any) {
+  const q = db.from("push_subscriptions").select("*");
+  const { data: subs } = kind === "test" ? await q : await q.contains("kinds", [kind]);
+  if (!subs?.length) return { sent: 0, devices: 0 };
+  const v: any = await vapidKeys();
+  webpush.setVapidDetails(String(s?.site_url || "https://hookedbyceleste.com/"), v.vapid_public, v.vapid_private);
+  let sent = 0;
+  await Promise.all(subs.map(async (sub: any) => {
+    try { await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, JSON.stringify(msg), { TTL: 86400, urgency: "high" }); sent++; }
+    catch (e: any) {
+      if (e?.statusCode === 404 || e?.statusCode === 410) await db.from("push_subscriptions").delete().eq("id", sub.id); // phone unsubscribed
+      else console.error("push failed", e?.statusCode, e?.body || e);
+    }
+  }));
+  return { sent, devices: subs.length };
+}
+// The Seller app setup and test buttons only work for the signed-in shop owner.
+async function isAdmin(req: Request) {
+  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!token) return false;
+  const { data } = await db.auth.getUser(token);
+  if (!data?.user) return false;
+  const { data: a } = await db.from("admins").select("user_id").eq("user_id", data.user.id).maybeSingle();
+  return !!a;
+}
+
 const wrap = (s: any, body: string) => `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:${esc(s.color_text)}">
   <div style="background:${esc(s.color_background)};border-radius:20px;padding:24px">
   <h2 style="color:${esc(s.color_primary)};margin-top:0">${esc(s.shop_name)}</h2>${body}</div></div>`;
 
 Deno.serve(async (req) => {
   try {
+    if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
     const { type, id } = await req.json();
-    if (!RESEND_API_KEY || !OWNER_EMAIL) return Response.json({ skipped: "email not configured" });
     const { data: s } = await db.from("settings").select("*").eq("id", 1).single();
+
+    // Seller app: give the dashboard the public push key / send a test notification (owner only)
+    if (type === "vapid" || type === "test") {
+      if (!(await isAdmin(req))) return Response.json({ error: "not allowed" }, { status: 403, headers: CORS });
+      if (type === "vapid") return Response.json({ public_key: (await vapidKeys() as any).vapid_public }, { headers: CORS });
+      const r = await push("test", { title: "🧶 Seller app is working!", body: "You'll get a notification like this for new orders.", url: "admin.html", tag: "test" }, s);
+      return Response.json(r, { headers: CORS });
+    }
 
     if (type === "order") {
       // Claim the order atomically so it's only ever emailed once.
@@ -59,13 +113,16 @@ Deno.serve(async (req) => {
       const a = o.ship_address;
       const addr = ship && a ? `<p><b>📦 Ship to:</b><br>${[a.name, a.line1, a.line2, `${a.city}, ${a.state} ${a.zip}`].filter(Boolean).map(esc).join("<br>")}</p>` : o.fulfillment === "digital" ? `<p><b>📄 Digital pattern.</b> Mark the order <b>Paid in full</b> to unlock their download.</p>` : `<p><b>📍 Local pickup</b></p>`;
 
-      await send(OWNER_EMAIL, `🧶 New order #${o.order_number} · ${money(o.total_cents)}${ship ? " (ship)" : o.fulfillment === "digital" ? " (pattern)" : " (pickup)"}`, wrap(s, `
+      await send(OWNER_EMAIL!, `🧶 New order #${o.order_number} · ${money(o.total_cents)}${ship ? " (ship)" : o.fulfillment === "digital" ? " (pattern)" : " (pickup)"}`, wrap(s, `
         <p><b>${esc(o.customer_name)}</b> placed order <b>#${o.order_number}</b>.</p>
         ${moneyTable}
         <p style="background:#fde0e0;color:#a32020;padding:8px 12px;border-radius:10px;font-weight:bold">Nothing paid yet. ${o.deposit_cents && rest > 0 ? `Waiting for ${money(o.deposit_cents)} deposit` : `Waiting for ${money(o.total_cents)}`} by ${pm}</p>
         ${addr}
         <p>Email: ${esc(o.email)}${o.phone ? `<br>Phone: ${esc(o.phone)}` : ""}</p>
         ${o.customer_notes ? `<p><i>Note:</i> ${esc(o.customer_notes)}</p>` : ""}`), o.email);
+      await push("order", { title: `🧶 New order #${o.order_number} · ${money(o.total_cents)}`,
+        body: `${o.customer_name} · ${ship ? "📦 ship" : o.fulfillment === "digital" ? "📄 pattern" : "📍 pickup"} · ${o.order_items.map((i: any) => `${i.quantity}× ${i.name}`).join(", ")}`.slice(0, 180),
+        url: "admin.html", tag: `order-${o.order_number}` }, s);
 
       if (FROM_EMAIL) {
         const orderLink = String(s.site_url || "").replace(/\/?$/, "/") + `order.html?n=${o.order_number}`;
@@ -99,6 +156,7 @@ Deno.serve(async (req) => {
         <p style="white-space:pre-wrap">${esc(r.description)}</p>
         <p>${[r.colors && "Colors: " + esc(r.colors), r.size && "Size: " + esc(r.size), r.budget && "Budget: " + esc(r.budget), r.needed_by && "Needed by: " + esc(r.needed_by)].filter(Boolean).join("<br>")}</p>
         ${(r.photo_paths || []).length ? `<p>📷 ${r.photo_paths.length} photo${r.photo_paths.length > 1 ? "s" : ""} attached. See the Custom Requests tab in your dashboard.</p>` : ""}`), r.email);
+      await push("request", { title: `✨ Custom request from ${r.name}`, body: `${r.kind ? r.kind + " · " : ""}${r.description}`.slice(0, 180), url: "admin.html", tag: `request-${r.id}` }, s);
       if (FROM_EMAIL) {
         await send(r.email, `We got your custom request! 💕 ${s.shop_name}`, wrap(s, `
           <p>Hi ${esc(r.name)}, thanks for your custom request! 💕 I'll get back to you soon with a quote.</p>
@@ -115,6 +173,7 @@ Deno.serve(async (req) => {
         <p><b>${esc(m.subject)}</b></p>
         <p style="white-space:pre-wrap">${esc(m.message)}</p>
         <p style="color:#888">Just hit Reply to answer them.</p>`), m.email);
+      await push("contact", { title: `💌 Message from ${m.name}`, body: String(m.message).slice(0, 180), url: "admin.html", tag: `contact-${m.id}` }, s);
       return Response.json({ ok: true });
     }
     if (type === "waitlist") {
@@ -126,6 +185,7 @@ Deno.serve(async (req) => {
         <p><b>${esc(w.name)}</b> (${esc(w.email)}${w.instagram ? ", " + esc(w.instagram) : ""}) joined your waitlist.</p>
         ${w.idea ? `<p style="white-space:pre-wrap"><i>${esc(w.idea)}</i></p>` : ""}
         <p>When a spot opens, tap <b>Invite</b> in the Custom Requests tab of your dashboard.</p>`), w.email);
+      await push("waitlist", { title: `💌 ${w.name} joined your waitlist`, body: `${count ?? "?"} waiting${w.idea ? " · " + w.idea : ""}`.slice(0, 180), url: "admin.html", tag: `waitlist-${w.id}` }, s);
       if (FROM_EMAIL) {
         await send(w.email, `You're on the waitlist! 💕 ${s.shop_name}`, wrap(s, `
           <p>Hi ${esc(w.name)}, thank you for joining my custom order waitlist! 💕</p>
