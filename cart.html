@@ -23,7 +23,6 @@
 
         <label>Your name *</label><input name="name" required maxlength="200" autocomplete="name">
         <label>Email *</label><input name="email" type="email" required maxlength="200" autocomplete="email">
-        <label>Phone</label><input name="phone" type="tel" maxlength="50" autocomplete="tel">
 
         <div id="address-box" hidden>
           <label>Street address *</label><input name="line1" maxlength="200" autocomplete="address-line1">
@@ -197,7 +196,7 @@ if (session) {
   set("email", session.user.email);
   const { data: prof } = await sb.from("customer_profiles").select("*").eq("user_id", session.user.id).maybeSingle();
   if (prof) {
-    set("name", prof.name); set("phone", prof.phone);
+    set("name", prof.name);
     const a = prof.address || {};
     ["line1", "line2", "city", "state", "zip"].forEach((k) => set(k, a[k]));
   }
@@ -219,7 +218,7 @@ $("form").addEventListener("submit", async (e) => {
   btn.disabled = true; err.textContent = "";
   const ship = fulfill() === "shipping", hadDigital = cart.get().some((i) => i.digital);
   const { data, error } = await sb.rpc("place_order", {
-    p_name: f.get("name"), p_email: f.get("email"), p_phone: f.get("phone"),
+    p_name: f.get("name"), p_email: f.get("email"), p_phone: "",
     p_payment_method: f.get("pay"), p_notes: f.get("notes"),
     p_items: cart.get().map((i) => ({ product_id: i.product_id, quantity: i.quantity, options: i.options || {} })),
     p_discount_code: discount?.code || null,
@@ -230,7 +229,7 @@ $("form").addEventListener("submit", async (e) => {
   if (error) { err.textContent = error.message; btn.disabled = false; return; }
   cart.clear();
   // Signed in? Remember these details for next time (best effort).
-  if (session) sb.from("customer_profiles").upsert({ user_id: session.user.id, name: f.get("name"), phone: f.get("phone") || "",
+  if (session) sb.from("customer_profiles").upsert({ user_id: session.user.id, name: f.get("name"),
     ...(ship ? { address: { line1: f.get("line1"), line2: f.get("line2"), city: f.get("city"), state: f.get("state"), zip: f.get("zip") } } : {}),
     updated_at: new Date().toISOString() }).then(() => {});
   // Card: go straight to Stripe's secure payment page.
