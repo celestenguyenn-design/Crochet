@@ -60,8 +60,6 @@ const s = await getSettings();
 renderChrome(s, "cart");
 const $ = (id) => document.getElementById(id);
 const depositPct = Number(s.deposit_percent) || 0;
-// A "no deposit needed" friend code: nothing due now, the whole amount is paid later.
-const friend = () => !!discount?.waive_deposit && !allDigital() && !payFull();
 if (s.order_note) { $("order-note").textContent = "⏳ " + s.order_note; $("order-note").style.display = ""; }
 
 // ----- Pickup or shipping -----
@@ -107,7 +105,7 @@ function paintPay() {
     ? opts.map(([v, l, d], i) => `<label class="pay-option"><input type="radio" name="pay" value="${v}" ${(cur ? cur === v : i === 0) ? "checked" : ""} required><span><b>${l}</b><br><span class="muted">${d}</span></span></label>`).join("")
     : `<p class="error">Payment options haven't been set up yet.</p>`;
   if (!document.querySelector("[name=pay]:checked")) document.querySelector("[name=pay]")?.click();
-  $("pay-label").textContent = allDigital() || !depositPct || friend() ? "How will you pay?" : depositPct === 100 || payFull() ? "How will you pay?" : `How will you pay your ${depositPct}% deposit?`;
+  $("pay-label").textContent = allDigital() || !depositPct ? "How will you pay?" : depositPct === 100 || payFull() ? "How will you pay?" : `How will you pay your ${depositPct}% deposit?`;
 }
 function onFulfill() {
   const dig = allDigital();
@@ -123,7 +121,7 @@ $("fulfill-options").addEventListener("change", onFulfill);
 // ----- Pay the deposit now, or the whole thing -----
 const payFull = () => document.querySelector("[name=plan]:checked")?.value === "full";
 function paintPlan() {
-  const show = depositPct > 0 && depositPct < 100 && !allDigital() && !discount?.waive_deposit;
+  const show = depositPct > 0 && depositPct < 100 && !allDigital();
   $("plan-box").hidden = !show;
   if (!show) return;
   if (!$("plan-options").innerHTML) {
@@ -149,7 +147,7 @@ $("apply-code").onclick = async () => {
   const { data } = await sb.rpc("check_discount", { p_code: code });
   if (!data) { discount = null; msg.innerHTML = `<span class="error">That code isn't valid.</span>`; return render(); }
   discount = data;
-  msg.textContent = `✓ ${data.code}: ${[data.percent_off ? data.percent_off + "% off" : data.amount_off_cents ? money(data.amount_off_cents) + " off" : "", data.waive_deposit ? "no deposit needed 🤝" : ""].filter(Boolean).join(" + ")}${data.min_subtotal_cents ? ` on orders of ${money(data.min_subtotal_cents)}+` : ""}`;
+  msg.textContent = `✓ ${data.code}: ${data.percent_off ? data.percent_off + "% off" : money(data.amount_off_cents) + " off"}${data.min_subtotal_cents ? ` on orders of ${money(data.min_subtotal_cents)}+` : ""}`;
   render(); paintPay();
 };
 
@@ -170,20 +168,19 @@ function render() {
   const ship = fulfill() === "shipping" ? shipFee(sub - off) : 0, total = sub - off + ship;
   const dig = allDigital();
   paintPlan();
-  const dep = dig || payFull() ? total : friend() ? 0 : Math.ceil(total * depositPct / 100);
+  const dep = dig || payFull() ? total : Math.ceil(total * depositPct / 100);
   $("summary").style.display = "";
   $("summary").innerHTML = line("Subtotal", money(sub))
     + (off ? line(`Discount (${esc(discount.code)})`, "−" + money(off), "good") : "")
     + (fulfill() === "shipping" ? line("Shipping", ship ? money(ship) : "Free") : "")
     + line("Total", money(total), "big")
-    + (friend() ? `<div class="deposit-box">${line("🤝 No deposit needed", money(0), "big")}${line(fulfill() === "shipping" ? "Pay it all before shipping" : "Pay it all at pickup", money(total))}</div>` : "")
-    + (!dig && !payFull() && !friend() && depositPct > 0 && depositPct < 100 ? `<div class="deposit-box">${line(`Due now (${depositPct}% deposit)`, money(dep), "big")}${line(fulfill() === "shipping" ? "Rest, due before shipping" : "Rest, due at pickup", money(total - dep))}</div>` : "")
+    + (!dig && !payFull() && depositPct > 0 && depositPct < 100 ? `<div class="deposit-box">${line(`Due now (${depositPct}% deposit)`, money(dep), "big")}${line(fulfill() === "shipping" ? "Rest, due before shipping" : "Rest, due at pickup", money(total - dep))}</div>` : "")
     + (currency() !== "USD" ? `<p class="muted fx-note">≈ ${price(total)} in ${currency()}. You'll be charged in US dollars, so the final amount depends on your bank's rate.</p>` : "")
     + `<p class="muted" style="margin:8px 0 0; font-size:.85rem">No sales tax.</p>`;
-  const needAgree = (depositPct > 0 && !friend()) || dig;
+  const needAgree = depositPct > 0 || dig;
   $("agree-box").hidden = !needAgree; $("agree").required = needAgree;
   if (dig) $("agree-text").innerHTML = `I understand this is a <b>digital PDF pattern</b>, not a finished item, and my download unlocks once my <b>${money(total)}</b> payment is confirmed.`;
-  else if (depositPct > 0 && !friend()) $("agree-text").innerHTML = depositPct < 100 && !payFull()
+  else if (depositPct > 0) $("agree-text").innerHTML = depositPct < 100 && !payFull()
     ? `I understand my order <b>isn't confirmed or started</b> until my <b>${money(dep)} deposit</b> is received.`
     : `I understand my order <b>isn't confirmed or started</b> until my payment is received.`;
   if (discount && !off && discount.min_subtotal_cents) $("code-msg").textContent = `Add ${money(discount.min_subtotal_cents - sub)} more to use ${discount.code}.`;
@@ -243,8 +240,7 @@ $("form").addEventListener("submit", async (e) => {
       if (r.url) { location.href = r.url; return; }
     } catch {}
   }
-  const waived = !!discount?.waive_deposit && data.fulfillment !== "digital" && !data.deposit_cents;
-  const n = data.order_number, dueNow = waived ? data.total_cents : (data.deposit_cents || data.total_cents), rest = data.total_cents - dueNow;
+  const n = data.order_number, dueNow = data.deposit_cents || data.total_cents, rest = data.total_cents - dueNow;
   const amt = money(dueNow), what = data.deposit_cents && rest > 0 ? "deposit" : "payment";
   let payMsg = "";
   const to = data.pay_to || {}, link = /^https:\/\//.test(to.link || "") ? to.link : "";
@@ -260,7 +256,6 @@ $("form").addEventListener("submit", async (e) => {
   } else if (data.payment_method === "card") {
     payMsg = `<p>The card payment page didn't open. <a href="order.html?n=${n}">Go to your order page</a> and tap <b>Pay by card</b> to try again.</p>`;
   } else payMsg = `<p>You'll pay <b>${money(data.total_cents)}</b> when you pick up.</p>`;
-  if (waived && data.payment_method !== "pickup") payMsg = `<p class="deposit-alert" style="background:color-mix(in srgb,var(--accent) 30%,transparent)">🤝 <b>No deposit needed!</b> Pay the full ${money(data.total_cents)} anytime before ${data.fulfillment === "shipping" ? "your order ships" : "pickup"}. When you're ready:</p>` + payMsg;
   $("checkout-view").style.display = "none";
   const done = $("done-view");
   done.style.display = "";

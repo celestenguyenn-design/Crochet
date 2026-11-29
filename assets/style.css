@@ -882,3 +882,5 @@ main.container { padding-top: 44px; padding-bottom: 64px; }
 .closed-info h2, .closed-info h3 { margin-top: 18px; }
 .closed-info h2:first-child, .closed-info h3:first-child { margin-top: 0; }
 #waitlist, #wl-done { margin-top: 18px; }
+.waive-tick { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: .9rem; margin: 0 0 0 6px; cursor: pointer; }
+.waive-tick input { width: auto; margin: 0; }

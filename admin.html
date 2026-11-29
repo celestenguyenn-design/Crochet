@@ -250,9 +250,9 @@ async function loadOrders() {
     const o = orders.find((x) => x.id === card.dataset.id);
     card.querySelector("[data-act=deposit]")?.addEventListener("click", () => save(o.id, { payment_status: "deposit_paid", amount_paid_cents: o.deposit_cents, status: o.status === "new" ? "in_progress" : o.status }));
     // Close friend: no deposit needed, the whole amount is paid later (before pickup or shipping).
-    card.querySelector("[data-act=waive]")?.addEventListener("click", () => {
-      if (!confirm(`Waive the ${money(o.deposit_cents)} deposit for ${o.customer_name}? They'll pay the full ${money(o.total_cents)} later.`)) return;
-      save(o.id, { deposit_cents: 0, deposit_waived: true });
+    card.querySelector("[data-act=waive]")?.addEventListener("change", (e) => {
+      if (e.target.checked) save(o.id, { deposit_cents: 0, deposit_waived: true });
+      else save(o.id, { deposit_waived: false, deposit_cents: Math.ceil(o.total_cents * (Number(settings.deposit_percent) || 0) / 100) }); // bring the deposit back
     });
     card.querySelector("[data-act=full]")?.addEventListener("click", () => save(o.id, { payment_status: "paid", amount_paid_cents: o.total_cents, shipping_pending: false }));
     card.querySelector("[data-act=orderlink]")?.addEventListener("click", async () => {
@@ -352,9 +352,9 @@ function orderCard(o) {
       </div>
     </div>
     ${o.payment_status !== "paid" && o.status !== "cancelled" ? `<div class="inline quick">
-      ${o.payment_status === "unpaid" && o.deposit_cents && o.deposit_cents < o.total_cents ? `<button class="btn small" data-act="deposit">✓ Deposit received (${money(o.deposit_cents)})</button>
-        <button class="btn small secondary" data-act="waive" title="For close friends: no deposit, they pay it all later">🤝 Waive deposit</button>` : ""}
-      ${o.deposit_waived && o.payment_status === "unpaid" ? `<span class="pill">🤝 Deposit waived</span>` : ""}
+      ${o.payment_status === "unpaid" && o.deposit_cents && o.deposit_cents < o.total_cents ? `<button class="btn small" data-act="deposit">✓ Deposit received (${money(o.deposit_cents)})</button>` : ""}
+      ${o.payment_status === "unpaid" && o.fulfillment !== "digital" && (o.deposit_waived || (o.deposit_cents && o.deposit_cents < o.total_cents))
+        ? `<label class="waive-tick" title="Only you can do this. For close friends: no deposit, they pay it all later."><input type="checkbox" data-act="waive" ${o.deposit_waived ? "checked" : ""}> 🤝 Waive deposit (friend)</label>` : ""}
       <button class="btn small" data-act="full">✓ Paid in full (${money(o.total_cents)})</button></div>` : ""}
     ${o.status !== "cancelled" ? `<div class="notify-row"><b>Let them know:</b>
       ${o.status === "new" ? `<button class="btn small secondary" data-tell="in_progress">🧶 I started it</button>` : ""}
@@ -1061,7 +1061,7 @@ async function loadMarketing() {
     sb.from("discount_codes").select("*").order("created_at", { ascending: false }),
     sb.from("subscribers").select("*").order("created_at", { ascending: false }),
   ]);
-  const desc = (c) => [c.percent_off ? `${c.percent_off}% off` : c.amount_off_cents ? `${money(c.amount_off_cents)} off` : "", c.waive_deposit ? "🤝 no deposit" : ""].filter(Boolean).join(" + ") + (c.min_subtotal_cents ? ` orders ${money(c.min_subtotal_cents)}+` : "") + (c.first_order_only ? " · first order only" : "");
+  const desc = (c) => (c.percent_off ? `${c.percent_off}% off` : `${money(c.amount_off_cents)} off`) + (c.min_subtotal_cents ? ` orders ${money(c.min_subtotal_cents)}+` : "") + (c.first_order_only ? " · first order only" : "");
   const state = (c) => !c.active ? "Off" : c.expires_at && new Date(c.expires_at) < new Date() ? "Expired" : c.max_uses && c.uses >= c.max_uses ? "Used up" : "Active";
   el.innerHTML = `<form id="popup-form" class="card" style="margin-bottom:22px"><h2>💌 "10% off" sign-up pop-up</h2>
     <p class="muted">Pops up once for new visitors (after a few seconds) with your logo. When they sign up, they're shown the code below. It won't show again for 2 weeks if they close it.</p>
@@ -1075,13 +1075,12 @@ async function loadMarketing() {
     <p class="muted">Customers type these at checkout. Tip: share a code on Instagram or on a sign at your market table.</p>
     <form id="code-form" class="card" style="box-shadow:none; border:1px dashed var(--line)">
       <div class="row"><div><label>Code</label><input name="code" required placeholder="MARKET10" maxlength="30" style="text-transform:uppercase"></div>
-        <div><label>Discount</label><div class="inline" style="margin:0"><div><input name="amount" type="number" min="0" step="0.01" placeholder="10"></div>
+        <div><label>Discount</label><div class="inline" style="margin:0"><div><input name="amount" type="number" min="1" step="0.01" required placeholder="10"></div>
           <div style="max-width:120px"><select name="kind"><option value="percent">% off</option><option value="amount">$ off</option></select></div></div></div></div>
       <div class="row"><div><label>Minimum order ($, optional)</label><input name="min" type="number" min="0" step="0.01"></div>
         <div><label>Max uses (optional)</label><input name="max" type="number" min="1"></div></div>
       <label>Ends on (optional)</label><input name="expires" type="date">
       <label style="font-weight:400"><input type="checkbox" name="first">First order only (each email can use it once, on their first order)</label>
-      <label style="font-weight:400"><input type="checkbox" name="waive">🤝 No deposit needed (a friend code: they skip the deposit and pay it all later). Leave the discount empty if it's only for skipping the deposit.</label>
       <button class="btn" style="margin-top:14px">+ Create code</button></form>
     <div class="list" style="margin-top:14px">${(codes || []).map((c) => `<div class="card head" style="align-items:center; box-shadow:none; border:1px solid var(--line)">
       <div><b style="font-family:monospace; font-size:1.1rem">${esc(c.code)}</b> <span class="pill ${state(c) === "Active" ? "paid" : ""}">${state(c)}</span><br>
@@ -1104,9 +1103,8 @@ async function loadMarketing() {
     e.preventDefault();
     const f = new FormData(e.target), amt = parseFloat(f.get("amount"));
     const row = { code: f.get("code").trim().toUpperCase().replace(/\s+/g, ""), min_subtotal_cents: f.get("min") ? toCents(f.get("min")) : 0,
-      max_uses: f.get("max") ? parseInt(f.get("max")) : null, first_order_only: f.get("first") === "on", waive_deposit: f.get("waive") === "on", expires_at: f.get("expires") ? new Date(f.get("expires") + "T23:59:59").toISOString() : null };
-    if (!(amt > 0)) { if (!row.waive_deposit) return toast("Enter a discount, or tick 'No deposit needed'"); }
-    else if (f.get("kind") === "percent") { if (amt > 100) return toast("Percent can't be over 100"); row.percent_off = Math.round(amt); } else row.amount_off_cents = toCents(amt);
+      max_uses: f.get("max") ? parseInt(f.get("max")) : null, first_order_only: f.get("first") === "on", expires_at: f.get("expires") ? new Date(f.get("expires") + "T23:59:59").toISOString() : null };
+    if (f.get("kind") === "percent") { if (amt > 100) return toast("Percent can't be over 100"); row.percent_off = Math.round(amt); } else row.amount_off_cents = toCents(amt);
     const { error } = await sb.from("discount_codes").insert(row);
     toast(error ? (error.code === "23505" ? "That code already exists" : error.code === "23514" ? "Codes can only use letters, numbers, - and _" : error.message) : "Code created!");
     if (!error) loadMarketing();
