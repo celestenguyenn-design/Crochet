@@ -68,5 +68,11 @@
     "animation": "219b99c7-4f3f-47bc-a52b-67d490c1c903",
     "anim_file": "girl-cart-anim.webp",
     "anim_sha12": "156ec75d6986"
+  },
+  "gingerbread": {
+    "still": "53ae502c-5d07-47a9-86f9-03ae4af45d99",
+    "sha12": "d96f8bc7f4d5",
+    "file": "gingerbread-original.png",
+    "small": "gingerbread.webp / gingerbread.png (96px, for the cursor trail)"
   }
 }

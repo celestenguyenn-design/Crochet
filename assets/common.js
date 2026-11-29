@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261129072045";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261129072045";
+import { createClient } from "./vendor/supabase.js?v=20261129075040";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261129075040";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -112,7 +112,7 @@ export function renderChrome(s, active, pages = null) {
     </div>`;
   const btn = document.getElementById("menu-btn"), nav = document.getElementById("main-nav");
   paintCurrency(s);
-  if (s.cursor_sparkles !== false) setupSparkles();
+  setupTrail(s.cursor_style || (s.cursor_sparkles === false ? "off" : "sparkles"));
   setupPhotoSwap();
   if (s.currency_picker !== false) loadRates().then((changed) => changed && paintCurrency(s));
   setupMiniHeader();
@@ -152,25 +152,41 @@ export function renderChrome(s, active, pages = null) {
   setupStats(s);
 }
 
-// ---------- Sparkle trail that follows the mouse (computers only, off for "reduce motion") ----------
-function setupSparkles() {
-  if (window.__sparkles || /admin\.html$/.test(location.pathname) || !matchMedia("(pointer: fine)").matches
+// ---------- Cursor trail that follows the mouse (computers only, off for "reduce motion") ----------
+// Style is picked in Admin → Appearance: sparkles, gingerbread, ginger_snow, snow, stitches, glitter or off.
+export const TRAILS = { sparkles: "✨ Pastel sparkles", gingerbread: "🍪 Gingerbread men", ginger_snow: "🍪❄️ Gingerbread + snow", snow: "❄️ Snowflakes", stitches: "✕ Little stitches", glitter: "✨ Gold dust", off: "Off" };
+function setupTrail(style) {
+  if (!style || style === "off" || !TRAILS[style] || window.__trail || /admin\.html$/.test(location.pathname) || !matchMedia("(pointer: fine)").matches
     || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  window.__sparkles = true;
-  const shapes = ["✦", "✧", "★", "♡", "✦", "·"];
+  window.__trail = true;
   const css = getComputedStyle(document.documentElement);
-  const colors = [css.getPropertyValue("--primary"), css.getPropertyValue("--accent"), "#ffd76a", "#ffffff"].map((c) => c.trim()).filter(Boolean);
+  const theme = [css.getPropertyValue("--primary"), css.getPropertyValue("--accent")].map((c) => c.trim()).filter(Boolean);
+  const ginger = new URL("art/gingerbread.webp", import.meta.url).href;
+  if (style.startsWith("ginger")) new Image().src = ginger; // preload
+  const rnd = (a, b) => a + Math.random() * (b - a), any = (a) => a[Math.floor(Math.random() * a.length)];
+  // One particle: a character or a picture that drifts from (x,y) and fades out.
+  const make = {
+    sparkles: () => ({ text: any(["✦", "✧", "★", "♡", "✦", "·"]), size: rnd(13, 26), color: any([...theme, "#ffd76a", "#ffffff"]), glow: true, fall: [rnd(-15, 15), rnd(18, 44)], spin: rnd(-90, 90) }),
+    snow: () => ({ text: any(["❄", "❅", "❆", "•"]), size: rnd(10, 18), color: "#ffffff", shadow: "0 0 3px #9cc9e8, 0 0 1px #6aa3cc", fall: [rnd(-25, 25), rnd(40, 80)], spin: rnd(-180, 180), ms: 1600 }),
+    stitches: () => ({ text: "✕", size: rnd(12, 18), color: any([...theme, "#7fbfa8", "#f0b35b"]), fall: [0, 4], spin: rnd(-20, 20), ms: 1100 }),
+    glitter: () => ({ dot: any(["#e8c36a", "#f5dc9a", "#ffffff", "#d4a84b"]), size: rnd(2, 5), fall: [rnd(-10, 10), rnd(10, 30)], ms: 900 }),
+    gingerbread: () => ({ img: ginger, size: rnd(20, 32), fall: [rnd(-30, 30), rnd(40, 80)], spin: any([-1, 1]) * rnd(160, 360), ms: 1300 }),
+    ginger_snow: () => Math.random() < 0.4 ? make.gingerbread() : make.snow(),
+  };
+  const gap = { glitter: 15, snow: 60, gingerbread: 90, ginger_snow: 55 }[style] || 35;
   let last = 0, alive = 0;
   addEventListener("pointermove", (e) => {
     const now = performance.now();
-    if (now - last < 35 || alive > 40 || e.pointerType !== "mouse") return;
+    if (now - last < gap || alive > 40 || e.pointerType !== "mouse") return;
     last = now; alive++;
-    const sp = document.createElement("span");
+    const p = make[style](), sp = document.createElement("span"), size = p.size;
     sp.className = "sparkle"; sp.setAttribute("aria-hidden", "true");
-    sp.textContent = shapes[Math.floor(Math.random() * shapes.length)];
-    const size = 13 + Math.random() * 13, drift = (Math.random() - .5) * 30;
-    sp.style.cssText = `font-size:${size}px;color:${colors[Math.floor(Math.random() * colors.length)]};`
-      + `--x0:${e.clientX - size / 2}px;--y0:${e.clientY - size / 2}px;--x1:${e.clientX - size / 2 + drift}px;--y1:${e.clientY + 18 + Math.random() * 26}px;--r:${(Math.random() - .5) * 180}deg`;
+    let look = "";
+    if (p.img) look = `width:${size}px;height:${size * 1.3}px;background:url("${p.img}") center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(90,50,20,.25));`;
+    else if (p.dot) look = `width:${size}px;height:${size}px;border-radius:50%;background:${p.dot};box-shadow:0 0 6px #f5dc9a;`;
+    else { sp.textContent = p.text; look = `font-size:${size}px;color:${p.color};` + (p.shadow ? `text-shadow:${p.shadow};` : p.glow ? "" : "text-shadow:none;"); }
+    const x = e.clientX - size / 2, y = e.clientY - size / 2;
+    sp.style.cssText = look + `animation-duration:${p.ms || 1000}ms;--x0:${x}px;--y0:${y}px;--x1:${x + p.fall[0]}px;--y1:${y + p.fall[1]}px;--r:${p.spin || 0}deg`;
     sp.addEventListener("animationend", () => { sp.remove(); alive--; });
     document.body.appendChild(sp);
   }, { passive: true });
