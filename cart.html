@@ -6,7 +6,7 @@
 <title>Cart</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261128062026">
+<link rel="stylesheet" href="assets/style.css?v=20261129071048">
 </head>
 <body>
 <header id="site-header"></header>
@@ -54,8 +54,8 @@
   <div id="done-view" class="article" style="display:none"></div>
 </main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, safeUrl, cart } from "./assets/common.js?v=20261128062026";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261128062026";
+import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart } from "./assets/common.js?v=20261129071048";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261129071048";
 const s = await getSettings();
 renderChrome(s, "cart");
 const $ = (id) => document.getElementById(id);
@@ -74,9 +74,11 @@ const fulfill = () => allDigital() ? "digital" : (document.querySelector("[name=
 // ----- Payment options -----
 function paintPay() {
   const opts = [];
-  if (s.zelle_handle) opts.push(["zelle", "Zelle", `To <b>${esc(s.zelle_handle)}</b> · no fees`]);
-  if (s.venmo_handle) opts.push(["venmo", "Venmo", `To <b>@${esc(s.venmo_handle.replace(/^@/, ""))}</b>`]);
-  if (s.paypal_email) opts.push(["paypal", "PayPal", `To <b>${esc(s.paypal_email)}</b>`]);
+  // Where to send the money is only shown after the order is placed, so it isn't public.
+  const methods = s.pay_methods || [];
+  if (methods.includes("zelle")) opts.push(["zelle", "Zelle", "No fees · where to send it shows after you order"]);
+  if (methods.includes("venmo")) opts.push(["venmo", "Venmo", "Where to send it shows after you order"]);
+  if (methods.includes("paypal")) opts.push(["paypal", "PayPal", "Where to send it shows after you order"]);
   if (s.card_enabled) {
     const fee = Number(s.card_fee_percent || 0), fixed = Number(s.card_fee_fixed_cents || 0);
     opts.push(["card", `Card <span class="stripe-badge">🔒 Secure checkout by <b>stripe</b></span>`, `Visa, Mastercard, Apple Pay & more · paid instantly${fee || fixed ? ` · adds a ${[fee ? fee + "%" : "", fixed ? money(fixed) : ""].filter(Boolean).join(" + ")} card fee` : ""}`]);
@@ -157,6 +159,7 @@ function render() {
     + (fulfill() === "shipping" ? line("Shipping", ship ? money(ship) : "Free") : "")
     + line("Total", money(total), "big")
     + (!dig && !payFull() && depositPct > 0 && depositPct < 100 ? `<div class="deposit-box">${line(`Due now (${depositPct}% deposit)`, money(dep), "big")}${line(fulfill() === "shipping" ? "Rest, due before shipping" : "Rest, due at pickup", money(total - dep))}</div>` : "")
+    + (currency() !== "USD" ? `<p class="muted fx-note">≈ ${price(total)} in ${currency()}. You'll be charged in US dollars, so the final amount depends on your bank's rate.</p>` : "")
     + `<p class="muted" style="margin:8px 0 0; font-size:.85rem">No sales tax.</p>`;
   $("agree-box").hidden = !(depositPct > 0 || dig); $("agree").required = depositPct > 0 || dig;
   if (dig) $("agree-text").innerHTML = `I understand this is a <b>digital PDF pattern</b>, not a finished item, and my download unlocks once my <b>${money(total)}</b> payment is confirmed.`;
@@ -166,6 +169,19 @@ function render() {
   if (discount && !off && discount.min_subtotal_cents) $("code-msg").textContent = `Add ${money(discount.min_subtotal_cents - sub)} more to use ${discount.code}.`;
 }
 onFulfill();
+
+// ----- Signed-in customers: fill in saved details -----
+const { data: { session } } = await sb.auth.getSession();
+if (session) {
+  const form = $("form"), set = (n, v) => { const el = form.querySelector(`[name=${n}]`); if (el && !el.value && v) el.value = v; };
+  set("email", session.user.email);
+  const { data: prof } = await sb.from("customer_profiles").select("*").eq("user_id", session.user.id).maybeSingle();
+  if (prof) {
+    set("name", prof.name); set("phone", prof.phone);
+    const a = prof.address || {};
+    ["line1", "line2", "city", "state", "zip"].forEach((k) => set(k, a[k]));
+  }
+}
 $("items").addEventListener("change", (e) => {
   const idx = e.target.dataset.idx; if (idx === undefined) return;
   const items = cart.get(); items[idx].quantity = Math.max(1, Math.min(100, parseInt(e.target.value) || 1)); cart.save(items); render();
@@ -193,6 +209,10 @@ $("form").addEventListener("submit", async (e) => {
   });
   if (error) { err.textContent = error.message; btn.disabled = false; return; }
   cart.clear();
+  // Signed in? Remember these details for next time (best effort).
+  if (session) sb.from("customer_profiles").upsert({ user_id: session.user.id, name: f.get("name"), phone: f.get("phone") || "",
+    ...(ship ? { address: { line1: f.get("line1"), line2: f.get("line2"), city: f.get("city"), state: f.get("state"), zip: f.get("zip") } } : {}),
+    updated_at: new Date().toISOString() }).then(() => {});
   // Card: go straight to Stripe's secure payment page.
   if (data.payment_method === "card") {
     btn.textContent = "Opening secure card page…";
@@ -206,19 +226,19 @@ $("form").addEventListener("submit", async (e) => {
   const n = data.order_number, dueNow = data.deposit_cents || data.total_cents, rest = data.total_cents - dueNow;
   const amt = money(dueNow), what = data.deposit_cents && rest > 0 ? "deposit" : "payment";
   let payMsg = "";
-  if (data.payment_method === "zelle") payMsg = `<p>Send your <b>${amt} ${what}</b> by <b>Zelle</b> to <b>${esc(s.zelle_handle)}</b> and put <b>Order #${n}</b> in the memo.</p>`;
+  const to = data.pay_to || {}, link = /^https:\/\//.test(to.link || "") ? to.link : "";
+  if (data.payment_method === "zelle") payMsg = `<p>Send your <b>${amt} ${what}</b> by <b>Zelle</b> to <b>${esc(to.handle)}</b> and put <b>Order #${n}</b> in the memo.</p>`
+    + (link ? `<p><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Open Zelle</a></p>` : "");
   else if (data.payment_method === "venmo") {
-    const handle = s.venmo_handle.replace(/^@/, "");
+    const handle = String(to.handle || "").replace(/^@/, "");
     payMsg = `<p>Send your <b>${amt} ${what}</b> by <b>Venmo</b> to <b>@${esc(handle)}</b> with <b>Order #${n}</b> in the note.</p>
       <p><a class="btn" href="https://venmo.com/${encodeURIComponent(handle)}?txn=pay&amount=${(dueNow / 100).toFixed(2)}&note=${encodeURIComponent("Order #" + n + " " + what)}">Open Venmo</a></p>`;
   } else if (data.payment_method === "paypal") {
-    payMsg = `<p>Send your <b>${amt} ${what}</b> by <b>PayPal</b> to <b>${esc(s.paypal_email)}</b> with <b>Order #${n}</b> in the note.</p>
-      <p><a class="btn" href="https://www.paypal.com/myaccount/transfer/homepage/pay" target="_blank" rel="noopener">Open PayPal</a></p>`;
+    payMsg = `<p>Send your <b>${amt} ${what}</b> by <b>PayPal</b> to <b>${esc(to.handle)}</b> with <b>Order #${n}</b> in the note.</p>
+      <p><a class="btn" href="${esc(link || "https://www.paypal.com/myaccount/transfer/homepage/pay")}" target="_blank" rel="noopener">Open PayPal</a></p>`;
   } else if (data.payment_method === "card") {
     payMsg = `<p>The card payment page didn't open. <a href="order.html?n=${n}">Go to your order page</a> and tap <b>Pay by card</b> to try again.</p>`;
   } else payMsg = `<p>You'll pay <b>${money(data.total_cents)}</b> when you pick up.</p>`;
-  const qr = safeUrl(s[data.payment_method + "_qr_url"]);
-  if (qr) payMsg += `<div class="pay-qr"><img src="${esc(qr)}" alt="${esc(data.payment_method)} QR code"><p class="muted">Scan with your phone's camera or ${data.payment_method === "zelle" ? "your bank app" : "the app"} to pay</p></div>`;
   $("checkout-view").style.display = "none";
   const done = $("done-view");
   done.style.display = "";

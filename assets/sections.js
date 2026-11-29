@@ -1,7 +1,7 @@
 // Homepage sections: what each section type is, what settings it has, and how it looks.
 // The admin "Homepage" tab builds its editor from SECTION_TYPES, and index.html renders them.
-import { esc, safeUrl, money, isLocked, dropLabel } from "./common.js?v=20261128062026";
-import { marked, DOMPurify } from "./vendor/markdown.js?v=20261128062026";
+import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261129071048";
+import { marked, DOMPurify } from "./vendor/markdown.js?v=20261129071048";
 
 export const md = (text) => DOMPurify.sanitize(marked.parse(text || ""));
 export const linkOk = (u) => /^(https?:\/\/|#|[a-z0-9_-]+\.html)/i.test(u || "");
@@ -218,7 +218,7 @@ export function productCard(p) {
   const from = hasOptions && p.options.some((o) => o.values.some((v) => v.price_delta_cents)) ? "From " : "";
   return `<div class="product">${p.preorder ? `<span class="ribbon pre">PRE-ORDER</span>` : p.featured ? `<span class="ribbon">★ Best seller</span>` : ""}
     <a href="product.html?id=${p.id}" class="img-link">${img}</a><div class="body">
-    <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3><div class="price">${from}${money(p.price_cents)}</div>
+    <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3><div class="price">${from}${price(p.price_cents)}</div>
     ${isLocked(p) ? `<div class="drop-tag">🔒 Drops ${esc(dropLabel(p.drop_at))}</div><div class="countdown" data-countdown="${esc(p.drop_at)}"></div><button class="btn" disabled>Coming soon</button>` : `
     <div class="stock">${p.digital ? "📄 Digital file (PDF)" : p.preorder ? `🧸 Pre-order${p.ships_by ? ` · ships ${esc(p.ships_by)}` : ""}` : p.stock === null ? "Made to order" : soldOut ? "Sold out" : `${p.stock} available`}</div>
     ${soldOut ? `<button class="btn" disabled>Sold out</button>`

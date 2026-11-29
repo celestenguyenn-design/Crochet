@@ -6,14 +6,14 @@
 <title></title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261128062026">
+<link rel="stylesheet" href="assets/style.css?v=20261129071048">
 </head>
 <body>
 <header id="site-header"></header>
 <main class="container"><div id="product"><p class="muted">Loading…</p></div></main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns } from "./assets/common.js?v=20261128062026";
-import { md } from "./assets/sections.js?v=20261128062026";
+import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns } from "./assets/common.js?v=20261129071048";
+import { md } from "./assets/sections.js?v=20261129071048";
 const s = await getSettings();
 const id = new URLSearchParams(location.search).get("id");
 const { data: p } = id ? await sb.from("products").select("*, categories(name)").eq("id", id).maybeSingle() : { data: null };
@@ -34,9 +34,9 @@ else {
     <div class="pdp-info card">
       ${p.preorder ? `<span class="tag">🧸 PRE-ORDER</span>` : ""} ${p.featured ? `<span class="tag">★ Best seller</span>` : ""} ${p.categories ? `<span class="tag">${esc(p.categories.name)}</span>` : ""}
       <h1 style="margin-top:10px">${esc(p.name)}</h1>
-      <div class="price big" id="price">${money(p.price_cents)}</div>
+      <div class="price big" id="price">${showPrice(p.price_cents)}</div>${currency() !== "USD" ? `<p class="muted fx-note">Estimated in ${currency()}. You'll pay in US dollars (<span id="price-usd">${money(p.price_cents)}</span>).</p>` : ""}
       ${opts.map((o, i) => `<label>${esc(o.name)}</label><div class="opt-group" data-opt="${i}">
-        ${o.values.map((v) => `<button type="button" class="opt" data-label="${esc(v.label)}">${esc(v.label)}${v.price_delta_cents ? ` <small>(${v.price_delta_cents > 0 ? "+" : "−"}${money(Math.abs(v.price_delta_cents))})</small>` : ""}</button>`).join("")}</div>`).join("")}
+        ${o.values.map((v) => `<button type="button" class="opt" data-label="${esc(v.label)}">${esc(v.label)}${v.price_delta_cents ? ` <small>(${v.price_delta_cents > 0 ? "+" : "−"}${showPrice(Math.abs(v.price_delta_cents))})</small>` : ""}</button>`).join("")}</div>`).join("")}
       ${locked ? `<div class="drop-box"><b>🔒 Drops ${esc(dropLabel(p.drop_at))}</b><div class="countdown big" data-countdown="${esc(p.drop_at)}"></div></div>`
         : p.digital ? `<div class="digital-box">📄 <b>Digital file (PDF)</b>, not a physical item. Your download unlocks on your order page once your payment is confirmed.</div>`
         : p.preorder ? `<div class="preorder-box">🧸 <b>Pre-order</b>${p.ships_by ? `, ready ${esc(p.ships_by)}` : ""}. I'll make yours after you order${p.stock ? ` · only ${p.stock} spots left` : ""}.</div>`
@@ -65,7 +65,7 @@ else {
   const update = () => {
     let price = p.price_cents;
     opts.forEach((o) => { const v = o.values.find((x) => x.label === chosen[o.name]); if (v) price += Number(v.price_delta_cents) || 0; });
-    document.getElementById("price").textContent = money(price);
+    document.getElementById("price").textContent = showPrice(price); const u = document.getElementById("price-usd"); if (u) u.textContent = money(price);
   };
   el.querySelectorAll(".opt-group").forEach((g) => g.addEventListener("click", (e) => {
     const b = e.target.closest(".opt"); if (!b) return;

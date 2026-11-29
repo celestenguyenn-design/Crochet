@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261128062026";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261128062026";
+import { createClient } from "./vendor/supabase.js?v=20261129071048";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261129071048";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -82,7 +82,11 @@ export function renderChrome(s, active, pages = null) {
     <div class="container header-inner ${centered ? "centered" : ""}">
       <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
       <a href="index.html" class="logo">${logo}</a>
-      <a href="cart.html" class="cart-link cart-top ${active === "cart" ? "active" : ""}" aria-label="Cart">🛍️ <span class="cart-word">Cart</span> <span id="cart-count" class="badge">0</span></a>
+      <div class="hdr-tools">
+        <span class="cur-slot" data-cls="cur-top"></span>
+        ${s.accounts_enabled ? `<a href="account.html" class="acct-link ${active === "account" ? "active" : ""}" aria-label="My account" title="My account">${ICONS.person}</a>` : ""}
+        <a href="cart.html" class="cart-link cart-top ${active === "cart" ? "active" : ""}" aria-label="Cart">🛍️ <span class="cart-word">Cart</span> <span id="cart-count" class="badge">0</span></a>
+      </div>
       <nav id="main-nav">
         ${link("index.html", "Home", "shop")}
         <div class="nav-drop">
@@ -103,9 +107,14 @@ export function renderChrome(s, active, pages = null) {
           ${link("page.html?p=about", "About me", "about")}${link("faq.html", "FAQ", "faq")}
           ${link("contact.html", "Contact", "contact")}${link("order.html", "Check my order", "order")}
         </span>
+        <span class="cur-slot cur-menu-slot" data-cls="cur-menu"></span>
       </nav>
     </div>`;
   const btn = document.getElementById("menu-btn"), nav = document.getElementById("main-nav");
+  paintCurrency(s);
+  if (s.cursor_sparkles !== false) setupSparkles();
+  setupPhotoSwap();
+  if (s.currency_picker !== false) loadRates().then((changed) => changed && paintCurrency(s));
   setupMiniHeader();
   // On phones, tapping "Shop ▾" or "Info ▾" opens its list instead of leaving the page.
   nav.querySelectorAll(".nav-drop > a").forEach((a) => a.addEventListener("click", (e) => {
@@ -141,6 +150,82 @@ export function renderChrome(s, active, pages = null) {
   setupAds(s);
   setupSignupPopup(s);
   setupStats(s);
+}
+
+// ---------- Sparkle trail that follows the mouse (computers only, off for "reduce motion") ----------
+function setupSparkles() {
+  if (window.__sparkles || /admin\.html$/.test(location.pathname) || !matchMedia("(pointer: fine)").matches
+    || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  window.__sparkles = true;
+  const shapes = ["✦", "✧", "★", "♡", "✦", "·"];
+  const css = getComputedStyle(document.documentElement);
+  const colors = [css.getPropertyValue("--primary"), css.getPropertyValue("--accent"), "#ffd76a", "#ffffff"].map((c) => c.trim()).filter(Boolean);
+  let last = 0, alive = 0;
+  addEventListener("pointermove", (e) => {
+    const now = performance.now();
+    if (now - last < 35 || alive > 40 || e.pointerType !== "mouse") return;
+    last = now; alive++;
+    const sp = document.createElement("span");
+    sp.className = "sparkle"; sp.setAttribute("aria-hidden", "true");
+    sp.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+    const size = 13 + Math.random() * 13, drift = (Math.random() - .5) * 30;
+    sp.style.cssText = `font-size:${size}px;color:${colors[Math.floor(Math.random() * colors.length)]};`
+      + `--x0:${e.clientX - size / 2}px;--y0:${e.clientY - size / 2}px;--x1:${e.clientX - size / 2 + drift}px;--y1:${e.clientY + 18 + Math.random() * 26}px;--r:${(Math.random() - .5) * 180}deg`;
+    sp.addEventListener("animationend", () => { sp.remove(); alive--; });
+    document.body.appendChild(sp);
+  }, { passive: true });
+}
+
+// About photo with a second picture: on phones, tapping swaps it (hover does it on computers).
+function setupPhotoSwap() {
+  if (window.__photoSwap) return;
+  window.__photoSwap = true;
+  document.addEventListener("click", (e) => {
+    const box = e.target.closest?.(".about-photo");
+    if (box?.querySelector("img.alt")) box.classList.toggle("swap");
+  });
+}
+
+// ---------- Currency picker ----------
+// Prices are always charged in US dollars. Other currencies are a close estimate for visitors,
+// using exchange rates that tools/build-seo.mjs saves to assets/rates.json every few hours.
+export const CURRENCIES = ["USD", "CAD", "EUR", "GBP", "AUD", "NZD", "JPY", "KRW", "MXN", "PHP", "SGD"];
+let fx = null;
+try { fx = JSON.parse(localStorage.getItem("fx_rates")); } catch {}
+export function currency() {
+  const c = localStorage.getItem("currency") || "USD";
+  return c !== "USD" && CURRENCIES.includes(c) && fx?.rates?.[c] ? c : "USD";
+}
+const fmt = (v, c, display = "symbol") => new Intl.NumberFormat("en-US", { style: "currency", currency: c, currencyDisplay: display }).format(v);
+const symbol = (c) => fmt(0, c, "narrowSymbol").replace(/[\d.,\s]/g, "");
+// Shows a price in the visitor's chosen currency (money() always shows US dollars).
+export function price(cents) {
+  const c = currency();
+  return c === "USD" ? money(cents) : fmt(cents / 100 * fx.rates[c], c);
+}
+function paintCurrency(s) {
+  const on = s.currency_picker !== false && fx?.rates, cur = currency();
+  const opts = on ? CURRENCIES.filter((c) => c === "USD" || fx.rates[c])
+    .map((c) => `<option value="${c}" ${c === cur ? "selected" : ""}>${c} ${esc(symbol(c))}</option>`).join("") : "";
+  document.querySelectorAll(".cur-slot").forEach((slot) => {
+    slot.innerHTML = on ? `<label class="cur-pick ${slot.dataset.cls}"><select aria-label="Currency">${opts}</select></label>` : "";
+    const sel = slot.querySelector("select");
+    if (sel) sel.onchange = () => { localStorage.setItem("currency", sel.value); location.reload(); };
+  });
+}
+// Fetches fresh rates at most every 6 hours. Returns true if the picker needs repainting.
+async function loadRates() {
+  if (fx && Date.now() - (fx.fetched || 0) < 6 * 3600 * 1000) return false;
+  try {
+    const r = await fetch(new URL("rates.json", import.meta.url).href, { cache: "no-cache" });
+    if (!r.ok) return false;
+    const data = await r.json();
+    if (!data?.rates) return false;
+    const first = !fx;
+    fx = { rates: data.rates, updated: data.updated, fetched: Date.now() };
+    localStorage.setItem("fx_rates", JSON.stringify(fx));
+    return first;
+  } catch { return false; }
 }
 
 // ---------- Small header that slides in after you scroll past the big one ----------
@@ -250,6 +335,7 @@ function paintCategoryMenu(active) {
 // ---------- Social icons ----------
 const ICONS = {
   instagram: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>`,
+  person: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg>`,
   tiktok: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9a6.3 6.3 0 1 0 5.3 6.2V8.6a7.9 7.9 0 0 0 4.4 1.4V6.7a4.6 4.6 0 0 1-4.4-4.7z"/></svg>`,
 };
 

@@ -6,15 +6,15 @@
 <title>Pattern</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261128062026">
+<link rel="stylesheet" href="assets/style.css?v=20261129071048">
 </head>
 <body>
 <header id="site-header"></header>
 <main class="container"><article id="article" class="article" data-site=""><p class="muted">Loading…</p></article></main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, safeUrl, wireSignup } from "./assets/common.js?v=20261128062026";
-import { signupForm } from "./assets/sections.js?v=20261128062026";
-import { marked, DOMPurify } from "./assets/vendor/markdown.js?v=20261128062026";
+import { sb, getSettings, renderChrome, esc, safeUrl, wireSignup } from "./assets/common.js?v=20261129071048";
+import { signupForm } from "./assets/sections.js?v=20261129071048";
+import { marked, DOMPurify } from "./assets/vendor/markdown.js?v=20261129071048";
 // "Supplies I use": each line is "Label | link" (your AliExpress / Temu / Amazon affiliate link)
 // or "Label | search words" (opens an AliExpress search). Amazon links also get your Associates ID.
 function supplyBox(text, tag) {
@@ -35,11 +35,9 @@ function supplyBox(text, tag) {
     <div class="supply-links">${buttons}</div>
     ${affiliate ? `<p class="muted" style="font-size:.8rem;margin:6px 0 0">Some of these are affiliate links, so I may earn a small commission if you buy. It doesn't cost you anything extra and helps keep my patterns free 💕</p>` : ""}</div>`;
 }
-// Tip jar under free patterns: your Ko-fi (or any tip link) from Settings, or your Venmo.
+// Tip jar under free patterns: your Ko-fi (or any tip link) from Settings. (Your Venmo stays private.)
 function tipJar(s) {
-  const venmo = String(s.venmo_handle || "").replace(/^@/, "");
-  const url = /^https:\/\/[^\s"'<>]+$/.test(s.tip_url || "") ? s.tip_url
-    : venmo ? `https://venmo.com/${encodeURIComponent(venmo)}?txn=pay&note=${encodeURIComponent("Tip for a free pattern 💕")}` : "";
+  const url = /^https:\/\/[^\s"'<>]+$/.test(s.tip_url || "") ? s.tip_url : "";
   if (!url) return "";
   return `<div class="tip-jar card center no-print"><p style="font-size:1.6rem;margin:0">☕</p><h3 style="margin:4px 0">Enjoyed this free pattern?</h3>
     <p class="muted" style="margin:0 0 10px">If it helped you, a little tip means so much and helps me keep making free patterns!</p>
@@ -84,7 +82,7 @@ else {
   document.getElementById("print-btn").onclick = () => window.print();
   document.getElementById("share-btn").onclick = async () => {
     if (navigator.share) { try { await navigator.share({ title: p.title, url: location.href }); } catch {} }
-    else { await navigator.clipboard.writeText(location.href); const { toast } = await import("./assets/common.js?v=20261128062026"); toast("Link copied!"); }
+    else { await navigator.clipboard.writeText(location.href); const { toast } = await import("./assets/common.js?v=20261129071048"); toast("Link copied!"); }
   };
 }
 </script>

@@ -6,7 +6,7 @@
 <title>Contact</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261128062026">
+<link rel="stylesheet" href="assets/style.css?v=20261129071048">
 <!--og-->
 <meta name="description" content="Questions about an order or a custom piece? Get in touch with hookedbyceleste.">
 <link rel="canonical" href="https://celestenguyenn-design.github.io/Crochet/contact.html">
@@ -25,41 +25,43 @@
 </head>
 <body>
 <header id="site-header"></header>
-<main class="container article">
-  <h1>Contact me</h1>
-  <p class="muted">Questions about an order, a market, or anything else? Send me a message and I'll get back to you soon. 💌</p>
-  <div class="contact-quick" id="quick"></div>
-  <form id="form" class="card">
-    <div class="row">
-      <div><label>Your name *</label><input name="name" required maxlength="200"></div>
-      <div><label>Email *</label><input name="email" type="email" required maxlength="200"></div>
+<main class="container article contact-page">
+  <div class="intro">
+    <h1>💌 Say hi!</h1>
+    <p>Feel free to reach out, whether it's a question about your order or you just want to say hello. I'd love to hear from you!</p>
+    <p>Please expect <b>1 to 5 business days</b> for a response.</p>
+    <p>You can also check out the <a href="page.html?p=shop-policies"><b>shop policies</b></a> or <a href="faq.html"><b>FAQ</b></a> for more helpful info!</p>
+  </div>
+  <form id="form" class="contact-form">
+    <div class="row field">
+      <div><input name="name" maxlength="200" placeholder="Name" aria-label="Name" autocomplete="name"></div>
+      <div><input name="email" type="email" required maxlength="200" placeholder="Email *" aria-label="Email" autocomplete="email"></div>
     </div>
-    <label>Subject</label>
-    <select name="subject">
-      <option>General question</option><option>About my order</option><option>Custom order idea</option><option>Markets & events</option><option>Collab</option><option>Something else</option>
-    </select>
-    <label>Message *</label><textarea name="message" required maxlength="5000"></textarea>
+    <div class="field"><input name="phone" type="tel" maxlength="50" placeholder="Phone number" aria-label="Phone number" autocomplete="tel"></div>
+    <div class="field"><textarea name="message" required maxlength="5000" placeholder="Comment" aria-label="Comment" rows="4"></textarea></div>
     <p class="error" id="err"></p>
-    <button class="btn" id="submit">Send message</button>
+    <button class="btn" id="submit">Send</button>
   </form>
   <div id="done" class="notice" style="display:none"><h2>Message sent! 💕</h2><p>Thanks for reaching out, I'll reply to your email soon.</p></div>
-  <p class="muted center" style="margin-top:20px">Looking for something specific? <a href="faq.html">FAQ</a> · <a href="order.html">Check your order</a> · <a href="custom.html">Custom orders</a></p>
+
+  <section class="mailing">
+    <h2>💌 Subscribe to my mailing list</h2>
+    <p class="muted">Be the first to hear about new makes, restocks, pre-orders and sales!</p>
+    <form class="signup-form" data-source="contact"><input type="email" required placeholder="Email" aria-label="Email for mailing list"><button class="btn" aria-label="Subscribe">→</button></form>
+  </section>
 </main>
 <footer id="site-footer"></footer>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, safeUrl } from "./assets/common.js?v=20261128062026";
+import { sb, getSettings, renderChrome, wireSignup } from "./assets/common.js?v=20261129071048";
 const s = await getSettings();
 renderChrome(s, "contact");
-const q = [
-  safeUrl(s.instagram_url) && `<a class="btn secondary small" href="${esc(s.instagram_url)}" target="_blank" rel="noopener">DM me on Instagram</a>`,
-  safeUrl(s.tiktok_url) && `<a class="btn secondary small" href="${esc(s.tiktok_url)}" target="_blank" rel="noopener">TikTok</a>`,
-].filter(Boolean).join(" ");
-document.getElementById("quick").innerHTML = q ? `<p>${q}</p>` : "";
+wireSignup(document.querySelector(".mailing"));
 document.getElementById("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(e.target));
+  f.name = f.name.trim() || "(no name)";
   const btn = document.getElementById("submit"); btn.disabled = true;
-  const { error } = await sb.from("contact_messages").insert(f);
+  const { error } = await sb.from("contact_messages").insert({ ...f, subject: "Contact form" });
   if (error) { document.getElementById("err").textContent = "Something went wrong. Please try again or DM me on Instagram."; btn.disabled = false; return; }
   e.target.style.display = "none"; document.getElementById("done").style.display = "";
 });

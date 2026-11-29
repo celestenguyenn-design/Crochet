@@ -70,11 +70,14 @@ Deno.serve(async (req) => {
       if (FROM_EMAIL) {
         const orderLink = String(s.site_url || "").replace(/\/?$/, "/") + `order.html?n=${o.order_number}`;
         const due = o.deposit_cents || o.total_cents, what = o.deposit_cents && rest > 0 ? "deposit" : "payment";
+        // Payment handles live in the admin-only private_settings table (not public).
+        const { data: ps } = await db.from("private_settings").select("zelle_handle, venmo_handle, paypal_email").eq("id", 1).maybeSingle();
+        const h: any = ps || {};
         let pay = `You'll pay <b>${money(o.total_cents)}</b> at pickup.`;
-        if (o.payment_method === "zelle") pay = `Please send your <b>${money(due)} ${what}</b> by Zelle to <b>${esc(s.zelle_handle)}</b> with <b>Order #${o.order_number}</b> in the memo.`;
-        if (o.payment_method === "paypal") pay = `Please send your <b>${money(due)} ${what}</b> by PayPal to <b>${esc(s.paypal_email)}</b> with <b>Order #${o.order_number}</b> in the note.`;
+        if (o.payment_method === "zelle") pay = `Please send your <b>${money(due)} ${what}</b> by Zelle to <b>${esc(h.zelle_handle)}</b> with <b>Order #${o.order_number}</b> in the memo.`;
+        if (o.payment_method === "paypal") pay = `Please send your <b>${money(due)} ${what}</b> by PayPal to <b>${esc(h.paypal_email)}</b> with <b>Order #${o.order_number}</b> in the note.`;
         if (o.payment_method === "card") pay = `If your card payment didn't finish, you can pay your <b>${money(due)} ${what}</b> by card anytime from your order page (order #${o.order_number}).`;
-        if (o.payment_method === "venmo") pay = `Please send your <b>${money(due)} ${what}</b> by Venmo to <b>@${esc(String(s.venmo_handle).replace(/^@/, ""))}</b> with <b>Order #${o.order_number}</b> in the note.`;
+        if (o.payment_method === "venmo") pay = `Please send your <b>${money(due)} ${what}</b> by Venmo to <b>@${esc(String(h.venmo_handle || "").replace(/^@/, ""))}</b> with <b>Order #${o.order_number}</b> in the note.`;
         await send(o.email, `Your order #${o.order_number} from ${s.shop_name}`, wrap(s, `
           <p>Hi ${esc(o.customer_name)}, thank you for your order! 💕</p>
           ${moneyTable}
@@ -108,7 +111,7 @@ Deno.serve(async (req) => {
         .eq("id", id).is("notified_at", null).select("*").maybeSingle();
       if (!m) return Response.json({ skipped: "already notified" });
       await send(OWNER_EMAIL, `💌 ${m.subject || "New message"} from ${m.name}`, wrap(s, `
-        <p><b>${esc(m.name)}</b> (${esc(m.email)}) sent a message from your Contact page:</p>
+        <p><b>${esc(m.name)}</b> (${esc(m.email)}${m.phone ? ", " + esc(m.phone) : ""}) sent a message from your Contact page:</p>
         <p><b>${esc(m.subject)}</b></p>
         <p style="white-space:pre-wrap">${esc(m.message)}</p>
         <p style="color:#888">Just hit Reply to answer them.</p>`), m.email);

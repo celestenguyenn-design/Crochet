@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My account</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
+<link rel="stylesheet" href="assets/style.css?v=20261129071048">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container" id="account"><p class="muted center">Loading…</p></main>
+<footer id="site-footer"></footer>
+<script type="module">
+// Customer accounts: sign in with just an email (a one-time code or link is emailed, no password).
+// Signed-in customers see their orders and can save their details for faster checkout.
+import { sb, getSettings, renderChrome, esc, money } from "./assets/common.js?v=20261129071048";
+const s = await getSettings();
+renderChrome(s, "account");
+const el = document.getElementById("account");
+const STATUS = { new: "Received", in_progress: "Being made", ready: "Ready for pickup", picked_up: "Picked up", shipped: "Shipped", cancelled: "Cancelled" };
+
+function signInView(msg = "") {
+  el.innerHTML = `<div class="account-box card">
+    <h1 style="margin-top:0">Sign in</h1>
+    <p class="muted" style="margin-top:-6px">Sign in or create an account</p>
+    <form id="email-form">
+      <div class="arrow-field"><input name="email" type="email" required maxlength="200" placeholder="Email" autocomplete="email" aria-label="Email">
+        <button class="btn" aria-label="Continue">→</button></div>
+      <label class="check"><input type="checkbox" name="news"> Email me with news and offers</label>
+      <p class="error" id="err">${esc(msg)}</p>
+    </form>
+    <p class="muted" style="font-size:.85rem">No password needed. I'll email you a code to sign in. Your account shows every order placed with your email.</p></div>`;
+  document.getElementById("email-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target), email = String(f.get("email")).trim(), btn = e.target.querySelector("button");
+    btn.disabled = true;
+    if (f.get("news")) await sb.from("subscribers").insert({ email, source: "account" }); // already on the list is fine
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.href.split(/[?#]/)[0] } });
+    if (error) {
+      btn.disabled = false;
+      document.getElementById("err").textContent = /rate|seconds|too many/i.test(error.message)
+        ? "Too many tries. Please wait a minute and try again." : "That didn't work. Check your email address and try again.";
+      return;
+    }
+    codeView(email);
+  };
+}
+
+function codeView(email) {
+  el.innerHTML = `<div class="account-box card">
+    <h1 style="margin-top:0">Check your email 💌</h1>
+    <p>I sent a sign-in email to <b>${esc(email)}</b>. Tap the link in it, or type the code here:</p>
+    <form id="code-form"><input name="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required placeholder="123456" aria-label="Code">
+      <p class="error" id="err"></p><button class="btn" style="width:100%">Sign in</button></form>
+    <p class="muted" style="font-size:.85rem">Didn't get it? Check spam, or <a href="#" id="back">try again</a>.</p></div>`;
+  document.getElementById("back").onclick = (e) => { e.preventDefault(); signInView(); };
+  document.getElementById("code-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const token = new FormData(e.target).get("code").replace(/\s/g, "");
+    const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+    if (error) { document.getElementById("err").textContent = "That code didn't work. Check it, or request a new one."; return; }
+    show();
+  };
+}
+
+async function accountView(user) {
+  const [{ data: orders }, { data: prof }] = await Promise.all([
+    sb.rpc("my_orders"),
+    sb.from("customer_profiles").select("*").eq("user_id", user.id).maybeSingle(),
+  ]);
+  const p = prof || {}, a = p.address || {}, list = orders || [];
+  el.innerHTML = `<h1>Hi${p.name ? ", " + esc(p.name.split(" ")[0]) : ""}! 🧶</h1>
+    <p class="muted">Signed in as <b>${esc(user.email)}</b> · <a href="#" id="logout">Sign out</a></p>
+    <div class="layout-2">
+      <div class="card"><h2 style="margin-top:0">My orders</h2>
+        ${list.length ? list.map((o) => `<a class="order-row" href="order.html?n=${o.order_number}">
+          <span><b>Order #${o.order_number}</b><br><span class="muted">${new Date(o.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })} · ${esc(o.items.map((i) => (i.quantity > 1 ? i.quantity + " × " : "") + i.name).join(", "))}</span></span>
+          <span style="text-align:right;white-space:nowrap">${money(o.total_cents)}<br><span class="muted">${o.fulfillment === "digital" ? (o.payment_status === "paid" ? "Ready to download" : "Waiting for payment") : esc(STATUS[o.status] || o.status)}</span></span></a>`).join("")
+        : `<p class="muted">No orders yet! <a href="shop.html">Go shopping</a> 🛍️</p>`}
+      </div>
+      <form class="card" id="details"><h2 style="margin-top:0">My details</h2>
+        <p class="muted" style="margin-top:-6px;font-size:.9rem">Saved for faster checkout.</p>
+        <label>Name</label><input name="name" maxlength="200" autocomplete="name" value="${esc(p.name)}">
+        <label>Phone</label><input name="phone" type="tel" maxlength="50" autocomplete="tel" value="${esc(p.phone)}">
+        <label>Street address</label><input name="line1" maxlength="200" autocomplete="address-line1" value="${esc(a.line1)}">
+        <label>Apt, suite, etc.</label><input name="line2" maxlength="200" autocomplete="address-line2" value="${esc(a.line2)}">
+        <div class="row3">
+          <div><label>City</label><input name="city" maxlength="100" autocomplete="address-level2" value="${esc(a.city)}"></div>
+          <div><label>State</label><input name="state" maxlength="30" autocomplete="address-level1" value="${esc(a.state)}"></div>
+          <div><label>ZIP</label><input name="zip" maxlength="20" autocomplete="postal-code" inputmode="numeric" value="${esc(a.zip)}"></div>
+        </div>
+        <p class="error" id="err"></p><button class="btn" style="margin-top:12px">Save</button></form>
+    </div>`;
+  document.getElementById("logout").onclick = async (e) => { e.preventDefault(); await sb.auth.signOut(); signInView(); };
+  document.getElementById("details").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target)), btn = e.target.querySelector("button");
+    const { error } = await sb.from("customer_profiles").upsert({ user_id: user.id, name: f.name.trim(), phone: f.phone.trim(),
+      address: { line1: f.line1.trim(), line2: f.line2.trim(), city: f.city.trim(), state: f.state.trim().toUpperCase(), zip: f.zip.trim() }, updated_at: new Date().toISOString() });
+    document.getElementById("err").textContent = error ? "Couldn't save. Please try again." : "";
+    if (!error) { btn.textContent = "Saved ✓"; setTimeout(() => (btn.textContent = "Save"), 1500); }
+  };
+}
+
+async function show() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session?.user) accountView(session.user); else signInView();
+}
+// Coming back from the email link: supabase-js signs in from the link, then this repaints.
+sb.auth.onAuthStateChange((event) => { if (event === "SIGNED_IN" && !document.getElementById("details")) setTimeout(show, 0); });
+const linkError = new URLSearchParams(location.hash.slice(1)).get("error_description");
+if (linkError) { history.replaceState(null, "", location.pathname); signInView("That sign-in link expired. Enter your email for a new one."); }
+else show();
+</script>
+</body>
+</html>

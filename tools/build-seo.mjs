@@ -119,5 +119,20 @@ write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 ${urls.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join("\n")}
 </urlset>
 `);
-write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /cart.html\n\nSitemap: ${site}sitemap.xml\n`);
+write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /cart.html\nDisallow: /account.html\n\nSitemap: ${site}sitemap.xml\n`);
+
+// Exchange rates for the header's currency picker (prices are estimates; customers pay in USD).
+// Free rates from ExchangeRate-API (open.er-api.com, no key needed). If it's down, the old file is kept.
+const CURRENCIES = ["CAD", "EUR", "GBP", "AUD", "NZD", "JPY", "KRW", "MXN", "PHP", "SGD"];
+try {
+  const r = await fetch("https://open.er-api.com/v6/latest/USD");
+  const data = await r.json();
+  if (data?.result !== "success") throw new Error(data?.["error-type"] || "bad response");
+  const rates = Object.fromEntries(CURRENCIES.filter((c) => data.rates?.[c] > 0).map((c) => [c, data.rates[c]]));
+  const file = path.join(ROOT, "assets/rates.json");
+  const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+  // Only rewrite when a rate moved by 0.5% or more, so the site isn't republished for tiny changes.
+  const moved = !old?.rates || CURRENCIES.some((c) => rates[c] && Math.abs(rates[c] / (old.rates[c] || 1) - 1) >= 0.005);
+  if (moved) fs.writeFileSync(file, JSON.stringify({ base: "USD", updated: data.time_last_update_utc, source: "https://www.exchangerate-api.com", rates }, null, 1) + "\n");
+} catch (e) { console.warn("Exchange rates not updated:", e.message); }
 console.log(`Built ${products.length} product, ${patterns.length} pattern, ${categories.length} category previews; ${urls.length} sitemap URLs. Site: ${site}`);

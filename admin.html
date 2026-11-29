@@ -7,7 +7,7 @@
 <title>Admin</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261128062026">
+<link rel="stylesheet" href="assets/style.css?v=20261129071048">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -139,9 +139,9 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS } from "./assets/common.js?v=20261128062026";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261128062026";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261128062026";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS } from "./assets/common.js?v=20261129071048";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261129071048";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261129071048";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -983,7 +983,7 @@ async function loadMessages() {
   el.innerHTML = `<p class="muted">Messages from your Contact page. You also get an email for each one. Tap <b>Reply</b> to answer by email.</p>
     <div class="list">${data.map((m) => `<div class="card" style="${m.handled ? "opacity:.6" : ""}">
       <div class="head"><h3>${esc(m.name)} <span class="pill">${esc(m.subject || "Message")}</span></h3>${m.handled ? `<span class="pill paid">Done</span>` : `<span class="pill unpaid">New</span>`}</div>
-      <div class="muted">${fmtDate(m.created_at)} · ${esc(m.email)}</div>
+      <div class="muted">${fmtDate(m.created_at)} · ${esc(m.email)}${m.phone ? ` · <a href="tel:${esc(m.phone)}">${esc(m.phone)}</a>` : ""}</div>
       <p style="white-space:pre-wrap">${esc(m.message)}</p>
       <div class="inline"><a class="btn small" href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Re: " + (m.subject || "your message"))}">Reply</a>
         <button class="btn small secondary" data-done="${m.id}" data-v="${!m.handled}">${m.handled ? "Mark as new" : "Mark done"}</button>
@@ -1173,6 +1173,10 @@ function loadAppearance() {
     <label>Header style</label><select name="header_style">
       <option value="centered" ${(s.header_style || "centered") === "centered" ? "selected" : ""}>Big centered logo, menu underneath</option>
       <option value="classic" ${s.header_style === "classic" ? "selected" : ""}>Logo on the left, menu on the right</option></select>
+    <label style="font-weight:400;margin-top:12px"><input type="checkbox" name="currency_picker" ${s.currency_picker !== false ? "checked" : ""}>Show a currency picker in the header (USD, CAD, EUR…). Prices are estimates; customers always pay in US dollars.</label>
+    <label style="font-weight:400"><input type="checkbox" name="cursor_sparkles" ${s.cursor_sparkles !== false ? "checked" : ""}>✨ Sparkle trail behind the mouse (computers only)</label>
+    <label style="font-weight:400"><input type="checkbox" name="accounts_enabled" ${s.accounts_enabled ? "checked" : ""}>Show the 👤 account icon so customers can sign in and see their orders.
+      <span class="muted" style="display:block;font-size:.85rem">Turn on only after your domain's email is set up in Supabase (sign-in emails), otherwise customers won't get their code.</span></label>
     <h2 style="margin-top:28px">Branding</h2>
     <label>Shop name</label><input name="shop_name" value="${esc(s.shop_name)}">
     ${imgField("logo_url", "Logo (optional — replaces the shop name in the header)", s.logo_url)}
@@ -1207,6 +1211,7 @@ function loadAppearance() {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(form));
     f.corner_radius = parseInt(f.corner_radius);
+    f.currency_picker = f.currency_picker === "on"; f.accounts_enabled = f.accounts_enabled === "on"; f.cursor_sparkles = f.cursor_sparkles === "on";
     f.adsense_client = f.adsense_client.trim();
     if (f.adsense_client && !/^ca-pub-\d+$/.test(f.adsense_client)) return toast("AdSense ID should look like ca-pub-1234567890");
     // Banner picture lives in the homepage sections: update it, or add it at the top (hiding the text banner)
@@ -1233,20 +1238,20 @@ function loadAppearance() {
 function loadSettings() {
   const s = settings;
   $("tab-settings").innerHTML = `<form id="settings-form" class="card">
-    <h2>Payment options</h2><p class="muted">Leave a handle blank to hide that option at checkout. Customers see these after they order, along with their order number to put in the memo.</p>
-    <div class="row"><div><label>Zelle (email or phone)</label><input name="zelle_handle" value="${esc(s.zelle_handle)}"></div>
-      <div><label>Venmo username</label><input name="venmo_handle" value="${esc(s.venmo_handle)}" placeholder="@yourname"></div></div>
-    <label>PayPal email</label><input name="paypal_email" type="email" value="${esc(s.paypal_email)}">
+    <h2>Payment options</h2><p class="muted">🔒 Private: customers only see these after they place an order (on their thank-you screen and order page), never on the public site. Leave a handle blank to hide that option at checkout.</p>
+    <div class="row"><div><label>Zelle (email or phone)</label><input name="zelle_handle" value="${esc(privateSettings.zelle_handle)}"></div>
+      <div><label>Venmo username</label><input name="venmo_handle" value="${esc(privateSettings.venmo_handle)}" placeholder="@yourname"></div></div>
+    <label>PayPal email</label><input name="paypal_email" type="email" value="${esc(privateSettings.paypal_email)}">
     <label>☕ Tip jar link (optional)</label><input name="tip_url" type="url" value="${esc(s.tip_url || "")}" placeholder="https://ko-fi.com/hookedbyceleste">
-    <p class="muted" style="font-size:.85rem;margin:4px 0">Shown as a "Leave a tip" button under your free patterns. Leave it empty to use your Venmo instead.</p>
+    <p class="muted" style="font-size:.85rem;margin:4px 0">Shown as a "Leave a tip" button under your free patterns. Leave it empty to hide the button (your Venmo stays private).</p>
     <label>🛒 Amazon Associates tracking ID (optional)</label><input name="amazon_tag" value="${esc(s.amazon_tag || "")}" placeholder="e.g. hookedbyceleste-20" maxlength="40" pattern="[A-Za-z0-9_-]*">
     <p class="muted" style="font-size:.85rem;margin:4px 0">Only if you join Amazon's program. It's added to any Amazon links in your "Supplies I use" boxes.</p>
-    <p class="muted" style="font-size:.9rem; margin-top:14px">QR codes show on the thank-you screen and order-status page for whichever app the customer picked. Leave blank to hide.</p>
+    <p class="muted" style="font-size:.9rem; margin-top:14px">🔒 Pay links (optional, private): the link inside your app's "scan to pay me" QR code. Customers get an <b>Open Zelle / Venmo / PayPal</b> button with it after they order.</p>
     <div class="row">
-      <div>${imgField("zelle_qr_url", "Zelle QR code", s.zelle_qr_url)}</div>
-      <div>${imgField("venmo_qr_url", "Venmo QR code", s.venmo_qr_url)}</div>
+      <div><label>Zelle pay link</label><input name="zelle_link" type="url" value="${esc(privateSettings.zelle_link || "")}" placeholder="https://enroll.zellepay.com/qr-codes?data=…"></div>
+      <div><label>Venmo pay link</label><input name="venmo_link" type="url" value="${esc(privateSettings.venmo_link || "")}" placeholder="https://venmo.com/code?user_id=…"></div>
     </div>
-    ${imgField("paypal_qr_url", "PayPal QR code (optional)", s.paypal_qr_url)}
+    <label>PayPal pay link</label><input name="paypal_link" type="url" value="${esc(privateSettings.paypal_link || "")}" placeholder="https://paypal.me/yourname">
     <label>Deposit required (% of the total, paid before you start)</label>
     <input name="deposit_percent" type="number" min="0" max="100" value="${s.deposit_percent ?? 50}">
     <p class="muted" style="font-size:.9rem">50 = half up front, the rest at pickup/before shipping. 100 = pay everything up front. 0 = no deposit (then "Pay at pickup" can be offered).</p>
@@ -1275,10 +1280,16 @@ function loadSettings() {
     f.deposit_percent = Math.max(0, Math.min(100, parseInt(f.deposit_percent) || 0));
     f.shipping_flat_cents = toCents(f.shipping_flat); delete f.shipping_flat;
     f.free_shipping_over_cents = f.free_over === "" ? null : toCents(f.free_over); delete f.free_over;
-    const pickup = f.pickup_instructions ?? ""; delete f.pickup_instructions;
-    const { error: pErr } = await sb.from("private_settings").upsert({ id: 1, pickup_instructions: pickup, updated_at: new Date().toISOString() });
+    // Private things go to the admin-only table; the public settings only learn which apps are on.
+    const priv = { id: 1, updated_at: new Date().toISOString() };
+    for (const k of ["pickup_instructions", "zelle_handle", "venmo_handle", "paypal_email", "zelle_link", "venmo_link", "paypal_link"]) { priv[k] = (f[k] ?? "").trim(); delete f[k]; }
+    if (priv.venmo_handle) priv.venmo_handle = "@" + priv.venmo_handle.replace(/^@/, "");
+    for (const k of ["zelle_link", "venmo_link", "paypal_link"]) if (priv[k] && !/^https:\/\/[^\s"'<>]+$/.test(priv[k])) return toast("Pay links must start with https://");
+    const { error: pErr } = await sb.from("private_settings").upsert(priv);
     if (pErr) return toast(pErr.message);
-    privateSettings.pickup_instructions = pickup;
+    Object.assign(privateSettings, priv);
+    f.pay_methods = [["zelle", priv.zelle_handle], ["venmo", priv.venmo_handle], ["paypal", priv.paypal_email]].filter(([, h]) => h).map(([m]) => m);
+    f.zelle_handle = ""; f.venmo_handle = ""; f.paypal_email = ""; f.zelle_qr_url = ""; f.venmo_qr_url = ""; f.paypal_qr_url = ""; // old public copies
     await saveSettings(f);
   });
 }
