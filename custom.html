@@ -42,11 +42,12 @@
       <option>Bouquet with a crochet piece</option>
       <option>A mix / something else</option>
     </select>
-    <label>What would you like made? *</label><textarea name="description" required maxlength="5000" placeholder="e.g. A frog amigurumi holding a strawberry, about 8 inches tall"></textarea>
+    <label>What would you like made? *</label><textarea name="description" required maxlength="5000" placeholder="e.g. A frog amigurumi holding a strawberry"></textarea>
     <div class="row">
       <div><label>Colors</label><input name="colors" maxlength="500"></div>
-      <div><label>Size</label><input name="size" maxlength="500"></div>
+      <div><label>Size</label><select name="size"><option value="">Choose one…</option><option>Keychain</option><option>Plushie</option></select></div>
     </div>
+    <p class="muted" style="font-size:.9rem; margin:6px 0 0">📏 Size reference depends on if I'm freehanding or using a crochet pattern. If I use a pattern I don't own yet, its cost is added to your final price.</p>
     <label>Photos or inspiration (optional, up to 4)</label>
     <p class="muted" style="margin:0 0 6px; font-size:.9rem">A picture of the character, colors, or something similar you've seen helps a lot!</p>
     <label class="photo-drop" for="photos">📷 Tap to add photos</label>
@@ -109,8 +110,7 @@ if (kind && open) { const sel = document.querySelector("[name=kind]"); if (![...
 const item = new URLSearchParams(location.search).get("item");
 if (item && open) {
   const d = document.querySelector("[name=description]");
-  d.value = `I'd like a custom version of "${item.slice(0, 120)}":\n- Size: \n- Anything else: `;
-  document.querySelector("[name=size]").placeholder = "e.g. twice as big";
+  d.value = `I'd like a custom version of "${item.slice(0, 120)}":\n- Anything else: `;
 }
 // ----- Photos: shrink on the phone before uploading (faster, smaller) -----
 let photos = [];
