@@ -6,7 +6,12 @@
 <meta name="robots" content="noindex">
 <title>Admin</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
+<link rel="apple-touch-icon" href="assets/icon/seller-192.png">
+<link rel="manifest" href="seller.webmanifest">
+<meta name="theme-color" content="#e27aa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Seller">
 <link rel="stylesheet" href="assets/style.css?v=20261129191704">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
@@ -118,6 +123,7 @@
       <button data-tab="traffic">📈 Traffic</button>
       <button data-tab="appearance">Appearance</button>
       <button data-tab="settings">Payment &amp; Pickup</button>
+      <button data-tab="app">📱 Seller app</button>
     </div>
     <section id="tab-orders"></section>
     <section id="tab-requests" hidden></section>
@@ -134,12 +140,14 @@
     <section id="tab-patterns" hidden></section>
     <section id="tab-appearance" hidden></section>
     <section id="tab-settings" hidden></section>
+    <section id="tab-app" hidden></section>
   </div>
 </main>
 <dialog id="dlg"></dialog>
 
 <script type="module">
 import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS } from "./assets/common.js?v=20261129191704";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261129191704";
 import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261129191704";
 import { renderPostHelper } from "./assets/post-helper.js?v=20261129191704";
 
@@ -173,7 +181,7 @@ $("login").addEventListener("submit", async (e) => {
 $("logout").addEventListener("click", async (e) => { e.preventDefault(); await sb.auth.signOut(); boot(); });
 
 // ---------- Tabs ----------
-const loaders = { orders: loadOrders, requests: loadRequests, messages: loadMessages, products: loadProducts, homepage: loadHomepage, gallery: loadGallery, reviews: loadReviews, pages: loadPages, marketing: loadMarketing, posthelper: () => renderPostHelper($("tab-posthelper"), { sb, settings }), markets: loadMarkets, traffic: loadTraffic, patterns: loadPatterns, appearance: loadAppearance, settings: loadSettings };
+const loaders = { orders: loadOrders, requests: loadRequests, messages: loadMessages, products: loadProducts, homepage: loadHomepage, gallery: loadGallery, reviews: loadReviews, pages: loadPages, marketing: loadMarketing, posthelper: () => renderPostHelper($("tab-posthelper"), { sb, settings }), markets: loadMarkets, traffic: loadTraffic, patterns: loadPatterns, appearance: loadAppearance, settings: loadSettings, app: loadSellerApp };
 function showTab(name) {
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll("#app > section").forEach((s) => (s.hidden = s.id !== "tab-" + name));
@@ -1340,6 +1348,75 @@ async function loadWaitlist() {
   box.querySelectorAll("[data-remove]").forEach((b) => b.onclick = async () => {
     if (!confirm("Remove this person from the waitlist?")) return;
     await sb.from("custom_waitlist").delete().eq("id", b.dataset.remove); loadWaitlist();
+  });
+}
+
+// ---------- Seller app (home-screen app + push notifications on your phone) ----------
+const ALERTS = [["order", "🧶 New orders"], ["request", "✨ Custom requests"], ["waitlist", "💌 Waitlist sign-ups"], ["contact", "💌 Contact messages"]];
+const isApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const urlB64 = (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((t.length + 3) % 4)), (c) => c.charCodeAt(0));
+async function notifyFn(body) {
+  const { data: { session } } = await sb.auth.getSession();
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/notify`, { method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${session?.access_token || ""}` }, body: JSON.stringify(body) });
+  return res.json().catch(() => ({}));
+}
+async function loadSellerApp() {
+  const el = $("tab-app");
+  const reg = pushOK() ? await navigator.serviceWorker.register("seller-sw.js") : null;
+  const mine = reg ? await reg.pushManager.getSubscription() : null;
+  const { data: subs } = await sb.from("push_subscriptions").select("*").order("created_at");
+  const here = mine && (subs || []).find((x) => x.endpoint === mine.endpoint);
+  const kinds = here?.kinds || ALERTS.map(([k]) => k);
+  el.innerHTML = `<div class="card"><h2 style="margin-top:0">📱 Your seller app</h2>
+    <p class="muted">Put your dashboard on your phone's home screen like an app, and get a notification the moment someone orders.</p>
+    <h3>1. Add it to your home screen ${isApp() ? "✅" : ""}</h3>
+    ${isApp() ? `<p>You're in the app! 💕</p>` : `<ul>
+      <li><b>iPhone:</b> open this page in <b>Safari</b>, tap the <b>Share</b> button (square with an arrow), then <b>Add to Home Screen</b>. Open <b>Seller</b> from your home screen and come back to this tab.</li>
+      <li><b>Android:</b> in <b>Chrome</b>, tap <b>⋮</b> then <b>Install app</b> (or <b>Add to Home screen</b>).</li></ul>
+      ${isIOS() ? `<p class="notice">On iPhone, notifications only work from the home-screen app, so add it first, then turn notifications on from inside the app.</p>` : ""}`}
+    <h3>2. Turn on notifications on this device ${here ? "✅" : ""}</h3>
+    <p class="muted" style="margin-top:-4px">Notify me about:</p>
+    <div class="inline" style="flex-wrap:wrap;margin-top:0">${ALERTS.map(([k, l]) => `<label style="font-weight:400;margin:0 14px 6px 0"><input type="checkbox" data-kind="${k}" ${kinds.includes(k) ? "checked" : ""}> ${l}</label>`).join("")}</div>
+    <p class="error" id="app-err"></p>
+    <div class="inline">${!pushOK() ? `<p class="muted">This browser can't show notifications${isIOS() ? ". Open it from your home screen (step 1) and try again" : ""}.</p>`
+      : here ? `<button class="btn" id="app-save">Save alert choices</button> <button class="btn secondary" id="app-test">Send a test notification</button> <button class="btn small danger" id="app-off">Turn off on this device</button>`
+      : `<button class="btn" id="app-on">🔔 Turn on notifications</button>`}</div>
+    <h3 style="margin-top:22px">Devices getting notifications (${subs?.length || 0})</h3>
+    ${(subs || []).map((x) => `<div class="inline" style="align-items:center;margin-top:6px"><div>${x.endpoint === mine?.endpoint ? "📱 <b>This device</b>" : "📱 " + esc(x.device || "Another device")} <span class="muted" style="font-size:.85rem">· since ${new Date(x.created_at).toLocaleDateString()}</span></div>
+      <button class="btn small danger" data-rmdev="${x.id}">Remove</button></div>`).join("") || `<p class="muted">None yet.</p>`}
+    <p class="muted" style="font-size:.85rem;margin-top:18px">When your domain moves to hookedbyceleste.com, add the app to your home screen again from the new address and turn notifications back on.</p></div>`;
+  const chosen = () => [...el.querySelectorAll("[data-kind]:checked")].map((x) => x.dataset.kind);
+  const err = (m) => ($("app-err").textContent = m);
+  $("app-on")?.addEventListener("click", async (e) => {
+    e.target.disabled = true; err("");
+    try {
+      if (await Notification.requestPermission() !== "granted") { err("Notifications are blocked. Allow them in your phone's settings for this app, then try again."); e.target.disabled = false; return; }
+      const { public_key } = await notifyFn({ type: "vapid" });
+      if (!public_key) throw new Error("no key");
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(public_key) });
+      const j = sub.toJSON();
+      const device = isIOS() ? "iPhone" : /Android/.test(navigator.userAgent) ? "Android phone" : "Computer";
+      const { error } = await sb.from("push_subscriptions").upsert({ endpoint: j.endpoint, keys: j.keys, kinds: chosen(), device }, { onConflict: "endpoint" });
+      if (error) throw error;
+      toast("Notifications on! 🔔"); await notifyFn({ type: "test" }); loadSellerApp();
+    } catch (x) { console.error(x); err("That didn't work. Make sure you're in the home-screen app (iPhone) and try again."); e.target.disabled = false; }
+  });
+  $("app-save")?.addEventListener("click", async () => {
+    const { error } = await sb.from("push_subscriptions").update({ kinds: chosen() }).eq("id", here.id); toast(error ? error.message : "Saved");
+  });
+  $("app-test")?.addEventListener("click", async () => {
+    const r = await notifyFn({ type: "test" });
+    toast(r.sent ? `Sent to ${r.sent} device${r.sent > 1 ? "s" : ""} 🔔` : "Couldn't send. Try turning notifications off and on again.");
+  });
+  $("app-off")?.addEventListener("click", async () => {
+    await sb.from("push_subscriptions").delete().eq("id", here.id); await mine.unsubscribe().catch(() => {}); toast("Turned off on this device"); loadSellerApp();
+  });
+  el.querySelectorAll("[data-rmdev]").forEach((b) => b.onclick = async () => {
+    if (!confirm("Stop notifications on that device?")) return;
+    await sb.from("push_subscriptions").delete().eq("id", b.dataset.rmdev); loadSellerApp();
   });
 }
 
