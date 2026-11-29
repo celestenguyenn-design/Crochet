@@ -109,7 +109,7 @@ const kind = new URLSearchParams(location.search).get("kind");
 if (kind && open) { const sel = document.querySelector("[name=kind]"); if (![...sel.options].some((o) => o.value === kind)) sel.add(new Option(kind)); sel.value = kind; }
 const item = new URLSearchParams(location.search).get("item");
 if (item && open) {
-  const d = document.querySelector("[name=description]");
+  const d = document.querySelector("textarea[name=description]");
   d.value = `I'd like a custom version of "${item.slice(0, 120)}":\n- Anything else: `;
 }
 // ----- Photos: shrink on the phone before uploading (faster, smaller) -----
