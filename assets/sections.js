@@ -1,7 +1,7 @@
 // Homepage sections: what each section type is, what settings it has, and how it looks.
 // The admin "Homepage" tab builds its editor from SECTION_TYPES, and index.html renders them.
-import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261129071048";
-import { marked, DOMPurify } from "./vendor/markdown.js?v=20261129071048";
+import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261129072045";
+import { marked, DOMPurify } from "./vendor/markdown.js?v=20261129072045";
 
 export const md = (text) => DOMPurify.sanitize(marked.parse(text || ""));
 export const linkOk = (u) => /^(https?:\/\/|#|[a-z0-9_-]+\.html)/i.test(u || "");
@@ -344,7 +344,9 @@ export const RENDER = {
     if (!list.length) return d.preview ? `<section>${head(s.title)}<p class="muted">(Add reviews in the Reviews & FAQ tab.)</p></section>` : "";
     return `<section>${head(s.title)}<div class="reviews">${list.map((r) => `<div class="review card">
       ${safeUrl(r.photo_url) ? `<img src="${esc(r.photo_url)}" alt="" loading="lazy">` : ""}
-      <div class="stars" aria-label="${r.rating} out of 5">${stars(r.rating)}</div><p>“${esc(r.body)}”</p><b>♡ ${esc(r.name)}</b></div>`).join("")}</div></section>`;
+      <div class="stars" aria-label="${r.rating} out of 5">${stars(r.rating)}</div><p>“${esc(r.body)}”</p>
+      ${(r.photos || []).filter(safeUrl).length ? `<div class="review-pics">${r.photos.filter(safeUrl).map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Customer photo" loading="lazy"></a>`).join("")}</div>` : ""}
+      <b>♡ ${esc(r.name)}</b></div>`).join("")}</div></section>`;
   },
   faq(s, d) {
     const list = d.faqs.slice(0, Number(s.limit) || 5);

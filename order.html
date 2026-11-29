@@ -6,7 +6,7 @@
 <title>Order status</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261129071048">
+<link rel="stylesheet" href="assets/style.css?v=20261129072045">
 </head>
 <body>
 <header id="site-header"></header>
@@ -25,8 +25,8 @@
 </main>
 <footer id="site-footer"></footer>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, safeUrl } from "./assets/common.js?v=20261129071048";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261129071048";
+import { sb, getSettings, renderChrome, esc, money, safeUrl } from "./assets/common.js?v=20261129072045";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261129072045";
 const s = await getSettings();
 renderChrome(s, "");
 const STEPS = [["new", "Received", "📝"], ["in_progress", "Being made", "🧶"], ["ready", "Ready for pickup", "🎀"], ["picked_up", "Picked up", "💖"]];
@@ -115,15 +115,54 @@ async function reviewForm(o, email) {
     <div class="stars" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-star="${n}" aria-label="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}</div>
     <label>Your review</label><textarea name="body" required maxlength="1500" placeholder="What did you get, and how do you like it?"></textarea>
     <label>Name to show (optional)</label><input name="name" maxlength="60" placeholder="${esc((o.customer_name || "").split(" ")[0])}">
-    <p class="error" id="rv-err"></p><button class="btn">Send review</button></form>`;
+    <label>Add photos (optional, up to 3)</label>
+    <div class="rv-photos" id="rv-previews"></div>
+    <label class="btn small secondary rv-add" id="rv-add">📷 Add a photo<input type="file" id="rv-file" accept="image/*" multiple hidden></label>
+    <p class="muted" style="font-size:.85rem;margin:4px 0 0">Photos show on the site once I approve your review.</p>
+    <p class="error" id="rv-err"></p><button class="btn" id="rv-send">Send review</button></form>`;
+  // Photos: shrunk on the phone before uploading (faster, and it drops location info from the file)
+  let photos = [];
+  const prev = document.getElementById("rv-previews");
+  const paintPhotos = () => {
+    prev.innerHTML = photos.map((p, i) => `<div><img src="${p.url}" alt=""><button type="button" data-rm="${i}" aria-label="Remove photo">✕</button></div>`).join("");
+    document.getElementById("rv-add").style.display = photos.length >= 3 ? "none" : "";
+  };
+  prev.onclick = (e) => { const i = e.target.dataset.rm; if (i !== undefined) { URL.revokeObjectURL(photos[i].url); photos.splice(i, 1); paintPhotos(); } };
+  const shrink = async (file) => {
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      return await new Promise((res) => c.toBlob(res, "image/jpeg", 0.85));
+    } catch { return null; }
+  };
+  document.getElementById("rv-file").onchange = async (e) => {
+    for (const file of [...e.target.files].slice(0, 3 - photos.length)) {
+      const blob = await shrink(file);
+      if (!blob) { document.getElementById("rv-err").textContent = "That photo didn't work. Try a different one (JPG or PNG)."; continue; }
+      photos.push({ blob, url: URL.createObjectURL(blob) });
+    }
+    e.target.value = ""; paintPhotos();
+  };
   let rating = 5;
   const paint = () => box.querySelectorAll("[data-star]").forEach((b) => b.classList.toggle("on", Number(b.dataset.star) <= rating));
   paint();
   box.querySelectorAll("[data-star]").forEach((b) => b.onclick = () => { rating = Number(b.dataset.star); paint(); });
   document.getElementById("rv").onsubmit = async (e) => {
     e.preventDefault();
-    const g = new FormData(e.target);
-    const { data, error } = await sb.rpc("submit_review", { p_order_number: o.order_number, p_email: email, p_rating: rating, p_body: g.get("body"), p_name: g.get("name") });
+    const g = new FormData(e.target), send = document.getElementById("rv-send");
+    send.disabled = true;
+    const names = [];
+    for (const [i, p] of photos.entries()) {
+      send.textContent = `Uploading photo ${i + 1} of ${photos.length}…`;
+      const name = `${crypto.randomUUID()}.jpg`;
+      const { error: upErr } = await sb.storage.from("review-photos").upload(name, p.blob, { contentType: "image/jpeg" });
+      if (!upErr) names.push(name);
+    }
+    send.textContent = "Sending…";
+    const { data, error } = await sb.rpc("submit_review", { p_order_number: o.order_number, p_email: email, p_rating: rating, p_body: g.get("body"), p_name: g.get("name"), p_photos: names });
+    send.disabled = false; send.textContent = "Send review";
     if (error || data !== "ok") { document.getElementById("rv-err").textContent = data === "already" ? "You already reviewed this order. Thank you!" : "Hmm, that didn't send. Please try again."; return; }
     box.innerHTML = `<div class="card center"><p>💕 Thank you so much! Your review will show up on the site soon.</p></div>`;
   };

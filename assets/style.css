@@ -862,3 +862,13 @@ main.container { padding-top: 44px; padding-bottom: 64px; }
   0% { opacity: 1; transform: translate(var(--x0), var(--y0)) scale(1) rotate(0deg); }
   100% { opacity: 0; transform: translate(var(--x1), var(--y1)) scale(.3) rotate(var(--r)); }
 }
+
+/* ===== Review photos ===== */
+.rv-photos { display: flex; gap: 8px; flex-wrap: wrap; }
+.rv-photos div { position: relative; }
+.rv-photos img { width: 76px; height: 76px; object-fit: cover; border-radius: 14px; display: block; }
+.rv-photos button { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 999px; border: 0; background: var(--primary); color: #fff; cursor: pointer; font-size: .75rem; }
+.rv-add { display: inline-block; margin-top: 8px; cursor: pointer; }
+.review-pics { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+.review-pics a { display: block; }
+.review-pics img { width: 64px !important; height: 64px !important; object-fit: cover; border-radius: 12px; margin: 0 !important; }

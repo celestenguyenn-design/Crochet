@@ -7,7 +7,7 @@
 <title>Admin</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261129071048">
+<link rel="stylesheet" href="assets/style.css?v=20261129072045">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -139,9 +139,9 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS } from "./assets/common.js?v=20261129071048";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261129071048";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261129071048";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS } from "./assets/common.js?v=20261129072045";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261129072045";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261129072045";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -799,8 +799,13 @@ async function loadReviews() {
   el.innerHTML = `<div class="card" style="margin-bottom:22px"><div class="head"><h2>💬 Reviews</h2><button class="btn small secondary" id="new-review">+ Add one myself</button></div>
     <p class="muted">Customers can leave a review on their order page once their order is paid. New reviews wait here, hidden, until you tap <b>Approve</b>. Approved reviews show in the "Happy Customers" section on your homepage.</p>
     <div class="list">${(reviews || []).map((r) => `<div class="card head" style="align-items:center; box-shadow:none; border:1px solid var(--line)">
-      <div><b>${esc(r.name)}</b> <span class="stars">${"★".repeat(r.rating)}</span> ${r.visible ? "" : `<span class="pill">${r.order_id ? "New, waiting for you" : "Hidden"}</span>`}${r.product_names ? `<br><small class="muted">Bought: ${esc(r.product_names)}</small>` : ""}<br><span class="muted">${esc(r.body.slice(0, 90))}${r.body.length > 90 ? "…" : ""}</span></div>
-      <div class="inline" style="margin:0">${r.visible ? "" : `<button class="btn small" data-approve-review="${r.id}">Approve</button>`}<button class="btn small secondary" data-edit-review="${r.id}">Edit</button></div></div>`).join("") || `<p class="muted">No reviews yet.</p>`}</div></div>
+      <div><b>${esc(r.name)}</b> <span class="stars">${"★".repeat(r.rating)}</span> ${r.visible ? "" : `<span class="pill">${r.order_id ? "New, waiting for you" : "Hidden"}</span>`}${r.product_names ? `<br><small class="muted">Bought: ${esc(r.product_names)}</small>` : ""}<br><span class="muted">${esc(r.body.slice(0, 90))}${r.body.length > 90 ? "…" : ""}</span>
+      ${r.pending_photos?.length ? `<div class="review-pics" data-pending="${r.id}"><small class="muted">📷 ${r.pending_photos.length} photo${r.pending_photos.length > 1 ? "s" : ""} waiting (loading…)</small></div>` : ""}
+      ${r.photos?.length ? `<div class="review-pics">${r.photos.map((u) => `<img src="${esc(u)}" alt="">`).join("")}</div>` : ""}</div>
+      <div class="inline" style="margin:0">${r.visible && !r.pending_photos?.length ? "" : `<button class="btn small" data-approve-review="${r.id}">Approve</button>`}
+        ${r.pending_photos?.length ? `<button class="btn small secondary" data-approve-nophotos="${r.id}">${r.visible ? "Remove new photos" : "Approve without photos"}</button>` : ""}
+        ${r.photos?.length ? `<button class="btn small secondary" data-remove-photos="${r.id}">Remove photos</button>` : ""}
+        <button class="btn small secondary" data-edit-review="${r.id}">Edit</button></div></div>`).join("") || `<p class="muted">No reviews yet.</p>`}</div></div>
     <div class="card"><div class="head"><h2>❓ FAQ</h2><button class="btn small" id="new-faq">+ Add question</button></div>
     <p class="muted">Shown on the FAQ page (linked in your footer) and in the homepage "FAQ" section.</p>
     <div class="list">${(faqs || []).map((f) => `<div class="faq-edit" data-id="${f.id}">
@@ -810,10 +815,42 @@ async function loadReviews() {
       <button class="btn small" data-save>Save</button><button class="btn small danger" data-del>Delete</button></div><hr></div>`).join("") || `<p class="muted">No questions yet.</p>`}</div></div>`;
   $("new-review").onclick = () => reviewDialog({ rating: 5, visible: true, sort_order: 0 });
   el.querySelectorAll("[data-edit-review]").forEach((b) => b.onclick = () => reviewDialog(reviews.find((r) => r.id === b.dataset.editReview)));
+  // Customer photos wait in the private review-photos bucket; show them to you with short-lived links.
+  el.querySelectorAll("[data-pending]").forEach(async (box) => {
+    const r = reviews.find((x) => x.id === box.dataset.pending);
+    const { data } = await sb.storage.from("review-photos").createSignedUrls(r.pending_photos, 3600);
+    box.innerHTML = (data || []).filter((x) => x.signedUrl).map((x) => `<a href="${esc(x.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(x.signedUrl)}" alt="Customer photo"></a>`).join("") || `<small class="muted">Photos couldn't load.</small>`;
+  });
   el.querySelectorAll("[data-approve-review]").forEach((b) => b.onclick = async () => {
-    const { error } = await sb.from("reviews").update({ visible: true }).eq("id", b.dataset.approveReview);
-    if (error) return toast("Couldn't approve: " + error.message);
+    const r = reviews.find((x) => x.id === b.dataset.approveReview);
+    b.disabled = true; b.textContent = "Approving…";
+    // Approved photos are copied to your public images, then removed from the private bucket.
+    const urls = [];
+    for (const name of r.pending_photos || []) {
+      const { data: blob } = await sb.storage.from("review-photos").download(name);
+      if (!blob) continue;
+      const path = `reviews/${name}`;
+      const { error: upErr } = await sb.storage.from("images").upload(path, blob, { contentType: blob.type || "image/jpeg", upsert: true });
+      if (!upErr) urls.push(sb.storage.from("images").getPublicUrl(path).data.publicUrl);
+    }
+    const { error } = await sb.from("reviews").update({ visible: true, photos: [...(r.photos || []), ...urls], pending_photos: [] }).eq("id", r.id);
+    if (error) { b.disabled = false; return toast("Couldn't approve: " + error.message); }
+    if (r.pending_photos?.length) await sb.storage.from("review-photos").remove(r.pending_photos);
     toast("Approved! It's on your homepage now 💕"); loadReviews();
+  });
+  el.querySelectorAll("[data-approve-nophotos]").forEach((b) => b.onclick = async () => {
+    const r = reviews.find((x) => x.id === b.dataset.approveNophotos);
+    const { error } = await sb.from("reviews").update({ visible: true, pending_photos: [] }).eq("id", r.id);
+    if (error) return toast(error.message);
+    await sb.storage.from("review-photos").remove(r.pending_photos);
+    toast("Approved without the photos"); loadReviews();
+  });
+  el.querySelectorAll("[data-remove-photos]").forEach((b) => b.onclick = async () => {
+    if (!confirm("Take the photos off this review?")) return;
+    const r = reviews.find((x) => x.id === b.dataset.removePhotos);
+    await sb.from("reviews").update({ photos: [] }).eq("id", r.id);
+    await sb.storage.from("images").remove(r.photos.map((u) => decodeURIComponent(u.split("/object/public/images/")[1] || "")).filter(Boolean));
+    toast("Photos removed"); loadReviews();
   });
   $("new-faq").onclick = async () => { await sb.from("faqs").insert({ question: "New question", answer: "", sort_order: (faqs?.length || 0) + 1 }); loadReviews(); };
   el.querySelectorAll(".faq-edit").forEach((row) => {
