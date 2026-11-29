@@ -885,16 +885,35 @@ main.container { padding-top: 44px; padding-bottom: 64px; }
 .waive-tick { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: .9rem; margin: 0 0 0 6px; cursor: pointer; }
 .waive-tick input { width: auto; margin: 0; }
 
-/* ===== Easy-read background (option 7): your gingham + doodles stay, the words sit on a soft white panel ===== */
-html.easy-read { --muted: color-mix(in srgb, var(--text) 86%, var(--card)); }
-html.easy-read body { color: color-mix(in srgb, var(--text) 82%, #1d1020); }
+/* ===== Background styles (Admin → Appearance → Background style) =====
+   Every style except Classic also gets the easier-to-read text: darker, slightly bigger notes. */
+html.readable { --muted: color-mix(in srgb, var(--text) 86%, var(--card)); }
+html.readable body { color: color-mix(in srgb, var(--text) 82%, #1d1020); }
+html.readable .muted { font-size: max(.95em, 14px); }
+html.readable .stock { color: var(--text); font-size: 1rem; font-weight: 600; }
+
+/* "easy": your gingham + doodles stay, the words sit on a soft white panel */
 html.easy-read main.container { background: color-mix(in srgb, var(--card) 94%, transparent); border-radius: 32px;
   box-shadow: 0 10px 34px color-mix(in srgb, var(--primary) 12%, transparent); margin: 26px auto 34px; padding-left: 30px; padding-right: 30px; }
 html.easy-read main .card, html.easy-read main .product, html.easy-read main .pattern-card, html.easy-read main .review {
   background: color-mix(in srgb, var(--bg) 75%, var(--card)); }
 html.easy-read main.card { background: color-mix(in srgb, var(--card) 94%, transparent); } /* pages that are already one big card */
-html.easy-read .muted { font-size: max(.95em, 14px); }
-html.easy-read .stock { color: var(--text); font-size: 1rem; font-weight: 600; }
 @media (max-width: 640px) {
   html.easy-read main.container { margin: 14px 8px 24px; padding-left: 14px; padding-right: 14px; border-radius: 24px; }
 }
+
+/* Plain and softly patterned backgrounds (no doodles behind the words) */
+html.bg-blush { --bg: #fdf1f5 !important; }
+html.bg-cream { --bg: #fff9f1 !important; }
+html.bg-lavender { --bg: #f5f0fc !important; }
+html.bg-dots { --bg: #fceef4 !important; }
+html.bg-picnic { --bg: #fffaf4 !important; }
+html.bg-mint { --bg: #effaf4 !important; }
+html.bg-peach { --bg: #fff1ea !important; }
+html.bg-butter { --bg: #fffae6 !important; }
+html.bg-sky { --bg: #f0f6fd !important; }
+html.bg-oatmeal { --bg: #f8efe6 !important; }
+html:is(.bg-blush, .bg-cream, .bg-lavender, .bg-mint, .bg-peach, .bg-butter, .bg-sky, .bg-oatmeal) body { background-image: none; }
+html.bg-dots body { background-image: radial-gradient(circle, rgba(255, 255, 255, .95) 2.5px, transparent 3px); background-size: 26px 26px; }
+html.bg-picnic body { background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--primary) 7%, transparent) 0 34px, transparent 34px 68px),
+  repeating-linear-gradient(90deg, color-mix(in srgb, var(--primary) 7%, transparent) 0 34px, transparent 34px 68px); }

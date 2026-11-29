@@ -37,10 +37,29 @@ function loadFont(name) {
   document.head.appendChild(l);
 }
 
+// Background styles (the picker in Admin → Appearance). Colors match assets/style.css.
+export const BG_STYLES = {
+  classic: { label: "Classic gingham (original)", swatch: "#fff6fa", pattern: "gingham" },
+  easy: { label: "Gingham + white reading panel", swatch: "#fff6fa", pattern: "panel" },
+  blush: { label: "Plain blush", swatch: "#fdf1f5" },
+  cream: { label: "Warm cream", swatch: "#fff9f1" },
+  lavender: { label: "Lavender dream", swatch: "#f5f0fc" },
+  dots: { label: "Tiny polka dots", swatch: "#fceef4", pattern: "dots" },
+  picnic: { label: "Picnic check", swatch: "#fffaf4", pattern: "picnic" },
+  mint: { label: "Mint & cream", swatch: "#effaf4" },
+  peach: { label: "Peach sorbet", swatch: "#fff1ea" },
+  butter: { label: "Butter yellow", swatch: "#fffae6" },
+  sky: { label: "Cloud blue", swatch: "#f0f6fd" },
+  oatmeal: { label: "Oatmeal", swatch: "#f8efe6" },
+};
+
 export function applyTheme(s) {
   if (!s) return;
-  // Background style from Admin → Appearance ("easy" = white reading panel over the gingham). Not on the dashboard.
-  document.documentElement.classList.toggle("easy-read", s.bg_style === "easy" && !/admin\.html$/.test(location.pathname));
+  // Background style from Admin → Appearance (see BG_STYLES). Not on the dashboard itself.
+  const style = BG_STYLES[s.bg_style] && !/admin\.html$/.test(location.pathname) ? s.bg_style : "classic", html = document.documentElement;
+  Object.keys(BG_STYLES).forEach((k) => html.classList.toggle("bg-" + k, k === style));
+  html.classList.toggle("readable", style !== "classic");
+  html.classList.toggle("easy-read", style === "easy");
   const r = document.documentElement.style;
   r.setProperty("--primary", s.color_primary);
   r.setProperty("--accent", s.color_accent);
