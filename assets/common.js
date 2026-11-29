@@ -454,6 +454,16 @@ function setupAds(s) {
   });
 }
 
+// A signed-in CUSTOMER (for filling in their details). Never your own admin login, and nothing until
+// customer accounts are turned on in Admin → Appearance.
+export async function customerSession(s) {
+  if (!s?.accounts_enabled) return null;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return null;
+  const { data: isAdmin } = await sb.rpc("is_admin");
+  return isAdmin ? null : session;
+}
+
 // ---------- Cart (stored in the visitor's browser) ----------
 export const cart = {
   get() { try { return JSON.parse(localStorage.getItem("cart")) || []; } catch { return []; } },

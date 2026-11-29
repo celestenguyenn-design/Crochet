@@ -25,7 +25,7 @@
 </main>
 <footer id="site-footer"></footer>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, safeUrl } from "./assets/common.js?v=20261129185821";
+import { sb, getSettings, renderChrome, esc, money, safeUrl, customerSession } from "./assets/common.js?v=20261129185821";
 import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261129185821";
 const s = await getSettings();
 renderChrome(s, "");
@@ -33,7 +33,7 @@ const STEPS = [["new", "Received", "📝"], ["in_progress", "Being made", "🧶"
 const params = new URLSearchParams(location.search), n = params.get("n");
 if (n) document.querySelector("[name=n]").value = n;
 // Signed-in customers don't need to type their email.
-const { data: { session } } = await sb.auth.getSession();
+const session = await customerSession(s);
 if (session?.user?.email) document.querySelector("[name=email]").value = session.user.email;
 // Card payments (Stripe): ask the server to start a payment or check one.
 const cardPay = async (body) => {
