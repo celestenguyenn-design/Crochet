@@ -68,6 +68,7 @@ document.getElementById("form").addEventListener("submit", async (e) => {
   const paid = o.payment_status === "paid" ? "✅ Paid in full" : o.payment_status === "refunded" ? "Refunded"
     : o.payment_status === "deposit_paid" ? `✅ Deposit received · ${money(owed)} left to pay`
     : o.payment_method === "pickup" ? "You'll pay at pickup"
+    : o.deposit_waived ? `🤝 No deposit needed · pay the full ${money(o.total_cents)} by ${app} before ${o.fulfillment === "shipping" ? "it ships" : "pickup"}`
     : o.deposit_cents && o.deposit_cents < o.total_cents ? `⏳ Waiting for your ${money(o.deposit_cents)} deposit by ${app}. Your order starts once it's received`
     : `⏳ Waiting for your ${app} payment`;
   out.innerHTML = `<div class="card"><h2>Order #${o.order_number}</h2>${steps}
