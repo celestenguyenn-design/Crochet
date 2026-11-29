@@ -13,7 +13,6 @@
 // (push_subscriptions table). The push keys are created here on first use and kept in the
 // admin-only private_settings table, so they never leave the server.
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import webpush from "npm:web-push@3.6.7";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -48,11 +47,16 @@ async function vapidKeys() {
   await db.from("private_settings").update({ vapid_public: b64u(pub), vapid_private: jwk.d }).eq("id", 1).eq("vapid_public", "");
   return await read(); // if two calls raced, both use whichever key was saved first
 }
+// Never lets a notification problem break the emails: errors are logged and skipped.
 async function push(kind: string, msg: { title: string; body: string; url?: string; tag?: string }, s: any) {
+  try { return await pushNow(kind, msg, s); } catch (e) { console.error("push error", e); return { sent: 0, devices: 0, error: String(e) }; }
+}
+async function pushNow(kind: string, msg: { title: string; body: string; url?: string; tag?: string }, s: any) {
   const q = db.from("push_subscriptions").select("*");
   const { data: subs } = kind === "test" ? await q : await q.contains("kinds", [kind]);
   if (!subs?.length) return { sent: 0, devices: 0 };
   const v: any = await vapidKeys();
+  const webpush = (await import("npm:web-push@3.6.7")).default; // loaded only when a phone is subscribed
   webpush.setVapidDetails(String(s?.site_url || "https://hookedbyceleste.com/"), v.vapid_public, v.vapid_private);
   let sent = 0;
   await Promise.all(subs.map(async (sub: any) => {
