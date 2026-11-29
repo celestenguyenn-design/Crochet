@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
         ${addr}
         <p>Email: ${esc(o.email)}${o.phone ? `<br>Phone: ${esc(o.phone)}` : ""}</p>
         ${o.customer_notes ? `<p><i>Note:</i> ${esc(o.customer_notes)}</p>` : ""}`), o.email);
-      await push("order", { title: `🧶 New order #${o.order_number} · ${money(o.total_cents)}`,
+      await push("order", { title: `🧶 New order · #${o.order_number} · ${money(o.total_cents)}`,
         body: `${o.customer_name} · ${ship ? "📦 ship" : o.fulfillment === "digital" ? "📄 pattern" : "📍 pickup"} · ${o.order_items.map((i: any) => `${i.quantity}× ${i.name}`).join(", ")}`.slice(0, 180),
         url: "admin.html", tag: `order-${o.order_number}` }, s);
 
@@ -160,7 +160,7 @@ Deno.serve(async (req) => {
         <p style="white-space:pre-wrap">${esc(r.description)}</p>
         <p>${[r.colors && "Colors: " + esc(r.colors), r.size && "Size: " + esc(r.size), r.budget && "Budget: " + esc(r.budget), r.needed_by && "Needed by: " + esc(r.needed_by)].filter(Boolean).join("<br>")}</p>
         ${(r.photo_paths || []).length ? `<p>📷 ${r.photo_paths.length} photo${r.photo_paths.length > 1 ? "s" : ""} attached. See the Custom Requests tab in your dashboard.</p>` : ""}`), r.email);
-      await push("request", { title: `✨ Custom request from ${r.name}`, body: `${r.kind ? r.kind + " · " : ""}${r.description}`.slice(0, 180), url: "admin.html", tag: `request-${r.id}` }, s);
+      await push("request", { title: "✨ New custom request", body: `${r.name}${r.kind ? " · " + r.kind : ""} · ${r.description}`.slice(0, 180), url: "admin.html", tag: `request-${r.id}` }, s);
       if (FROM_EMAIL) {
         await send(r.email, `We got your custom request! 💕 ${s.shop_name}`, wrap(s, `
           <p>Hi ${esc(r.name)}, thanks for your custom request! 💕 I'll get back to you soon with a quote.</p>
@@ -177,7 +177,7 @@ Deno.serve(async (req) => {
         <p><b>${esc(m.subject)}</b></p>
         <p style="white-space:pre-wrap">${esc(m.message)}</p>
         <p style="color:#888">Just hit Reply to answer them.</p>`), m.email);
-      await push("contact", { title: `💌 Message from ${m.name}`, body: String(m.message).slice(0, 180), url: "admin.html", tag: `contact-${m.id}` }, s);
+      await push("contact", { title: "💌 New message", body: `${m.name}: ${m.message}`.slice(0, 180), url: "admin.html", tag: `contact-${m.id}` }, s);
       return Response.json({ ok: true });
     }
     if (type === "waitlist") {
@@ -189,7 +189,7 @@ Deno.serve(async (req) => {
         <p><b>${esc(w.name)}</b> (${esc(w.email)}${w.instagram ? ", " + esc(w.instagram) : ""}) joined your waitlist.</p>
         ${w.idea ? `<p style="white-space:pre-wrap"><i>${esc(w.idea)}</i></p>` : ""}
         <p>When a spot opens, tap <b>Invite</b> in the Custom Requests tab of your dashboard.</p>`), w.email);
-      await push("waitlist", { title: `💌 ${w.name} joined your waitlist`, body: `${count ?? "?"} waiting${w.idea ? " · " + w.idea : ""}`.slice(0, 180), url: "admin.html", tag: `waitlist-${w.id}` }, s);
+      await push("waitlist", { title: "📝 New waitlist sign-up", body: `${w.name} joined · ${count ?? "?"} waiting${w.idea ? " · " + w.idea : ""}`.slice(0, 180), url: "admin.html", tag: `waitlist-${w.id}` }, s);
       if (FROM_EMAIL) {
         await send(w.email, `You're on the waitlist! 💕 ${s.shop_name}`, wrap(s, `
           <p>Hi ${esc(w.name)}, thank you for joining my custom order waitlist! 💕</p>

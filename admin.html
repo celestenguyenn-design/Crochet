@@ -1352,7 +1352,7 @@ async function loadWaitlist() {
 }
 
 // ---------- Seller app (home-screen app + push notifications on your phone) ----------
-const ALERTS = [["order", "🧶 New orders"], ["request", "✨ Custom requests"], ["waitlist", "💌 Waitlist sign-ups"], ["contact", "💌 Contact messages"]];
+const ALERTS = [["order", "🧶 New orders"], ["request", "✨ Custom requests"], ["waitlist", "📝 Waitlist sign-ups"], ["contact", "💌 Contact messages"]];
 const isApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
