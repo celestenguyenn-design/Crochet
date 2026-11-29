@@ -7,7 +7,7 @@ self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { title: e.data?.text() || "hookedbyceleste" }; }
   e.waitUntil(self.registration.showNotification(d.title || "hookedbyceleste", {
-    body: d.body || "",
+    body: d.body || undefined, // one-line notifications have no second line
     icon: "assets/icon/seller-192.png",
     badge: "assets/icon/favicon-32.png",
     tag: d.tag || undefined,

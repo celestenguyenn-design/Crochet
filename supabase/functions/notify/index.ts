@@ -22,6 +22,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const money = (c: number) => "$" + (c / 100).toFixed(2);
+const first = (name: unknown) => String(name || "someone").trim().split(/\s+/)[0].slice(0, 30); // first name only, for short notifications
 
 async function send(to: string, subject: string, html: string, replyTo?: string) {
   if (!RESEND_API_KEY || !to) return false; // email not set up: phone notifications still go out
@@ -94,16 +95,16 @@ Deno.serve(async (req) => {
       if (type === "vapid") return Response.json({ public_key: (await vapidKeys() as any).vapid_public }, { headers: CORS });
       if (samples) { // one made-up example of each kind, so the owner can see how they look
         const list = [
-          { title: "🧶 New order · #123 · $45.00", body: "(sample) Jenny · 📍 pickup · 1× Chubby Orange Dragon Plush" },
-          { title: "✨ New custom request", body: "(sample) Jenny · Crochet · A frog plush holding a strawberry" },
-          { title: "📝 New waitlist sign-up", body: "(sample) Jenny joined · 5 waiting · bunny keychain" },
-          { title: "💌 New message", body: "(sample) Jenny: Hi! Do you have the duck plush in yellow?" },
+          { title: "🧶 New order from Jenny for $45.00!", body: "" },
+          { title: "✨ New custom request from Jenny", body: "" },
+          { title: "📝 Jenny joined your waitlist", body: "" },
+          { title: "💌 New message from Jenny", body: "" },
         ];
         let sent = 0;
         for (const [i, m] of list.entries()) { sent += (await push("test", { ...m, url: "admin.html", tag: `sample-${i}` }, s)).sent ? 1 : 0; await new Promise((r) => setTimeout(r, 1500)); }
         return Response.json({ sent }, { headers: CORS });
       }
-      const r = await push("test", { title: "🧶 Seller app is working!", body: "You'll get a notification like this for new orders.", url: "admin.html", tag: "test" }, s);
+      const r = await push("test", { title: "🧶 Your seller app is working!", body: "", url: "admin.html", tag: "test" }, s);
       return Response.json(r, { headers: CORS });
     }
 
@@ -135,9 +136,7 @@ Deno.serve(async (req) => {
         ${addr}
         <p>Email: ${esc(o.email)}${o.phone ? `<br>Phone: ${esc(o.phone)}` : ""}</p>
         ${o.customer_notes ? `<p><i>Note:</i> ${esc(o.customer_notes)}</p>` : ""}`), o.email);
-      await push("order", { title: `🧶 New order · #${o.order_number} · ${money(o.total_cents)}`,
-        body: `${o.customer_name} · ${ship ? "📦 ship" : o.fulfillment === "digital" ? "📄 pattern" : "📍 pickup"} · ${o.order_items.map((i: any) => `${i.quantity}× ${i.name}`).join(", ")}`.slice(0, 180),
-        url: "admin.html", tag: `order-${o.order_number}` }, s);
+      await push("order", { title: `🧶 New order from ${first(o.customer_name)} for ${money(o.total_cents)}!`, body: "", url: "admin.html", tag: `order-${o.order_number}` }, s);
 
       if (FROM_EMAIL) {
         const orderLink = String(s.site_url || "").replace(/\/?$/, "/") + `order.html?n=${o.order_number}`;
@@ -171,7 +170,7 @@ Deno.serve(async (req) => {
         <p style="white-space:pre-wrap">${esc(r.description)}</p>
         <p>${[r.colors && "Colors: " + esc(r.colors), r.size && "Size: " + esc(r.size), r.budget && "Budget: " + esc(r.budget), r.needed_by && "Needed by: " + esc(r.needed_by)].filter(Boolean).join("<br>")}</p>
         ${(r.photo_paths || []).length ? `<p>📷 ${r.photo_paths.length} photo${r.photo_paths.length > 1 ? "s" : ""} attached. See the Custom Requests tab in your dashboard.</p>` : ""}`), r.email);
-      await push("request", { title: "✨ New custom request", body: `${r.name}${r.kind ? " · " + r.kind : ""} · ${r.description}`.slice(0, 180), url: "admin.html", tag: `request-${r.id}` }, s);
+      await push("request", { title: `✨ New custom request from ${first(r.name)}`, body: "", url: "admin.html", tag: `request-${r.id}` }, s);
       if (FROM_EMAIL) {
         await send(r.email, `We got your custom request! 💕 ${s.shop_name}`, wrap(s, `
           <p>Hi ${esc(r.name)}, thanks for your custom request! 💕 I'll get back to you soon with a quote.</p>
@@ -188,7 +187,7 @@ Deno.serve(async (req) => {
         <p><b>${esc(m.subject)}</b></p>
         <p style="white-space:pre-wrap">${esc(m.message)}</p>
         <p style="color:#888">Just hit Reply to answer them.</p>`), m.email);
-      await push("contact", { title: "💌 New message", body: `${m.name}: ${m.message}`.slice(0, 180), url: "admin.html", tag: `contact-${m.id}` }, s);
+      await push("contact", { title: `💌 New message from ${first(m.name)}`, body: "", url: "admin.html", tag: `contact-${m.id}` }, s);
       return Response.json({ ok: true });
     }
     if (type === "waitlist") {
@@ -200,7 +199,7 @@ Deno.serve(async (req) => {
         <p><b>${esc(w.name)}</b> (${esc(w.email)}${w.instagram ? ", " + esc(w.instagram) : ""}) joined your waitlist.</p>
         ${w.idea ? `<p style="white-space:pre-wrap"><i>${esc(w.idea)}</i></p>` : ""}
         <p>When a spot opens, tap <b>Invite</b> in the Custom Requests tab of your dashboard.</p>`), w.email);
-      await push("waitlist", { title: "📝 New waitlist sign-up", body: `${w.name} joined · ${count ?? "?"} waiting${w.idea ? " · " + w.idea : ""}`.slice(0, 180), url: "admin.html", tag: `waitlist-${w.id}` }, s);
+      await push("waitlist", { title: `📝 ${first(w.name)} joined your waitlist`, body: "", url: "admin.html", tag: `waitlist-${w.id}` }, s);
       if (FROM_EMAIL) {
         await send(w.email, `You're on the waitlist! 💕 ${s.shop_name}`, wrap(s, `
           <p>Hi ${esc(w.name)}, thank you for joining my custom order waitlist! 💕</p>
