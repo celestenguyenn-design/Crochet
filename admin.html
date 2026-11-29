@@ -562,7 +562,7 @@ async function loadProducts() {
     <div class="inline"><div><input id="new-cat" placeholder="New category name"></div><button class="btn small" id="add-cat">+ Add category</button></div></details>
     <p><button class="btn" id="new-product">+ Add product</button></p><div class="list">${data.map((p) => `<div class="card head" style="align-items:center">
     <div style="display:flex; gap:14px; align-items:center">${safeUrl(p.image_url) ? `<img class="thumb" src="${esc(p.image_url)}">` : `<div class="thumb"></div>`}
-    <div><b>${esc(p.name)}</b> ${p.featured ? `<span class="pill">★ Best seller</span>` : ""} ${p.active ? "" : `<span class="pill">Hidden</span>`}<br><span class="muted">${money(p.price_cents)} · ${p.stock === null ? "Made to order" : p.stock + " in stock"}${catName(p.category_id) ? " · " + esc(catName(p.category_id)) : ""}${(p.options || []).length ? " · has options" : ""}${p.digital ? (p.file_path ? " · 📄 PDF ready" : " · ⚠️ PDF not uploaded") : ""}${p.preorder ? " · 🧸 pre-order" : ""}${!p.digital && p.allow_pickup === false ? " · 📦 shipping only" : ""}${!p.digital && p.allow_shipping === false ? " · 📍 pickup only" : ""}${p.drop_at && new Date(p.drop_at) > new Date() ? " · ⏰ drops " + new Date(p.drop_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span></div></div>
+    <div><b>${esc(p.name)}</b> ${p.featured ? `<span class="pill">★ Best seller</span>` : ""} ${p.active ? "" : `<span class="pill">Hidden</span>`}<br><span class="muted">${money(p.price_cents)} · ${p.stock === null ? "Made to order" : p.stock + " in stock"}${catName(p.category_id) ? " · " + esc(catName(p.category_id)) : ""}${(p.options || []).length ? " · has options" : ""}${p.digital ? (p.file_path ? " · 📄 PDF ready" : " · ⚠️ PDF not uploaded") : ""}${p.preorder ? " · 🧸 pre-order" + (p.no_deposit ? " (no deposit)" : "") : ""}${!p.digital && p.allow_pickup === false ? " · 📦 shipping only" : ""}${!p.digital && p.allow_shipping === false ? " · 📍 pickup only" : ""}${p.drop_at && new Date(p.drop_at) > new Date() ? " · ⏰ drops " + new Date(p.drop_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span></div></div>
     <span><button class="btn small secondary" data-share="${p.id}" title="Copy a link that shows a photo preview in Messenger, Facebook, iMessage…">🔗 Share link</button> <button class="btn small secondary" data-edit="${p.id}">Edit</button></span></div>`).join("") || `<p class="muted">No products yet. Add your first one!</p>`}</div>`;
   el.querySelectorAll("[data-share]").forEach((b) => b.onclick = async () => {
     await navigator.clipboard.writeText((settings.site_url || "").replace(/\/?$/, "/") + "p/" + b.dataset.share + ".html");
@@ -610,6 +610,8 @@ function productDialog(p) {
     <div class="row"><div><label style="font-weight:700"><input type="checkbox" name="preorder" ${p.preorder ? "checked" : ""}>🧸 Pre-order</label>
       <p class="muted" style="margin:0;font-size:.85rem">Shows at the top of your homepage with a PRE-ORDER badge. Set the quantity above to how many spots you have (1 for a one-of-a-kind). When they're all ordered, it disappears from the homepage by itself.</p></div>
       <div><label>Ready / ships by</label><input name="ships_by" value="${esc(p.ships_by)}" placeholder="e.g. mid-January" maxlength="60"></div></div>
+    <div id="nodep-box"><label style="font-weight:700"><input type="checkbox" name="no_deposit" ${p.no_deposit ? "checked" : ""}>🤝 No deposit needed for this pre-order</label>
+      <p class="muted" style="margin:0;font-size:.85rem">Customers pay nothing up front and the full price before pickup or shipping. Only you can set this. (If their cart also has items that need a deposit, the deposit still applies.)</p></div>
     <div id="fulfill-box"><label>How can customers get this item?</label>
       <div class="inline" style="margin-top:4px"><label style="font-weight:400;margin:0 16px 0 0"><input type="checkbox" name="allow_pickup" ${p.allow_pickup !== false ? "checked" : ""}>📍 Pickup</label>
         <label style="font-weight:400;margin:0"><input type="checkbox" name="allow_shipping" ${p.allow_shipping !== false ? "checked" : ""}>📦 Shipping</label></div>
@@ -633,6 +635,9 @@ function productDialog(p) {
     ${p.id ? `<button class="btn danger" value="delete" formnovalidate style="margin-left:auto">Delete</button>` : ""}</div></form>`;
   wireUploads(d);
   // Ticking "Pre-order" on an item with no quantity sets it to 1 spot, so it leaves the homepage once someone orders it.
+  const nodep = d.querySelector("#nodep-box"), pre = d.querySelector("[name=preorder]");
+  const paintNodep = () => { nodep.hidden = !pre.checked || d.querySelector("[name=digital]").checked; };
+  pre.addEventListener("change", paintNodep); d.querySelector("[name=digital]").addEventListener("change", paintNodep); paintNodep();
   d.querySelector("[name=preorder]")?.addEventListener("change", (e) => {
     const q = d.querySelector("[name=stock]");
     if (e.target.checked && q && q.value === "") { q.value = 1; toast("Set to 1 spot. Change it if you have more."); }
@@ -700,7 +705,8 @@ function productDialog(p) {
       drop_at: f.get("drop_at") ? new Date(f.get("drop_at")).toISOString() : null,
       digital: f.get("digital") === "on", file_path: f.get("file_path") || "",
       preorder: f.get("preorder") === "on", ships_by: (f.get("ships_by") || "").trim(),
-      allow_pickup: f.get("allow_pickup") === "on", allow_shipping: f.get("allow_shipping") === "on" };
+      allow_pickup: f.get("allow_pickup") === "on", allow_shipping: f.get("allow_shipping") === "on",
+      no_deposit: f.get("preorder") === "on" && f.get("no_deposit") === "on" };
     if (row.digital) { row.stock = null; row.allow_pickup = true; row.allow_shipping = true; }
     else if (!row.allow_pickup && !row.allow_shipping) { row.allow_pickup = row.allow_shipping = true; toast("Neither was ticked, so pickup and shipping are both allowed"); }
     const { error } = p.id ? await sb.from("products").update(row).eq("id", p.id) : await sb.from("products").insert(row);
