@@ -884,3 +884,16 @@ main.container { padding-top: 44px; padding-bottom: 64px; }
 #waitlist, #wl-done { margin-top: 18px; }
 .waive-tick { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: .9rem; margin: 0 0 0 6px; cursor: pointer; }
 .waive-tick input { width: auto; margin: 0; }
+
+/* ===== Easy-read background (option 7): your gingham + doodles stay, the words sit on a soft white panel ===== */
+html.easy-read { --muted: color-mix(in srgb, var(--text) 86%, var(--card)); }
+html.easy-read body { color: color-mix(in srgb, var(--text) 82%, #1d1020); }
+html.easy-read main.container { background: color-mix(in srgb, var(--card) 94%, transparent); border-radius: 32px;
+  box-shadow: 0 10px 34px color-mix(in srgb, var(--primary) 12%, transparent); margin: 26px auto 34px; padding-left: 30px; padding-right: 30px; }
+html.easy-read main .card, html.easy-read main .product, html.easy-read main .pattern-card, html.easy-read main .perk, html.easy-read main .review {
+  background: color-mix(in srgb, var(--bg) 75%, var(--card)); }
+html.easy-read main.card { background: color-mix(in srgb, var(--card) 94%, transparent); } /* pages that are already one big card */
+html.easy-read .muted { font-size: max(.95em, 14px); }
+@media (max-width: 640px) {
+  html.easy-read main.container { margin: 14px 8px 24px; padding-left: 14px; padding-right: 14px; border-radius: 24px; }
+}

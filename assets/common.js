@@ -39,6 +39,8 @@ function loadFont(name) {
 
 export function applyTheme(s) {
   if (!s) return;
+  // Background style from Admin → Appearance ("easy" = white reading panel over the gingham). Not on the dashboard.
+  document.documentElement.classList.toggle("easy-read", s.bg_style === "easy" && !/admin\.html$/.test(location.pathname));
   const r = document.documentElement.style;
   r.setProperty("--primary", s.color_primary);
   r.setProperty("--accent", s.color_accent);
