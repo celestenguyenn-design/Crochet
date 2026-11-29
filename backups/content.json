@@ -1,0 +1,1211 @@
+{
+ "note": "Public shop content only. See tools/backup-content.mjs.",
+ "tables": {
+  "settings": [
+   {
+    "id": 1,
+    "shop_name": "hookedbyceleste",
+    "tagline": "Handmade with love",
+    "zelle_handle": "",
+    "venmo_handle": "",
+    "pickup_location": "Pickup details will be sent after you order.",
+    "pickup_instructions": "",
+    "allow_pay_at_pickup": true,
+    "adsense_client": "",
+    "updated_at": "2026-11-27T16:03:50.792+00:00",
+    "color_primary": "#e27aa8",
+    "color_accent": "#d9c6f5",
+    "color_background": "#fff6fa",
+    "color_text": "#5b4463",
+    "color_card": "#ffffff",
+    "font_heading": "Fredoka",
+    "font_body": "Quicksand",
+    "corner_radius": 24,
+    "logo_url": "https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/1795727937139-rixum6.png",
+    "hero_image_url": "",
+    "hero_title": "Crochet, Forever Flowers, Polymer Clay ✨",
+    "hero_subtitle": "Shop ready-made pieces, request something custom, or grab a free pattern.",
+    "about_text": "",
+    "instagram_url": "https://www.instagram.com/hookedbyceleste/",
+    "tiktok_url": "https://www.tiktok.com/@hookedbyceleste",
+    "bestsellers_title": "Best Sellers",
+    "gallery_title": "Recent Makes",
+    "announcement_enabled": true,
+    "announcement_text": "🌸 Taking orders till Dec 21! Will start making them Dec 21 - Jan 4th. Please allow for 2 weeks of shipping ty! :)",
+    "announcement_link": "",
+    "home_sections": [
+     {
+      "id": "sxm57x13",
+      "type": "image_banner",
+      "enabled": true,
+      "settings": {
+       "alt": "Hooked By Celeste – handmade crochet plushies",
+       "image": "https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/1795728217322-x5mzgy.png",
+       "button1_link": "shop.html",
+       "button2_link": "custom.html",
+       "button1_label": "Shop now",
+       "button2_label": "Request a custom piece"
+      }
+     },
+     {
+      "id": "sshowc01",
+      "type": "showcase",
+      "enabled": true,
+      "settings": {
+       "link1": "category.html?c=crochet",
+       "link2": "category.html?c=flowers",
+       "link3": "category.html?c=clay",
+       "title": "✨ fresh off my hook ✨",
+       "where": "phones",
+       "image1": "assets/photos/thumbs/orange-dragon-plush.jpg",
+       "image2": "assets/photos/thumbs/showcase-flower-pots.jpg",
+       "image3": "assets/photos/thumbs/showcase-clay-penguin-duck.jpg"
+      }
+     },
+     {
+      "id": "spreord1",
+      "type": "preorders",
+      "enabled": true,
+      "settings": {}
+     },
+     {
+      "id": "perk1",
+      "type": "perks",
+      "enabled": true,
+      "settings": {
+       "items": "🧶 Handmade with love\n📦 Ships in up to 2 weeks\n📍 Local pickup available\n💌 Custom orders welcome"
+      }
+     },
+     {
+      "id": "sscenes1",
+      "type": "scenes",
+      "enabled": true,
+      "settings": {}
+     },
+     {
+      "id": "svideo01",
+      "type": "videos",
+      "enabled": true,
+      "settings": {
+       "body": "",
+       "title": "Watch me make them 🧶",
+       "video1": "assets/videos/chikorita.mp4",
+       "video2": "",
+       "poster1": "assets/photos/green-leaf-plush.jpg",
+       "poster2": ""
+      }
+     },
+     {
+      "id": "s1",
+      "type": "hero",
+      "enabled": false,
+      "settings": {
+       "image": "",
+       "title": "Crochet, Forever Flowers, Polymer Clay ✨",
+       "subtitle": "Shop ready-made pieces, request something custom, or grab a free pattern.",
+       "button1_link": "shop.html",
+       "button2_link": "custom.html",
+       "button1_label": "Shop now",
+       "button2_label": "Request a custom piece"
+      }
+     },
+     {
+      "id": "s2",
+      "type": "products",
+      "enabled": true,
+      "settings": {
+       "limit": 8,
+       "title": "Best Sellers",
+       "source": "bestsellers"
+      }
+     },
+     {
+      "id": "s3",
+      "type": "gallery",
+      "enabled": true,
+      "settings": {
+       "limit": 24,
+       "title": "Recent Makes"
+      }
+     },
+     {
+      "id": "sig",
+      "type": "instagram",
+      "enabled": true,
+      "settings": {
+       "feed": "https://feeds.behold.so/L0hmb82jRkgUrK3E9HWE",
+       "limit": 6,
+       "title": "On my Instagram"
+      }
+     },
+     {
+      "id": "s4",
+      "type": "shop",
+      "enabled": false,
+      "settings": {
+       "title": "Shop All"
+      }
+     },
+     {
+      "id": "s5",
+      "type": "testimonials",
+      "enabled": true,
+      "settings": {
+       "limit": 6,
+       "title": "Happy Customers"
+      }
+     },
+     {
+      "id": "s6",
+      "type": "text",
+      "enabled": false,
+      "settings": {
+       "body": "",
+       "align": "left",
+       "title": "About me"
+      }
+     }
+    ],
+    "goatcounter_code": "",
+    "signup_popup_enabled": true,
+    "signup_offer_title": "Get 10% off your first order!",
+    "signup_offer_text": "Join the list for new makes and restocks, and get a little thank-you code. 💌",
+    "signup_offer_code": "WELCOME10",
+    "order_note": "Please allow up to 2 weeks for shipping thank you! <3 ",
+    "deposit_percent": 50,
+    "allow_shipping": true,
+    "allow_pickup": true,
+    "shipping_flat_cents": 700,
+    "free_shipping_over_cents": 10000,
+    "paypal_email": "",
+    "zelle_qr_url": "",
+    "venmo_qr_url": "",
+    "paypal_qr_url": "",
+    "site_url": "https://celestenguyenn-design.github.io/Crochet/",
+    "custom_open": true,
+    "custom_closed_message": "I'm taking a little break for school, so custom orders are closed for now. Follow me on Instagram to hear when they reopen! 💕",
+    "custom_reopen_text": "",
+    "header_style": "centered",
+    "card_enabled": true,
+    "card_fee_percent": 0,
+    "card_fee_fixed_cents": 0,
+    "amazon_tag": "",
+    "tip_url": "",
+    "pay_methods": [
+     "zelle",
+     "venmo",
+     "paypal"
+    ],
+    "accounts_enabled": false,
+    "currency_picker": true,
+    "cursor_sparkles": true,
+    "cursor_style": "gingerbread",
+    "safety_note": "Not for children under 3. This piece has small parts, like plastic safety eyes, that could come loose and become a choking hazard. Please keep it away from babies and toddlers, supervise young children, and check it now and then for loose parts or wear.",
+    "safety_categories": [
+     "crochet"
+    ],
+    "handmade_note": "Every piece is handmade, so yours may look slightly different from the photos in size, color or little details. That's what makes it one of a kind! 💕",
+    "waitlist_open": true,
+    "custom_closed_info": "## How the waitlist works\n- Join the waitlist below with your name and email\n- When a spot opens up, I'll email you a link to the custom order form, where you can add photos and all the details\n- I'll reply with a quote, and once your deposit is in, I'll start making your piece!\n\n## Please note\n- Everything is made by hand by just me, so I can only take a few custom pieces at a time\n- I invite people in the order they joined the waitlist\n- Custom pieces can take a few weeks to make. I'll give you a time estimate with your quote\n- Custom prices depend on the size and detail of your piece\n\n## FAQ\n**When will custom orders reopen?**\nI can't promise an exact date, but I'll announce it on Instagram, and everyone on the waitlist hears first! You can also join my email list for updates. 💕"
+   }
+  ],
+  "categories": [
+   {
+    "id": "7605175b-a9eb-4c1a-8132-c21552e66539",
+    "name": "Pipe Cleaner Flowers",
+    "image_url": "assets/photos/flower-bouquet-pink-red.jpg",
+    "sort_order": 2,
+    "created_at": "2026-11-26T22:33:32.92012+00:00",
+    "slug": "flowers",
+    "description": "Forever flowers that never wilt. Bouquets made by hand from soft pipe cleaners, and I can tuck a little crochet friend into yours!",
+    "emoji": "💐",
+    "show_in_menu": true
+   },
+   {
+    "id": "8788b63d-6ee1-4309-9ea2-0a8557322040",
+    "name": "Stickers",
+    "image_url": "",
+    "sort_order": 5,
+    "created_at": "2026-11-27T07:54:10.149901+00:00",
+    "slug": "stickers",
+    "description": "Cute printable and digital sticker packs of my little crochet girl and friends.",
+    "emoji": "✨",
+    "show_in_menu": true
+   },
+   {
+    "id": "c4486e0e-f7d4-4d94-a655-b6779dff03d4",
+    "name": "Polymer Clay",
+    "image_url": "assets/photos/clay-penguin-duck-keychains.jpg",
+    "sort_order": 3,
+    "created_at": "2026-11-26T22:33:32.92012+00:00",
+    "slug": "clay",
+    "description": "Handmade polymer clay pieces like charms, keychains and keycaps.",
+    "emoji": "🔑",
+    "show_in_menu": true
+   },
+   {
+    "id": "d39e5cce-0015-411f-8953-18ea05ae608d",
+    "name": "Crochet Patterns",
+    "image_url": "",
+    "sort_order": 4,
+    "created_at": "2026-11-26T22:56:03.814266+00:00",
+    "slug": "patterns-pdf",
+    "description": "Make them yourself! Beginner-friendly PDF crochet patterns I designed. You get the download as soon as your payment is confirmed.",
+    "emoji": "📄",
+    "show_in_menu": true
+   },
+   {
+    "id": "ec3424f8-d1f8-4c6f-8f9b-d263fa102761",
+    "name": "Crochet",
+    "image_url": "assets/photos/orange-dragon-plush.jpg",
+    "sort_order": 1,
+    "created_at": "2026-11-26T22:33:32.92012+00:00",
+    "slug": "crochet",
+    "description": "Handmade crochet plushies, from tiny pocket-sized minis to big huggable friends.",
+    "emoji": "🧶",
+    "show_in_menu": true
+   }
+  ],
+  "products": [
+   {
+    "id": "0ee0b062-a78f-4b73-bf38-4a9945496b0d",
+    "name": "Chubby Orange Dragon Plush",
+    "description": "A big, chubby orange dragon friend with little wings, made by hand with chenille plush yarn. 🧡\n\nMade to order just for you.",
+    "price_cents": 4500,
+    "image_url": "assets/photos/orange-dragon-plush.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 0,
+    "created_at": "2026-11-27T08:17:34.021174+00:00",
+    "featured": true,
+    "category_id": "ec3424f8-d1f8-4c6f-8f9b-d263fa102761",
+    "images": [],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "31700a7e-7bd0-4e35-8f65-7e67880e7de0",
+    "name": "Jiggly Pink Puff No Sew Pattern (PDF)",
+    "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nA cute pink puff chibi you can make with no sewing! This quick and easy amigurumi pattern is perfect for market makes and beginners.",
+    "price_cents": 350,
+    "image_url": "https://i.etsystatic.com/51191243/r/il/496624/7046412032/il_fullxfull.7046412032_qya9.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 13,
+    "created_at": "2026-11-26T23:16:15.376039+00:00",
+    "featured": false,
+    "category_id": "d39e5cce-0015-411f-8953-18ea05ae608d",
+    "images": [
+     "https://i.etsystatic.com/51191243/r/il/d46197/7094378031/il_fullxfull.7094378031_6uly.jpg",
+     "https://i.etsystatic.com/51191243/r/il/5a5292/7094377915/il_fullxfull.7094377915_l9vx.jpg",
+     "https://i.etsystatic.com/51191243/r/il/2a6cfb/7094378265/il_fullxfull.7094378265_tbk9.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "patterns/jigglypuff-hookedbyceleste.pdf",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "7e753018-9809-4659-92df-b4f08ac675d0",
+    "name": "Dark Fox Onesie Pattern (PDF)",
+    "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nCrochet a cute chibi fox wearing a cozy dark onesie! This low-sew amigurumi pattern makes a small, keychain-sized plush - a quick project and a great gift.",
+    "price_cents": 400,
+    "image_url": "https://i.etsystatic.com/51191243/r/il/552138/7333364002/il_fullxfull.7333364002_pkhw.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 12,
+    "created_at": "2026-11-26T23:16:15.376039+00:00",
+    "featured": false,
+    "category_id": "d39e5cce-0015-411f-8953-18ea05ae608d",
+    "images": [
+     "https://i.etsystatic.com/51191243/r/il/239216/7333346816/il_fullxfull.7333346816_luk2.jpg",
+     "https://i.etsystatic.com/51191243/r/il/22c966/7333346830/il_fullxfull.7333346830_lm03.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "patterns/umbreon-onesie-hookedbyceleste.pdf",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "7f872242-2266-4583-8409-ca268b15d221",
+    "name": "Pikaboo Low Sew Pattern (PDF)",
+    "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!",
+    "price_cents": 400,
+    "image_url": "https://i.etsystatic.com/51191243/r/il/a23299/6865246744/il_fullxfull.6865246744_texw.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 4,
+    "created_at": "2026-11-26T23:14:44.020999+00:00",
+    "featured": false,
+    "category_id": "d39e5cce-0015-411f-8953-18ea05ae608d",
+    "images": [
+     "https://i.etsystatic.com/51191243/r/il/964c3d/6865215296/il_fullxfull.6865215296_2o2d.jpg",
+     "https://i.etsystatic.com/51191243/r/il/ceaa38/6865215298/il_fullxfull.6865215298_jo1d.jpg",
+     "https://i.etsystatic.com/51191243/r/il/b49cb9/6913198719/il_fullxfull.6913198719_hj98.jpg",
+     "https://i.etsystatic.com/51191243/r/il/55274f/6865211792/il_fullxfull.6865211792_cjv3.jpg",
+     "https://i.etsystatic.com/51191243/r/il/d161e9/6865209578/il_fullxfull.6865209578_q4dy.jpg",
+     "https://i.etsystatic.com/51191243/r/il/16a0f8/6865213340/il_fullxfull.6865213340_ivq7.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "patterns/chubby-pikachu-hookedbyceleste.pdf",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "81670e67-155b-48b0-aac3-1ac99442db28",
+    "name": "Couple Keychain Set – Magnetic Kissing Bears",
+    "description": "Two little crochet bears that \"kiss\" when they meet 🐻💋🐻\nEach bear has a tiny magnet in its snout, so they snap together nose to nose. Keep one, give one. A sweet daily reminder for couples, best friends, or long-distance partners.\n\n⭐ A shop bestseller with 5-star reviews!\n\n🎁 Perfect for:\nChristmas & Valentine's Day\nAnniversaries & birthdays\nLong-distance relationships\nBest friends\nJust because 💖\n\n🧶 Details:\n• Set of 2 handmade crochet bears (you pick each bear's color)\n• Soft cotton yarn\n• Small magnets in the snouts so the bears connect\n• About 3.5–4 inches tall\n• Keyring attached for keys, bags, or backpacks\n• Initial charm on each bear (charm colors: Light Blue, Pink, White, or Black)\n\n✍️ How to order:\n1. Pick a color for Bear 1 and Bear 2 above.\n2. In the notes at checkout, write each bear's initial and charm color.\nExample: First Bear: J, Pink / Second Bear: M, Black\nIf no charm color is chosen, I'll pick one that matches c:\n\n📦 Made to order:\nEach set is handmade just for you after you order. Please allow 5–7 days for me to make it, plus shipping time. Ordering for a holiday? Order early!\n\n⚠️ Not for children under 3. Contains small parts and magnets.\n\n💌 Questions? Message me anytime!\nInstagram: @hookedbyceleste",
+    "price_cents": 3200,
+    "image_url": "https://i.etsystatic.com/51191243/r/il/91a810/6244124142/il_fullxfull.6244124142_reer.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 1,
+    "created_at": "2026-11-26T23:14:44.020999+00:00",
+    "featured": false,
+    "category_id": "ec3424f8-d1f8-4c6f-8f9b-d263fa102761",
+    "images": [
+     "https://i.etsystatic.com/51191243/r/il/6e8f05/6144132364/il_fullxfull.6144132364_49k2.jpg",
+     "https://i.etsystatic.com/51191243/r/il/b4c053/6192222869/il_fullxfull.6192222869_njh6.jpg",
+     "https://i.etsystatic.com/51191243/r/il/8e8bf9/5994788289/il_fullxfull.5994788289_kfob.jpg",
+     "https://i.etsystatic.com/51191243/r/il/9149f0/5868989348/il_fullxfull.5868989348_4dit.jpg",
+     "https://i.etsystatic.com/51191243/r/il/94fc30/6093505569/il_fullxfull.6093505569_s599.jpg"
+    ],
+    "options": [
+     {
+      "name": "Bear 1 Primary Color",
+      "values": [
+       {
+        "label": "Light Blue",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Light Purple",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Light Brown",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Light Pink",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Light Green",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Dark Brown",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Dark Gray",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Dark Purple",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Dark Green",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Hot Pink",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Yellow",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Beige",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "White",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Orange",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Blue",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Red",
+        "price_delta_cents": 0
+       }
+      ]
+     },
+     {
+      "name": "Bear 2 Primary Color",
+      "values": [
+       {
+        "label": "Light Blue",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Light Brown",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Light Pink",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Light Purple",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Light Green",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Dark Brown",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Dark Gray",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Dark Purple",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Hot Pink",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Dark Green",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Yellow",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Black",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Beige",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "White",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Orange",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Blue",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Red",
+        "price_delta_cents": 0
+       }
+      ]
+     }
+    ],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "934a4b9b-f75c-464a-9f06-0593f947d7ea",
+    "name": "Baby Egg No Sew Pattern (PDF)",
+    "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nA cute little egg buddy you can make with no sewing! This quick and easy amigurumi pattern is perfect for market makes and beginners.",
+    "price_cents": 350,
+    "image_url": "https://i.etsystatic.com/51191243/r/il/755ef9/7094400539/il_fullxfull.7094400539_exvs.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 10,
+    "created_at": "2026-11-26T23:16:15.376039+00:00",
+    "featured": false,
+    "category_id": "d39e5cce-0015-411f-8953-18ea05ae608d",
+    "images": [
+     "https://i.etsystatic.com/51191243/r/il/7a3ccc/7046433208/il_fullxfull.7046433208_941i.jpg",
+     "https://i.etsystatic.com/51191243/r/il/d645d5/7094399435/il_fullxfull.7094399435_eq70.jpg",
+     "https://i.etsystatic.com/51191243/r/il/2a6cfb/7094378265/il_fullxfull.7094378265_tbk9.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "patterns/no-sew-togepi-hookedbyceleste.pdf",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "94a62516-c335-4d9e-b66b-8d5a0090f3fb",
+    "name": "Brown Fox Crochet Keychain",
+    "description": "⭐ Handmade Eevee Crochet Keychain – Perfect for Pokémon Lovers!\nBring your favorite Pokémon to life with this adorable hand‑crocheted Eevee keychain. Made with soft, high‑quality yarn and crafted with care, this mini amigurumi plush is the perfect accessory for backpacks, keys, purses, or gifts for the Pokémon fan in your life.\n\nEach Eevee is made to order, giving it its own unique personality while keeping the classic Eevee look you love.\n\n 🎁 Perfect For\n- Pokémon fans\n- Anime lovers\n- Gamer gifts\n- Stocking stuffers\n- Backpack charms\n- Cute desk buddies\n- Birthday gifts for her or him",
+    "price_cents": 2500,
+    "image_url": "https://i.etsystatic.com/51191243/r/il/ba5985/7548159657/il_fullxfull.7548159657_1cb0.jpg",
+    "stock": 1,
+    "active": true,
+    "sort_order": 2,
+    "created_at": "2026-11-26T23:14:44.020999+00:00",
+    "featured": false,
+    "category_id": "ec3424f8-d1f8-4c6f-8f9b-d263fa102761",
+    "images": [
+     "https://i.etsystatic.com/51191243/r/il/d39010/7500223626/il_fullxfull.7500223626_nmbb.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "97bbe75d-64b4-4491-9a47-f9315f7f85f7",
+    "name": "Poli Swirly Tadpole Pattern (PDF)",
+    "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nA cute no-sew tadpole pattern I designed for quick and easy market makes!\nIt takes less than 30 minutes to make",
+    "price_cents": 350,
+    "image_url": "https://i.etsystatic.com/51191243/r/il/1f9ccc/7100488114/il_fullxfull.7100488114_8plb.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 7,
+    "created_at": "2026-11-26T23:15:19.977422+00:00",
+    "featured": false,
+    "category_id": "d39e5cce-0015-411f-8953-18ea05ae608d",
+    "images": [
+     "https://i.etsystatic.com/51191243/r/il/b05eb0/7148445595/il_fullxfull.7148445595_pp0j.jpg",
+     "https://i.etsystatic.com/51191243/r/il/3d701f/7100481896/il_fullxfull.7100481896_x22q.jpg",
+     "https://i.etsystatic.com/51191243/r/il/d75ada/7100481898/il_fullxfull.7100481898_89r1.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "patterns/no-sew-poliwag-hookedbyceleste.pdf",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "c313d020-c02a-4091-97d7-550e92693424",
+    "name": "Jenny - Snoopy Swing ",
+    "description": "Snoopy on a dark red swing ",
+    "price_cents": 2000,
+    "image_url": "https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/1795976844198-0w4f8z.png",
+    "stock": 1,
+    "active": true,
+    "sort_order": 0,
+    "created_at": "2026-11-29T18:27:29.290284+00:00",
+    "featured": false,
+    "category_id": null,
+    "images": [],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": true,
+    "ships_by": "January",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "c67fc0b0-1215-4f1d-bf30-91ba2d556a6b",
+    "name": "No Sew Market Makes Bundle (PDF)",
+    "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nA bundle of quick, no-sew market-make patterns: little puff, egg buddy, ghost chibi, swirly tadpole, and more. Perfect for craft fairs!",
+    "price_cents": 1200,
+    "image_url": "https://i.etsystatic.com/51191243/r/il/e25db4/7031287714/il_fullxfull.7031287714_f7yk.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 6,
+    "created_at": "2026-11-26T23:15:19.977422+00:00",
+    "featured": false,
+    "category_id": "d39e5cce-0015-411f-8953-18ea05ae608d",
+    "images": [
+     "https://i.etsystatic.com/51191243/r/il/3139ef/7055249659/il_fullxfull.7055249659_so2j.jpg",
+     "https://i.etsystatic.com/51191243/r/il/3fd62b/7054890303/il_fullxfull.7054890303_jx0v.jpg",
+     "https://i.etsystatic.com/51191243/r/il/cb45c3/7006912400/il_fullxfull.7006912400_mbgv.jpg",
+     "https://i.etsystatic.com/51191243/r/il/27c29a/7054890301/il_fullxfull.7054890301_7q9s.jpg",
+     "https://i.etsystatic.com/51191243/r/il/d0fb28/7054890365/il_fullxfull.7054890365_8yjs.jpg",
+     "https://i.etsystatic.com/51191243/r/il/be51a6/7006912394/il_fullxfull.7006912394_9mcw.jpg",
+     "https://i.etsystatic.com/51191243/r/il/a7cb95/7054890305/il_fullxfull.7054890305_dycb.jpg",
+     "https://i.etsystatic.com/51191243/r/il/ea4ed9/7006912392/il_fullxfull.7006912392_5www.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "patterns/pokemon-bundle-hookedbyceleste.pdf",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "d7804caf-5662-420c-8335-6f75de59a645",
+    "name": "Gengie No Sew Pattern (PDF)",
+    "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nA cute purple ghost chibi you can make with no sewing! This quick and easy amigurumi pattern is perfect for market makes and beginners.",
+    "price_cents": 350,
+    "image_url": "https://i.etsystatic.com/51191243/r/il/fd3326/7120749678/il_fullxfull.7120749678_b4rw.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 5,
+    "created_at": "2026-11-26T23:15:19.977422+00:00",
+    "featured": false,
+    "category_id": "d39e5cce-0015-411f-8953-18ea05ae608d",
+    "images": [
+     "https://i.etsystatic.com/51191243/r/il/4d40d2/7168367595/il_fullxfull.7168367595_1gso.jpg",
+     "https://i.etsystatic.com/51191243/r/il/5c183e/7168367599/il_fullxfull.7168367599_gl4v.jpg",
+     "https://i.etsystatic.com/51191243/r/il/03874d/7120402202/il_fullxfull.7120402202_i4nj.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "patterns/no-sew-gengar-hookedbyceleste.pdf",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "dcb06e18-b1c1-4461-9c0a-0505f026491b",
+    "name": "Purple Ghost Plush",
+    "description": "A mischievous purple ghost plush with a big toothy grin, crocheted by hand with chenille plush yarn. 💜\n\nMade to order just for you.",
+    "price_cents": 8000,
+    "image_url": "assets/photos/purple-ghost-plush.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 0,
+    "created_at": "2026-11-27T08:17:34.021174+00:00",
+    "featured": true,
+    "category_id": "ec3424f8-d1f8-4c6f-8f9b-d263fa102761",
+    "images": [],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "ddd7db41-b564-4abe-8fe4-90b083ee6fe9",
+    "name": "Leafy Fox Onesie Pattern (PDF)",
+    "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nCreate your own adorable leafy fox onesie with this beginner-friendly crochet pattern PDF. Perfect for amigurumi lovers, costume makers, and DIY gift projects",
+    "price_cents": 400,
+    "image_url": "https://i.etsystatic.com/51191243/r/il/d914c8/7381349877/il_fullxfull.7381349877_h3dw.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 8,
+    "created_at": "2026-11-26T23:15:19.977422+00:00",
+    "featured": false,
+    "category_id": "d39e5cce-0015-411f-8953-18ea05ae608d",
+    "images": [
+     "https://i.etsystatic.com/51191243/r/il/079e92/7230067740/il_fullxfull.7230067740_gdea.jpg",
+     "https://i.etsystatic.com/51191243/r/il/b4835b/7278032755/il_fullxfull.7278032755_1yvj.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "patterns/leafeon-onesie-hookedbyceleste.pdf",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "f3f2ed88-3564-46a4-83eb-aefcb2395b6c",
+    "name": "Mascot Sticker Pack (Printable + Digital)",
+    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n9 cute stickers of my little crochet mascot and friends:\n- 🖨️ **Printable sheet (PDF):** print on letter-size sticker paper and cut them out\n- 📱 **Digital stickers (PNG):** see-through backgrounds for GoodNotes, Notability, Canva, wallpapers and more\n\nFor personal use only. Please don't resell or share the files. 💕\n\nIllustrations created with the help of AI tools and arranged/edited by me.",
+    "price_cents": 300,
+    "image_url": "assets/products/sticker-listing-1-cover.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 0,
+    "created_at": "2026-11-27T07:15:57.994157+00:00",
+    "featured": false,
+    "category_id": "8788b63d-6ee1-4309-9ea2-0a8557322040",
+    "images": [
+     "assets/products/sticker-listing-2-included.jpg",
+     "assets/products/sticker-listing-3-closeup.jpg",
+     "assets/products/sticker-listing-4-digital.jpg",
+     "assets/products/sticker-listing-5-how.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "stickers/hookedbyceleste-stickers.zip",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "f436a061-3f56-48c5-9dec-77a3577f768d",
+    "name": "Yellow Duck Plush",
+    "description": "A squishy yellow duck plush with a sweet confused little face, crocheted by hand with chenille plush yarn. 💛\n\nSize: 8 x 5inches",
+    "price_cents": 9000,
+    "image_url": "assets/photos/yellow-duck-plush-large.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 0,
+    "created_at": "2026-11-27T08:17:34.021174+00:00",
+    "featured": true,
+    "category_id": "ec3424f8-d1f8-4c6f-8f9b-d263fa102761",
+    "images": [],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "fe31f404-c31c-42d6-8bb8-f673f2036c72",
+    "name": "Green Froggy Keychain",
+    "description": "This kawaii crochet frog keychain is a must-have for frog lovers, cottagecore fans, and anyone who adores handmade plush charms. Handcrafted with soft yarn, this froggy charm makes a cute gift for friends, a fun bag accessory, or a unique stocking stuffer.\n\nFeatures:\n\nHandmade with care: Each froggy keychain is crocheted with precision and attention to detail.\nCompact & lightweight: Perfect size for hanging on keys, backpacks, purses, or even your rearview mirror!\nUnique design: Features a sweet froggy face with big, expressive eyes and a cheerful smile.\nVersatile accessory: Great for personal use or as a thoughtful gift for frog lovers, animal enthusiasts, or fans of handmade items.\nCustomizable options: Available in a variety of colors (message for requests).\nSize:\nApproximately [5] inches tall, making it the perfect portable companion.\n\nMaterials:\nMade with soft chenille yarn, polyester stuffing, and a sturdy metal keyring to ensure durability.\n\nPerfect for:\n\nFrog lovers of all ages\nUnique gifts for birthdays, holidays, or special occasions\nA cute addition to your accessory collection\nBrighten someone’s day with this whimsical froggy keychain! It’s a delightful little treasure that will bring smiles wherever it goes. Order yours today!\n\nPattern: crochetedbyel",
+    "price_cents": 1600,
+    "image_url": "https://i.etsystatic.com/51191243/r/il/504145/6982102578/il_fullxfull.6982102578_lqz0.jpg",
+    "stock": 2,
+    "active": true,
+    "sort_order": 3,
+    "created_at": "2026-11-26T23:14:44.020999+00:00",
+    "featured": false,
+    "category_id": "ec3424f8-d1f8-4c6f-8f9b-d263fa102761",
+    "images": [
+     "https://i.etsystatic.com/51191243/r/il/38b86e/6650989765/il_fullxfull.6650989765_k3f3.jpg",
+     "https://i.etsystatic.com/51191243/r/il/c87fe9/6649886913/il_fullxfull.6649886913_hg1x.jpg",
+     "https://i.etsystatic.com/51191243/r/il/55c9e9/6649732027/il_fullxfull.6649732027_6o9l.jpg",
+     "https://i.etsystatic.com/51191243/r/il/a90b6d/6649732041/il_fullxfull.6649732041_qt2t.jpg",
+     "https://i.etsystatic.com/51191243/r/il/a71457/6601628124/il_fullxfull.6601628124_468k.jpg",
+     "https://i.etsystatic.com/51191243/r/il/c7b83f/6649732049/il_fullxfull.6649732049_9l1s.jpg",
+     "https://i.etsystatic.com/51191243/r/il/116320/6601628116/il_fullxfull.6601628116_iq10.jpg",
+     "https://i.etsystatic.com/51191243/r/il/69e419/6601628120/il_fullxfull.6601628120_kt50.jpg",
+     "https://i.etsystatic.com/51191243/r/il/2d8a3b/6649732039/il_fullxfull.6649732039_3sr7.jpg"
+    ],
+    "options": [
+     {
+      "name": "Bow",
+      "values": [
+       {
+        "label": "With bow",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Without bow",
+        "price_delta_cents": 0
+       }
+      ]
+     }
+    ],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   },
+   {
+    "id": "ff4dce13-2ccf-4bd2-a68d-fc1ad0ae6e9a",
+    "name": "Pipe Cleaner Flower Pot",
+    "description": "A tiny potted plant that never wilts! These handmade pipe cleaner flowers sit in a mini pot and add a pop of color to any desk, shelf, or windowsill. No water, no sunlight, no dead leaves.\n\n🎁 Great For\n- Teacher appreciation, coworker, or best friend gifts\n- Birthday, housewarming, graduation, or Mother's Day surprises\n- A cheerful desk buddy for your office or dorm\n- Anyone who loves plants but can't keep them alive!\n\n🌼 Why You'll Love It\n- Soft, fuzzy, and bendable, so you can shape the petals however you like\n- Bright colors that last year-round\n- Handmade with care, so each one is a little bit unique\n\nAdd a little burst of happiness to your space, or gift someone a smile today!",
+    "price_cents": 1400,
+    "image_url": "https://i.etsystatic.com/51191243/r/il/d429dd/7469377481/il_fullxfull.7469377481_96id.jpg",
+    "stock": 4,
+    "active": true,
+    "sort_order": 11,
+    "created_at": "2026-11-26T23:16:15.376039+00:00",
+    "featured": false,
+    "category_id": "7605175b-a9eb-4c1a-8132-c21552e66539",
+    "images": [
+     "https://i.etsystatic.com/51191243/r/il/b63afd/7542863058/il_fullxfull.7542863058_89jh.jpg",
+     "https://i.etsystatic.com/51191243/r/il/41b934/7469377479/il_fullxfull.7469377479_lprw.jpg",
+     "https://i.etsystatic.com/51191243/r/il/f4cf35/7469377489/il_fullxfull.7469377489_5xl3.jpg",
+     "https://i.etsystatic.com/51191243/r/il/e996b4/7421453256/il_fullxfull.7421453256_3zwb.jpg",
+     "https://i.etsystatic.com/51191243/r/il/a6c32e/7469377487/il_fullxfull.7469377487_oylo.jpg"
+    ],
+    "options": [
+     {
+      "name": "Flower color / type",
+      "values": [
+       {
+        "label": "#1 - Orange",
+        "photo": 2,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#2 - Dark Blue",
+        "photo": 2,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#3 - Red",
+        "photo": 2,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#4 - Dark Orange",
+        "photo": 2,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#5 - Light Pink",
+        "photo": 5,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#6 - Burgundy",
+        "photo": 2,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#7 - White",
+        "photo": 2,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#8 - Off Pink",
+        "photo": 2,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#9 - Dark Red",
+        "photo": 2,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#10 - Light Purple",
+        "photo": 2,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#11 - Green",
+        "photo": 2,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#12 - Light Blue",
+        "photo": 3,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Sunflower",
+        "photo": 4,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Lavender",
+        "photo": 6,
+        "price_delta_cents": 0
+       }
+      ]
+     },
+     {
+      "name": "Pot Color",
+      "values": [
+       {
+        "label": "Brown",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Beige",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "White",
+        "price_delta_cents": 0
+       }
+      ]
+     }
+    ],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true
+   }
+  ],
+  "pages": [
+   {
+    "id": "2fb01aad-af79-4f8a-b8aa-bde1ac627476",
+    "slug": "privacy-policy",
+    "title": "Privacy Policy",
+    "body": "_Last updated: November 2026_\n\nThis site is run by hookedbyceleste. This page explains what information is collected and how it's used.\n\n## Information you give me\nWhen you place an order or send a custom request, I collect your name, email, phone number (optional), and any notes you write. I use this only to fill your order and contact you about it. I never sell your information.\n\n## Payments\nPayments are made directly through Zelle, Venmo, or in person. This site does not collect or store card or bank details.\n\n## Cookies and advertising\nThis site stores your shopping cart in your browser. This site may show ads from Google. Google and its partners use cookies to show ads based on your visits to this and other websites. You can opt out of personalized ads at https://adssettings.google.com.\n\n## Email sign-ups\nIf you join the email list, I store your email to send occasional updates about new patterns, restocks, and market dates. Reply to any email to be removed.\n\n## Visitor statistics\nThis site counts visits with GoatCounter, which does not use cookies or track you across other websites.\n\n## Data storage\nOrder information is stored securely with Supabase, the service that hosts this shop's database.\n\n## Contact\nQuestions or want your information deleted? Message me on Instagram @hookedbyceleste.",
+    "published": true,
+    "show_in_footer": true,
+    "sort_order": 2,
+    "updated_at": "2026-11-26T20:26:05.208711+00:00"
+   },
+   {
+    "id": "5c19990e-29de-4753-a176-380648195a22",
+    "slug": "about",
+    "title": "About Me",
+    "body": "<p class=\"about-hi\">Hi, I'm Celeste! 💕</p>\n\n<div class=\"about-photo\"><img src=\"assets/photos/celeste-about-full.jpg\" alt=\"Celeste, the maker behind hookedbyceleste\"><img class=\"alt\" src=\"assets/photos/celeste-about-2.jpg\" alt=\"Celeste laughing\"><span class=\"deco d1\">🧶</span><span class=\"deco d2\">🌷</span><span class=\"deco d3\">🍓</span><span class=\"deco d4\">✨</span></div>\n\nI crochet plushies, make pipe cleaner flowers that never wilt, and bake little polymer clay pieces like charms and keycaps. Everything in my shop is made by me, by hand.\n\nI'm currently in nursing school and I'm almost done! \nI have a lot of love for crocheting and picked up a few hobbies along the way, I love sharing my work with the world and being able to incorporate all hobbies into one. \nWhether its making a bouquet with a crochet center piece or charms for your bags, I want to spread the love so thank you :) \n\n## What I make\n- 🧸 **Crochet plushies**, from tiny pocket minis to bigger huggable friends\n- 🌷 **Pipe cleaner flowers** and bouquets that last forever\n- 🍓 **Polymer clay**, like cute charms, keychains and keycaps\n- ✨ **Custom orders**. Have an idea? [Tell me about it!](custom.html)\n\nI also write crochet patterns, and some of them are free on my [patterns page](patterns.html).\n\n## Say hi\nCome hang out with me on Instagram and TikTok **@hookedbyceleste** to see new makes, or [send me a message](contact.html). I love seeing what you make with my patterns too!",
+    "published": true,
+    "show_in_footer": false,
+    "sort_order": 0,
+    "updated_at": "2026-11-29T07:16:58.473334+00:00"
+   },
+   {
+    "id": "a676fbc9-68b0-48f4-a09f-15c510e915a2",
+    "slug": "shop-policies",
+    "title": "Shop Policies",
+    "body": "## Pickup or shipping\nYou can choose **local pickup** (free) or **shipping** at checkout.\n\n- **Pickup:** the pickup details are on your order page after you order. I'll let you know when your order is ready.\n- **Shipping:** $7 flat, and **free on orders over $100**. Please allow up to 2 weeks for your order to be made and shipped. I'll email you a tracking number when it ships.\n\n## Payment\nYou can pay with **Zelle, Venmo, PayPal or card** (card payments are handled securely by Stripe). Where to send a Zelle, Venmo or PayPal payment is shown after you place your order. Please put your **order number** in the payment note.\n\nA **50% deposit** is due when you order, and your order isn't confirmed or started until it's received. The rest is due before pickup or before your order ships. You can also choose to pay in full up front.\n\n## Cancellations\nYou can cancel an order before it's made. Custom orders can't be cancelled once I've started working on them.\n\n## Returns\nBecause every piece is handmade, all sales are final. If something arrives damaged or isn't right, message me and I'll make it right.\n\n## PDF patterns\nPatterns are digital downloads, not finished items. Your download unlocks on your order page once your payment is confirmed. Patterns are for personal use only, so please don't share or resell the file. Because they're digital, patterns can't be refunded.\n\n## Safety\n**Not for children under 3.** Crochet pieces can have small parts, like plastic safety eyes, that could come loose and become a choking hazard. Please keep them away from babies and toddlers, supervise young children, and check pieces now and then for loose parts or wear. Keychains and charms are decorations, not toys.\n\n## Every piece is one of a kind\nEverything is made by hand, so your piece may look slightly different from the photos in size, color or little details. That's what makes it special! 💕\n\n## Care\nHand wash cold and lay flat to dry.",
+    "published": true,
+    "show_in_footer": true,
+    "sort_order": 1,
+    "updated_at": "2026-11-29T18:09:55.134033+00:00"
+   }
+  ],
+  "patterns": [],
+  "faqs": [
+   {
+    "id": "61549359-3f37-450d-b697-609f0cfb48f0",
+    "question": "Refund Policy ",
+    "answer": "Unfortunately I do not take refunds or exchanges. These are handmade and custom ordered I'm sorry!",
+    "sort_order": 5,
+    "created_at": "2026-11-26T21:54:01.7304+00:00"
+   },
+   {
+    "id": "6b41c2f9-d519-4034-9009-ec5a426a43a0",
+    "question": "Do you take custom orders?",
+    "answer": "Yes! Use the Custom Orders page to tell me what you'd like and I'll send you a quote.",
+    "sort_order": 3,
+    "created_at": "2026-11-26T19:44:06.084339+00:00"
+   },
+   {
+    "id": "734faa02-b7a5-466e-a077-b97e0e1bb93f",
+    "question": "How do I pay?",
+    "answer": "You can pay with Zelle, Venmo, or at pickup. Your order number goes in the payment note.",
+    "sort_order": 2,
+    "created_at": "2026-11-26T19:44:06.084339+00:00"
+   },
+   {
+    "id": "7f65bc5c-037a-4028-8604-dbc21a540bdc",
+    "question": "How long do custom orders take?",
+    "answer": "Usually 1–3 weeks depending on size and how many orders I have. I'll give you an estimate with your quote.",
+    "sort_order": 4,
+    "created_at": "2026-11-26T19:44:06.084339+00:00"
+   },
+   {
+    "id": "d62d36ff-cd64-4ab6-a2ca-0d70e77bf207",
+    "question": "How does pickup work?",
+    "answer": "After you order, I'll message you when it's ready and we'll set up a pickup time.",
+    "sort_order": 1,
+    "created_at": "2026-11-26T19:44:06.084339+00:00"
+   }
+  ],
+  "reviews": [],
+  "gallery": [
+   {
+    "id": "09706d53-0c7f-4b1d-9e57-2aa6480eb0e8",
+    "image_url": "assets/photos/orange-dragon-mini.jpg",
+    "caption": "",
+    "sort_order": 80,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "290291e5-c210-47a5-95c0-9d64c35db2e2",
+    "image_url": "assets/photos/pink-ribbon-fox.jpg",
+    "caption": "",
+    "sort_order": 40,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "291b0060-c7eb-4dbb-a462-fd0f24475020",
+    "image_url": "assets/photos/purple-ghost-plush.jpg",
+    "caption": "",
+    "sort_order": 10,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "2e628d4e-4c20-4dfa-98fa-56b7b3c706fd",
+    "image_url": "assets/photos/flower-bouquet-burgundy-sunflower.jpg",
+    "caption": "",
+    "sort_order": 37,
+    "created_at": "2026-11-26T21:24:46.662373+00:00"
+   },
+   {
+    "id": "3256ee5f-3683-4ac4-884a-e98e1031b885",
+    "image_url": "assets/photos/white-mouse-ball-keychain.jpg",
+    "caption": "",
+    "sort_order": 140,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "357bb340-99ef-40c4-84aa-8c6b425058c6",
+    "image_url": "assets/photos/green-leaf-plush.jpg",
+    "caption": "",
+    "sort_order": 50,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "39eb7362-a567-413d-8385-34878c6a8757",
+    "image_url": "assets/photos/togepi-in-hand.jpg",
+    "caption": "",
+    "sort_order": 90,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "43adb85a-362d-460f-81a8-5062286e86a1",
+    "image_url": "assets/photos/black-blue-moon-mini-garden.jpg",
+    "caption": "",
+    "sort_order": 150,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "5e26bd20-93fa-4ee3-bf06-d4a8641b6c62",
+    "image_url": "assets/photos/blue-mudfish-mini.jpg",
+    "caption": "",
+    "sort_order": 120,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "6143d775-60bd-468a-a1db-cacf254d0b8d",
+    "image_url": "assets/photos/red-ear-bunny.jpg",
+    "caption": "",
+    "sort_order": 100,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "69acb585-980c-4769-925e-13066a222232",
+    "image_url": "assets/photos/brown-fox-mini.jpg",
+    "caption": "",
+    "sort_order": 60,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "7854d272-1f78-431e-ad65-c8fcfbd776c0",
+    "image_url": "assets/photos/clay-penguin-duck-keychains.jpg",
+    "caption": "",
+    "sort_order": 160,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "7c2ced6d-c1de-4f74-a2d1-f35f70297d0a",
+    "image_url": "assets/photos/flower-bouquet-red-roses.jpg",
+    "caption": "",
+    "sort_order": 36,
+    "created_at": "2026-11-26T21:24:46.662373+00:00"
+   },
+   {
+    "id": "7e6f342c-9f03-47ab-a778-3513edd2ed67",
+    "image_url": "assets/photos/clay-mouse-keychains.jpg",
+    "caption": "",
+    "sort_order": 170,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "870a94f6-5300-438f-82b0-59a6e55495ad",
+    "image_url": "assets/photos/flower-bouquet-pink-red.jpg",
+    "caption": "",
+    "sort_order": 35,
+    "created_at": "2026-11-26T21:24:46.662373+00:00"
+   },
+   {
+    "id": "baa4f138-891b-40ae-b319-b0960361e9b4",
+    "image_url": "assets/photos/yellow-duck-plush-large.jpg",
+    "caption": "",
+    "sort_order": 30,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "d725e56a-898d-48ba-8b85-839e1e8a8afb",
+    "image_url": "assets/photos/black-moon-fox-mini.jpg",
+    "caption": "",
+    "sort_order": 130,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "dbb8b015-6e10-40ab-8d0b-58073f77e0a1",
+    "image_url": "assets/photos/blue-penguin-mini.jpg",
+    "caption": "",
+    "sort_order": 70,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "e0fe957a-6199-4b10-b771-3ed2fddba9af",
+    "image_url": "assets/photos/orange-dragon-plush.jpg",
+    "caption": "",
+    "sort_order": 20,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   },
+   {
+    "id": "f5e24c27-2ab3-4424-ba6a-8559ce3e150b",
+    "image_url": "assets/photos/snow-fox-mini.jpg",
+    "caption": "",
+    "sort_order": 110,
+    "created_at": "2026-11-26T21:15:41.357099+00:00"
+   }
+  ],
+  "events": []
+ }
+}

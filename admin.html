@@ -1380,6 +1380,32 @@ function loadSettings() {
     <label>Pickup instructions / address (private: only shown on a customer’s order page while their pickup order is open, hidden once it’s Picked up, Cancelled or 30 days old)</label><textarea name="pickup_instructions">${esc(privateSettings.pickup_instructions)}</textarea>
     <button class="btn" style="margin-top:16px">Save</button></form>`;
   wireUploads($("settings-form"));
+  // Full private backup: everything (orders, customers, waitlist, hidden items) saved as a file on your computer.
+  $("tab-settings").insertAdjacentHTML("beforeend", `<div class="card" style="margin-top:22px"><h2 style="margin-top:0">💾 Backup</h2>
+    <p class="muted">Saves a copy of <b>everything</b> in your shop (products, pages, settings, orders, custom requests, waitlist, messages, email list, discount codes, pre-orders) as one file on this device. Keep it somewhere safe, since it has customers' details. If something ever gets messed up, send me this file and it can be put back.</p>
+    <p class="muted" style="font-size:.9rem">Your public content (products, pages, settings) is also backed up automatically every few hours in GitHub, and every website change is saved there too.</p>
+    <button class="btn" id="dl-backup" type="button">⬇ Download full backup</button></div>`);
+  $("dl-backup").onclick = async (e) => {
+    const btn = e.target; btn.disabled = true; btn.textContent = "Collecting…";
+    const tables = ["settings", "private_settings", "categories", "products", "pages", "patterns", "faqs", "reviews", "gallery", "events", "orders", "order_items",
+      "custom_requests", "custom_waitlist", "contact_messages", "subscribers", "discount_codes", "preorders"];
+    const out = { made_at: new Date().toISOString(), tables: {} }, failed = [];
+    for (const t of tables) {
+      const rows = [];
+      for (let from = 0; ; from += 1000) { // read in pages so big tables come through whole
+        const { data, error } = await sb.from(t).select("*").range(from, from + 999);
+        if (error) { failed.push(t); break; }
+        rows.push(...data); if (data.length < 1000) break;
+      }
+      out.tables[t] = rows;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
+    a.download = `hookedbyceleste-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+    btn.disabled = false; btn.textContent = "⬇ Download full backup";
+    toast(failed.length ? `Saved, but couldn't read: ${failed.join(", ")}` : "Backup saved! 💾");
+  };
   sb.from("categories").select("name, slug, emoji").not("slug", "is", null).order("sort_order").then(({ data }) => {
     const on = s.safety_categories || ["crochet"];
     $("safety-cats").innerHTML = (data || []).map((c) => `<label style="font-weight:400;margin:0 12px 0 0"><input type="checkbox" data-safety-cat value="${esc(c.slug)}" ${on.includes(c.slug) ? "checked" : ""}> ${esc(c.emoji || "")} ${esc(c.name)}</label>`).join("") || `<span class="muted">No categories yet.</span>`;
