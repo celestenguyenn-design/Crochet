@@ -122,14 +122,21 @@ $("fulfill-options").addEventListener("change", onFulfill);
 // ----- Pay the deposit now, or the whole thing -----
 const payFull = () => document.querySelector("[name=plan]:checked")?.value === "full";
 function paintPlan() {
-  const show = depositPct > 0 && depositPct < 100 && !allDigital() && !cart.get().filter((i) => !i.digital).every((i) => flags[i.product_id]?.no_deposit);
+  // Every item is a pre-order you marked "No deposit needed": they can pay later, or pay in full now if they like.
+  const allNoDep = !allDigital() && cart.get().filter((i) => !i.digital).every((i) => flags[i.product_id]?.no_deposit);
+  const show = depositPct > 0 && !allDigital() && (depositPct < 100 || allNoDep);
   $("plan-box").hidden = !show;
   if (!show) return;
-  if (!$("plan-options").innerHTML) {
-    $("plan-options").innerHTML = [["deposit", `Pay the ${depositPct}% deposit`, "Pay the rest later, before pickup or shipping"], ["full", "Pay in full now", "All done, nothing left to pay later"]]
-      .map(([v, l, d], i) => `<label class="pay-option"><input type="radio" name="plan" value="${v}" ${i === 0 ? "checked" : ""}><span><b>${l}</b><br><span class="muted">${d}</span></span></label>`).join("");
-    $("plan-options").addEventListener("change", () => { render(); paintPay(); });
+  const mode = allNoDep ? "nodep" : "deposit", box = $("plan-options");
+  if (box.dataset.mode !== mode) {
+    const was = document.querySelector("[name=plan]:checked")?.value || "deposit";
+    const opts = allNoDep
+      ? [["deposit", "🤝 Pay later, no deposit needed", "Pay the full amount before pickup or shipping"], ["full", "Pay in full now", "All done, nothing left to pay later"]]
+      : [["deposit", `Pay the ${depositPct}% deposit`, "Pay the rest later, before pickup or shipping"], ["full", "Pay in full now", "All done, nothing left to pay later"]];
+    box.innerHTML = opts.map(([v, l, d]) => `<label class="pay-option"><input type="radio" name="plan" value="${v}" ${v === was ? "checked" : ""}><span><b>${l}</b><br><span class="muted">${d}</span></span></label>`).join("");
+    box.dataset.mode = mode;
   }
+  if (!box.dataset.wired) { box.dataset.wired = "1"; box.addEventListener("change", () => { render(); paintPay(); }); }
 }
 
 // ----- Deposit agreement -----
