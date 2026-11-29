@@ -1382,7 +1382,7 @@ async function loadSellerApp() {
     <div class="inline" style="flex-wrap:wrap;margin-top:0">${ALERTS.map(([k, l]) => `<label style="font-weight:400;margin:0 14px 6px 0"><input type="checkbox" data-kind="${k}" ${kinds.includes(k) ? "checked" : ""}> ${l}</label>`).join("")}</div>
     <p class="error" id="app-err"></p>
     <div class="inline">${!pushOK() ? `<p class="muted">This browser can't show notifications${isIOS() ? ". Open it from your home screen (step 1) and try again" : ""}.</p>`
-      : here ? `<button class="btn" id="app-save">Save alert choices</button> <button class="btn secondary" id="app-test">Send a test notification</button> <button class="btn small danger" id="app-off">Turn off on this device</button>`
+      : here ? `<button class="btn" id="app-save">Save alert choices</button> <button class="btn secondary" id="app-test">Send a test notification</button> <button class="btn secondary" id="app-samples">Send sample notifications</button> <button class="btn small danger" id="app-off">Turn off on this device</button>`
       : `<button class="btn" id="app-on">🔔 Turn on notifications</button>`}</div>
     <h3 style="margin-top:22px">Devices getting notifications (${subs?.length || 0})</h3>
     ${(subs || []).map((x) => `<div class="inline" style="align-items:center;margin-top:6px"><div>${x.endpoint === mine?.endpoint ? "📱 <b>This device</b>" : "📱 " + esc(x.device || "Another device")} <span class="muted" style="font-size:.85rem">· since ${new Date(x.created_at).toLocaleDateString()}</span></div>
@@ -1410,6 +1410,11 @@ async function loadSellerApp() {
   $("app-test")?.addEventListener("click", async () => {
     const r = await notifyFn({ type: "test" });
     toast(r.sent ? `Sent to ${r.sent} device${r.sent > 1 ? "s" : ""} 🔔` : "Couldn't send. Try turning notifications off and on again.");
+  });
+  $("app-samples")?.addEventListener("click", async (e) => {
+    e.target.disabled = true; toast("Sending 4 samples… 🔔");
+    const r = await notifyFn({ type: "test", samples: true });
+    e.target.disabled = false; toast(r.sent ? "Sent! Check your phone 💕" : "Couldn't send. Try turning notifications off and on again.");
   });
   $("app-off")?.addEventListener("click", async () => {
     await sb.from("push_subscriptions").delete().eq("id", here.id); await mine.unsubscribe().catch(() => {}); toast("Turned off on this device"); loadSellerApp();

@@ -85,13 +85,24 @@ const wrap = (s: any, body: string) => `<div style="font-family:Arial,sans-serif
 Deno.serve(async (req) => {
   try {
     if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-    const { type, id } = await req.json();
+    const { type, id, samples } = await req.json();
     const { data: s } = await db.from("settings").select("*").eq("id", 1).single();
 
     // Seller app: give the dashboard the public push key / send a test notification (owner only)
     if (type === "vapid" || type === "test") {
       if (!(await isAdmin(req))) return Response.json({ error: "not allowed" }, { status: 403, headers: CORS });
       if (type === "vapid") return Response.json({ public_key: (await vapidKeys() as any).vapid_public }, { headers: CORS });
+      if (samples) { // one made-up example of each kind, so the owner can see how they look
+        const list = [
+          { title: "🧶 New order · #123 · $45.00", body: "(sample) Jenny · 📍 pickup · 1× Chubby Orange Dragon Plush" },
+          { title: "✨ New custom request", body: "(sample) Jenny · Crochet · A frog plush holding a strawberry" },
+          { title: "📝 New waitlist sign-up", body: "(sample) Jenny joined · 5 waiting · bunny keychain" },
+          { title: "💌 New message", body: "(sample) Jenny: Hi! Do you have the duck plush in yellow?" },
+        ];
+        let sent = 0;
+        for (const [i, m] of list.entries()) { sent += (await push("test", { ...m, url: "admin.html", tag: `sample-${i}` }, s)).sent ? 1 : 0; await new Promise((r) => setTimeout(r, 1500)); }
+        return Response.json({ sent }, { headers: CORS });
+      }
       const r = await push("test", { title: "🧶 Seller app is working!", body: "You'll get a notification like this for new orders.", url: "admin.html", tag: "test" }, s);
       return Response.json(r, { headers: CORS });
     }
