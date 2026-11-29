@@ -7,7 +7,7 @@
 <title>Admin</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261129181002">
+<link rel="stylesheet" href="assets/style.css?v=20261129182518">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -139,9 +139,9 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS } from "./assets/common.js?v=20261129181002";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261129181002";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261129181002";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS } from "./assets/common.js?v=20261129182518";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261129182518";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261129182518";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -486,7 +486,12 @@ async function loadRequests() {
       <div class="row"><div><label>Closed until (optional)</label><input name="custom_reopen_text" value="${esc(settings.custom_reopen_text)}" placeholder="e.g. summer break, May 2027"></div>
         <div><label>&nbsp;</label><button class="btn small secondary">Save message</button></div></div>
       <label>Message shown while closed</label><textarea name="custom_closed_message" style="min-height:70px">${esc(settings.custom_closed_message)}</textarea>
+      <label style="font-weight:400;margin-top:12px"><input type="checkbox" name="waitlist_open" ${settings.waitlist_open !== false ? "checked" : ""}> 💌 Waitlist is open while custom orders are closed (untick when it's full)</label>
+      <label>More info shown while closed (how the waitlist works, notes, FAQ)</label>
+      <textarea name="custom_closed_info" style="min-height:160px" placeholder="## How the waitlist works">${esc(settings.custom_closed_info || "")}</textarea>
+      <p class="muted" style="font-size:.85rem;margin:4px 0 0">Use <b>## </b> for a heading and <b>- </b> for a bullet point.</p>
     </form>
+    <div class="card" id="waitlist-box" style="margin-bottom:18px"><h2 style="margin-top:0">💌 Waitlist</h2><p class="muted">Loading…</p></div>
     <div class="list">${data.length ? data.map((r) => `<div class="card">
     <div class="head"><h3>${esc(r.name)} ${r.kind ? `<span class="pill">${esc(r.kind)}</span>` : ""}</h3><span class="pill">${label(r.status)}</span></div>
     <div class="muted">${fmtDate(r.created_at)} · ${esc(r.email)} ${r.phone ? "· " + esc(r.phone) : ""}</div>
@@ -507,8 +512,9 @@ async function loadRequests() {
     await saveSettings({ custom_open: !open }); loadRequests();
   };
   $("custom-switch").addEventListener("submit", async (e) => {
-    e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); await saveSettings(f); loadRequests();
+    e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); f.waitlist_open = f.waitlist_open === "on"; await saveSettings(f); loadRequests();
   });
+  loadWaitlist();
   el.querySelectorAll("[data-save]").forEach((b) => b.onclick = async () => {
     const c = b.closest(".card"), q = c.querySelector("[name=quote]").value;
     const { error } = await sb.from("custom_requests").update({ status: c.querySelector("[name=status]").value, quote_cents: q === "" ? null : toCents(q), admin_notes: c.querySelector("[name=admin_notes]").value }).eq("id", b.dataset.save);
@@ -1268,6 +1274,47 @@ function loadAppearance() {
     f.goatcounter_code = (f.goatcounter_code || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\.goatcounter\.com.*$/, "");
     if (f.goatcounter_code && !/^[a-z0-9-]+$/.test(f.goatcounter_code)) return toast("GoatCounter code can only have letters, numbers and dashes");
     await saveSettings(f);
+  });
+}
+
+// ---------- Custom order waitlist ----------
+// People join while custom orders are closed. "Invite" gives them a one-time link to the request form.
+async function loadWaitlist() {
+  const box = $("waitlist-box"); if (!box) return;
+  const { data, error } = await sb.from("custom_waitlist").select("*").order("created_at");
+  if (error) { box.innerHTML = `<p class="error">${esc(error.message)}</p>`; return; }
+  const site = String(settings.site_url || location.href.replace(/[^/]*$/, "")).replace(/\/?$/, "/");
+  const link = (w) => `${site}custom.html?invite=${w.invite_code}`;
+  const waiting = data.filter((w) => w.status === "waiting").length, invited = data.filter((w) => w.status === "invited").length;
+  const pill = { waiting: `<span class="pill">Waiting</span>`, invited: `<span class="pill unpaid">Invited</span>`, done: `<span class="pill paid">Sent their request</span>` };
+  box.innerHTML = `<div class="head"><h2 style="margin:0">💌 Waitlist</h2><span class="muted">${waiting} waiting · ${invited} invited</span></div>
+    <p class="muted">When a spot opens, tap <b>Invite</b>: it opens an email to them with their own link to the request form (it works once, even while custom orders are closed). Oldest first.</p>
+    <div class="list">${data.length ? data.map((w, i) => `<div class="card" style="box-shadow:none;border:1px solid var(--line);${w.status === "done" ? "opacity:.6" : ""}">
+      <div class="head"><h3 style="margin:0">#${i + 1} ${esc(w.name)}</h3>${pill[w.status]}</div>
+      <div class="muted">${fmtDate(w.created_at)} · ${esc(w.email)}${w.instagram ? " · " + esc(w.instagram) : ""}${w.invited_at ? " · invited " + fmtDate(w.invited_at) : ""}</div>
+      ${w.idea ? `<p style="white-space:pre-wrap;margin:8px 0">${esc(w.idea)}</p>` : ""}
+      <div class="inline">${w.status === "done" ? "" : `<button class="btn small" data-invite="${w.id}">${w.status === "invited" ? "Email invite again" : "Invite"}</button>
+        <button class="btn small secondary" data-copy="${w.id}">Copy their link</button>`}
+        <button class="btn small danger" data-remove="${w.id}">Remove</button></div></div>`).join("") : `<p class="muted">Nobody on the waitlist yet.</p>`}</div>`;
+  const byId = (id) => data.find((w) => w.id === id);
+  box.querySelectorAll("[data-invite]").forEach((b) => b.onclick = async () => {
+    const w = byId(b.dataset.invite);
+    if (w.status === "waiting") {
+      const { error } = await sb.from("custom_waitlist").update({ status: "invited", invited_at: new Date().toISOString() }).eq("id", w.id);
+      if (error) return toast(error.message);
+    }
+    const body = `Hi ${w.name.split(" ")[0]}! 💕\n\nA custom order spot opened up for you! Here's your own link to tell me all about your piece:\n${link(w)}\n\nThe link works once. Thank you so much for waiting!\n\n${settings.shop_name || ""}`;
+    location.href = `mailto:${encodeURIComponent(w.email)}?subject=${encodeURIComponent("A custom order spot opened up for you! 🧶")}&body=${encodeURIComponent(body)}`;
+    setTimeout(loadWaitlist, 800);
+  });
+  box.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => {
+    const w = byId(b.dataset.copy);
+    if (w.status === "waiting") await sb.from("custom_waitlist").update({ status: "invited", invited_at: new Date().toISOString() }).eq("id", w.id);
+    await navigator.clipboard.writeText(link(w)); toast("Link copied! It works once."); loadWaitlist();
+  });
+  box.querySelectorAll("[data-remove]").forEach((b) => b.onclick = async () => {
+    if (!confirm("Remove this person from the waitlist?")) return;
+    await sb.from("custom_waitlist").delete().eq("id", b.dataset.remove); loadWaitlist();
   });
 }
 

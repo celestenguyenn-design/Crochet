@@ -117,6 +117,22 @@ Deno.serve(async (req) => {
         <p style="color:#888">Just hit Reply to answer them.</p>`), m.email);
       return Response.json({ ok: true });
     }
+    if (type === "waitlist") {
+      const { data: w } = await db.from("custom_waitlist").update({ notified_at: new Date().toISOString() })
+        .eq("id", id).is("notified_at", null).select("*").maybeSingle();
+      if (!w) return Response.json({ skipped: "already notified" });
+      const { count } = await db.from("custom_waitlist").select("id", { count: "exact", head: true }).eq("status", "waiting");
+      await send(OWNER_EMAIL, `💌 ${w.name} joined your custom order waitlist (${count ?? "?"} waiting)`, wrap(s, `
+        <p><b>${esc(w.name)}</b> (${esc(w.email)}${w.instagram ? ", " + esc(w.instagram) : ""}) joined your waitlist.</p>
+        ${w.idea ? `<p style="white-space:pre-wrap"><i>${esc(w.idea)}</i></p>` : ""}
+        <p>When a spot opens, tap <b>Invite</b> in the Custom Requests tab of your dashboard.</p>`), w.email);
+      if (FROM_EMAIL) {
+        await send(w.email, `You're on the waitlist! 💕 ${s.shop_name}`, wrap(s, `
+          <p>Hi ${esc(w.name)}, thank you for joining my custom order waitlist! 💕</p>
+          <p>When a spot opens up, I'll email you a link to the custom order form. Thank you so much for your patience!</p>`), OWNER_EMAIL);
+      }
+      return Response.json({ ok: true });
+    }
     return Response.json({ error: "unknown type" }, { status: 400 });
   } catch (e) {
     console.error(e);
