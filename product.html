@@ -48,6 +48,7 @@ else {
         : p.digital ? `<div class="digital-box">📄 <b>Digital file (PDF)</b>, not a physical item. Your download unlocks on your order page once your payment is confirmed.</div>`
         : p.preorder ? `<div class="preorder-box">🧸 <b>Pre-order</b>${p.ships_by ? `, ready ${esc(p.ships_by)}` : ""}. I'll make yours after you order${p.stock ? ` · only ${p.stock} spots left` : ""}.</div>`
         : `<div class="stock" style="margin:14px 0 6px">${p.stock === null ? "Made to order" : soldOut ? "Sold out" : `${p.stock} available`}</div>`}
+      ${!p.digital && p.allow_shipping === false ? `<p class="muted" style="margin:6px 0">📍 <b>Local pickup only</b> for this piece.</p>` : !p.digital && p.allow_pickup === false ? `<p class="muted" style="margin:6px 0">📦 <b>Shipping only</b> for this piece.</p>` : ""}
       ${p.digital || soldOut ? `<input id="qty" type="hidden" value="1">` : `<label style="margin-top:6px">Quantity</label>
       <div class="qty-step"><button type="button" data-step="-1" aria-label="Less">−</button><input id="qty" type="number" min="1" max="${p.stock ?? 100}" value="1" aria-label="Quantity"><button type="button" data-step="1" aria-label="More">+</button></div>`}
       <div class="buy-row">

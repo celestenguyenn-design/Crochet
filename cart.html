@@ -64,10 +64,26 @@ if (s.order_note) { $("order-note").textContent = "⏳ " + s.order_note; $("orde
 
 // ----- Pickup or shipping -----
 const shipFee = (sub) => (s.free_shipping_over_cents != null && sub >= s.free_shipping_over_cents) ? 0 : (s.shipping_flat_cents || 0);
-const fOpts = [];
-if (s.allow_pickup !== false) fOpts.push(["pickup", "📍 Local pickup", "Free"]);
-if (s.allow_shipping) fOpts.push(["shipping", "📦 Shipping", s.free_shipping_over_cents != null ? `${money(s.shipping_flat_cents)} · free over ${money(s.free_shipping_over_cents)}` : money(s.shipping_flat_cents)]);
-$("fulfill-options").innerHTML = fOpts.map(([v, l, d], i) => `<label class="pay-option"><input type="radio" name="fulfill" value="${v}" ${i === 0 ? "checked" : ""} required><span><b>${l}</b><br><span class="muted">${d}</span></span></label>`).join("");
+// Some items can be pickup-only or shipping-only (set per product), so only offer what works for the whole cart.
+const flags = {};
+{ const ids = [...new Set(cart.get().map((i) => i.product_id))];
+  if (ids.length) { const { data } = await sb.from("products").select("id, allow_pickup, allow_shipping").in("id", ids); (data || []).forEach((p) => (flags[p.id] = p)); } }
+function paintFulfillOptions() {
+  const physical = cart.get().filter((i) => !i.digital);
+  const pickupOnly = physical.filter((i) => flags[i.product_id]?.allow_shipping === false), shipOnly = physical.filter((i) => flags[i.product_id]?.allow_pickup === false);
+  const fOpts = [];
+  if (s.allow_pickup !== false && !shipOnly.length) fOpts.push(["pickup", "📍 Local pickup", "Free"]);
+  if (s.allow_shipping && !pickupOnly.length) fOpts.push(["shipping", "📦 Shipping", s.free_shipping_over_cents != null ? `${money(s.shipping_flat_cents)} · free over ${money(s.free_shipping_over_cents)}` : money(s.shipping_flat_cents)]);
+  const cur = document.querySelector("[name=fulfill]:checked")?.value;
+  const why = pickupOnly.length && s.allow_shipping ? `<p class="muted" style="margin:4px 0 0;font-size:.88rem">📍 ${pickupOnly.map((i) => esc(i.name)).join(", ")} ${pickupOnly.length > 1 ? "are" : "is"} pickup only.</p>`
+    : shipOnly.length && s.allow_pickup !== false ? `<p class="muted" style="margin:4px 0 0;font-size:.88rem">📦 ${shipOnly.map((i) => esc(i.name)).join(", ")} ${shipOnly.length > 1 ? "are" : "is"} shipping only.</p>` : "";
+  $("fulfill-options").innerHTML = fOpts.length
+    ? fOpts.map(([v, l, d], i) => `<label class="pay-option"><input type="radio" name="fulfill" value="${v}" ${(cur ? cur === v : i === 0) || fOpts.length === 1 ? "checked" : ""} required><span><b>${l}</b><br><span class="muted">${d}</span></span></label>`).join("") + why
+    : `<p class="error">Your cart has pickup-only items (${pickupOnly.map((i) => esc(i.name)).join(", ")}) and shipping-only items (${shipOnly.map((i) => esc(i.name)).join(", ")}). Please place them as two separate orders.</p>`;
+  if (!document.querySelector("[name=fulfill]:checked")) document.querySelector("[name=fulfill]")?.click();
+  $("submit").disabled = !fOpts.length && physical.length > 0;
+}
+paintFulfillOptions();
 const allDigital = () => { const c = cart.get(); return c.length > 0 && c.every((i) => i.digital); };
 const fulfill = () => allDigital() ? "digital" : (document.querySelector("[name=fulfill]:checked")?.value || "pickup");
 
@@ -188,7 +204,7 @@ $("items").addEventListener("change", (e) => {
 });
 $("items").addEventListener("click", (e) => {
   const idx = e.target.dataset.remove; if (idx === undefined) return;
-  const items = cart.get(); items.splice(idx, 1); cart.save(items); render();
+  const items = cart.get(); items.splice(idx, 1); cart.save(items); paintFulfillOptions(); onFulfill();
 });
 
 // ----- Place order -----

@@ -249,6 +249,11 @@ async function loadOrders() {
   el.querySelectorAll(".order").forEach((card) => {
     const o = orders.find((x) => x.id === card.dataset.id);
     card.querySelector("[data-act=deposit]")?.addEventListener("click", () => save(o.id, { payment_status: "deposit_paid", amount_paid_cents: o.deposit_cents, status: o.status === "new" ? "in_progress" : o.status }));
+    // Close friend: no deposit needed, the whole amount is paid later (before pickup or shipping).
+    card.querySelector("[data-act=waive]")?.addEventListener("click", () => {
+      if (!confirm(`Waive the ${money(o.deposit_cents)} deposit for ${o.customer_name}? They'll pay the full ${money(o.total_cents)} later.`)) return;
+      save(o.id, { deposit_cents: 0, deposit_waived: true });
+    });
     card.querySelector("[data-act=full]")?.addEventListener("click", () => save(o.id, { payment_status: "paid", amount_paid_cents: o.total_cents, shipping_pending: false }));
     card.querySelector("[data-act=orderlink]")?.addEventListener("click", async () => {
       await navigator.clipboard.writeText((settings.site_url || location.href.replace(/[^/]*$/, "")).replace(/\/?$/, "/") + "order.html?n=" + o.order_number);
@@ -347,7 +352,9 @@ function orderCard(o) {
       </div>
     </div>
     ${o.payment_status !== "paid" && o.status !== "cancelled" ? `<div class="inline quick">
-      ${o.payment_status === "unpaid" && o.deposit_cents && o.deposit_cents < o.total_cents ? `<button class="btn small" data-act="deposit">✓ Deposit received (${money(o.deposit_cents)})</button>` : ""}
+      ${o.payment_status === "unpaid" && o.deposit_cents && o.deposit_cents < o.total_cents ? `<button class="btn small" data-act="deposit">✓ Deposit received (${money(o.deposit_cents)})</button>
+        <button class="btn small secondary" data-act="waive" title="For close friends: no deposit, they pay it all later">🤝 Waive deposit</button>` : ""}
+      ${o.deposit_waived && o.payment_status === "unpaid" ? `<span class="pill">🤝 Deposit waived</span>` : ""}
       <button class="btn small" data-act="full">✓ Paid in full (${money(o.total_cents)})</button></div>` : ""}
     ${o.status !== "cancelled" ? `<div class="notify-row"><b>Let them know:</b>
       ${o.status === "new" ? `<button class="btn small secondary" data-tell="in_progress">🧶 I started it</button>` : ""}
@@ -395,7 +402,7 @@ async function loadPreorders() {
     <div class="list">${list.map((p, i) => `<div class="card order" data-id="${p.id}">
       <div class="order-top"><h3 style="margin:0">${i + 1}. ${esc(p.customer_name)} ${p.source ? `<span class="pill">${esc(p.source)}</span>` : ""}</h3>
         <span class="hp-actions"><button data-up ${i === 0 ? "disabled" : ""}>↑</button><button data-down ${i === list.length - 1 ? "disabled" : ""}>↓</button></span></div>
-      ${badge(p)} <span class="pill">${PRE_STATUS[p.status]}</span> ${p.needs_shipping ? `<span class="pill">📦 Ship${p.shipping_paid ? "" : " · shipping not paid"}</span>` : ""}
+      ${badge(p)} <span class="pill">${PRE_STATUS[p.status]}</span> ${p.needs_shipping ? `<span class="pill">📦 Ship${p.shipping_paid ? "" : " · shipping not paid"}</span>` : p.fulfillment === "pickup" ? `<span class="pill">📍 Pickup</span>` : ""}
       <div class="order-grid">
         <div><h4>Making</h4><div style="white-space:pre-wrap; font-weight:600">${esc(p.items)}</div>
           ${p.pattern_notes ? `<h4>Pattern (just for you)</h4><div style="white-space:pre-wrap">${esc(p.pattern_notes)}</div>` : ""}
@@ -445,7 +452,9 @@ function preDialog(p) {
       <div><label>Paid so far ($)</label><input name="paid" type="number" step="0.01" min="0" value="${((p.paid_cents || 0) / 100).toFixed(2)}"></div></div>
     <label style="font-weight:400"><input type="checkbox" name="paid_in_full" ${p.paid_in_full ? "checked" : ""}>Paid in full</label>
     <label>Payment note</label><input name="payment_note" value="${esc(p.payment_note)}" placeholder="e.g. Paid half on Venmo">
-    <label style="font-weight:400"><input type="checkbox" name="needs_shipping" ${p.needs_shipping ? "checked" : ""}>Needs shipping</label>
+    <label>Pickup or shipping?</label>
+    <div class="inline" style="margin-top:4px">${[["pickup", "📍 Pickup"], ["shipping", "📦 Shipping"], ["unknown", "Not sure yet"]].map(([v, l]) =>
+      `<label style="font-weight:400;margin:0 14px 0 0"><input type="radio" name="fulfillment" value="${v}" ${(p.fulfillment || (p.needs_shipping ? "shipping" : "unknown")) === v ? "checked" : ""}>${l}</label>`).join("")}</div>
     <label style="font-weight:400"><input type="checkbox" name="shipping_paid" ${p.shipping_paid ? "checked" : ""}>Shipping paid</label>
     <label>Shipping address</label><textarea name="shipping_address" style="min-height:60px">${esc(p.shipping_address)}</textarea>
     <label>Other notes</label><textarea name="notes" style="min-height:60px">${esc(p.notes)}</textarea>
@@ -458,7 +467,7 @@ function preDialog(p) {
     if (d.returnValue !== "save") return;
     const row = { customer_name: f.get("customer_name"), source: f.get("source"), contact: f.get("contact"), items: f.get("items"), pattern_notes: f.get("pattern_notes"),
       total_cents: f.get("total") === "" ? null : toCents(f.get("total")), paid_cents: toCents(f.get("paid")), paid_in_full: f.get("paid_in_full") === "on",
-      payment_note: f.get("payment_note"), needs_shipping: f.get("needs_shipping") === "on", shipping_paid: f.get("shipping_paid") === "on",
+      payment_note: f.get("payment_note"), fulfillment: f.get("fulfillment") || "unknown", needs_shipping: f.get("fulfillment") === "shipping", shipping_paid: f.get("shipping_paid") === "on",
       shipping_address: f.get("shipping_address"), notes: f.get("notes"), position: p.position ?? 0 };
     const { error } = p.id ? await sb.from("preorders").update(row).eq("id", p.id) : await sb.from("preorders").insert(row);
     toast(error ? error.message : "Saved"); loadPreorders();
@@ -553,7 +562,7 @@ async function loadProducts() {
     <div class="inline"><div><input id="new-cat" placeholder="New category name"></div><button class="btn small" id="add-cat">+ Add category</button></div></details>
     <p><button class="btn" id="new-product">+ Add product</button></p><div class="list">${data.map((p) => `<div class="card head" style="align-items:center">
     <div style="display:flex; gap:14px; align-items:center">${safeUrl(p.image_url) ? `<img class="thumb" src="${esc(p.image_url)}">` : `<div class="thumb"></div>`}
-    <div><b>${esc(p.name)}</b> ${p.featured ? `<span class="pill">★ Best seller</span>` : ""} ${p.active ? "" : `<span class="pill">Hidden</span>`}<br><span class="muted">${money(p.price_cents)} · ${p.stock === null ? "Made to order" : p.stock + " in stock"}${catName(p.category_id) ? " · " + esc(catName(p.category_id)) : ""}${(p.options || []).length ? " · has options" : ""}${p.digital ? (p.file_path ? " · 📄 PDF ready" : " · ⚠️ PDF not uploaded") : ""}${p.preorder ? " · 🧸 pre-order" : ""}${p.drop_at && new Date(p.drop_at) > new Date() ? " · ⏰ drops " + new Date(p.drop_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span></div></div>
+    <div><b>${esc(p.name)}</b> ${p.featured ? `<span class="pill">★ Best seller</span>` : ""} ${p.active ? "" : `<span class="pill">Hidden</span>`}<br><span class="muted">${money(p.price_cents)} · ${p.stock === null ? "Made to order" : p.stock + " in stock"}${catName(p.category_id) ? " · " + esc(catName(p.category_id)) : ""}${(p.options || []).length ? " · has options" : ""}${p.digital ? (p.file_path ? " · 📄 PDF ready" : " · ⚠️ PDF not uploaded") : ""}${p.preorder ? " · 🧸 pre-order" : ""}${!p.digital && p.allow_pickup === false ? " · 📦 shipping only" : ""}${!p.digital && p.allow_shipping === false ? " · 📍 pickup only" : ""}${p.drop_at && new Date(p.drop_at) > new Date() ? " · ⏰ drops " + new Date(p.drop_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span></div></div>
     <span><button class="btn small secondary" data-share="${p.id}" title="Copy a link that shows a photo preview in Messenger, Facebook, iMessage…">🔗 Share link</button> <button class="btn small secondary" data-edit="${p.id}">Edit</button></span></div>`).join("") || `<p class="muted">No products yet. Add your first one!</p>`}</div>`;
   el.querySelectorAll("[data-share]").forEach((b) => b.onclick = async () => {
     await navigator.clipboard.writeText((settings.site_url || "").replace(/\/?$/, "/") + "p/" + b.dataset.share + ".html");
@@ -601,6 +610,10 @@ function productDialog(p) {
     <div class="row"><div><label style="font-weight:700"><input type="checkbox" name="preorder" ${p.preorder ? "checked" : ""}>🧸 Pre-order</label>
       <p class="muted" style="margin:0;font-size:.85rem">Shows at the top of your homepage with a PRE-ORDER badge. Set the quantity above to how many spots you have (1 for a one-of-a-kind). When they're all ordered, it disappears from the homepage by itself.</p></div>
       <div><label>Ready / ships by</label><input name="ships_by" value="${esc(p.ships_by)}" placeholder="e.g. mid-January" maxlength="60"></div></div>
+    <div id="fulfill-box"><label>How can customers get this item?</label>
+      <div class="inline" style="margin-top:4px"><label style="font-weight:400;margin:0 16px 0 0"><input type="checkbox" name="allow_pickup" ${p.allow_pickup !== false ? "checked" : ""}>📍 Pickup</label>
+        <label style="font-weight:400;margin:0"><input type="checkbox" name="allow_shipping" ${p.allow_shipping !== false ? "checked" : ""}>📦 Shipping</label></div>
+      <p class="muted" style="margin:4px 0 0;font-size:.85rem">Untick one if this piece is pickup-only (e.g. a big bouquet) or shipping-only. Checkout only offers what every item in the cart allows.</p></div>
     <label>⏰ Drop date & time (optional)</label><input name="drop_at" type="datetime-local" value="${p.drop_at ? new Date(new Date(p.drop_at).getTime() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : ""}">
     <p class="muted" style="margin:4px 0 0; font-size:.9rem">Leave blank to sell now. If set, the item shows a countdown and can't be bought until then.</p>
     <label>Category</label><select name="category_id"><option value="">— None —</option>${categories.map((c) => `<option value="${c.id}" ${c.id === p.category_id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
@@ -635,6 +648,10 @@ function productDialog(p) {
     d.querySelector("#pdf-status").textContent = `✅ ${file.name} uploaded — click Save`;
     d.querySelector("[name=digital]").checked = true;
   };
+  // Pickup/shipping doesn't apply to PDF patterns
+  const fb = d.querySelector("#fulfill-box"), dig = d.querySelector("[name=digital]");
+  const paintFulfill = () => { fb.hidden = dig.checked; };
+  dig.addEventListener("change", paintFulfill); paintFulfill();
   // extra photos
   let extras = [...(p.images || [])];
   const paintExtras = () => {
@@ -682,8 +699,10 @@ function productDialog(p) {
       category_id: f.get("category_id") || null, images: extras, options: readOptions(),
       drop_at: f.get("drop_at") ? new Date(f.get("drop_at")).toISOString() : null,
       digital: f.get("digital") === "on", file_path: f.get("file_path") || "",
-      preorder: f.get("preorder") === "on", ships_by: (f.get("ships_by") || "").trim() };
-    if (row.digital) row.stock = null;
+      preorder: f.get("preorder") === "on", ships_by: (f.get("ships_by") || "").trim(),
+      allow_pickup: f.get("allow_pickup") === "on", allow_shipping: f.get("allow_shipping") === "on" };
+    if (row.digital) { row.stock = null; row.allow_pickup = true; row.allow_shipping = true; }
+    else if (!row.allow_pickup && !row.allow_shipping) { row.allow_pickup = row.allow_shipping = true; toast("Neither was ticked, so pickup and shipping are both allowed"); }
     const { error } = p.id ? await sb.from("products").update(row).eq("id", p.id) : await sb.from("products").insert(row);
     toast(error ? error.message : "Saved"); loadProducts();
   };
@@ -1042,7 +1061,7 @@ async function loadMarketing() {
     sb.from("discount_codes").select("*").order("created_at", { ascending: false }),
     sb.from("subscribers").select("*").order("created_at", { ascending: false }),
   ]);
-  const desc = (c) => (c.percent_off ? `${c.percent_off}% off` : `${money(c.amount_off_cents)} off`) + (c.min_subtotal_cents ? ` orders ${money(c.min_subtotal_cents)}+` : "") + (c.first_order_only ? " · first order only" : "");
+  const desc = (c) => [c.percent_off ? `${c.percent_off}% off` : c.amount_off_cents ? `${money(c.amount_off_cents)} off` : "", c.waive_deposit ? "🤝 no deposit" : ""].filter(Boolean).join(" + ") + (c.min_subtotal_cents ? ` orders ${money(c.min_subtotal_cents)}+` : "") + (c.first_order_only ? " · first order only" : "");
   const state = (c) => !c.active ? "Off" : c.expires_at && new Date(c.expires_at) < new Date() ? "Expired" : c.max_uses && c.uses >= c.max_uses ? "Used up" : "Active";
   el.innerHTML = `<form id="popup-form" class="card" style="margin-bottom:22px"><h2>💌 "10% off" sign-up pop-up</h2>
     <p class="muted">Pops up once for new visitors (after a few seconds) with your logo. When they sign up, they're shown the code below. It won't show again for 2 weeks if they close it.</p>
@@ -1056,12 +1075,13 @@ async function loadMarketing() {
     <p class="muted">Customers type these at checkout. Tip: share a code on Instagram or on a sign at your market table.</p>
     <form id="code-form" class="card" style="box-shadow:none; border:1px dashed var(--line)">
       <div class="row"><div><label>Code</label><input name="code" required placeholder="MARKET10" maxlength="30" style="text-transform:uppercase"></div>
-        <div><label>Discount</label><div class="inline" style="margin:0"><div><input name="amount" type="number" min="1" step="0.01" required placeholder="10"></div>
+        <div><label>Discount</label><div class="inline" style="margin:0"><div><input name="amount" type="number" min="0" step="0.01" placeholder="10"></div>
           <div style="max-width:120px"><select name="kind"><option value="percent">% off</option><option value="amount">$ off</option></select></div></div></div></div>
       <div class="row"><div><label>Minimum order ($, optional)</label><input name="min" type="number" min="0" step="0.01"></div>
         <div><label>Max uses (optional)</label><input name="max" type="number" min="1"></div></div>
       <label>Ends on (optional)</label><input name="expires" type="date">
       <label style="font-weight:400"><input type="checkbox" name="first">First order only (each email can use it once, on their first order)</label>
+      <label style="font-weight:400"><input type="checkbox" name="waive">🤝 No deposit needed (a friend code: they skip the deposit and pay it all later). Leave the discount empty if it's only for skipping the deposit.</label>
       <button class="btn" style="margin-top:14px">+ Create code</button></form>
     <div class="list" style="margin-top:14px">${(codes || []).map((c) => `<div class="card head" style="align-items:center; box-shadow:none; border:1px solid var(--line)">
       <div><b style="font-family:monospace; font-size:1.1rem">${esc(c.code)}</b> <span class="pill ${state(c) === "Active" ? "paid" : ""}">${state(c)}</span><br>
@@ -1084,8 +1104,9 @@ async function loadMarketing() {
     e.preventDefault();
     const f = new FormData(e.target), amt = parseFloat(f.get("amount"));
     const row = { code: f.get("code").trim().toUpperCase().replace(/\s+/g, ""), min_subtotal_cents: f.get("min") ? toCents(f.get("min")) : 0,
-      max_uses: f.get("max") ? parseInt(f.get("max")) : null, first_order_only: f.get("first") === "on", expires_at: f.get("expires") ? new Date(f.get("expires") + "T23:59:59").toISOString() : null };
-    if (f.get("kind") === "percent") { if (amt > 100) return toast("Percent can't be over 100"); row.percent_off = Math.round(amt); } else row.amount_off_cents = toCents(amt);
+      max_uses: f.get("max") ? parseInt(f.get("max")) : null, first_order_only: f.get("first") === "on", waive_deposit: f.get("waive") === "on", expires_at: f.get("expires") ? new Date(f.get("expires") + "T23:59:59").toISOString() : null };
+    if (!(amt > 0)) { if (!row.waive_deposit) return toast("Enter a discount, or tick 'No deposit needed'"); }
+    else if (f.get("kind") === "percent") { if (amt > 100) return toast("Percent can't be over 100"); row.percent_off = Math.round(amt); } else row.amount_off_cents = toCents(amt);
     const { error } = await sb.from("discount_codes").insert(row);
     toast(error ? (error.code === "23505" ? "That code already exists" : error.code === "23514" ? "Codes can only use letters, numbers, - and _" : error.message) : "Code created!");
     if (!error) loadMarketing();
