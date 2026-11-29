@@ -84,7 +84,6 @@ async function accountView(user) {
       <form class="card" id="details"><h2 style="margin-top:0">My details</h2>
         <p class="muted" style="margin-top:-6px;font-size:.9rem">Saved for faster checkout.</p>
         <label>Name</label><input name="name" maxlength="200" autocomplete="name" value="${esc(p.name)}">
-        <label>Phone</label><input name="phone" type="tel" maxlength="50" autocomplete="tel" value="${esc(p.phone)}">
         <label>Street address</label><input name="line1" maxlength="200" autocomplete="address-line1" value="${esc(a.line1)}">
         <label>Apt, suite, etc.</label><input name="line2" maxlength="200" autocomplete="address-line2" value="${esc(a.line2)}">
         <div class="row3">
@@ -98,7 +97,7 @@ async function accountView(user) {
   document.getElementById("details").onsubmit = async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target)), btn = e.target.querySelector("button");
-    const { error } = await sb.from("customer_profiles").upsert({ user_id: user.id, name: f.name.trim(), phone: f.phone.trim(),
+    const { error } = await sb.from("customer_profiles").upsert({ user_id: user.id, name: f.name.trim(),
       address: { line1: f.line1.trim(), line2: f.line2.trim(), city: f.city.trim(), state: f.state.trim().toUpperCase(), zip: f.zip.trim() }, updated_at: new Date().toISOString() });
     document.getElementById("err").textContent = error ? "Couldn't save. Please try again." : "";
     if (!error) { btn.textContent = "Saved ✓"; setTimeout(() => (btn.textContent = "Save"), 1500); }
