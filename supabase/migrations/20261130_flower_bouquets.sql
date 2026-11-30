@@ -78,3 +78,6 @@ update products set stock=null where id='ff4dce13-2ccf-4bd2-a68d-fc1ad0ae6e9a';
 -- Daisy Flower Frame ($35), id 6f69278d-7c34-414f-9e93-33dad405cd7d. Created hidden (active=false) until its main photo is added.
 -- Options: Daisy color #1-#12 (photo 2 = color chart), Handwritten note Yes (checkout notes, up to 15 words) / No note.
 update products set image_url='assets/photos/daisy-flower-frame-yellow.jpg', active=true where id='6f69278d-7c34-414f-9e93-33dad405cd7d';
+
+-- Pattern prices: Gengie, Baby Egg (Togepi), Poli, Jiggly no-sew patterns now $3.
+update products set price_cents=300 where digital and name in ('Gengie No Sew Pattern (PDF)','Baby Egg No Sew Pattern (PDF)','Poli Swirly Tadpole Pattern (PDF)','Jiggly Pink Puff No Sew Pattern (PDF)');
