@@ -50,3 +50,8 @@ returning id, name, price_cents;
 
 -- Flower section picture: the red roses photo (was flower-bouquet-pink-red.jpg).
 update public.categories set image_url = 'assets/photos/flower-bouquet-red-roses.jpg' where id = '7605175b-a9eb-4c1a-8132-c21552e66539';
+
+-- Rose Bouquet: price $40, mention the 2 leaves.
+update public.products set price_cents=4000,
+ description = replace(description, E'- 6 roses in the color of your choice\n', E'- 6 roses in the color of your choice\n- 2 leaves at the top, one in the left corner and one in the right corner\n')
+where id='0869017b-3e0e-43a0-acba-35bde66c3151';
