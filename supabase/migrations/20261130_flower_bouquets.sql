@@ -81,3 +81,7 @@ update products set image_url='assets/photos/daisy-flower-frame-yellow.jpg', act
 
 -- Pattern prices: Gengie, Baby Egg (Togepi), Poli, Jiggly no-sew patterns now $3.
 update products set price_cents=300 where digital and name in ('Gengie No Sew Pattern (PDF)','Baby Egg No Sew Pattern (PDF)','Poli Swirly Tadpole Pattern (PDF)','Jiggly Pink Puff No Sew Pattern (PDF)');
+
+-- Pattern listings split from the Pokemon bundle (pages 9-12 Azurill, 17-21 Spheal), $3, hidden until the PDFs are uploaded in the dashboard:
+-- f675ff4e-90ee-4d7f-8ab9-d1c929899095 'Blue Bouncy Mouse Pattern (PDF)' (Azurill), 7951d4c3-5966-414f-af1a-542db81541d9 'Chubby Ice Seal Pattern (PDF)' (Spheal).
+-- The PDFs are in the owner's Google Drive (Azurill-hookedbyceleste.pdf, Spheal-hookedbyceleste.pdf), not in this public repo.
