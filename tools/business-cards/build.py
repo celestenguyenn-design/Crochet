@@ -7,6 +7,7 @@ import os, qrcode, html
 WEBSITE = "https://hookedbyceleste.com"          # works once the domain transfer finishes
 ETSY    = "https://hookedbyceleste.etsy.com"
 HANDLE  = "@hookedbyceleste"
+CODE    = "HOOKED10"                                 # live discount code (10% off, website only)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "print", "business-cards")
@@ -59,17 +60,19 @@ CARD_FRONT = f'''<div class="card front">
 </div>'''
 
 CARD_BACK = f'''<div class="card back">
-  {ruler_cm()}
+  <div class="coupon">
+    <div class="off">10% off</div>
+    <div class="cinfo">your next order on my website<div class="code">use code <b>{CODE}</b></div></div>
+  </div>
   <div class="qrs">
     <div class="q">{QR_WEB}<b>my shop</b><small>{pretty(WEBSITE)}</small></div>
     <div class="mid">
       <div class="heart">♡</div>
       <div class="drops">shop drops<br>&amp;<br>commissions</div>
-      <div class="keep">keep me! I'm a<br>pocket ruler ♡</div>
+      <div class="keep">thank you for<br>supporting me!</div>
     </div>
     <div class="q">{QR_ETSY}<b>Etsy</b><small>{pretty(ETSY)}</small></div>
   </div>
-  {ruler_in()}
 </div>'''
 
 CSS = f'''
@@ -104,9 +107,14 @@ body {{ font-family: Quicksand, sans-serif; color: {PLUM}; background: #eee; }}
 .ruler text.u {{ fill: {PINK}; }}
 .rin {{ bottom: 0; transform: scaleY(-1); }} .rin text {{ transform: scaleY(-1); transform-box: fill-box; transform-origin: center; }}
 .rcm {{ top: 0; }}
-.qrs {{ position:absolute; top:.3in; bottom:.3in; left:.12in; right:.12in; display:flex; align-items:center; justify-content:space-between; }}
+.coupon {{ position:absolute; top:.1in; left:.14in; right:.14in; height:.5in; border:1.5px dashed {PINK}; border-radius:.1in;
+  background:{ROSE}; display:flex; align-items:center; justify-content:center; gap:.12in; }}
+.coupon .off {{ font: 700 17pt Fredoka; color:{PINK}; line-height:1; }}
+.coupon .cinfo {{ font: 700 6.4pt Quicksand; line-height:1.3; }}
+.coupon .code b {{ font: 600 9pt Fredoka; color:{PINK}; letter-spacing:.6pt; background:#fff; padding:0 .05in; border-radius:.04in; }}
+.qrs {{ position:absolute; top:.64in; bottom:.08in; left:.14in; right:.14in; display:flex; align-items:center; justify-content:space-between; }}
 .q {{ width: 1in; text-align:center; font-family: Fredoka; line-height: 1.05; }}
-.q .qr {{ width: .9in; height: .9in; display:block; margin: 0 auto .02in; border-radius: .08in; border: 1.5px solid {PINK}; }}
+.q .qr {{ width: .92in; height: .92in; display:block; margin: 0 auto .02in; border-radius: .08in; border: 1.5px solid {PINK}; }}
 .q b {{ color: {PINK}; font-size: 8pt; font-weight: 600; display:block; }}
 .q small {{ font: 700 4.6pt Quicksand; white-space: nowrap; }}
 .mid {{ flex:1; text-align:center; }}
