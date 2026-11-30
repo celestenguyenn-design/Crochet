@@ -214,7 +214,7 @@
    {
     "id": "7605175b-a9eb-4c1a-8132-c21552e66539",
     "name": "Pipe Cleaner Flowers",
-    "image_url": "assets/photos/flower-bouquet-red-roses.jpg",
+    "image_url": "assets/photos/flower-bouquet-red-roses-garden.jpg",
     "sort_order": 2,
     "created_at": "2026-11-26T22:33:32.92012+00:00",
     "slug": "flowers",
@@ -271,26 +271,30 @@
    {
     "id": "0869017b-3e0e-43a0-acba-35bde66c3151",
     "name": "Rose Bouquet (6 Roses)",
-    "description": "A bouquet of 6 handmade pipe cleaner roses that never wilt, wrapped and tied with a bow. Pick any rose color you like and the wrapping paper color.\n\n🌹 What you get\n- 6 roses in the color of your choice\n- Wrapped in light pink, light blue, or white paper\n- Want mixed colors? Choose \"Mixed\" and tell me the colors in the order notes\n\n🎁 Great For\n- Birthdays, anniversaries, Valentine's Day, graduations, and Mother's Day\n- A forever bouquet for someone who has everything\n\n💐 Why You'll Love It\n- No water, no wilting, lasts year-round\n- Handmade with care, so each bouquet is a little bit unique",
-    "price_cents": 5000,
-    "image_url": "assets/photos/flower-bouquet-red-roses.jpg",
+    "description": "A bouquet of 6 handmade pipe cleaner roses that never wilt, wrapped and tied with a bow. Pick any rose color you like and the wrapping paper color.\n\n🌹 What you get\n- 6 roses in the color of your choice\n- 2 leaves at the top, one in the left corner and one in the right corner\n- Wrapped in light pink, light blue, or white paper\n- Want mixed colors? Choose \"Mixed\" and tell me the colors in the order notes\n\n🎁 Great For\n- Birthdays, anniversaries, Valentine's Day, graduations, and Mother's Day\n- A forever bouquet for someone who has everything\n\n💐 Why You'll Love It\n- No water, no wilting, lasts year-round\n- Handmade with care, so each bouquet is a little bit unique",
+    "price_cents": 4000,
+    "image_url": "assets/photos/flower-bouquet-red-roses-garden.jpg",
     "stock": null,
     "active": true,
     "sort_order": 14,
     "created_at": "2026-11-30T02:22:17.412573+00:00",
     "featured": false,
     "category_id": "7605175b-a9eb-4c1a-8132-c21552e66539",
-    "images": [],
+    "images": [
+     "assets/photos/flower-bouquet-lavender-roses-garden.jpg"
+    ],
     "options": [
      {
       "name": "Rose color",
       "values": [
        {
         "label": "Red",
+        "photo": 1,
         "price_delta_cents": 0
        },
        {
         "label": "Dark Red",
+        "photo": 1,
         "price_delta_cents": 0
        },
        {
@@ -331,6 +335,7 @@
        },
        {
         "label": "Lavender",
+        "photo": 2,
         "price_delta_cents": 0
        },
        {
@@ -413,7 +418,7 @@
     "id": "31700a7e-7bd0-4e35-8f65-7e67880e7de0",
     "name": "Jiggly Pink Puff No Sew Pattern (PDF)",
     "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nA cute pink puff chibi you can make with no sewing! This quick and easy amigurumi pattern is perfect for market makes and beginners.",
-    "price_cents": 350,
+    "price_cents": 300,
     "image_url": "https://i.etsystatic.com/51191243/r/il/496624/7046412032/il_fullxfull.7046412032_qya9.jpg",
     "stock": null,
     "active": true,
@@ -432,6 +437,125 @@
     "external_label": "",
     "digital": true,
     "file_path": "patterns/jigglypuff-hookedbyceleste.pdf",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false
+   },
+   {
+    "id": "6f69278d-7c34-414f-9e93-33dad405cd7d",
+    "name": "Daisy Flower Frame",
+    "description": "A bouquet of handmade pipe cleaner daisies with little pearl centers, set in a white shadow box frame with a handwritten note. A keepsake gift that never wilts.\n\n🌼 What you get\n- A full daisy bouquet in the color of your choice, tied with a white ribbon\n- A white shadow box frame\n- An optional handwritten note inside the frame\n\n✍️ Your handwritten note\n- Choose \"Yes\" under Handwritten note, then type your message in the Notes box at checkout\n- Up to 15 words (about 80 letters) so it fits neatly in the frame\n- Example: \"Happy Valentine's Day To The Most Beautiful Mother In The World! I love you\"\n\n🎁 Great For\n- Valentine's Day, Mother's Day, birthdays, and anniversaries\n- Teachers, best friends, and anyone who loves flowers\n\n💐 Why You'll Love It\n- No water, no wilting, lasts year-round\n- Handmade with care, so each frame is a little bit unique",
+    "price_cents": 3500,
+    "image_url": "assets/photos/daisy-flower-frame-yellow.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 16,
+    "created_at": "2026-11-30T03:07:42.191854+00:00",
+    "featured": false,
+    "category_id": "7605175b-a9eb-4c1a-8132-c21552e66539",
+    "images": [],
+    "options": [
+     {
+      "name": "Daisy color",
+      "values": [
+       {
+        "label": "#1 - Orange",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#2 - Dark Blue",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#3 - Red",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#4 - Dark Orange",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#5 - Light Pink",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#6 - Burgundy",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#7 - White",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#8 - Off Pink",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#9 - Dark Red",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#10 - Light Purple",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#11 - Green",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#12 - Light Blue",
+        "price_delta_cents": 0
+       }
+      ]
+     },
+     {
+      "name": "Handwritten note",
+      "values": [
+       {
+        "label": "Yes (type it in the checkout notes, up to 15 words)",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "No note",
+        "price_delta_cents": 0
+       }
+      ]
+     }
+    ],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false
+   },
+   {
+    "id": "7951d4c3-5966-414f-af1a-542db81541d9",
+    "name": "Chubby Ice Seal Pattern (PDF)",
+    "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nA chubby little blue and white ice seal ball with tiny flipper feet and a cute open mouth. A quick, cute amigurumi pattern that's great for market makes!\n\n- Size 2 velvet yarn, 2.5mm hook\n- 6mm safety eyes or wool felt",
+    "price_cents": 300,
+    "image_url": "assets/photos/pattern-spheal-photo.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 15,
+    "created_at": "2026-11-30T03:18:22.136175+00:00",
+    "featured": false,
+    "category_id": "d39e5cce-0015-411f-8953-18ea05ae608d",
+    "images": [
+     "assets/photos/pattern-spheal-cover.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "patterns/spheal-hookedbyceleste.pdf",
     "preorder": false,
     "ships_by": "",
     "allow_pickup": true,
@@ -676,7 +800,7 @@
     "id": "934a4b9b-f75c-464a-9f06-0593f947d7ea",
     "name": "Baby Egg No Sew Pattern (PDF)",
     "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nA cute little egg buddy you can make with no sewing! This quick and easy amigurumi pattern is perfect for market makes and beginners.",
-    "price_cents": 350,
+    "price_cents": 300,
     "image_url": "https://i.etsystatic.com/51191243/r/il/755ef9/7094400539/il_fullxfull.7094400539_exvs.jpg",
     "stock": null,
     "active": true,
@@ -732,7 +856,7 @@
     "id": "97bbe75d-64b4-4491-9a47-f9315f7f85f7",
     "name": "Poli Swirly Tadpole Pattern (PDF)",
     "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nA cute no-sew tadpole pattern I designed for quick and easy market makes!\nIt takes less than 30 minutes to make",
-    "price_cents": 350,
+    "price_cents": 300,
     "image_url": "https://i.etsystatic.com/51191243/r/il/1f9ccc/7100488114/il_fullxfull.7100488114_8plb.jpg",
     "stock": null,
     "active": true,
@@ -819,9 +943,9 @@
    {
     "id": "cfb824a6-6e04-4f2d-937e-f70fba30793b",
     "name": "Daisy Bouquet (4 Daisies)",
-    "description": "A sweet little bouquet of 4 handmade pipe cleaner daisies that never wilt, wrapped and tied with a bow. Pick your daisy color (see the color chart photo) and the wrapping paper color.\n\n🌼 What you get\n- 4 daisies in the color of your choice\n- Wrapped in light pink, light blue, or white paper\n- Want mixed colors? Choose \"Mixed\" and tell me the colors in the order notes\n\n🎁 Great For\n- Teacher appreciation, best friend, or \"just because\" gifts\n- Birthdays, graduations, and Mother's Day\n\n💐 Why You'll Love It\n- No water, no wilting, lasts year-round\n- Handmade with care, so each bouquet is a little bit unique",
+    "description": "A sweet little bouquet of 4 handmade pipe cleaner daisies that never wilt, wrapped and tied with a bow. Pick your daisy color (see the color chart photo) and the wrapping paper color.\n\n🌼 What you get\n- 4 daisies in the color of your choice\n- 4 small white daisies and 2 leaves\n- Wrapped in light pink, light blue, or white paper\n- Want mixed colors? Choose \"Mixed\" and tell me the colors in the order notes\n\n🎁 Great For\n- Teacher appreciation, best friend, or \"just because\" gifts\n- Birthdays, graduations, and Mother's Day\n\n💐 Why You'll Love It\n- No water, no wilting, lasts year-round\n- Handmade with care, so each bouquet is a little bit unique",
     "price_cents": 3000,
-    "image_url": "assets/photos/flower-bouquet-pink-red.jpg",
+    "image_url": "assets/photos/flower-bouquet-burgundy-daisies-garden.jpg",
     "stock": null,
     "active": true,
     "sort_order": 15,
@@ -829,7 +953,7 @@
     "featured": false,
     "category_id": "7605175b-a9eb-4c1a-8132-c21552e66539",
     "images": [
-     "assets/photos/flower-bouquet-burgundy-sunflower.jpg",
+     "assets/photos/flower-bouquet-pink-daisies-garden.jpg",
      "https://i.etsystatic.com/51191243/r/il/b63afd/7542863058/il_fullxfull.7542863058_89jh.jpg"
     ],
     "options": [
@@ -935,7 +1059,7 @@
     "id": "d7804caf-5662-420c-8335-6f75de59a645",
     "name": "Gengie No Sew Pattern (PDF)",
     "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nA cute purple ghost chibi you can make with no sewing! This quick and easy amigurumi pattern is perfect for market makes and beginners.",
-    "price_cents": 350,
+    "price_cents": 300,
     "image_url": "https://i.etsystatic.com/51191243/r/il/fd3326/7120749678/il_fullxfull.7120749678_b4rw.jpg",
     "stock": null,
     "active": true,
@@ -1069,10 +1193,37 @@
     "no_deposit": false
    },
    {
+    "id": "f675ff4e-90ee-4d7f-8ab9-d1c929899095",
+    "name": "Blue Bouncy Mouse Pattern (PDF)",
+    "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nA tiny round blue bouncy mouse with a zigzag tail (made with a bit of flexible wire). A quick, cute amigurumi pattern that's great for market makes!\n\n- Size 2 velvet yarn, 2.5mm hook (2.2mm for the tail)\n- 5mm safety eyes or wool felt",
+    "price_cents": 300,
+    "image_url": "assets/photos/pattern-azurill-photo.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 14,
+    "created_at": "2026-11-30T03:18:22.136175+00:00",
+    "featured": false,
+    "category_id": "d39e5cce-0015-411f-8953-18ea05ae608d",
+    "images": [
+     "assets/photos/pattern-azurill-cover.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "patterns/azurill-hookedbyceleste.pdf",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false
+   },
+   {
     "id": "fe31f404-c31c-42d6-8bb8-f673f2036c72",
     "name": "Green Froggy Keychain",
     "description": "This kawaii crochet frog keychain is a must-have for frog lovers, cottagecore fans, and anyone who adores handmade plush charms. Handcrafted with soft yarn, this froggy charm makes a cute gift for friends, a fun bag accessory, or a unique stocking stuffer.\n\nFeatures:\n\nHandmade with care: Each froggy keychain is crocheted with precision and attention to detail.\nCompact & lightweight: Perfect size for hanging on keys, backpacks, purses, or even your rearview mirror!\nUnique design: Features a sweet froggy face with big, expressive eyes and a cheerful smile.\nVersatile accessory: Great for personal use or as a thoughtful gift for frog lovers, animal enthusiasts, or fans of handmade items.\nCustomizable options: Available in a variety of colors (message for requests).\nSize:\nApproximately [5] inches tall, making it the perfect portable companion.\n\nMaterials:\nMade with soft chenille yarn, polyester stuffing, and a sturdy metal keyring to ensure durability.\n\nPerfect for:\n\nFrog lovers of all ages\nUnique gifts for birthdays, holidays, or special occasions\nA cute addition to your accessory collection\nBrighten someone’s day with this whimsical froggy keychain! It’s a delightful little treasure that will bring smiles wherever it goes. Order yours today!\n\nPattern: crochetedbyel",
-    "price_cents": 1600,
+    "price_cents": 1500,
     "image_url": "https://i.etsystatic.com/51191243/r/il/504145/6982102578/il_fullxfull.6982102578_lqz0.jpg",
     "stock": 0,
     "active": true,
@@ -1123,7 +1274,7 @@
     "description": "A tiny potted plant that never wilts! These handmade pipe cleaner flowers sit in a mini pot and add a pop of color to any desk, shelf, or windowsill. No water, no sunlight, no dead leaves.\n\n🎁 Great For\n- Teacher appreciation, coworker, or best friend gifts\n- Birthday, housewarming, graduation, or Mother's Day surprises\n- A cheerful desk buddy for your office or dorm\n- Anyone who loves plants but can't keep them alive!\n\n🌼 Why You'll Love It\n- Soft, fuzzy, and bendable, so you can shape the petals however you like\n- Bright colors that last year-round\n- Handmade with care, so each one is a little bit unique\n\nAdd a little burst of happiness to your space, or gift someone a smile today!",
     "price_cents": 1400,
     "image_url": "https://i.etsystatic.com/51191243/r/il/d429dd/7469377481/il_fullxfull.7469377481_96id.jpg",
-    "stock": 0,
+    "stock": null,
     "active": true,
     "sort_order": 11,
     "created_at": "2026-11-26T23:16:15.376039+00:00",
