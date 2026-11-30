@@ -917,3 +917,8 @@ html:is(.bg-blush, .bg-cream, .bg-lavender, .bg-mint, .bg-peach, .bg-butter, .bg
 html.bg-dots body { background-image: radial-gradient(circle, rgba(255, 255, 255, .95) 2.5px, transparent 3px); background-size: 26px 26px; }
 html.bg-picnic body { background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--primary) 7%, transparent) 0 34px, transparent 34px 68px),
   repeating-linear-gradient(90deg, color-mix(in srgb, var(--primary) 7%, transparent) 0 34px, transparent 34px 68px); }
+
+/* ===== Sold-out piece: request one like it, or get notified about the next drop ===== */
+.soldout-box { margin-top: 16px; padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 28%, var(--card)); border: 2px dashed color-mix(in srgb, var(--primary) 40%, transparent); }
+.soldout-box p { margin: 6px 0 10px; }
+.soldout-box .signup-form { margin: 6px 0 0; max-width: none; }
