@@ -55,3 +55,10 @@ update public.categories set image_url = 'assets/photos/flower-bouquet-red-roses
 update public.products set price_cents=4000,
  description = replace(description, E'- 6 roses in the color of your choice\n', E'- 6 roses in the color of your choice\n- 2 leaves at the top, one in the left corner and one in the right corner\n')
 where id='0869017b-3e0e-43a0-acba-35bde66c3151';
+
+-- Rose Bouquet photos: new red garden photo (main) + lavender garden photo; Lavender option shows photo 2, Red/Dark Red photo 1. Flower section uses the new red photo.
+update products set image_url='assets/photos/flower-bouquet-red-roses-garden.jpg',
+ images=array['assets/photos/flower-bouquet-lavender-roses-garden.jpg'],
+ options = jsonb_set(options, '{0,values}', (select jsonb_agg(case when v->>'label'='Lavender' then v || '{"photo":2}'::jsonb when v->>'label' in ('Red','Dark Red') then v || '{"photo":1}'::jsonb else v end order by ord) from jsonb_array_elements(options->0->'values') with ordinality t(v,ord)))
+where id='0869017b-3e0e-43a0-acba-35bde66c3151';
+update categories set image_url='assets/photos/flower-bouquet-red-roses-garden.jpg' where id='7605175b-a9eb-4c1a-8132-c21552e66539';
