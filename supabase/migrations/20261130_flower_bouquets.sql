@@ -69,3 +69,5 @@ update products set image_url='assets/photos/flower-bouquet-burgundy-daisies-gar
  description = replace(description, E'- 4 daisies in the color of your choice\n', E'- 4 daisies in the color of your choice\n- 4 small white daisies and 2 leaves\n')
 where id='cfb824a6-6e04-4f2d-937e-f70fba30793b';
 update categories set image_url='assets/photos/flower-bouquet-burgundy-daisies-garden.jpg' where id='7605175b-a9eb-4c1a-8132-c21552e66539';
+-- User changed her mind: flower section stays on the red roses garden photo.
+update categories set image_url='assets/photos/flower-bouquet-red-roses-garden.jpg' where id='7605175b-a9eb-4c1a-8132-c21552e66539';
