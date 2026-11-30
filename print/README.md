@@ -46,9 +46,12 @@ Everything for printing your business cards and Cricut stickers. Tap a file name
 ## 📱 Digital stickers (instant download, no shipping)
 | What | File |
 |---|---|
-| **Froggy Crochet Club:** the zip buyers download (7 planner-size PNGs + how-to-use note) | [frog-crochet-stickers.zip](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/frog-crochet-stickers.zip) |
+| **Froggy Crochet Club (frog pack):** the zip buyers download (7 planner-size PNGs + how-to-use note) | [frog-crochet-stickers.zip](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/frog-crochet-stickers.zip) |
 | 📝 **Etsy listing text to copy and paste** (title, description, tags, price, steps) | [ETSY-LISTING-frog.md](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/ETSY-LISTING-frog.md) |
 | Etsy listing photo 1: cover | [listing-1-cover.png](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/listing-1-cover.png) |
 | Etsy listing photo 2: in a digital planner | [listing-2-planner.png](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/listing-2-planner.png) |
+| **Crochet Chaos Club (mascot goofy pack):** the zip buyers download (6 PNGs + how-to-use note) | [crochet-chaos-stickers.zip](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/crochet-chaos-stickers.zip) |
+| 📝 **Etsy listing text to copy and paste** (chaos pack) | [ETSY-LISTING-chaos.md](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/ETSY-LISTING-chaos.md) |
+| Etsy listing photos (chaos pack) | [cover](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/chaos-listing-1-cover.png) · [in a planner](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/chaos-listing-2-planner.png) |
 
 The PNGs are 500 px (sharp on an iPad, too small to print and resell well). There's no watermark on the stickers.
