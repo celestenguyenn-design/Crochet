@@ -3,7 +3,7 @@
 Open `preview.png` to see the front and back.
 
 - **Front:** the chibi mascot, hookedbyceleste, "handmade crochet with love", what you make, @hookedbyceleste (Instagram & TikTok).
-- **Back:** a **10% off coupon, code HOOKED10** (website only, so people keep the card until they use it), QR codes for **my shop** (hookedbyceleste.com) and **Etsy** (hookedbyceleste.etsy.com), "shop drops & commissions", and a thank-you note.
+- **Back:** a **10% off coupon, code HOOKED10** (website only, so people keep the card until they use it), QR codes labelled **My Website** (hookedbyceleste.com) and **Etsy** (hookedbyceleste.etsy.com), "shop drops & commissions", and a thank-you note.
 - HOOKED10 is a live discount code in the shop (Admin → Marketing → Discount codes): 10% off any website order, unlimited uses, no expiry. Turning it off there makes the printed code stop working.
 
 ## Files
