@@ -89,3 +89,12 @@ update products set price_cents=300 where digital and name in ('Gengie No Sew Pa
 -- "tmp-pattern-upload", which was then redeployed as a do-nothing stub (can be deleted in the Supabase dashboard). Listings switched on:
 update products set file_path='patterns/azurill-hookedbyceleste.pdf', active=true where id='f675ff4e-90ee-4d7f-8ab9-d1c929899095';
 update products set file_path='patterns/spheal-hookedbyceleste.pdf', active=true where id='7951d4c3-5966-414f-af1a-542db81541d9';
+
+-- Azurill/Spheal pattern listings: real photos first, pattern cover page second.
+update products set image_url='assets/photos/pattern-azurill-photo.jpg', images=array['assets/photos/pattern-azurill-cover.jpg'] where id='f675ff4e-90ee-4d7f-8ab9-d1c929899095';
+update products set image_url='assets/photos/pattern-spheal-photo.jpg', images=array['assets/photos/pattern-spheal-cover.jpg'] where id='7951d4c3-5966-414f-af1a-542db81541d9';
+-- Daisy Flower Frame: only the frame photo (color chart removed).
+update products set images=array[]::text[],
+ options = jsonb_set(options, '{0,values}', (select jsonb_agg(v - 'photo' order by ord) from jsonb_array_elements(options->0->'values') with ordinality t(v,ord))),
+ description = replace(description, ' (see the color chart photo)', '')
+where id='6f69278d-7c34-414f-9e93-33dad405cd7d';
