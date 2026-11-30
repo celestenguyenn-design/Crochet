@@ -49,6 +49,16 @@ SHEETS = [
     ("sheep-secret-stash", "stickers/sheep/sheep-secret-stash.png", "what yarn? ewe saw nothing", "#fff", "frog"),
     ("sheep-fleece-navidad", "stickers/sheep/sheep-fleece-navidad.png", "fleece navidad", "#fff", "frog"),
   ],
+  [  # otter pack "Otterly Hooked"
+    ("otter-otterly-obsessed", "stickers/otter/otter-otterly-obsessed.png", "otterly obsessed", "#fff", "frog"),
+    ("otter-significant-otter", "stickers/otter/otter-significant-otter.png", "my significant otter", "#fff", "frog"),
+    ("otter-wip", "stickers/otter/otter-wip.png", "it's a work in progress", "#fff", "frog"),
+    ("otter-nap", "stickers/otter/otter-nap.png", "nap first, crochet later", "#fff", "frog"),
+    ("otter-you-otter", "stickers/otter/otter-you-otter.png", "you otter try crochet", "#fff", "frog"),
+    ("otter-pocket-stash", "stickers/otter/otter-pocket-stash.png", "emergency yarn pocket", "#fff", "frog"),
+    ("otter-speed", "stickers/otter/otter-speed.png", "gift deadline panic mode", "#fff", "frog"),
+    ("otter-merry", "stickers/otter/otter-merry.png", "otterly merry christmas", "#fff", "frog"),
+  ],
 ]
 
 def cropped(rel):

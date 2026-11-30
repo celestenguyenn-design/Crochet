@@ -247,5 +247,60 @@
     "still": "69d66b02-a6fa-45a0-9557-c8bcdfd3ca1b",
     "file": "stickers/sheep/sheep-secret-stash.png",
     "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref sheep-base-b (chosen sheep)"
+  },
+  "sticker-otter-base-a": {
+    "still": "c4e2f582-ba9d-4b45-b101-bdcd4754a56b",
+    "file": "stickers/otter/otter-base-a.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style"
+  },
+  "sticker-otter-base-b": {
+    "still": "c7bcdcd0-91a4-455a-9408-6b237a579e12",
+    "file": "stickers/otter/otter-base-b.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style"
+  },
+  "sticker-otter-base-c": {
+    "still": "3d257e56-fa5a-4bc4-b4d7-747014e59de6",
+    "file": "stickers/otter/otter-base-c.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style"
+  },
+  "sticker-otter-otterly-obsessed": {
+    "still": "1af4a7ef-c9cb-4309-a3d5-aadecffe0a68",
+    "file": "stickers/otter/otter-otterly-obsessed.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref otter-base-b (chosen otter)"
+  },
+  "sticker-otter-significant-otter": {
+    "still": "9de711fb-a26e-4780-8e5f-1a003976188b",
+    "file": "stickers/otter/otter-significant-otter.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref otter-base-b (chosen otter)"
+  },
+  "sticker-otter-wip": {
+    "still": "c435bb18-5d53-4982-8c67-00516fc73437",
+    "file": "stickers/otter/otter-wip.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref otter-base-b (chosen otter)"
+  },
+  "sticker-otter-nap": {
+    "still": "46e1276f-7a9c-490c-a68f-f55d4d0e4bef",
+    "file": "stickers/otter/otter-nap.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref otter-base-b (chosen otter)"
+  },
+  "sticker-otter-you-otter": {
+    "still": "9feed6c2-a9a0-40af-a2c5-d4f3d4a04303",
+    "file": "stickers/otter/otter-you-otter.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref otter-base-b (chosen otter)"
+  },
+  "sticker-otter-pocket-stash": {
+    "still": "2f4a538c-c6e0-41d9-b007-684c218c7aad",
+    "file": "stickers/otter/otter-pocket-stash.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref otter-base-b (chosen otter)"
+  },
+  "sticker-otter-speed": {
+    "still": "c5fe6891-1f95-4dd6-bb76-e4ab854bd078",
+    "file": "stickers/otter/otter-speed.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref otter-base-b (chosen otter)"
+  },
+  "sticker-otter-merry": {
+    "still": "e6253a9e-0300-4f3a-8354-1f42824958dc",
+    "file": "stickers/otter/otter-merry.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref otter-base-b (chosen otter)"
   }
 }

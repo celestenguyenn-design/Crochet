@@ -25,7 +25,8 @@ Everything for printing your business cards and Cricut stickers. Tap a file name
 | **Sheet 2, goofy + Christmas (6 stickers):** upload this to Design Space | [cricut-sticker-sheet-2-6.75x9.25in.png](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/cricut-sticker-sheet-2-6.75x9.25in.png) |
 | **Sheet 3, frog version (7 stickers):** upload this to Design Space | [cricut-sticker-sheet-3-6.75x9.25in.png](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/cricut-sticker-sheet-3-6.75x9.25in.png) |
 | **Sheet 4, sheep (8 stickers):** upload this to Design Space | [cricut-sticker-sheet-4-6.75x9.25in.png](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/cricut-sticker-sheet-4-6.75x9.25in.png) |
-| Previews with cut lines | [sheet 1](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-1.png) · [sheet 2](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-2.png) · [sheet 3 (frog)](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-3.png) · [sheet 4 (sheep)](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-4.png) |
+| **Sheet 5, otters (8 stickers):** upload this to Design Space | [cricut-sticker-sheet-5-6.75x9.25in.png](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/cricut-sticker-sheet-5-6.75x9.25in.png) |
+| Previews with cut lines | [sheet 1](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-1.png) · [sheet 2](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-2.png) · [sheet 3 (frog)](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-3.png) · [sheet 4 (sheep)](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-4.png) · [sheet 5 (otters)](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-5.png) |
 | Single stickers (to print just a few) | [individual/](https://github.com/celestenguyenn-design/Crochet/tree/claude/funny-davinci-dvha1m/print/stickers/individual) |
 | 📮 **How to pack and ship stickers** | [SHIPPING.md](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/SHIPPING.md) |
 | Step-by-step Cricut guide | [stickers/README.md](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/README.md) |
@@ -45,6 +46,8 @@ Everything for printing your business cards and Cricut stickers. Tap a file name
 - You could also sell the pack on your own website, where there are no Etsy fees.
 
 ## 📱 Digital stickers (instant download, no shipping)
+Also for sale on your website (Stickers category, $3 each): Froggy Crochet Club, Baa-d Crochet Habits, Otterly Hooked.
+
 | What | File |
 |---|---|
 | **Froggy Crochet Club (frog pack):** the zip buyers download (7 planner-size PNGs + how-to-use note) | [frog-crochet-stickers.zip](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/frog-crochet-stickers.zip) |
@@ -54,5 +57,8 @@ Everything for printing your business cards and Cricut stickers. Tap a file name
 | **Baa-d Crochet Habits (sheep pack):** the zip buyers download (8 PNGs + how-to-use note) | [baad-crochet-habits.zip](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/baad-crochet-habits.zip) |
 | 📝 **Etsy listing text to copy and paste** (sheep pack) | [ETSY-LISTING-sheep.md](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/ETSY-LISTING-sheep.md) |
 | Etsy listing photos (sheep pack) | [cover](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/sheep-listing-1-cover.png) · [in a planner](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/sheep-listing-2-planner.png) |
+| **Otterly Hooked (otter pack):** the zip buyers download (8 PNGs + how-to-use note) | [otterly-hooked.zip](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/otterly-hooked.zip) |
+| 📝 **Etsy listing text to copy and paste** (otter pack) | [ETSY-LISTING-otter.md](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/ETSY-LISTING-otter.md) |
+| Etsy listing photos (otter pack) | [cover](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/otter-listing-1-cover.png) · [in a planner](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/otter-listing-2-planner.png) |
 
 The PNGs are 500 px (sharp on an iPad, too small to print and resell well). There's no watermark on the stickers.

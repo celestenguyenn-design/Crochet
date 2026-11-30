@@ -31,3 +31,12 @@ sheep-snacks
 sheep-wheres-my-hook
 sheep-secret-stash
 sheep-fleece-navidad
+---
+otter-otterly-obsessed
+otter-significant-otter
+otter-wip
+otter-nap
+otter-you-otter
+otter-pocket-stash
+otter-speed
+otter-merry

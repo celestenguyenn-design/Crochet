@@ -1,0 +1,5 @@
+-- 2026-11-30: digital sticker packs sold on the website (zips live in the private pattern-files bucket under stickers/).
+-- The products were inserted directly; this records what was added. Zips: stickers/froggy-crochet-club.zip,
+-- stickers/baad-crochet-habits.zip, stickers/otterly-hooked.zip. Product photos: assets/products/<pack>-1-cover.jpg / -2-planner.jpg.
+-- Products: "Froggy Crochet Club Digital Stickers", "Baa-d Crochet Habits Digital Stickers", "Otterly Hooked Digital Stickers"
+-- (digital = true, $3.00, category Stickers). The upload-sticker-packs edge function was a one-time helper and is now a stub (410).
