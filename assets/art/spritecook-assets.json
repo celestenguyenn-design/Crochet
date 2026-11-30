@@ -76,5 +76,8 @@
     "sha12": "d96f8bc7f4d5",
     "file": "gingerbread-original.png",
     "small": "gingerbread.webp / gingerbread.png (96px, for the cursor trail)"
+  },
+  "yarn-badge": {
+    "gif_file": "yarn-badge.gif (128x128, 8 frames, 300ms; made from assets/icon/yarn/f0-f7.png, for the small Discord activity circle)"
   }
 }
