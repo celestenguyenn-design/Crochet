@@ -32,7 +32,8 @@
     "animation": "7ac2ce00-1130-49c3-b4f5-d43e45feab32",
     "anim_file": "mascot-anim.webp",
     "anim_sha12": "8b6bacac05e3",
-    "gif_file": "mascot-anim.gif (300x421, 8 frames, 100ms, transparent, made locally from originals/mascot-anim.webp)"
+    "gif_file": "mascot-anim.gif (300x421, 8 frames, 100ms, transparent, made locally from originals/mascot-anim.webp)",
+    "gif_square_file": "mascot-anim-square.gif (300x300, whole body fits, for Discord activity images)"
   },
   "girl-crochet": {
     "still": "dba5b2d0-8974-4182-828e-61b8483c9830",
