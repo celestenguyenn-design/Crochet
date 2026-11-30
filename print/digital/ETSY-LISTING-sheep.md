@@ -1,10 +1,10 @@
-# Etsy listing: Crochet Chaos Club digital stickers 🧶💕
+# Etsy listing: Baa-d Crochet Habits digital stickers 🐑
 
 Copy and paste each part into Etsy (**Shop Manager → Listings → + Add a listing**).
 
 ## 1. Photos (upload in this order)
-1. `chaos-listing-1-cover.png`: the main photo
-2. `chaos-listing-2-planner.png`
+1. `sheep-listing-1-cover.png`: the main photo
+2. `sheep-listing-2-planner.png`
 
 ## 2. About this listing
 - **Who made it?** I did
@@ -15,23 +15,25 @@ Copy and paste each part into Etsy (**Shop Manager → Listings → + Add a list
 
 ## 3. Title (copy all of it)
 ```
-Crochet Chaos Club Digital Stickers, Funny Crochet GoodNotes Stickers, Cute Kawaii Girl Planner Stickers, Gift for Crocheter, PNG
+Baa-d Crochet Habits Digital Stickers, Funny Crochet GoodNotes Stickers, Cute Sheep Planner Stickers, Gift for Crocheter, PNG
 ```
 
 ## 4. Description (copy all of it)
 ```
-🧶💕 Crochet Chaos Club: 6 funny digital stickers for crocheters!
+🐑🧶 Baa-d Crochet Habits: 8 funny digital stickers for crocheters!
 
-For anyone who has ever frogged a whole scarf, bought yarn they "needed", or lost a skein to the cat. Starring my little crochet girl mascot in all her yarn-tangled glory, made for your digital planner, journal, or notes.
+For anyone who has hidden a yarn haul, lost count on row 25, or searched everywhere for the hook that was in their hair the whole time. These hand-drawn-style woolly sheep stickers are made for your digital planner, journal, or notes.
 
 ✿ WHAT'S INCLUDED
-6 PNG stickers (clear background, white sticker border):
-• rip it, rip it…
-• MY YARN!!
-• I needed it, okay?
-• too many WIPs
-• it's fine. I'm fine.
-• merry & bright 🎄
+8 PNG stickers (clear background, white sticker border):
+• sheared for the cause
+• shh… I'm counting
+• oops… dropped a stitch
+• yarn > therapy
+• will crochet for snacks
+• has anyone seen my hook?
+• what yarn? ewe saw nothing
+• fleece navidad 🎄
 + a quick how-to-use note
 
 ✿ WORKS WITH
@@ -61,25 +63,25 @@ Find me on Instagram & TikTok @hookedbyceleste
 crochet stickers
 goodnotes stickers
 digital stickers
-kawaii stickers
+sheep stickers
 crochet gift
 crocheter gift
 yarn lover gift
 digital planner
 funny crochet
-chibi girl sticker
+cute sheep
 png stickers
-frogging
-yarn stickers
+knitting humor
+kawaii sheep
 ```
 
 ## 6. Price & inventory
 - **Price:** $3.50. You could try $2.99 for a launch, or $3.99 later if it sells well.
 - **Quantity:** 999. Digital files never run out, and Etsy renews the listing automatically.
-- **SKU:** CHAOS-DIGI-01 (optional)
+- **SKU:** SHEEP-DIGI-01 (optional)
 
 ## 7. Digital files
-- Upload **`crochet-chaos-stickers.zip`**. Buyers get it right after paying.
+- Upload **`baad-crochet-habits.zip`**. Buyers get it right after paying.
 
 ## 8. Final settings
 - **Renewal:** automatic.

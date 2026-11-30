@@ -192,5 +192,60 @@
     "still": "c5f1594a-a38d-430d-957f-06b08d72b0f0",
     "file": "stickers/frog/frog-merry.png",
     "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref frog-base-b"
+  },
+  "sticker-sheep-base-a": {
+    "still": "7889bbfa-84cd-4410-a4d0-183b4a127061",
+    "file": "stickers/sheep/sheep-base-a.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style"
+  },
+  "sticker-sheep-base-b": {
+    "still": "5671e2d6-1605-49d8-a39d-bb8a61c3ade5",
+    "file": "stickers/sheep/sheep-base-b.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style"
+  },
+  "sticker-sheep-base-c": {
+    "still": "89512ab5-dca5-46ed-88b6-207fc115ec9b",
+    "file": "stickers/sheep/sheep-base-c.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style"
+  },
+  "sticker-sheep-sheared": {
+    "still": "43f5568c-f17a-41bc-8e54-15ee133038e3",
+    "file": "stickers/sheep/sheep-sheared.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref sheep-base-b (chosen sheep)"
+  },
+  "sticker-sheep-fleece-navidad": {
+    "still": "116ca7c8-8eeb-4a20-98cf-dab6e9f6e52f",
+    "file": "stickers/sheep/sheep-fleece-navidad.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref sheep-base-b (chosen sheep)"
+  },
+  "sticker-sheep-counting": {
+    "still": "2fb99d13-f15a-4dc9-8302-499f18432331",
+    "file": "stickers/sheep/sheep-counting.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref sheep-base-b (chosen sheep)"
+  },
+  "sticker-sheep-dropped-stitch": {
+    "still": "4eaa3ba2-007a-4bb0-bee9-c1a213b5050b",
+    "file": "stickers/sheep/sheep-dropped-stitch.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref sheep-base-b (chosen sheep)"
+  },
+  "sticker-sheep-therapy": {
+    "still": "fe98f09f-847c-4a74-8944-8749ea3a151b",
+    "file": "stickers/sheep/sheep-therapy.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref sheep-base-b (chosen sheep)"
+  },
+  "sticker-sheep-snacks": {
+    "still": "7d4f27f8-11d7-42be-802f-9d1ae6a98c29",
+    "file": "stickers/sheep/sheep-snacks.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref sheep-base-b (chosen sheep)"
+  },
+  "sticker-sheep-wheres-my-hook": {
+    "still": "5626941c-629c-409f-9d0d-dc0c753f647e",
+    "file": "stickers/sheep/sheep-wheres-my-hook.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref sheep-base-b (chosen sheep)"
+  },
+  "sticker-sheep-secret-stash": {
+    "still": "69d66b02-a6fa-45a0-9557-c8bcdfd3ca1b",
+    "file": "stickers/sheep/sheep-secret-stash.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref sheep-base-b (chosen sheep)"
   }
 }

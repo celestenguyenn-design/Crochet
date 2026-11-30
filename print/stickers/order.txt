@@ -22,3 +22,12 @@ frog-too-many-wips
 frog-im-fine
 frog-merry
 frog-hooked
+---
+sheep-sheared
+sheep-counting
+sheep-dropped-stitch
+sheep-therapy
+sheep-snacks
+sheep-wheres-my-hook
+sheep-secret-stash
+sheep-fleece-navidad

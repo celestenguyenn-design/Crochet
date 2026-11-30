@@ -32,29 +32,38 @@ for n in names:
 
 # Print Then Cut sheets: max 6.75 x 9.25 in on Letter for Cricut Joy Xtra
 SW, SH, GAP = int(6.75 * DPI), int(9.25 * DPI), int(.2 * DPI)
-for si, sheet_names in enumerate(SHEETS, 1):
-    sheet = Image.new("RGBA", (SW, SH), (0, 0, 0, 0)); place = []
+def layout(sheet_names, ims):
     rows, cur = [], []  # greedy: as many per row as fit (max 3)
     for n in sheet_names:
-        w = stickers[n][0].width
-        if cur and (len(cur) == 3 or sum(stickers[m][0].width for m in cur) + w + (GAP // 2) * (len(cur) + 2) > SW):
+        w = ims[n].width
+        if cur and (len(cur) == 3 or sum(ims[m].width for m in cur) + w + (GAP // 2) * (len(cur) + 2) > SW):
             rows.append(cur); cur = []
         cur.append(n)
     rows.append(cur)
-    rh = [max(stickers[n][0].height for n in r) for r in rows]
-    y = (SH - sum(rh) - GAP * (len(rows) - 1)) // 2
-    assert y >= 0, f"sheet {si} too tall by {-y*2/DPI:.2f} in"
+    rh = [max(ims[n].height for n in r) for r in rows]
+    return rows, rh, (SH - sum(rh) - GAP * (len(rows) - 1)) // 2
+
+for si, sheet_names in enumerate(SHEETS, 1):
+    scale = 1.0
+    while True:  # shrink this sheet's stickers a little until they fit
+        ims = {n: stickers[n][0] if scale == 1 else stickers[n][0].resize((round(stickers[n][0].width * scale), round(stickers[n][0].height * scale)), Image.LANCZOS) for n in sheet_names}
+        rows, rh, y = layout(sheet_names, ims)
+        if y >= 0: break
+        scale -= 0.03
+    if scale < 1: print(f"sheet {si}: stickers scaled to {scale:.0%} to fit")
+    sheet = Image.new("RGBA", (SW, SH), (0, 0, 0, 0)); place = []
     for r, h in zip(rows, rh):
-        ws = [stickers[n][0].width for n in r]; gap = (SW - sum(ws)) // (len(r) + 1); x = gap
-        assert gap >= GAP // 2, "row too wide: " + str(r)
+        ws = [ims[n].width for n in r]; gap = (SW - sum(ws)) // (len(r) + 1); x = gap
         for n, w in zip(r, ws):
-            im = stickers[n][0]; yy = y + (h - im.height) // 2
+            im = ims[n]; yy = y + (h - im.height) // 2
             sheet.alpha_composite(im, (x, yy)); place.append((n, x, yy)); x += w + gap
         y += h + GAP
     sheet.save(os.path.join(D, f"cricut-sticker-sheet-{si}-6.75x9.25in.png"), dpi=(DPI, DPI))
     pv = Image.new("RGBA", (SW, SH), (238, 232, 238, 255)); pv.alpha_composite(sheet)
     arr = np.array(pv)
     for n, x, yy in place:
-        cv2.drawContours(arr, [c + np.array([x, yy]) for c in stickers[n][1]], -1, (150, 150, 160, 255), 3)
+        a_ = (np.array(ims[n])[:, :, 3] > 0).astype(np.uint8)
+        cs_, _ = cv2.findContours(a_, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        cv2.drawContours(arr, [c + np.array([x, yy]) for c in cs_], -1, (150, 150, 160, 255), 3)
     Image.fromarray(arr).convert("RGB").resize((SW // 3, SH // 3), Image.LANCZOS).save(os.path.join(D, f"preview-sheet-{si}.png"))
 print(", ".join(f"{n} {stickers[n][0].width/DPI:.2f}x{stickers[n][0].height/DPI:.2f}" for n in names))

@@ -39,6 +39,16 @@ SHEETS = [
     ("frog-merry", "stickers/frog/frog-merry.png", "merry & bright", "#fff", "frog"),
     ("frog-hooked", "stickers/frog/frog-base-b.png", "hooked on crochet", "#fff", "frog"),
   ],
+  [  # sheep pack "Baa-d Crochet Habits" (new jokes, same hand-drawn style)
+    ("sheep-sheared", "stickers/sheep/sheep-sheared.png", "sheared for the cause", "#fff", "frog"),
+    ("sheep-counting", "stickers/sheep/sheep-counting.png", "shh… I'm counting", "#fff", "frog"),
+    ("sheep-dropped-stitch", "stickers/sheep/sheep-dropped-stitch.png", "oops… dropped a stitch", "#fff", "frog"),
+    ("sheep-therapy", "stickers/sheep/sheep-therapy.png", "yarn > therapy", "#fff", "frog"),
+    ("sheep-snacks", "stickers/sheep/sheep-snacks.png", "will crochet for snacks", "#fff", "frog"),
+    ("sheep-wheres-my-hook", "stickers/sheep/sheep-wheres-my-hook.png", "has anyone seen my hook?", "#fff", "frog"),
+    ("sheep-secret-stash", "stickers/sheep/sheep-secret-stash.png", "what yarn? ewe saw nothing", "#fff", "frog"),
+    ("sheep-fleece-navidad", "stickers/sheep/sheep-fleece-navidad.png", "fleece navidad", "#fff", "frog"),
+  ],
 ]
 
 def cropped(rel):
