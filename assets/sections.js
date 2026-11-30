@@ -1,7 +1,7 @@
 // Homepage sections: what each section type is, what settings it has, and how it looks.
 // The admin "Homepage" tab builds its editor from SECTION_TYPES, and index.html renders them.
-import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261130020030";
-import { marked, DOMPurify } from "./vendor/markdown.js?v=20261130020030";
+import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261130030018";
+import { marked, DOMPurify } from "./vendor/markdown.js?v=20261130030018";
 
 export const md = (text) => DOMPurify.sanitize(marked.parse(text || ""));
 export const linkOk = (u) => /^(https?:\/\/|#|[a-z0-9_-]+\.html)/i.test(u || "");
