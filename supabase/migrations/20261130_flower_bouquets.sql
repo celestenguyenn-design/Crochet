@@ -62,3 +62,10 @@ update products set image_url='assets/photos/flower-bouquet-red-roses-garden.jpg
  options = jsonb_set(options, '{0,values}', (select jsonb_agg(case when v->>'label'='Lavender' then v || '{"photo":2}'::jsonb when v->>'label' in ('Red','Dark Red') then v || '{"photo":1}'::jsonb else v end order by ord) from jsonb_array_elements(options->0->'values') with ordinality t(v,ord)))
 where id='0869017b-3e0e-43a0-acba-35bde66c3151';
 update categories set image_url='assets/photos/flower-bouquet-red-roses-garden.jpg' where id='7605175b-a9eb-4c1a-8132-c21552e66539';
+
+-- Daisy Bouquet: burgundy garden photo (main) + pink garden photo + color chart; mention 4 small daisies + 2 leaves. Flower section uses the burgundy daisy photo.
+update products set image_url='assets/photos/flower-bouquet-burgundy-daisies-garden.jpg',
+ images=array['assets/photos/flower-bouquet-pink-daisies-garden.jpg','https://i.etsystatic.com/51191243/r/il/b63afd/7542863058/il_fullxfull.7542863058_89jh.jpg'],
+ description = replace(description, E'- 4 daisies in the color of your choice\n', E'- 4 daisies in the color of your choice\n- 4 small white daisies and 2 leaves\n')
+where id='cfb824a6-6e04-4f2d-937e-f70fba30793b';
+update categories set image_url='assets/photos/flower-bouquet-burgundy-daisies-garden.jpg' where id='7605175b-a9eb-4c1a-8132-c21552e66539';
