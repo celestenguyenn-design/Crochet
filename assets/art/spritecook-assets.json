@@ -82,5 +82,70 @@
   },
   "yarn-badge": {
     "gif_file": "yarn-badge.gif (128x128, 8 frames, 300ms; made from assets/icon/yarn/f0-f7.png, for the small Discord activity circle)"
+  },
+  "sticker-girl-hug-bunny": {
+    "still": "e55b8136-eac9-4e28-9c31-d1a51d62f7d8",
+    "file": "stickers/girl-hug-bunny.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, ref ca61b682 (mascot-girl-v2), 16 credits"
+  },
+  "sticker-girl-hook-wand": {
+    "still": "84607a0d-6474-425d-b96a-aebbccb51d3c",
+    "file": "stickers/girl-hook-wand.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, ref ca61b682 (mascot-girl-v2), 16 credits"
+  },
+  "sticker-girl-gift-box": {
+    "still": "a0b6f06f-b298-4516-a3c3-bd34165e6a9e",
+    "file": "stickers/girl-gift-box.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, ref ca61b682 (mascot-girl-v2), 16 credits"
+  },
+  "sticker-girl-tangled": {
+    "still": "6446ed27-f26b-44dd-a515-f3047665dc34",
+    "file": "stickers/girl-tangled.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, ref ca61b682 (mascot-girl-v2), 16 credits"
+  },
+  "sticker-girl-focus-strawberry": {
+    "still": "565104be-3e93-4fd3-961a-6c4ac4fdf725",
+    "file": "stickers/girl-focus-strawberry.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, ref ca61b682 (mascot-girl-v2), 16 credits"
+  },
+  "sticker-girl-tulips": {
+    "still": "d1a6d9d8-2298-4902-84ac-5edd1bda08fd",
+    "file": "stickers/girl-tulips.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, ref ca61b682 (mascot-girl-v2), 16 credits"
+  },
+  "sticker-girl-cocoa": {
+    "still": "d8e563e6-14a3-47b4-a5d2-dff286eb27f0",
+    "file": "stickers/girl-cocoa.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, ref ca61b682 (mascot-girl-v2), 16 credits"
+  },
+  "sticker-girl-heart": {
+    "still": "b0507461-f8fa-4ca1-bead-c2adce28fa55",
+    "file": "stickers/girl-heart.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, ref ca61b682 (mascot-girl-v2), 16 credits"
+  },
+  "sticker-girl-kitten-chase": {
+    "still": "a986b1a3-12eb-4cc6-8315-bbda61084547",
+    "file": "stickers/girl-kitten-chase.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, ref ca61b682 (mascot-girl-v2), 16 credits"
+  },
+  "sticker-girl-frogging": {
+    "still": "17e30aa3-1387-4b13-8c39-150be23782f2",
+    "file": "stickers/girl-frogging.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, ref ca61b682 (mascot-girl-v2), 16 credits"
+  },
+  "sticker-girl-yarn-haul": {
+    "still": "4a3d7ceb-7c3e-4a2d-8eb6-48f8d6ca2937",
+    "file": "stickers/girl-yarn-haul.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, ref ca61b682 (mascot-girl-v2), 16 credits"
+  },
+  "sticker-girl-too-many-wips": {
+    "still": "09c67c85-c8d2-4441-8c50-226468d4a93a",
+    "file": "stickers/girl-too-many-wips.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, ref ca61b682 (mascot-girl-v2), 16 credits"
+  },
+  "sticker-girl-christmas-lights": {
+    "still": "e4b41ee4-4424-43c0-a959-1dd244d48973",
+    "file": "stickers/girl-christmas-lights.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, ref ca61b682 (mascot-girl-v2), 16 credits"
   }
 }

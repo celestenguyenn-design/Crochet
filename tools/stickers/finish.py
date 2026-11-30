@@ -6,7 +6,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 D = os.path.join(ROOT, "print", "stickers"); RAW = os.path.join(D, "raw"); IND = os.path.join(D, "individual")
 os.makedirs(IND, exist_ok=True)
 DPI = 300; BORDER = int(.07 * DPI); PAD = BORDER + 6
-names = open(os.path.join(D, "order.txt")).read().split()
+SHEETS = [b.split() for b in open(os.path.join(D, "order.txt")).read().split("---")]
+names = [n for b in SHEETS for n in b]
 
 def diecut(path):
     im = Image.open(path).convert("RGBA")
@@ -29,27 +30,25 @@ for n in names:
     s, cs = diecut(os.path.join(RAW, n + ".png"))
     s.save(os.path.join(IND, n + ".png"), dpi=(DPI, DPI)); stickers[n] = (s, cs)
 
-# Print Then Cut sheet: max 6.75 x 9.25 in on Letter for Cricut Joy Xtra
+# Print Then Cut sheets: max 6.75 x 9.25 in on Letter for Cricut Joy Xtra
 SW, SH, GAP = int(6.75 * DPI), int(9.25 * DPI), int(.2 * DPI)
-sheet = Image.new("RGBA", (SW, SH), (0, 0, 0, 0)); place = []
-rows = [names[i:i + 3] for i in range(0, len(names), 3)]
-rh = [max(stickers[n][0].height for n in r) for r in rows]
-y = (SH - sum(rh) - GAP * (len(rows) - 1)) // 2
-assert y >= 0, f"sheet too tall by {-y*2/DPI:.2f} in"
-for r, h in zip(rows, rh):
-    ws = [stickers[n][0].width for n in r]; gap = (SW - sum(ws)) // (len(r) + 1); x = gap
-    assert gap >= GAP // 2, "row too wide: " + str(r)
-    for n, w in zip(r, ws):
-        im = stickers[n][0]; yy = y + (h - im.height) // 2
-        sheet.alpha_composite(im, (x, yy)); place.append((n, x, yy)); x += w + gap
-    y += h + GAP
-sheet.save(os.path.join(D, "cricut-sticker-sheet-6.75x9.25in.png"), dpi=(DPI, DPI))
-
-# preview with grey cut lines
-pv = Image.new("RGBA", (SW, SH), (238, 232, 238, 255)); pv.alpha_composite(sheet)
-arr = np.array(pv)
-for n, x, yy in place:
-    cs = [c + np.array([x, yy]) for c in stickers[n][1]]
-    cv2.drawContours(arr, cs, -1, (150, 150, 160, 255), 3)
-Image.fromarray(arr).convert("RGB").resize((SW // 3, SH // 3), Image.LANCZOS).save(os.path.join(D, "preview.png"))
-print("sheet ok;", ", ".join(f"{n} {stickers[n][0].width/DPI:.2f}x{stickers[n][0].height/DPI:.2f}in" for n in names))
+for si, sheet_names in enumerate(SHEETS, 1):
+    sheet = Image.new("RGBA", (SW, SH), (0, 0, 0, 0)); place = []
+    rows = [sheet_names[i:i + 3] for i in range(0, len(sheet_names), 3)]
+    rh = [max(stickers[n][0].height for n in r) for r in rows]
+    y = (SH - sum(rh) - GAP * (len(rows) - 1)) // 2
+    assert y >= 0, f"sheet {si} too tall by {-y*2/DPI:.2f} in"
+    for r, h in zip(rows, rh):
+        ws = [stickers[n][0].width for n in r]; gap = (SW - sum(ws)) // (len(r) + 1); x = gap
+        assert gap >= GAP // 2, "row too wide: " + str(r)
+        for n, w in zip(r, ws):
+            im = stickers[n][0]; yy = y + (h - im.height) // 2
+            sheet.alpha_composite(im, (x, yy)); place.append((n, x, yy)); x += w + gap
+        y += h + GAP
+    sheet.save(os.path.join(D, f"cricut-sticker-sheet-{si}-6.75x9.25in.png"), dpi=(DPI, DPI))
+    pv = Image.new("RGBA", (SW, SH), (238, 232, 238, 255)); pv.alpha_composite(sheet)
+    arr = np.array(pv)
+    for n, x, yy in place:
+        cv2.drawContours(arr, [c + np.array([x, yy]) for c in stickers[n][1]], -1, (150, 150, 160, 255), 3)
+    Image.fromarray(arr).convert("RGB").resize((SW // 3, SH // 3), Image.LANCZOS).save(os.path.join(D, f"preview-sheet-{si}.png"))
+print(", ".join(f"{n} {stickers[n][0].width/DPI:.2f}x{stickers[n][0].height/DPI:.2f}" for n in names))
