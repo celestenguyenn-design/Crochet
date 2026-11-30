@@ -2,11 +2,14 @@
 
 - **Sheet 1, cute (9):** just one more row… · thank you! · handmade hugs · hooked on crochet · happy mail! · made with love · flowers that never wilt · cozy season · shh… I'm crocheting
 - **Sheet 2, goofy + Christmas (6):** rip it, rip it… (frogging) · MY YARN!! · I needed it, okay? · too many WIPs · it's fine. I'm fine. · merry & bright
+- **Sheet 3, frog version (7):** the same jokes with a hand-drawn frog ("ribbit… rip it, rip it") plus "hooked on crochet". This is the one to test on Etsy next to the mascot pack.
 
-Each sticker is about 2.4 in tall. `preview-sheet-1.png` and `preview-sheet-2.png` show the grey cut lines.
+📮 **How to pack and mail them:** see [SHIPPING.md](SHIPPING.md).
+
+Each sticker is about 2.4 in tall. `preview-sheet-1.png`, `preview-sheet-2.png` and `preview-sheet-3.png` show the grey cut lines.
 
 ## Cutting on the Cricut Joy Xtra (Print Then Cut)
-1. In Design Space: **Upload → `cricut-sticker-sheet-1-6.75x9.25in.png`** (later do sheet 2 the same way), choose **Complex**. The background is already clear, so just continue, then pick **Print Then Cut image**.
+1. In Design Space: **Upload → `cricut-sticker-sheet-1-6.75x9.25in.png`** (do sheets 2 and 3 the same way), choose **Complex**. The background is already clear, so just continue, then pick **Print Then Cut image**.
 2. On the canvas, set the size to **6.75 in wide × 9.25 in tall** (lock the proportions) so the stickers print at their real size.
 3. **Make It →** turn on **Add bleed → Send to printer**, and print on **matte printable sticker paper**.
 4. Pick your sticker paper as the material. The Cricut cuts each sticker out along the white border.

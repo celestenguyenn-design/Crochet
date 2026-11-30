@@ -147,5 +147,50 @@
     "still": "e4b41ee4-4424-43c0-a959-1dd244d48973",
     "file": "stickers/girl-christmas-lights.png",
     "made": "2026-11-30, gpt-image-2.5-flare, ref ca61b682 (mascot-girl-v2), 16 credits"
+  },
+  "sticker-frog-base-a": {
+    "still": "f6f80c30-2ea3-447e-8653-2222166416a5",
+    "file": "stickers/frog/frog-base-a.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style"
+  },
+  "sticker-frog-base-b": {
+    "still": "1b1d6b9c-374e-4aa4-8300-369609d54070",
+    "file": "stickers/frog/frog-base-b.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style"
+  },
+  "sticker-frog-base-c": {
+    "still": "a62b98fb-74af-433b-90f4-d6cb1154ad20",
+    "file": "stickers/frog/frog-base-c.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style"
+  },
+  "sticker-frog-rip-it": {
+    "still": "0b6edabe-97cf-486a-955b-4e6c5cb4b29f",
+    "file": "stickers/frog/frog-rip-it.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref frog-base-b"
+  },
+  "sticker-frog-my-yarn": {
+    "still": "204cf832-a744-4aa2-bd8b-c5a002d10ba5",
+    "file": "stickers/frog/frog-my-yarn.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref frog-base-b"
+  },
+  "sticker-frog-needed-it": {
+    "still": "6b05c84f-c739-44af-80b8-20fdf7d562f6",
+    "file": "stickers/frog/frog-needed-it.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref frog-base-b"
+  },
+  "sticker-frog-too-many-wips": {
+    "still": "7e5b2ec7-79cb-4bb2-8f29-76a8b09c2856",
+    "file": "stickers/frog/frog-too-many-wips.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref frog-base-b"
+  },
+  "sticker-frog-im-fine": {
+    "still": "437d32cc-6d95-4081-8111-9039dedf3222",
+    "file": "stickers/frog/frog-im-fine.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref frog-base-b"
+  },
+  "sticker-frog-merry": {
+    "still": "c5f1594a-a38d-430d-957f-06b08d72b0f0",
+    "file": "stickers/frog/frog-merry.png",
+    "made": "2026-11-30, gpt-image-2.5-flare, hand-drawn doodle style, ref frog-base-b"
   }
 }

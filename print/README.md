@@ -23,8 +23,10 @@ Everything for printing your business cards and Cricut stickers. Tap a file name
 |---|---|
 | **Sheet 1, cute (9 stickers):** upload this to Design Space | [cricut-sticker-sheet-1-6.75x9.25in.png](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/cricut-sticker-sheet-1-6.75x9.25in.png) |
 | **Sheet 2, goofy + Christmas (6 stickers):** upload this to Design Space | [cricut-sticker-sheet-2-6.75x9.25in.png](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/cricut-sticker-sheet-2-6.75x9.25in.png) |
-| Previews with cut lines | [sheet 1](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-1.png) · [sheet 2](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-2.png) |
+| **Sheet 3, frog version (7 stickers):** upload this to Design Space | [cricut-sticker-sheet-3-6.75x9.25in.png](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/cricut-sticker-sheet-3-6.75x9.25in.png) |
+| Previews with cut lines | [sheet 1](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-1.png) · [sheet 2](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-2.png) · [sheet 3 (frog)](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-3.png) |
 | Single stickers (to print just a few) | [individual/](https://github.com/celestenguyenn-design/Crochet/tree/claude/funny-davinci-dvha1m/print/stickers/individual) |
+| 📮 **How to pack and ship stickers** | [SHIPPING.md](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/SHIPPING.md) |
 | Step-by-step Cricut guide | [stickers/README.md](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/README.md) |
 
 **Quick steps:**

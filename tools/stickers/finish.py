@@ -34,7 +34,13 @@ for n in names:
 SW, SH, GAP = int(6.75 * DPI), int(9.25 * DPI), int(.2 * DPI)
 for si, sheet_names in enumerate(SHEETS, 1):
     sheet = Image.new("RGBA", (SW, SH), (0, 0, 0, 0)); place = []
-    rows = [sheet_names[i:i + 3] for i in range(0, len(sheet_names), 3)]
+    rows, cur = [], []  # greedy: as many per row as fit (max 3)
+    for n in sheet_names:
+        w = stickers[n][0].width
+        if cur and (len(cur) == 3 or sum(stickers[m][0].width for m in cur) + w + (GAP // 2) * (len(cur) + 2) > SW):
+            rows.append(cur); cur = []
+        cur.append(n)
+    rows.append(cur)
     rh = [max(stickers[n][0].height for n in r) for r in rows]
     y = (SH - sum(rh) - GAP * (len(rows) - 1)) // 2
     assert y >= 0, f"sheet {si} too tall by {-y*2/DPI:.2f} in"

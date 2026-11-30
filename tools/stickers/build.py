@@ -30,6 +30,15 @@ SHEETS = [
     ("im-fine", "stickers/girl-tangled.png", "it's fine. I'm fine.", SKY, "pill"),
     ("merry-bright", "stickers/girl-christmas-lights.png", "merry & bright", XRED, "pill"),
   ],
+  [  # frog version of the goofy sheet (hand-drawn doodle style, handwritten captions)
+    ("frog-rip-it", "stickers/frog/frog-rip-it.png", "ribbit… rip it, rip it", "#fff", "frog"),
+    ("frog-my-yarn", "stickers/frog/frog-my-yarn.png", "MY YARN!!", "#fff", "frog"),
+    ("frog-needed-it", "stickers/frog/frog-needed-it.png", "I needed it, okay?", "#fff", "frog"),
+    ("frog-too-many-wips", "stickers/frog/frog-too-many-wips.png", "too many WIPs", "#fff", "frog"),
+    ("frog-im-fine", "stickers/frog/frog-im-fine.png", "it's fine. I'm fine.", "#fff", "frog"),
+    ("frog-merry", "stickers/frog/frog-merry.png", "merry & bright", "#fff", "frog"),
+    ("frog-hooked", "stickers/frog/frog-base-b.png", "hooked on crochet", "#fff", "frog"),
+  ],
 ]
 
 def cropped(rel):
@@ -44,14 +53,15 @@ for sheet in SHEETS:
         src, (w, h) = cropped(img)
         # same visual size: fit inside 1.95in x 1.9in
         scale = min(1.95 / w, 1.9 / h)
-        lab = (f'<div class="bubble" style="background:{col}">{cap}</div>' if style == "bubble"
-               else f'<div class="pill" style="background:{col}">{cap}</div>')
+        cls = {"bubble": "bubble", "pill": "pill", "frog": "pill frog"}[style]
+        lab = f'<div class="{cls}" style="background:{col}">{cap}</div>'
         parts.append(f'<div class="st" id="{key}">{lab}<img src="{src}" style="width:{w*scale:.3f}in;height:{h*scale:.3f}in"></div>')
 
-CSS = f'''@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap");
+CSS = f'''@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Gaegu:wght@700&display=swap");
 *{{margin:0;padding:0;box-sizing:border-box}} body{{background:transparent;padding:20px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;width:2400px}}
 .st{{display:flex;flex-direction:column;align-items:center}} .st img{{display:block;margin-top:-.04in}}
 .pill{{font:700 12.5pt Fredoka;color:{PLUM};padding:.04in .14in;border-radius:99px;border:2.5px solid {PLUM};white-space:nowrap;position:relative;z-index:2}}
+.frog{{font:700 15pt Gaegu;color:#4a2e22;border-color:#4a2e22;padding:.02in .14in .04in;border-radius:.16in;transform:rotate(-2deg)}}
 .bubble{{font:700 14pt Fredoka;color:{PINK};padding:.03in .16in;border-radius:.2in;border:2.5px solid {PLUM};position:relative;z-index:2;white-space:nowrap}}
 .bubble::after{{content:"";position:absolute;left:58%;bottom:-.08in;width:.12in;height:.12in;background:inherit;border-right:2.5px solid {PLUM};border-bottom:2.5px solid {PLUM};transform:rotate(45deg)}}'''
 open(os.path.join(OUT, "stickers.html"), "w").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(parts)}</body></html>')
