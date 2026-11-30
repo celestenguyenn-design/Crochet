@@ -85,3 +85,7 @@ update products set price_cents=300 where digital and name in ('Gengie No Sew Pa
 -- Pattern listings split from the Pokemon bundle (pages 9-12 Azurill, 17-21 Spheal), $3, hidden until the PDFs are uploaded in the dashboard:
 -- f675ff4e-90ee-4d7f-8ab9-d1c929899095 'Blue Bouncy Mouse Pattern (PDF)' (Azurill), 7951d4c3-5966-414f-af1a-542db81541d9 'Chubby Ice Seal Pattern (PDF)' (Spheal).
 -- The PDFs are in the owner's Google Drive (Azurill-hookedbyceleste.pdf, Spheal-hookedbyceleste.pdf), not in this public repo.
+-- PDFs uploaded to pattern-files (patterns/azurill-hookedbyceleste.pdf, patterns/spheal-hookedbyceleste.pdf) via a one-off edge function
+-- "tmp-pattern-upload", which was then redeployed as a do-nothing stub (can be deleted in the Supabase dashboard). Listings switched on:
+update products set file_path='patterns/azurill-hookedbyceleste.pdf', active=true where id='f675ff4e-90ee-4d7f-8ab9-d1c929899095';
+update products set file_path='patterns/spheal-hookedbyceleste.pdf', active=true where id='7951d4c3-5966-414f-af1a-542db81541d9';
