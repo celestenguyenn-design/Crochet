@@ -1,0 +1,42 @@
+# 🖨️ Print files: start here
+
+Everything for printing your business cards and Cricut stickers. Tap a file name to open it on GitHub, then use the **download** button (↓) on the right.
+
+## 💳 Business cards (print + cut yourself)
+| What | File |
+|---|---|
+| **Print this:** 10 cards per sheet (page 1 = fronts, page 2 = backs) | [sheet-cards-double-sided.pdf](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/business-cards/sheet-cards-double-sided.pdf) |
+| What they look like | [preview.png](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/business-cards/preview.png) |
+| Front only / back only (rounded corners) | [front](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/business-cards/card-front-300dpi.png) · [back](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/business-cards/card-back-300dpi.png) |
+| Square corners (for ordering online, e.g. Vistaprint) | [front](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/business-cards/card-front-square-corners-300dpi.png) · [back](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/business-cards/card-back-square-corners-300dpi.png) |
+| Step-by-step printing guide | [business-cards/README.md](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/business-cards/README.md) |
+
+**Quick steps:**
+1. Matte white cardstock.
+2. Print **page 1 at 100% / Actual size**.
+3. Put the same sheet back in and print **page 2** on the back (flip on the long edge). Test on plain paper first.
+4. Cut on the crop marks with a paper trimmer.
+5. The website QR code works once hookedbyceleste.com is connected. The Etsy QR code works now. Code **HOOKED10** = 10% off on the website.
+
+## ✂️ Stickers (Cricut Joy Xtra, Print Then Cut)
+| What | File |
+|---|---|
+| **Sheet 1, cute (9 stickers):** upload this to Design Space | [cricut-sticker-sheet-1-6.75x9.25in.png](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/cricut-sticker-sheet-1-6.75x9.25in.png) |
+| **Sheet 2, goofy + Christmas (6 stickers):** upload this to Design Space | [cricut-sticker-sheet-2-6.75x9.25in.png](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/cricut-sticker-sheet-2-6.75x9.25in.png) |
+| Previews with cut lines | [sheet 1](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-1.png) · [sheet 2](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/preview-sheet-2.png) |
+| Single stickers (to print just a few) | [individual/](https://github.com/celestenguyenn-design/Crochet/tree/claude/funny-davinci-dvha1m/print/stickers/individual) |
+| Step-by-step Cricut guide | [stickers/README.md](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/stickers/README.md) |
+
+**Quick steps:**
+1. In Design Space: **Upload**, pick the sheet PNG, choose **Complex**, then **Print Then Cut image**.
+2. Set the size to **6.75 × 9.25 in**.
+3. **Make It**, turn on **Add bleed**, print on **matte sticker paper** (waterproof vinyl if you plan to sell them).
+4. Cut. Use the kiss-cut / lighter setting for peel-off sheets.
+
+**Tip for your first test:** print the sheet on plain paper first and let the Cricut cut it. That checks the printer and cut alignment before you use sticker paper.
+
+## 💡 Selling the stickers on Etsy (notes from 2026-11-30)
+- Best sellers to strangers: the **goofy crochet-humor pack** (rip it rip it, too many WIPs, I needed it okay?, MY YARN!!). The cute mascot ones work best as **freebies in orders**.
+- A 5-sticker pack at about $8 + about $1.50 shipping leaves roughly $5–6 profit after Etsy fees, materials and postage. Single stickers leave only about $2.
+- Use waterproof vinyl or laminate. Say that the art was made with AI tools in the listing. Check that SpriteCook's terms allow selling. Use photos of the stickers on a water bottle or laptop.
+- You could also sell the pack on your own website, where there are no Etsy fees.
