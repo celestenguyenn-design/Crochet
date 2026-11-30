@@ -93,8 +93,8 @@ body {{ font-family: Quicksand, sans-serif; color: {PLUM}; background: #eee; }}
   filter: drop-shadow(0 0 .02in #fff) drop-shadow(0 0 .02in #fff); }}
 .ftxt {{ position: relative; z-index:1; flex: 1; min-width: 0; background: rgba(255,255,255,.88); border-radius: .14in;
   margin-right: .14in; padding: .1in .08in .09in; text-align: center; border: 1.5px dashed {PINK}; }}
-.brand {{ font-family: Fredoka; font-weight: 700; color: {PINK}; font-size: 15pt; line-height: 1; letter-spacing: -.3pt; }}
-.brand span {{ color: {PLUM}; font-weight: 500; font-size: .78em; }}
+.brand {{ font-family: Fredoka; font-weight: 700; color: {PINK}; font-size: 13.8pt; line-height: 1; letter-spacing: -.2pt; }}
+.brand span {{ color: inherit; }}
 .tag {{ font-size: 6.6pt; font-weight: 700; margin-top: .05in; }}
 .what {{ font-size: 5.6pt; font-weight: 600; opacity: .8; margin-top: .045in; }}
 .handle {{ margin-top: .07in; font-family: Fredoka; }}
