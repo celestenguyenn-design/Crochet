@@ -5,7 +5,7 @@ Change a link here and re-run both to refresh every QR code."""
 import os, qrcode, html
 
 WEBSITE = "https://hookedbyceleste.com"          # works once the domain transfer finishes
-ETSY    = "https://www.etsy.com/shop/HookedByCeleste"  # TODO: confirm exact Etsy shop name
+ETSY    = "https://hookedbyceleste.etsy.com"
 HANDLE  = "@hookedbyceleste"
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -47,9 +47,6 @@ def ruler_cm(cms=8):  # top-edge cm ruler, mm ticks
     t.append(f'<text x="{0.15+cms/2.54+.12:.3f}" y=".11" class="u">cm</text>')
     return f'<svg class="ruler rcm" viewBox="0 0 3.5 .3" width="3.5in" height=".3in">{"".join(t)}</svg>'
 
-HOOKS = [("B-1","2.25"),("C-2","2.75"),("D-3","3.25"),("E-4","3.5"),("F-5","3.75"),("G-6","4"),
-         ("7","4.5"),("H-8","5"),("I-9","5.5"),("J-10","6"),("K-10½","6.5"),("L-11","8"),("N/P-15","10")]
-
 CARD_FRONT = f'''<div class="card front">
   <div class="sparkles"></div>
   <img class="mascot" src="../../assets/art/girl-v2.png">
@@ -67,28 +64,12 @@ CARD_BACK = f'''<div class="card back">
     <div class="q">{QR_WEB}<b>my shop</b><small>{pretty(WEBSITE)}</small></div>
     <div class="mid">
       <div class="heart">♡</div>
-      <div class="drops">shop drops<br>commissions<br>free patterns</div>
+      <div class="drops">shop drops<br>&amp;<br>commissions</div>
       <div class="keep">keep me! I'm a<br>pocket ruler ♡</div>
     </div>
-    <div class="q">{QR_ETSY}<b>Etsy</b><small>HookedByCeleste</small></div>
+    <div class="q">{QR_ETSY}<b>Etsy</b><small>{pretty(ETSY)}</small></div>
   </div>
   {ruler_in()}
-</div>'''
-
-rows = "".join(f"<tr><td>{u}</td><td>{mm} mm</td></tr>" for u, mm in HOOKS)
-BM_FRONT = f'''<div class="bm bmf">
-  <div class="brand v">hooked<span>by</span>celeste</div>
-  <img class="mascot" src="../../assets/art/girl-crochet.png">
-  <div class="bmtag">saving your place,<br>one stitch at a time</div>
-  <div class="bmq">{QR_WEB}<small>{pretty(WEBSITE)}</small></div>
-  <div class="handle"><b>{HANDLE}</b><small>shop drops · commissions · free patterns</small></div>
-</div>'''
-BM_BACK = f'''<div class="bm bmb">
-  <div style="width:100%"><h3>hook size chart</h3>
-  <table><tr><th>US</th><th>metric</th></tr>{rows}</table></div>
-  <div><div class="tip">tip: crochet a 4" (10 cm) swatch<br>to check your gauge ♡</div>
-  <img class="mini" src="../../assets/art/girl-thanks.png">
-  <div class="ty">thank you for supporting<br>my little yarn shop!</div></div>
 </div>'''
 
 CSS = f'''
@@ -127,7 +108,7 @@ body {{ font-family: Quicksand, sans-serif; color: {PLUM}; background: #eee; }}
 .q {{ width: 1in; text-align:center; font-family: Fredoka; line-height: 1.05; }}
 .q .qr {{ width: .9in; height: .9in; display:block; margin: 0 auto .02in; border-radius: .08in; border: 1.5px solid {PINK}; }}
 .q b {{ color: {PINK}; font-size: 8pt; font-weight: 600; display:block; }}
-.q small {{ font: 700 5pt Quicksand; }}
+.q small {{ font: 700 4.6pt Quicksand; white-space: nowrap; }}
 .mid {{ flex:1; text-align:center; }}
 .mid .heart {{ color: {PINK}; font-size: 14pt; line-height: .9; }}
 .drops {{ font: 600 7pt Fredoka; line-height: 1.2; }}
@@ -195,11 +176,6 @@ def sheet(cell_html, cols, rows, w, h, note, mirror=False):
             f'grid-template-columns:repeat({cols},{w}in);grid-template-rows:repeat({rows},{h}in)">'
             f'{"".join(cells)}</div>{"".join(marks)}<div class="note">{note}</div></div>')
 
-FOLD_CARD = (f'<div class="fold-card"><div class="foldmark" style="left:0"></div><div class="foldmark" style="right:0"></div>'
-             f'{CARD_FRONT}<div class="flip">{CARD_BACK}</div></div>')
-FOLD_BM = (f'<div class="fold-bm"><div class="foldmark" style="top:0"></div><div class="foldmark" style="bottom:0"></div>'
-           f'{BM_FRONT}{BM_BACK}</div>')
-
 def page(body, cls=""):
     return f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body class="{cls}">{body}</body></html>'
 
@@ -207,18 +183,12 @@ files = {
   # single pieces, used for PNG export (Cricut Print Then Cut / online printers)
   "piece-card-front.html": page(CARD_FRONT),
   "piece-card-back.html": page(CARD_BACK),
-  "piece-card-foldover.html": page(FOLD_CARD),
-  "piece-bookmark-foldover.html": page(FOLD_BM),
   # printable sheets
   "sheet-cards-double-sided.html": page(
       sheet(CARD_FRONT, 2, 5, 3.5, 2, "FRONTS · print at 100% / Actual size on cardstock, then print page 2 on the back (flip on long edge)") +
       sheet(CARD_BACK, 2, 5, 3.5, 2, "BACKS · cut on the crop marks · the rulers are only accurate if printed at 100%")),
-  "sheet-cards-foldover.html": page(
-      sheet(FOLD_CARD, 2, 2, 3.5, 4, "FOLD-OVER CARDS · print at 100% · cut on the crop marks · fold backwards on the small tick marks · glue or laminate")),
-  "sheet-bookmarks-foldover.html": page(
-      sheet(FOLD_BM, 2, 1, 4, 6, "FOLD-OVER BOOKMARKS · print at 100% · cut on the crop marks · fold on the tick marks · laminate")),
   "preview.html": page(f'<div class="screen"><div class="rounded">{CARD_FRONT}</div><div class="rounded">{CARD_BACK}</div>'
-                       f'<div class="rounded">{BM_FRONT}</div><div class="rounded">{BM_BACK}</div></div>'),
+                       '</div>'),
 }
 for name, content in files.items():
     with open(os.path.join(OUT, name), "w") as f: f.write(content)

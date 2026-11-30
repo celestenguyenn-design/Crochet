@@ -1,30 +1,26 @@
-# hookedbyceleste business cards & bookmarks
+# hookedbyceleste business cards
 
-Open `preview.png` to see every design.
+Open `preview.png` to see the front and back.
 
-## What's on them
-- **Card front:** the chibi mascot, hookedbyceleste, "handmade crochet with love", what you make, @hookedbyceleste (Instagram & TikTok)
-- **Card back:** QR codes for **my shop** (hookedbyceleste.com) and **Etsy**, plus "shop drops · commissions · free patterns".
-  The top and bottom edges are a **cm ruler and an inch ruler**, so the card is a pocket ruler people keep in their project bag.
-- **Bookmark (2 × 6 in):** front has the crocheting mascot and a QR code to the website. Back has a **US ↔ mm hook size chart** and a thank-you note. Crocheters keep these.
+- **Front:** the chibi mascot, hookedbyceleste, "handmade crochet with love", what you make, @hookedbyceleste (Instagram & TikTok).
+- **Back:** QR codes for **my shop** (hookedbyceleste.com) and **Etsy** (hookedbyceleste.etsy.com), "shop drops & commissions".
+  The top and bottom edges are a **cm ruler and an inch ruler**, so the card doubles as a pocket ruler people keep in their project bag.
 
 ## Files
 | File | Use it for |
 |---|---|
-| `sheet-cards-foldover.pdf` | **Easiest at home.** 4 cards per page, one side only. Cut on the crop marks, fold each card backwards on the little tick marks, then glue or laminate. Both sides always line up. |
-| `sheet-cards-double-sided.pdf` | 10 cards per sheet. Page 1 = fronts, page 2 = backs. Print two-sided, flip on long edge. Cut on the crop marks with a paper trimmer. |
-| `sheet-bookmarks-foldover.pdf` | 2 bookmarks per page, fold-over like the cards. |
-| `cricut-card-foldover-300dpi.png` | Cricut **Print Then Cut** (3.5 × 4 in, rounded corners). The Cricut cuts the outline, you fold it in half. |
-| `cricut-bookmark-foldover-300dpi.png` | Cricut **Print Then Cut** (4 × 6 in). The Cricut cuts it out, you fold it in half. |
-| `card-front-300dpi.png`, `card-back-300dpi.png` | Single sides with rounded corners. |
-| `card-*-square-corners-300dpi.png` | Single sides with square corners, for ordering from an online printer later. |
+| `sheet-cards-double-sided.pdf` | **Print at home.** 10 cards per sheet. Page 1 = fronts, page 2 = backs. |
+| `card-front-300dpi.png`, `card-back-300dpi.png` | One card side each, rounded corners. |
+| `card-*-square-corners-300dpi.png` | One card side each, square corners, for ordering from an online printer (Vistaprint, etc.). |
 
-## Printing tips
-- Always print at **100% / "Actual size"**, not "Fit to page". Otherwise the rulers are wrong and the cards come out the wrong size.
-- Use **matte white cardstock**, 65–80 lb (glossy paper confuses the Cricut's sensor). Set the printer to "best" quality and paper type "cardstock" or "matte".
-- **Cricut Joy Xtra:** in Design Space, upload the PNG as a **Print Then Cut** image and set the size to exactly 3.5 × 4 in (card) or 4 × 6 in (bookmark). Turn bleed on. Design Space fits as many as it can on a sheet (its Print Then Cut area is about 6.75 × 9.25 in).
-- **Laminating:** cut and fold first, *then* laminate. Leave about 1/8 in of space between pieces in the pouch, then trim so a thin clear sealed edge stays around each one. Round the corners with scissors or a corner punch. Don't put laminated sheets through the Cricut: the shine stops it from reading the cut marks.
-- **Bookmark tassel:** punch a hole near the top after laminating and loop through a little yarn tassel in your colours. Adding your own yarn makes it a keeper.
+## Printing at home (double-sided)
+1. Use **matte white cardstock** (65–110 lb, whatever your printer takes).
+2. Print **page 1 only** at **100% / "Actual size"** (not "Fit to page", or the rulers and card size will be off).
+3. Put the same sheet back in the printer so page 2 prints on the **back**, flipped on the **long edge**. Do a test on plain paper first and hold it up to a window to check the two sides line up.
+4. Cut along the crop marks with a paper trimmer (or a ruler + craft knife). Cut each line all the way across the sheet.
+5. Optional: laminate. Leave about 1/8 in between cards in the pouch, then trim so a thin clear sealed edge stays around each card. Round the corners with a corner punch or scissors.
+
+The fronts are pink to the very edge and everything important sits away from the edges, so a little misalignment between the two sides won't show.
 
 ## Changing a link
 Edit `WEBSITE` / `ETSY` at the top of `tools/business-cards/build.py`, then run:
