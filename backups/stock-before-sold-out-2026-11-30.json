@@ -1,0 +1,12 @@
+{
+  "note": "Stock of each physical piece before everything was marked sold out on 2026-11-30 (null = made to order). To restock, set the quantity again in Admin → Products.",
+  "pieces": [
+    { "name": "Brown Fox Crochet Keychain", "id": "94a62516-c335-4d9e-b66b-8d5a0090f3fb", "stock": 1 },
+    { "name": "Chubby Orange Dragon Plush", "id": "0ee0b062-a78f-4b73-bf38-4a9945496b0d", "stock": null },
+    { "name": "Couple Keychain Set – Magnetic Kissing Bears", "id": "81670e67-155b-48b0-aac3-1ac99442db28", "stock": null },
+    { "name": "Green Froggy Keychain", "id": "fe31f404-c31c-42d6-8bb8-f673f2036c72", "stock": 2 },
+    { "name": "Pipe Cleaner Flower Pot", "id": "ff4dce13-2ccf-4bd2-a68d-fc1ad0ae6e9a", "stock": 4 },
+    { "name": "Purple Ghost Plush", "id": "dcb06e18-b1c1-4461-9c0a-0505f026491b", "stock": null },
+    { "name": "Yellow Duck Plush", "id": "f436a061-3f56-48c5-9dec-77a3577f768d", "stock": null }
+  ]
+}

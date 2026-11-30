@@ -6,14 +6,14 @@
 <title></title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261129234624">
+<link rel="stylesheet" href="assets/style.css?v=20261130020030">
 </head>
 <body>
 <header id="site-header"></header>
 <main class="container"><div id="product"><p class="muted">Loading…</p></div></main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns } from "./assets/common.js?v=20261129234624";
-import { md } from "./assets/sections.js?v=20261129234624";
+import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns, wireSignup } from "./assets/common.js?v=20261130020030";
+import { md } from "./assets/sections.js?v=20261130020030";
 const s = await getSettings();
 const id = new URLSearchParams(location.search).get("id");
 const { data: p } = id ? await sb.from("products").select("*, categories(name, slug)").eq("id", id).maybeSingle() : { data: null };
@@ -55,15 +55,24 @@ else {
         <button class="btn secondary" id="add" ${soldOut ? "disabled" : ""}>${locked ? "Coming soon" : soldOut ? "Sold out" : p.preorder ? "Add pre-order to cart" : "Add to cart"}</button>
         ${soldOut ? "" : `<button class="btn buy-now" id="buy-now">Buy it now</button>`}
       </div>
+      ${p.stock === 0 && !locked && !p.digital ? `<div class="soldout-box">
+        <b>🧶 This one's sold out!</b>
+        <p>Every piece is handmade, so this exact one has found its home. Want one like it?</p>
+        ${s.custom_open !== false ? `<a class="btn" href="custom.html?item=${encodeURIComponent(p.name)}">💌 Request one like this</a>`
+          : s.waitlist_open !== false ? `<a class="btn" href="custom.html">💌 Join the custom order waitlist</a>` : ""}
+        <p style="margin-top:12px">Or get an email when my next <b>shop drop</b> goes live:</p>
+        <form class="signup-form" data-source="sold-out"><input type="email" required placeholder="you@email.com" aria-label="Email"><button class="btn secondary">Notify me</button></form>
+      </div>` : ""}
       <p style="margin:10px 0 0"><button class="btn secondary small" id="share" type="button">🔗 Share</button></p>
       <p class="error" id="err"></p>
       ${s.order_note ? `<p class="order-note">⏳ ${esc(s.order_note)}</p>` : ""}
-      ${p.digital || s.custom_open === false ? "" : `<a class="bigger-link" href="custom.html?item=${encodeURIComponent(p.name)}">📏 Want it bigger or in different colors? Request a custom version →</a>`}
+      ${p.digital || s.custom_open === false || p.stock === 0 ? "" : `<a class="bigger-link" href="custom.html?item=${encodeURIComponent(p.name)}">📏 Want it bigger or in different colors? Request a custom version →</a>`}
       <div class="desc-full">${md(p.description)}</div>
       ${p.digital ? "" : disclaimer(p)}
     </div>
   </div>`;
   startCountdowns(el);
+  wireSignup(el);
   document.getElementById("share").onclick = async () => {
     // Share the preview page (shows a photo + price in Messenger, Facebook, iMessage…)
     const url = (s.site_url || location.href.replace(/[^/]*$/, "")).replace(/\/?$/, "/") + "p/" + p.id + ".html";
