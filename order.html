@@ -6,7 +6,7 @@
 <title>Order status</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261130030018">
+<link rel="stylesheet" href="assets/style.css?v=20261130235801">
 </head>
 <body>
 <header id="site-header"></header>
@@ -25,8 +25,8 @@
 </main>
 <footer id="site-footer"></footer>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, safeUrl, customerSession } from "./assets/common.js?v=20261130030018";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261130030018";
+import { sb, getSettings, renderChrome, esc, money, safeUrl, customerSession } from "./assets/common.js?v=20261130235801";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261130235801";
 const s = await getSettings();
 renderChrome(s, "");
 const STEPS = [["new", "Received", "📝"], ["in_progress", "Being made", "🧶"], ["ready", "Ready for pickup", "🎀"], ["picked_up", "Picked up", "💖"]];
@@ -80,7 +80,7 @@ document.getElementById("form").addEventListener("submit", async (e) => {
     ${o.status === "shipped" && o.tracking_number ? `<p class="notice"><b>Tracking:</b> <a href="https://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(o.tracking_number)}" target="_blank" rel="noopener">${esc(o.tracking_number)}</a></p>` : ""}
     ${o.fulfillment === "pickup" ? (o.pickup_instructions ? `<p class="notice" style="white-space:pre-wrap"><b>📍 Pickup${o.status === "ready" ? " (ready now!)" : ""}:</b> ${esc(s.pickup_location)}\n${esc(o.pickup_instructions)}</p>`
       : o.pickup_hidden && o.status !== "cancelled" ? `<p class="notice">📍 Pickup complete 💕 Message me if you need the address again.</p>` : "") : ""}
-    ${o.has_digital ? `<div class="digital-box" id="downloads">${o.payment_status === "paid" ? "Getting your download…" : "📄 <b>Your pattern download unlocks here</b> as soon as your payment is confirmed. Check back soon!"}</div>` : ""}
+    ${o.has_digital ? `<div class="digital-box" id="downloads">${o.payment_status === "paid" ? "Getting your download…" : "📩 <b>Your download unlocks here</b> as soon as your payment is confirmed. Check back soon!"}</div>` : ""}
     <p class="muted">Ordered ${new Date(o.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })}</p></div>
     <div id="review-box"></div>`;
   reviewForm(o, f.get("email").trim());
@@ -96,7 +96,7 @@ document.getElementById("form").addEventListener("submit", async (e) => {
         body: JSON.stringify({ order_number: o.order_number, email: f.get("email").trim() }) });
       const { downloads = [] } = await res.json();
       box.innerHTML = downloads.length
-        ? `<b>📄 Your patterns are ready!</b><div class="dl-list">${downloads.map((d) => `<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener"><span>${esc(d.name)}</span><span>⬇ Download</span></a>`).join("")}</div>
+        ? `<b>📩 Your downloads are ready!</b><div class="dl-list">${downloads.map((d) => `<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener"><span>${esc(d.name)}</span><span>⬇ Download</span></a>`).join("")}</div>
            <p class="muted" style="font-size:.85rem;margin:0">Links work for 1 hour. Come back to this page anytime for fresh ones.</p>`
         : `📄 Your payment is confirmed! I'm getting your pattern file ready, so check back soon, or message me if it's been a while.`;
     } catch { box.textContent = "Couldn't load your download right now. Please try again in a minute."; }

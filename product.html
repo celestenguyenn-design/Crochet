@@ -6,14 +6,14 @@
 <title></title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261130030018">
+<link rel="stylesheet" href="assets/style.css?v=20261130235801">
 </head>
 <body>
 <header id="site-header"></header>
 <main class="container"><div id="product"><p class="muted">Loading…</p></div></main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns, wireSignup } from "./assets/common.js?v=20261130030018";
-import { md } from "./assets/sections.js?v=20261130030018";
+import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns, wireSignup } from "./assets/common.js?v=20261130235801";
+import { md } from "./assets/sections.js?v=20261130235801";
 const s = await getSettings();
 const id = new URLSearchParams(location.search).get("id");
 const { data: p } = id ? await sb.from("products").select("*, categories(name, slug)").eq("id", id).maybeSingle() : { data: null };
@@ -45,7 +45,7 @@ else {
       ${opts.map((o, i) => `<label>${esc(o.name)}</label><div class="opt-group" data-opt="${i}">
         ${o.values.map((v) => `<button type="button" class="opt" data-label="${esc(v.label)}">${esc(v.label)}${v.price_delta_cents ? ` <small>(${v.price_delta_cents > 0 ? "+" : "−"}${showPrice(Math.abs(v.price_delta_cents))})</small>` : ""}</button>`).join("")}</div>`).join("")}
       ${locked ? `<div class="drop-box"><b>🔒 Drops ${esc(dropLabel(p.drop_at))}</b><div class="countdown big" data-countdown="${esc(p.drop_at)}"></div></div>`
-        : p.digital ? `<div class="digital-box">📄 <b>Digital file (PDF)</b>, not a physical item. Your download unlocks on your order page once your payment is confirmed.</div>`
+        : p.digital ? `<div class="digital-box">📩 <b>Digital download</b>, not a physical item. Your download unlocks on your order page once your payment is confirmed.</div>`
         : p.preorder ? `<div class="preorder-box">🧸 <b>Pre-order</b>${p.ships_by ? `, ready ${esc(p.ships_by)}` : ""}. I'll make yours after you order${p.stock ? ` · only ${p.stock} spots left` : ""}.${p.no_deposit && Number(s.deposit_percent) > 0 ? `<br>🤝 <b>No deposit needed</b>: pay the full price before ${p.allow_pickup === false ? "it ships" : "pickup or shipping"}.` : ""}</div>`
         : `<div class="stock" style="margin:14px 0 6px">${p.stock === null ? "Made to order" : soldOut ? `<span class="sold-out-text">Sold out</span>` : `${p.stock} available`}</div>`}
       ${!p.digital && p.allow_shipping === false ? `<p class="muted" style="margin:6px 0">📍 <b>Local pickup only</b> for this piece.</p>` : !p.digital && p.allow_pickup === false ? `<p class="muted" style="margin:6px 0">📦 <b>Shipping only</b> for this piece.</p>` : ""}
