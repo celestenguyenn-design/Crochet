@@ -206,14 +206,15 @@
     ],
     "handmade_note": "Every piece is handmade, so yours may look slightly different from the photos in size, color or little details. That's what makes it one of a kind! 💕",
     "waitlist_open": true,
-    "custom_closed_info": "## How the waitlist works\n- Join the waitlist below with your name and email\n- When a spot opens up, I'll email you a link to the custom order form, where you can add photos and all the details\n- I'll reply with a quote, and once your deposit is in, I'll start making your piece!\n\n## Please note\n- Everything is made by hand by just me, so I can only take a few custom pieces at a time\n- I invite people in the order they joined the waitlist\n- Custom pieces can take a few weeks to make. I'll give you a time estimate with your quote\n- Custom prices depend on the size and detail of your piece\n\n## FAQ\n**When will custom orders reopen?**\nI can't promise an exact date, but I'll announce it on Instagram, and everyone on the waitlist hears first! You can also join my email list for updates. 💕"
+    "custom_closed_info": "## How the waitlist works\n- Join the waitlist below with your name and email\n- When a spot opens up, I'll email you a link to the custom order form, where you can add photos and all the details\n- I'll reply with a quote, and once your deposit is in, I'll start making your piece!\n\n## Please note\n- Everything is made by hand by just me, so I can only take a few custom pieces at a time\n- I invite people in the order they joined the waitlist\n- Custom pieces can take a few weeks to make. I'll give you a time estimate with your quote\n- Custom prices depend on the size and detail of your piece\n\n## FAQ\n**When will custom orders reopen?**\nI can't promise an exact date, but I'll announce it on Instagram, and everyone on the waitlist hears first! You can also join my email list for updates. 💕",
+    "bg_style": "easy"
    }
   ],
   "categories": [
    {
     "id": "7605175b-a9eb-4c1a-8132-c21552e66539",
     "name": "Pipe Cleaner Flowers",
-    "image_url": "assets/photos/flower-bouquet-pink-red.jpg",
+    "image_url": "assets/photos/flower-bouquet-red-roses.jpg",
     "sort_order": 2,
     "created_at": "2026-11-26T22:33:32.92012+00:00",
     "slug": "flowers",
@@ -268,12 +269,128 @@
   ],
   "products": [
    {
+    "id": "0869017b-3e0e-43a0-acba-35bde66c3151",
+    "name": "Rose Bouquet (6 Roses)",
+    "description": "A bouquet of 6 handmade pipe cleaner roses that never wilt, wrapped and tied with a bow. Pick any rose color you like and the wrapping paper color.\n\n🌹 What you get\n- 6 roses in the color of your choice\n- Wrapped in light pink, light blue, or white paper\n- Want mixed colors? Choose \"Mixed\" and tell me the colors in the order notes\n\n🎁 Great For\n- Birthdays, anniversaries, Valentine's Day, graduations, and Mother's Day\n- A forever bouquet for someone who has everything\n\n💐 Why You'll Love It\n- No water, no wilting, lasts year-round\n- Handmade with care, so each bouquet is a little bit unique",
+    "price_cents": 5000,
+    "image_url": "assets/photos/flower-bouquet-red-roses.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 14,
+    "created_at": "2026-11-30T02:22:17.412573+00:00",
+    "featured": false,
+    "category_id": "7605175b-a9eb-4c1a-8132-c21552e66539",
+    "images": [],
+    "options": [
+     {
+      "name": "Rose color",
+      "values": [
+       {
+        "label": "Red",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Dark Red",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Burgundy",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Pink",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Light Pink",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Hot Pink",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Peach",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Orange",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Yellow",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "White",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Cream",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Lavender",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Purple",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Light Blue",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Blue",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Green",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Mixed (tell me in the order notes)",
+        "price_delta_cents": 0
+       }
+      ]
+     },
+     {
+      "name": "Wrapping paper",
+      "values": [
+       {
+        "label": "Light Pink",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Light Blue",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "White",
+        "price_delta_cents": 0
+       }
+      ]
+     }
+    ],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false
+   },
+   {
     "id": "0ee0b062-a78f-4b73-bf38-4a9945496b0d",
     "name": "Chubby Orange Dragon Plush",
     "description": "A big, chubby orange dragon friend with little wings, made by hand with chenille plush yarn. 🧡\n\nMade to order just for you.",
     "price_cents": 4500,
     "image_url": "assets/photos/orange-dragon-plush.jpg",
-    "stock": null,
+    "stock": 0,
     "active": true,
     "sort_order": 0,
     "created_at": "2026-11-27T08:17:34.021174+00:00",
@@ -387,7 +504,7 @@
     "description": "Two little crochet bears that \"kiss\" when they meet 🐻💋🐻\nEach bear has a tiny magnet in its snout, so they snap together nose to nose. Keep one, give one. A sweet daily reminder for couples, best friends, or long-distance partners.\n\n⭐ A shop bestseller with 5-star reviews!\n\n🎁 Perfect for:\nChristmas & Valentine's Day\nAnniversaries & birthdays\nLong-distance relationships\nBest friends\nJust because 💖\n\n🧶 Details:\n• Set of 2 handmade crochet bears (you pick each bear's color)\n• Soft cotton yarn\n• Small magnets in the snouts so the bears connect\n• About 3.5–4 inches tall\n• Keyring attached for keys, bags, or backpacks\n• Initial charm on each bear (charm colors: Light Blue, Pink, White, or Black)\n\n✍️ How to order:\n1. Pick a color for Bear 1 and Bear 2 above.\n2. In the notes at checkout, write each bear's initial and charm color.\nExample: First Bear: J, Pink / Second Bear: M, Black\nIf no charm color is chosen, I'll pick one that matches c:\n\n📦 Made to order:\nEach set is handmade just for you after you order. Please allow 5–7 days for me to make it, plus shipping time. Ordering for a holiday? Order early!\n\n⚠️ Not for children under 3. Contains small parts and magnets.\n\n💌 Questions? Message me anytime!\nInstagram: @hookedbyceleste",
     "price_cents": 3200,
     "image_url": "https://i.etsystatic.com/51191243/r/il/91a810/6244124142/il_fullxfull.6244124142_reer.jpg",
-    "stock": null,
+    "stock": 0,
     "active": true,
     "sort_order": 1,
     "created_at": "2026-11-26T23:14:44.020999+00:00",
@@ -590,7 +707,7 @@
     "description": "⭐ Handmade Eevee Crochet Keychain – Perfect for Pokémon Lovers!\nBring your favorite Pokémon to life with this adorable hand‑crocheted Eevee keychain. Made with soft, high‑quality yarn and crafted with care, this mini amigurumi plush is the perfect accessory for backpacks, keys, purses, or gifts for the Pokémon fan in your life.\n\nEach Eevee is made to order, giving it its own unique personality while keeping the classic Eevee look you love.\n\n 🎁 Perfect For\n- Pokémon fans\n- Anime lovers\n- Gamer gifts\n- Stocking stuffers\n- Backpack charms\n- Cute desk buddies\n- Birthday gifts for her or him",
     "price_cents": 2500,
     "image_url": "https://i.etsystatic.com/51191243/r/il/ba5985/7548159657/il_fullxfull.7548159657_1cb0.jpg",
-    "stock": 1,
+    "stock": 0,
     "active": true,
     "sort_order": 2,
     "created_at": "2026-11-26T23:14:44.020999+00:00",
@@ -700,6 +817,121 @@
     "no_deposit": false
    },
    {
+    "id": "cfb824a6-6e04-4f2d-937e-f70fba30793b",
+    "name": "Daisy Bouquet (4 Daisies)",
+    "description": "A sweet little bouquet of 4 handmade pipe cleaner daisies that never wilt, wrapped and tied with a bow. Pick your daisy color (see the color chart photo) and the wrapping paper color.\n\n🌼 What you get\n- 4 daisies in the color of your choice\n- Wrapped in light pink, light blue, or white paper\n- Want mixed colors? Choose \"Mixed\" and tell me the colors in the order notes\n\n🎁 Great For\n- Teacher appreciation, best friend, or \"just because\" gifts\n- Birthdays, graduations, and Mother's Day\n\n💐 Why You'll Love It\n- No water, no wilting, lasts year-round\n- Handmade with care, so each bouquet is a little bit unique",
+    "price_cents": 3000,
+    "image_url": "assets/photos/flower-bouquet-pink-red.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 15,
+    "created_at": "2026-11-30T02:22:17.412573+00:00",
+    "featured": false,
+    "category_id": "7605175b-a9eb-4c1a-8132-c21552e66539",
+    "images": [
+     "assets/photos/flower-bouquet-burgundy-sunflower.jpg",
+     "https://i.etsystatic.com/51191243/r/il/b63afd/7542863058/il_fullxfull.7542863058_89jh.jpg"
+    ],
+    "options": [
+     {
+      "name": "Daisy color",
+      "values": [
+       {
+        "label": "#1 - Orange",
+        "photo": 3,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#2 - Dark Blue",
+        "photo": 3,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#3 - Red",
+        "photo": 3,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#4 - Dark Orange",
+        "photo": 3,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#5 - Light Pink",
+        "photo": 3,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#6 - Burgundy",
+        "photo": 3,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#7 - White",
+        "photo": 3,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#8 - Off Pink",
+        "photo": 3,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#9 - Dark Red",
+        "photo": 3,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#10 - Light Purple",
+        "photo": 3,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#11 - Green",
+        "photo": 3,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "#12 - Light Blue",
+        "photo": 3,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Mixed (tell me in the order notes)",
+        "price_delta_cents": 0
+       }
+      ]
+     },
+     {
+      "name": "Wrapping paper",
+      "values": [
+       {
+        "label": "Light Pink",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Light Blue",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "White",
+        "price_delta_cents": 0
+       }
+      ]
+     }
+    ],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false
+   },
+   {
     "id": "d7804caf-5662-420c-8335-6f75de59a645",
     "name": "Gengie No Sew Pattern (PDF)",
     "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nA cute purple ghost chibi you can make with no sewing! This quick and easy amigurumi pattern is perfect for market makes and beginners.",
@@ -734,7 +966,7 @@
     "description": "A mischievous purple ghost plush with a big toothy grin, crocheted by hand with chenille plush yarn. 💜\n\nMade to order just for you.",
     "price_cents": 8000,
     "image_url": "assets/photos/purple-ghost-plush.jpg",
-    "stock": null,
+    "stock": 0,
     "active": true,
     "sort_order": 0,
     "created_at": "2026-11-27T08:17:34.021174+00:00",
@@ -817,7 +1049,7 @@
     "description": "A squishy yellow duck plush with a sweet confused little face, crocheted by hand with chenille plush yarn. 💛\n\nSize: 8 x 5inches",
     "price_cents": 9000,
     "image_url": "assets/photos/yellow-duck-plush-large.jpg",
-    "stock": null,
+    "stock": 0,
     "active": true,
     "sort_order": 0,
     "created_at": "2026-11-27T08:17:34.021174+00:00",
@@ -842,7 +1074,7 @@
     "description": "This kawaii crochet frog keychain is a must-have for frog lovers, cottagecore fans, and anyone who adores handmade plush charms. Handcrafted with soft yarn, this froggy charm makes a cute gift for friends, a fun bag accessory, or a unique stocking stuffer.\n\nFeatures:\n\nHandmade with care: Each froggy keychain is crocheted with precision and attention to detail.\nCompact & lightweight: Perfect size for hanging on keys, backpacks, purses, or even your rearview mirror!\nUnique design: Features a sweet froggy face with big, expressive eyes and a cheerful smile.\nVersatile accessory: Great for personal use or as a thoughtful gift for frog lovers, animal enthusiasts, or fans of handmade items.\nCustomizable options: Available in a variety of colors (message for requests).\nSize:\nApproximately [5] inches tall, making it the perfect portable companion.\n\nMaterials:\nMade with soft chenille yarn, polyester stuffing, and a sturdy metal keyring to ensure durability.\n\nPerfect for:\n\nFrog lovers of all ages\nUnique gifts for birthdays, holidays, or special occasions\nA cute addition to your accessory collection\nBrighten someone’s day with this whimsical froggy keychain! It’s a delightful little treasure that will bring smiles wherever it goes. Order yours today!\n\nPattern: crochetedbyel",
     "price_cents": 1600,
     "image_url": "https://i.etsystatic.com/51191243/r/il/504145/6982102578/il_fullxfull.6982102578_lqz0.jpg",
-    "stock": 2,
+    "stock": 0,
     "active": true,
     "sort_order": 3,
     "created_at": "2026-11-26T23:14:44.020999+00:00",
@@ -891,7 +1123,7 @@
     "description": "A tiny potted plant that never wilts! These handmade pipe cleaner flowers sit in a mini pot and add a pop of color to any desk, shelf, or windowsill. No water, no sunlight, no dead leaves.\n\n🎁 Great For\n- Teacher appreciation, coworker, or best friend gifts\n- Birthday, housewarming, graduation, or Mother's Day surprises\n- A cheerful desk buddy for your office or dorm\n- Anyone who loves plants but can't keep them alive!\n\n🌼 Why You'll Love It\n- Soft, fuzzy, and bendable, so you can shape the petals however you like\n- Bright colors that last year-round\n- Handmade with care, so each one is a little bit unique\n\nAdd a little burst of happiness to your space, or gift someone a smile today!",
     "price_cents": 1400,
     "image_url": "https://i.etsystatic.com/51191243/r/il/d429dd/7469377481/il_fullxfull.7469377481_96id.jpg",
-    "stock": 4,
+    "stock": 0,
     "active": true,
     "sort_order": 11,
     "created_at": "2026-11-26T23:16:15.376039+00:00",
