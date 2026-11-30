@@ -71,3 +71,6 @@ where id='cfb824a6-6e04-4f2d-937e-f70fba30793b';
 update categories set image_url='assets/photos/flower-bouquet-burgundy-daisies-garden.jpg' where id='7605175b-a9eb-4c1a-8132-c21552e66539';
 -- User changed her mind: flower section stays on the red roses garden photo.
 update categories set image_url='assets/photos/flower-bouquet-red-roses-garden.jpg' where id='7605175b-a9eb-4c1a-8132-c21552e66539';
+
+-- Pipe Cleaner Flower Pot: made to order (was sold out, stock 0).
+update products set stock=null where id='ff4dce13-2ccf-4bd2-a68d-fc1ad0ae6e9a';
