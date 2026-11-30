@@ -42,3 +42,12 @@ Everything for printing your business cards and Cricut stickers. Tap a file name
 - A 5-sticker pack at about $8 + about $1.50 shipping leaves roughly $5–6 profit after Etsy fees, materials and postage. Single stickers leave only about $2.
 - Use waterproof vinyl or laminate. Say that the art was made with AI tools in the listing. Check that SpriteCook's terms allow selling. Use photos of the stickers on a water bottle or laptop.
 - You could also sell the pack on your own website, where there are no Etsy fees.
+
+## 📱 Digital stickers (instant download, no shipping)
+| What | File |
+|---|---|
+| **Froggy Crochet Club:** the zip buyers download (7 planner-size PNGs + how-to-use note) | [frog-crochet-stickers.zip](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/frog-crochet-stickers.zip) |
+| Etsy listing photo 1: cover | [listing-1-cover.png](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/listing-1-cover.png) |
+| Etsy listing photo 2: in a digital planner | [listing-2-planner.png](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/listing-2-planner.png) |
+
+The PNGs are 500 px (sharp on an iPad, too small to print and resell well). There's no watermark on the stickers.
