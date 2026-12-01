@@ -53,9 +53,9 @@ CARD_FRONT = f'''<div class="card front">
   <img class="mascot" src="../../assets/art/girl-v2.png">
   <div class="ftxt">
     <div class="brand">hooked<span>by</span>celeste</div>
-    <div class="tag">handmade crochet with love</div>
+    <div class="tag">small-batch handmade crochet</div>
     <div class="what">plushies · keychains · flowers</div>
-    <div class="handle"><b>{HANDLE}</b><small>Instagram &amp; TikTok</small></div>
+    <div class="handle">find me on <b>Instagram &amp; TikTok</b></div>
   </div>
 </div>'''
 
@@ -93,12 +93,12 @@ body {{ font-family: Quicksand, sans-serif; color: {PLUM}; background: #eee; }}
   filter: drop-shadow(0 0 .02in #fff) drop-shadow(0 0 .02in #fff); }}
 .ftxt {{ position: relative; z-index:1; flex: 1; min-width: 0; background: rgba(255,255,255,.88); border-radius: .14in;
   margin-right: .12in; padding: .1in .06in .09in; text-align: center; border: 1.5px dashed {PINK}; }}
-.brand {{ font-family: Fredoka; font-weight: 700; color: {PINK}; font-size: 15.5pt; line-height: 1; letter-spacing: -.2pt; }}
+.brand {{ font-family: Fredoka; font-weight: 700; color: {PINK}; font-size: 16pt; line-height: 1; letter-spacing: -.2pt; }}
 .brand span {{ color: inherit; }}
 .tag {{ font-size: 8.5pt; font-weight: 700; margin-top: .06in; line-height: 1.15; }}
 .what {{ font-size: 7.5pt; font-weight: 700; opacity: .85; margin-top: .05in; line-height: 1.2; white-space: nowrap; }}
-.handle {{ margin-top: .07in; font-family: Fredoka; }}
-.handle b {{ display:block; color: {PINK}; font-size: 11pt; font-weight: 600; }}
+.handle {{ margin-top: .1in; font: 700 7.5pt Quicksand; white-space: nowrap; }}
+.handle b {{ color: {PINK}; font: 600 8.5pt Fredoka; }}
 .handle small {{ font-size: 7.5pt; font-family: Quicksand; font-weight: 700; }}
 .back {{ background: #fffafc; }}
 .ruler {{ position: absolute; left: 0; display:block; }}
