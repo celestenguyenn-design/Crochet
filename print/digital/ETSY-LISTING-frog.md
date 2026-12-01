@@ -5,6 +5,9 @@ Copy and paste each part into Etsy (**Shop Manager → Listings → + Add a list
 ## 1. Photos (upload in this order)
 1. `listing-1-cover.png`: the main photo
 2. `listing-2-planner.png`
+3. `extra/frog-3-closeup.png`: close-up
+4. `extra/frog-4-how-it-works.png`: how it works
+5. `extra/all-5-bundle-deal.png`: bundle deal
 
 ## 2. About this listing
 - **Who made it?** I did
