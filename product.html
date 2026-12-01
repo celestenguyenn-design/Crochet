@@ -6,14 +6,14 @@
 <title></title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261201055137">
+<link rel="stylesheet" href="assets/style.css?v=20261201055301">
 </head>
 <body>
 <header id="site-header"></header>
 <main class="container"><div id="product"><p class="muted">Loading…</p></div></main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns, wireSignup } from "./assets/common.js?v=20261201055137";
-import { md } from "./assets/sections.js?v=20261201055137";
+import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns, wireSignup } from "./assets/common.js?v=20261201055301";
+import { md } from "./assets/sections.js?v=20261201055301";
 const s = await getSettings();
 const id = new URLSearchParams(location.search).get("id");
 const { data: p } = id ? await sb.from("products").select("*, categories(name, slug)").eq("id", id).maybeSingle() : { data: null };
@@ -101,6 +101,7 @@ else {
     if (v?.photo && photos[v.photo - 1]) showPhoto(v.photo - 1);
     document.getElementById("err").textContent = "";
   }));
+  el.querySelectorAll(".pers").forEach((inp) => inp.addEventListener("input", () => { document.getElementById("err").textContent = ""; }));
   el.querySelectorAll(".opt-select").forEach((sel) => sel.addEventListener("change", () => {
     const o = opts[sel.dataset.opt];
     if (sel.value) chosen[o.name] = sel.value; else delete chosen[o.name];
@@ -134,6 +135,7 @@ else {
     const qty = Math.max(1, parseInt(document.getElementById("qty").value) || 1);
     if (p.stock !== null && !p.digital && cart.countOf(p.id) + qty > p.stock) { toast(`Only ${p.stock} available`); return false; }
     cart.add(p, qty, { ...chosen, ...pers });
+    document.getElementById("err").textContent = "";
     return true;
   };
   document.getElementById("add").onclick = () => { if (addToCart()) toast(`Added ${p.name} to cart`); };
