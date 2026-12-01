@@ -321,5 +321,25 @@
     "still": "d8b7ce0a-ac2e-4cc5-90c3-faf0c146b2cd",
     "file": "gifts/pickle-knight/pk-c.png",
     "made": "2026-12-01, one-color pixel stencil for an iron-on tote (gift for the user's boyfriend), 24 credits for 3"
+  },
+  "gift-pug-color-a": {
+    "still": "7e7de2b3-a297-4306-bbc9-d4c2e3fac6bc",
+    "file": "gifts/pug/pug-color-a.png",
+    "made": "2026-12-01, gaming pug for the boyfriend's tote (\"LAW\"), 16 credits per pair"
+  },
+  "gift-pug-color-b": {
+    "still": "7ea531f7-89ea-477b-b1c9-220049d63af3",
+    "file": "gifts/pug/pug-color-b.png",
+    "made": "2026-12-01, gaming pug for the boyfriend's tote (\"LAW\"), 16 credits per pair"
+  },
+  "gift-pug-1c-a": {
+    "still": "d08d8cb4-3697-48da-9c6c-5683d6457dff",
+    "file": "gifts/pug/pug-1c-a.png",
+    "made": "2026-12-01, gaming pug for the boyfriend's tote (\"LAW\"), 16 credits per pair"
+  },
+  "gift-pug-1c-b": {
+    "still": "60c6f758-0d7e-4ac8-95c5-6ca6e667c083",
+    "file": "gifts/pug/pug-1c-b.png",
+    "made": "2026-12-01, gaming pug for the boyfriend's tote (\"LAW\"), 16 credits per pair"
   }
 }
