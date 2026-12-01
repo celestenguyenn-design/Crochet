@@ -53,7 +53,16 @@ for key, p in PACKS.items():
       </div>
       <div class="foot">personal use only ♡ thank you for supporting a small shop</div>
       <div class="brand">@hookedbyceleste</div></div>'''
-    open(os.path.join(D, "extra", f"{key}.html"), "w").write(page(closeup + how))
+    how_web = f'''<div class="m" id="howweb" style="background:{p["bg"]}"><h1>how it works</h1>
+      <div class="sub" style="color:{p["accent"]}">instant digital download · no physical item shipped</div>
+      <div class="steps">
+       <div class="step"><div class="num" style="background:{p["accent"]}">1</div><div><b>order & pay</b><span>check out right here on my website</span></div></div>
+       <div class="step"><div class="num" style="background:{p["accent"]}">2</div><div><b>download your {p["n"]} stickers</b><span>the ZIP unlocks on your order page once payment is confirmed</span></div></div>
+       <div class="step"><div class="num" style="background:{p["accent"]}">3</div><div><b>drop into your planner</b><span>GoodNotes · Notability · Procreate · Canva · Zinnia</span></div></div>
+      </div>
+      <div class="foot">personal use only ♡ thank you for supporting a small shop</div>
+      <div class="brand">@hookedbyceleste</div></div>'''
+    open(os.path.join(D, "extra", f"{key}.html"), "w").write(page(closeup + how + how_web))
 # one shared bundle-upsell photo
 cards = "".join(f'''<div class="p" style="background:{p["bg"]}"><img src="../{p["folder"]}/{p["big"][0]}.png"><b>{p["name"]}</b><span>{p["n"]} stickers</span></div>''' for p in PACKS.values())
 bundle = f'''<div class="m" id="bundle" style="background:#fbf6ee"><h1>get all 3 packs</h1>
@@ -61,5 +70,13 @@ bundle = f'''<div class="m" id="bundle" style="background:#fbf6ee"><h1>get all 3
   <div class="trio">{cards}</div>
   <div class="price"><span class="big">$8</span><span class="was">$10.50</span><br><span class="save">save $2.50 with the bundle</span></div>
   <div class="brand">@hookedbyceleste</div></div>'''
-open(os.path.join(D, "extra", "bundle.html"), "w").write(page(bundle))
+bundle_web = bundle.replace('id="bundle"', 'id="bundleweb"').replace('<span class="big">$8</span><span class="was">$10.50</span>', '<span class="big">$7</span><span class="was">$9</span>').replace("save $2.50 with the bundle", "save $2 with the bundle")
+GIRLS = ["girl-v2", "girl-crochet", "girl-thanks", "cat-crochet", "flower-gift", "clay-baker", "girl-cart", "girl-sleepy", "girl-goodbye"]
+mascot = f'''<div class="m" id="mascot" style="background-color:#fff0f6;background-image:linear-gradient(90deg,rgba(226,122,168,.13) 50%,transparent 50%),linear-gradient(rgba(226,122,168,.13) 50%,transparent 50%);background-size:60px 60px">
+  <h1 style="font:700 74px Fredoka;color:#e27aa8;transform:none;top:56px">cute crochet girl stickers</h1>
+  <div class="sub" style="top:156px"><span style="background:#d9c6f5;border-radius:40px;padding:6px 22px;color:#fff">9 stickers</span> <span style="background:#e27aa8;border-radius:40px;padding:6px 22px;color:#fff">printable + digital</span></div>
+  <div style="position:absolute;top:240px;left:50px;right:50px;bottom:60px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center">
+  {"".join(f'<img src="../../../assets/art/{g}.png" style="max-width:96%;max-height:300px;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 6px 8px rgba(91,68,99,.2))">' for g in GIRLS)}
+  </div><div class="brand">hookedbyceleste ♡</div></div>'''
+open(os.path.join(D, "extra", "bundle.html"), "w").write(page(bundle + bundle_web + mascot))
 print("ok")
