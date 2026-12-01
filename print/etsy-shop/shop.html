@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Gaegu:wght@400;700&display=swap");
+*{margin:0;padding:0;box-sizing:border-box} body{background:#ddd}
+.b{width:3360px;height:840px;position:relative;overflow:hidden;font-family:Fredoka;color:#5b4463;margin-bottom:20px}
+.gingham{background-color:#fff0f6;background-image:linear-gradient(90deg,rgba(226,122,168,.13) 50%,transparent 50%),linear-gradient(rgba(226,122,168,.13) 50%,transparent 50%);background-size:84px 84px}
+.cream{background:#fbf6ee}
+.frame{position:absolute;inset:34px;border:6px dashed #e9b7cc;border-radius:60px}
+.mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:1360px}
+.name{font:700 150px Fredoka;color:#e27aa8;line-height:1;letter-spacing:-2px}
+.line{font:600 64px Fredoka;margin-top:26px}
+.line2{font:600 46px Fredoka;margin-top:18px;opacity:.75}
+.mascot{position:absolute;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 6px #fff)}
+.ph{position:absolute;width:330px;height:420px;border-radius:40px;object-fit:cover;border:12px solid #fff;box-shadow:0 14px 30px rgba(91,68,99,.18)}
+.stk{position:absolute;filter:drop-shadow(0 8px 12px rgba(74,46,34,.18))}
+.i{width:500px;height:500px;position:relative;overflow:hidden;display:inline-block;margin-right:20px}
+.i img{position:absolute}
+</style></head><body>
+<!-- Banner A: cream, grown-up, real work -->
+<div class="b cream" id="bannerA"><div class="frame"></div>
+ <img class="mascot" src="../../assets/art/girl-crochet.png" style="height:760px;left:150px;top:50px">
+ <div class="mid"><div class="name">hookedbyceleste</div><div class="line">small-batch handmade crochet</div><div class="line2">plushies · keychains · forever flowers</div></div>
+ <img class="ph" src="../../assets/photos/thumbs/flower-bouquet-lavender-roses.jpg" style="left:2470px;top:220px;transform:rotate(-5deg)">
+ <img class="ph" src="../../assets/photos/thumbs/clay-mouse-keychains.jpg" style="left:2800px;top:170px;transform:rotate(4deg);z-index:2">
+</div>
+<!-- Banner B: pink gingham, playful, critters -->
+<div class="b gingham" id="bannerB">
+ <img class="mascot" src="../../assets/art/girl-v2.png" style="height:800px;left:170px;top:30px">
+ <div class="mid" style="background:rgba(255,255,255,.9);border:6px dashed #e27aa8;border-radius:70px;padding:60px 40px"><div class="name">hookedbyceleste</div><div class="line">small-batch handmade crochet</div><div class="line2">& funny crochet sticker packs</div></div>
+ <img class="stk" src="../stickers/individual/frog-hooked.png" style="height:330px;left:2470px;top:90px;transform:rotate(-6deg)">
+ <img class="stk" src="../stickers/individual/sheep-snacks.png" style="height:360px;left:2780px;top:90px;transform:rotate(5deg)">
+ <img class="stk" src="../stickers/individual/otter-otterly-obsessed.png" style="height:330px;left:2600px;top:440px;transform:rotate(3deg)">
+</div>
+<!-- Icons -->
+<div class="i" id="iconA" style="background:#fbf6ee;border-radius:0">
+ <div style="position:absolute;inset:18px;border-radius:50%;background:#fdeef4;border:8px solid #e27aa8"></div>
+ <img src="../../assets/art/girl-v2.png" style="width:640px;left:-70px;top:30px;clip-path:circle(236px at 320px 220px)">
+</div>
+<div class="i gingham" id="iconB" style="background-size:50px 50px">
+ <img src="../../assets/art/girl-crochet.png" style="width:800px;left:-150px;top:10px;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 4px #fff)">
+</div>
+</body></html>
