@@ -54,7 +54,7 @@ CARD_FRONT = f'''<div class="card front">
   <div class="ftxt">
     <div class="brand">hooked<span>by</span>celeste</div>
     <div class="tag">handmade crochet with love</div>
-    <div class="what">plushies · keychains · flowers · patterns</div>
+    <div class="what">plushies · keychains<br>flowers · patterns</div>
     <div class="handle"><b>{HANDLE}</b><small>Instagram &amp; TikTok</small></div>
   </div>
 </div>'''
@@ -89,17 +89,17 @@ body {{ font-family: Quicksand, sans-serif; color: {PLUM}; background: #eee; }}
 .front::before {{ content:""; position:absolute; inset:0; z-index:0; background-color:{ROSE};
   background-image: linear-gradient(90deg, rgba(226,122,168,.12) 50%, transparent 50%),
                     linear-gradient(rgba(226,122,168,.12) 50%, transparent 50%); background-size:.25in .25in; }}
-.front .mascot {{ position: relative; z-index:1; height: 2.05in; margin: .03in -.18in 0 -.16in; flex: none;
+.front .mascot {{ position: relative; z-index:1; height: 1.62in; margin: .2in -.16in 0 -.14in; align-self: flex-end; flex: none;
   filter: drop-shadow(0 0 .02in #fff) drop-shadow(0 0 .02in #fff); }}
 .ftxt {{ position: relative; z-index:1; flex: 1; min-width: 0; background: rgba(255,255,255,.88); border-radius: .14in;
-  margin-right: .14in; padding: .1in .08in .09in; text-align: center; border: 1.5px dashed {PINK}; }}
-.brand {{ font-family: Fredoka; font-weight: 700; color: {PINK}; font-size: 13.8pt; line-height: 1; letter-spacing: -.2pt; }}
+  margin-right: .12in; padding: .1in .06in .09in; text-align: center; border: 1.5px dashed {PINK}; }}
+.brand {{ font-family: Fredoka; font-weight: 700; color: {PINK}; font-size: 15.5pt; line-height: 1; letter-spacing: -.2pt; }}
 .brand span {{ color: inherit; }}
-.tag {{ font-size: 6.6pt; font-weight: 700; margin-top: .05in; }}
-.what {{ font-size: 5.6pt; font-weight: 600; opacity: .8; margin-top: .045in; }}
+.tag {{ font-size: 8.5pt; font-weight: 700; margin-top: .06in; line-height: 1.15; }}
+.what {{ font-size: 7.5pt; font-weight: 700; opacity: .85; margin-top: .05in; line-height: 1.2; }}
 .handle {{ margin-top: .07in; font-family: Fredoka; }}
-.handle b {{ display:block; color: {PINK}; font-size: 9pt; font-weight: 600; }}
-.handle small {{ font-size: 5.2pt; font-family: Quicksand; font-weight: 700; }}
+.handle b {{ display:block; color: {PINK}; font-size: 11pt; font-weight: 600; }}
+.handle small {{ font-size: 7.5pt; font-family: Quicksand; font-weight: 700; }}
 .back {{ background: #fffafc; }}
 .ruler {{ position: absolute; left: 0; display:block; }}
 .ruler line {{ stroke: {PLUM}; stroke-width: .008; }}
@@ -107,20 +107,20 @@ body {{ font-family: Quicksand, sans-serif; color: {PLUM}; background: #eee; }}
 .ruler text.u {{ fill: {PINK}; }}
 .rin {{ bottom: 0; transform: scaleY(-1); }} .rin text {{ transform: scaleY(-1); transform-box: fill-box; transform-origin: center; }}
 .rcm {{ top: 0; }}
-.coupon {{ position:absolute; top:.1in; left:.14in; right:.14in; height:.5in; border:1.5px dashed {PINK}; border-radius:.1in;
+.coupon {{ position:absolute; top:.1in; left:.14in; right:.14in; height:.56in; border:1.5px dashed {PINK}; border-radius:.1in;
   background:{ROSE}; display:flex; align-items:center; justify-content:center; gap:.12in; }}
-.coupon .off {{ font: 700 17pt Fredoka; color:{PINK}; line-height:1; }}
-.coupon .cinfo {{ font: 700 6.4pt Quicksand; line-height:1.3; }}
-.coupon .code b {{ font: 600 9pt Fredoka; color:{PINK}; letter-spacing:.6pt; background:#fff; padding:0 .05in; border-radius:.04in; }}
-.qrs {{ position:absolute; top:.64in; bottom:.08in; left:.14in; right:.14in; display:flex; align-items:center; justify-content:space-between; }}
+.coupon .off {{ font: 700 19pt Fredoka; color:{PINK}; line-height:1; }}
+.coupon .cinfo {{ font: 700 8pt Quicksand; line-height:1.3; }}
+.coupon .code b {{ font: 600 11pt Fredoka; color:{PINK}; letter-spacing:.6pt; background:#fff; padding:0 .05in; border-radius:.04in; }}
+.qrs {{ position:absolute; top:.7in; bottom:.08in; left:.14in; right:.14in; display:flex; align-items:center; justify-content:space-between; }}
 .q {{ width: 1.06in; text-align:center; font-family: Fredoka; line-height: 1.05; }}
-.q .qr {{ width: 1in; height: 1in; display:block; margin: 0 auto .02in; border-radius: .08in; border: 1.5px solid {PINK}; }}
-.q b {{ color: {PINK}; font-size: 8.5pt; font-weight: 600; display:block; }}
+.q .qr {{ width: .96in; height: .96in; display:block; margin: 0 auto .02in; border-radius: .08in; border: 1.5px solid {PINK}; }}
+.q b {{ color: {PINK}; font-size: 10pt; font-weight: 600; display:block; }}
 .q small {{ font: 700 4.6pt Quicksand; white-space: nowrap; }}
 .mid {{ flex:1; text-align:center; }}
 .mid .heart {{ color: {PINK}; font-size: 14pt; line-height: .9; }}
-.drops {{ font: 600 7pt Fredoka; line-height: 1.2; }}
-.keep {{ margin-top: .06in; font: 700 5pt Quicksand; color: {PINK}; line-height:1.25; }}
+.drops {{ font: 600 9pt Fredoka; line-height: 1.2; }}
+.keep {{ margin-top: .06in; font: 700 8pt Quicksand; color: {PINK}; line-height:1.25; }}
 
 .bm {{ width: 2in; height: 6in; position: relative; overflow: hidden; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:space-between; }}
 .bm > * {{ flex: none; }}
