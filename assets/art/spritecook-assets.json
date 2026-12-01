@@ -341,5 +341,20 @@
     "still": "60c6f758-0d7e-4ac8-95c5-6ca6e667c083",
     "file": "gifts/pug/pug-1c-b.png",
     "made": "2026-12-01, gaming pug for the boyfriend's tote (\"LAW\"), 16 credits per pair"
+  },
+  "gift-pug-sleep-a": {
+    "still": "11001a79-6fde-4629-ae4b-3c47d78f151f",
+    "file": "gifts/pug/pug-sleep-a.png",
+    "made": "2026-12-01, sleeping gaming pug, hand-drawn doodle style, full color for printable iron-on (dark), 24 credits for 3"
+  },
+  "gift-pug-sleep-b": {
+    "still": "74e4397c-d8a0-4636-8f6e-4babcafcc565",
+    "file": "gifts/pug/pug-sleep-b.png",
+    "made": "2026-12-01, sleeping gaming pug, hand-drawn doodle style, full color for printable iron-on (dark), 24 credits for 3"
+  },
+  "gift-pug-sleep-c": {
+    "still": "efc7c51e-f248-4050-9f47-0cf3c58f4d2b",
+    "file": "gifts/pug/pug-sleep-c.png",
+    "made": "2026-12-01, sleeping gaming pug, hand-drawn doodle style, full color for printable iron-on (dark), 24 credits for 3"
   }
 }
