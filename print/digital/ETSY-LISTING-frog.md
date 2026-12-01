@@ -3,6 +3,7 @@
 Copy and paste each part into Etsy (**Shop Manager → Listings → + Add a listing**).
 
 ## 1. Photos (upload in this order)
+0. **`frog-0-etsy-cover-wide.png`: the MAIN photo** (wide 4:3, fits Etsy thumbnails without cropping)
 1. `listing-1-cover.png`: the main photo
 2. `listing-2-planner.png`
 3. `extra/frog-3-closeup.png`: close-up
