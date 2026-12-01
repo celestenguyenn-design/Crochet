@@ -221,6 +221,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--p
 .opt-group { display: flex; gap: 8px; flex-wrap: wrap; }
 .opt { border: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); background: var(--card); color: var(--text); border-radius: 999px;
   padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+.opt-select { width: 100%; max-width: 360px; padding: 10px 12px; border-radius: 14px; font: inherit; }
 .opt.active { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--card)); }
 .desc-full { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
 .ph { background: color-mix(in srgb, var(--accent) 35%, var(--bg)); }

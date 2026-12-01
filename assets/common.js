@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261201020925";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261201020925";
+import { createClient } from "./vendor/supabase.js?v=20261201055301";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261201055301";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -499,7 +499,8 @@ export const cart = {
       const v = (o.values || []).find((x) => x.label === options[o.name]);
       if (v) price += Number(v.price_delta_cents) || 0;
     }
-    const label = Object.values(options).join(", ");
+    const isText = (k) => (p.options || []).some((o) => o.name === k && o.type === "text");
+    const label = Object.entries(options).map(([k, v]) => isText(k) ? `${k}: ${v}` : v).join(", ");
     if (ex) ex.quantity = p.digital ? 1 : ex.quantity + qty;
     else items.push({ key, product_id: p.id, name: p.name + (label ? ` (${label})` : ""), options, price_cents: price, image_url: p.image_url, quantity: p.digital ? 1 : qty, digital: !!p.digital });
     cart.save(items);

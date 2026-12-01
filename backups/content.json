@@ -390,6 +390,33 @@
     "no_deposit": false
    },
    {
+    "id": "0bbfc44e-6085-4fb5-b090-81d7103bf7fe",
+    "name": "Otterly Hooked Digital Stickers",
+    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n8 otter stickers for anyone racing to finish handmade gifts, napping on a half-done scarf, or hiding yarn in places yarn should not be 🦦🧶\n- otterly obsessed\n- my significant otter\n- it's a work in progress\n- nap first, crochet later\n- you otter try crochet\n- emergency yarn pocket\n- gift deadline panic mode\n- otterly merry christmas 🎄\n\n📱 **Digital stickers (PNG):** see-through backgrounds, sized for GoodNotes, Notability, Procreate, Canva and other planner apps.\n\nFor personal use only. Please don't resell or share the files. 💕",
+    "price_cents": 300,
+    "image_url": "assets/products/otterly-hooked-1-cover.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 3,
+    "created_at": "2026-12-01T00:00:34.791471+00:00",
+    "featured": false,
+    "category_id": "8788b63d-6ee1-4309-9ea2-0a8557322040",
+    "images": [
+     "assets/products/otterly-hooked-2-planner.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "stickers/otterly-hooked.zip",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false
+   },
+   {
     "id": "0ee0b062-a78f-4b73-bf38-4a9945496b0d",
     "name": "Chubby Orange Dragon Plush",
     "description": "A big, chubby orange dragon friend with little wings, made by hand with chenille plush yarn. 🧡\n\nMade to order just for you.",
@@ -437,6 +464,60 @@
     "external_label": "",
     "digital": true,
     "file_path": "patterns/jigglypuff-hookedbyceleste.pdf",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false
+   },
+   {
+    "id": "3b21421c-8db2-4ccd-b115-4a33141d6a68",
+    "name": "Baa-d Crochet Habits Digital Stickers",
+    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n8 woolly sheep stickers for anyone who has hidden a yarn haul, lost count on row 25, or searched everywhere for the hook that was in their hair the whole time 🐑🧶\n- sheared for the cause\n- shh… I'm counting\n- oops… dropped a stitch\n- yarn > therapy\n- will crochet for snacks\n- has anyone seen my hook?\n- what yarn? ewe saw nothing\n- fleece navidad 🎄\n\n📱 **Digital stickers (PNG):** see-through backgrounds, sized for GoodNotes, Notability, Procreate, Canva and other planner apps.\n\nFor personal use only. Please don't resell or share the files. 💕",
+    "price_cents": 300,
+    "image_url": "assets/products/baad-crochet-habits-1-cover.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 2,
+    "created_at": "2026-11-30T23:57:36.819909+00:00",
+    "featured": false,
+    "category_id": "8788b63d-6ee1-4309-9ea2-0a8557322040",
+    "images": [
+     "assets/products/baad-crochet-habits-2-planner.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "stickers/baad-crochet-habits.zip",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false
+   },
+   {
+    "id": "69f5fd73-f14c-40eb-bba6-1157539fde74",
+    "name": "Froggy Crochet Club Digital Stickers",
+    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n7 funny froggy stickers for anyone who has ever frogged a whole scarf, bought yarn they \"needed\", or lost a skein to the cat 🐸🧶\n- ribbit… rip it, rip it\n- MY YARN!!\n- I needed it, okay?\n- too many WIPs\n- it's fine. I'm fine.\n- merry & bright 🎄\n- hooked on crochet\n\n📱 **Digital stickers (PNG):** see-through backgrounds, sized for GoodNotes, Notability, Procreate, Canva and other planner apps.\n\nFor personal use only. Please don't resell or share the files. 💕",
+    "price_cents": 300,
+    "image_url": "assets/products/froggy-crochet-club-1-cover.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 1,
+    "created_at": "2026-11-30T23:57:36.819909+00:00",
+    "featured": false,
+    "category_id": "8788b63d-6ee1-4309-9ea2-0a8557322040",
+    "images": [
+     "assets/products/froggy-crochet-club-2-planner.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "stickers/froggy-crochet-club.zip",
     "preorder": false,
     "ships_by": "",
     "allow_pickup": true,
@@ -626,9 +707,9 @@
     "id": "81670e67-155b-48b0-aac3-1ac99442db28",
     "name": "Couple Keychain Set – Magnetic Kissing Bears",
     "description": "Two little crochet bears that \"kiss\" when they meet 🐻💋🐻\nEach bear has a tiny magnet in its snout, so they snap together nose to nose. Keep one, give one. A sweet daily reminder for couples, best friends, or long-distance partners.\n\n⭐ A shop bestseller with 5-star reviews!\n\n🎁 Perfect for:\nChristmas & Valentine's Day\nAnniversaries & birthdays\nLong-distance relationships\nBest friends\nJust because 💖\n\n🧶 Details:\n• Set of 2 handmade crochet bears (you pick each bear's color)\n• Soft cotton yarn\n• Small magnets in the snouts so the bears connect\n• About 3.5–4 inches tall\n• Keyring attached for keys, bags, or backpacks\n• Initial charm on each bear (charm colors: Light Blue, Pink, White, or Black)\n\n✍️ How to order:\n1. Pick a color for Bear 1 and Bear 2 above.\n2. In the notes at checkout, write each bear's initial and charm color.\nExample: First Bear: J, Pink / Second Bear: M, Black\nIf no charm color is chosen, I'll pick one that matches c:\n\n📦 Made to order:\nEach set is handmade just for you after you order. Please allow 5–7 days for me to make it, plus shipping time. Ordering for a holiday? Order early!\n\n⚠️ Not for children under 3. Contains small parts and magnets.\n\n💌 Questions? Message me anytime!\nInstagram: @hookedbyceleste",
-    "price_cents": 3200,
+    "price_cents": 3000,
     "image_url": "https://i.etsystatic.com/51191243/r/il/91a810/6244124142/il_fullxfull.6244124142_reer.jpg",
-    "stock": 0,
+    "stock": 5,
     "active": true,
     "sort_order": 1,
     "created_at": "2026-11-26T23:14:44.020999+00:00",
@@ -709,7 +790,8 @@
         "label": "Red",
         "price_delta_cents": 0
        }
-      ]
+      ],
+      "display": "dropdown"
      },
      {
       "name": "Bear 2 Primary Color",
@@ -782,7 +864,17 @@
         "label": "Red",
         "price_delta_cents": 0
        }
-      ]
+      ],
+      "display": "dropdown"
+     },
+     {
+      "max": 20,
+      "hint": "Please note the charms come in White, black, light pink, and light blue. Pink and blue are limited stock, there's a chance I might not have them!",
+      "name": "Initial Charms + Color",
+      "type": "text",
+      "values": [],
+      "required": true,
+      "placeholder": "e.g. C & J"
      }
     ],
     "drop_at": null,
@@ -1140,7 +1232,7 @@
    {
     "id": "f3f2ed88-3564-46a4-83eb-aefcb2395b6c",
     "name": "Mascot Sticker Pack (Printable + Digital)",
-    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n9 cute stickers of my little crochet mascot and friends:\n- 🖨️ **Printable sheet (PDF):** print on letter-size sticker paper and cut them out\n- 📱 **Digital stickers (PNG):** see-through backgrounds for GoodNotes, Notability, Canva, wallpapers and more\n\nFor personal use only. Please don't resell or share the files. 💕\n\nIllustrations created with the help of AI tools and arranged/edited by me.",
+    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n9 cute stickers of my little crochet mascot and friends:\n- 🖨️ **Printable sheet (PDF):** print on letter-size sticker paper and cut them out\n- 📱 **Digital stickers (PNG):** see-through backgrounds for GoodNotes, Notability, Canva, wallpapers and more\n\nFor personal use only. Please don't resell or share the files. 💕",
     "price_cents": 300,
     "image_url": "assets/products/sticker-listing-1-cover.jpg",
     "stock": null,
@@ -1213,6 +1305,35 @@
     "external_label": "",
     "digital": true,
     "file_path": "patterns/azurill-hookedbyceleste.pdf",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false
+   },
+   {
+    "id": "f8a0df39-a49e-4b7c-a274-28c141cdf68b",
+    "name": "Crochet Critters Bundle (3 Digital Sticker Packs)",
+    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\nAll 3 funny crochet sticker packs in one: **23 stickers for $7** (save $2 vs buying them separately) 🐸🐑🦦\n- 🐸 **Froggy Crochet Club** (7): ribbit… rip it, rip it · MY YARN!! · I needed it, okay? · too many WIPs · it's fine. I'm fine. · merry & bright · hooked on crochet\n- 🐑 **Baa-d Crochet Habits** (8): sheared for the cause · shh… I'm counting · oops… dropped a stitch · yarn > therapy · will crochet for snacks · has anyone seen my hook? · what yarn? ewe saw nothing · fleece navidad\n- 🦦 **Otterly Hooked** (8): otterly obsessed · my significant otter · it's a work in progress · nap first, crochet later · you otter try crochet · emergency yarn pocket · gift deadline panic mode · otterly merry christmas\n\n📱 **Digital stickers (PNG):** see-through backgrounds, sized for GoodNotes, Notability, Procreate, Canva and other planner apps.\n\nFor personal use only. Please don't resell or share the files. 💕",
+    "price_cents": 700,
+    "image_url": "assets/products/crochet-critters-bundle-1-cover.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 0,
+    "created_at": "2026-12-01T00:57:17.689497+00:00",
+    "featured": false,
+    "category_id": "8788b63d-6ee1-4309-9ea2-0a8557322040",
+    "images": [
+     "assets/products/froggy-crochet-club-1-cover.jpg",
+     "assets/products/baad-crochet-habits-1-cover.jpg",
+     "assets/products/otterly-hooked-1-cover.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "stickers/crochet-critters-bundle.zip",
     "preorder": false,
     "ships_by": "",
     "allow_pickup": true,
