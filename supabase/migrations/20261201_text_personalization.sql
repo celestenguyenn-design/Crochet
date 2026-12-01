@@ -31,3 +31,7 @@ end $do$;
 -- were moved out of page_views into public.page_views_removed (RLS on, no policies, admin-only via SQL).
 -- 172 views / 21 visitors. Undo with: insert into page_views select <page_views columns> from page_views_removed;
 -- From now on common.js skips navigator.webdriver / headless / bot user agents, and ?owner=1 marks a browser as the owner's.
+-- 2026-12-01 (traffic cleanup, round 2): another 144 views / ~90 visitors moved to page_views_removed (reason column says why):
+-- automated test loops (a new "direct"/"google" visitor every few seconds on the same device), page pairs 1-3 s apart,
+-- Claude's own site checks on 2026-12-01, and the owner's phone (visitor 2odej6lao87mwybsmja, before the dashboard was set up on it).
+-- After cleanup: 124 views from ~77 visitors (Nov 26 - Dec 1).
