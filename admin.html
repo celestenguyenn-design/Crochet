@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261201020925">
+<link rel="stylesheet" href="assets/style.css?v=20261201054528">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -156,10 +156,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261201020925";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261201020925";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261201020925";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261201020925";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261201054528";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261201054528";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261201054528";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261201054528";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -646,6 +646,8 @@ function productDialog(p) {
       Bouquet idea: option name <code>Add a crochet friend</code> with choices <code>No thanks</code> / <code>Mini plush +15</code></p>
     <div id="options-box"></div>
     <button type="button" class="btn small secondary" id="add-option">+ Add an option</button>
+    <button type="button" class="btn small secondary" id="add-pers">✏️ Add a personalization box</button>
+    <p class="muted" style="margin:4px 0 0;font-size:.85rem">A personalization box lets customers type something, like initials or a name. It shows up on the order.</p>
     <div class="row"><div><label>Display order</label><input name="sort_order" type="number" value="${p.sort_order ?? 0}"></div>
     <div><label>&nbsp;</label><label style="font-weight:400"><input type="checkbox" name="active" ${p.active ? "checked" : ""}>Show on shop</label>
     <label style="font-weight:400; margin-top:0"><input type="checkbox" name="featured" ${p.featured ? "checked" : ""}>★ Best seller (show at top of home page)</label></div></div>
@@ -696,9 +698,26 @@ function productDialog(p) {
     div.querySelector(".danger").onclick = () => div.remove();
     box.appendChild(div);
   };
-  (p.options || []).forEach(optRow);
+  const persRow = (o = { name: "Initials", type: "text", required: true, max: 20, placeholder: "", hint: "" }) => {
+    const div = document.createElement("div"); div.className = "opt-edit card"; div.dataset.type = "text";
+    div.innerHTML = `<p style="margin:0 0 6px"><b>✏️ Personalization box</b></p>
+      <div class="inline" style="margin-top:0"><div><label style="margin-top:0">Box title</label><input class="pers-name" placeholder="e.g. Initials" value="${esc(o.name)}"></div>
+      <button type="button" class="btn small danger">Remove</button></div>
+      <div class="row"><div><label>Example text (shown faintly in the box)</label><input class="pers-ph" placeholder="e.g. C & J" value="${esc(o.placeholder || "")}"></div>
+      <div><label>Max letters</label><input class="pers-max" type="number" min="1" max="200" value="${Number(o.max) || 20}"></div></div>
+      <label>Help text under the box (optional)</label><input class="pers-hint" placeholder="e.g. One initial for each bear" value="${esc(o.hint || "")}">
+      <label style="font-weight:400"><input type="checkbox" class="pers-req" ${o.required ? "checked" : ""}> Customers must fill this in</label>`;
+    div.querySelector(".danger").onclick = () => div.remove();
+    box.appendChild(div);
+  };
+  (p.options || []).forEach((o) => o.type === "text" ? persRow(o) : optRow(o));
   d.querySelector("#add-option").onclick = () => optRow();
-  const readOptions = () => [...box.querySelectorAll(".opt-edit")].map((div) => ({
+  d.querySelector("#add-pers").onclick = () => persRow();
+  const readOptions = () => [...box.querySelectorAll(".opt-edit")].map((div) => div.dataset.type === "text" ? {
+    name: div.querySelector(".pers-name").value.trim(), type: "text", values: [], required: div.querySelector(".pers-req").checked,
+    max: Math.min(200, Math.max(1, parseInt(div.querySelector(".pers-max").value) || 20)),
+    placeholder: div.querySelector(".pers-ph").value.trim(), hint: div.querySelector(".pers-hint").value.trim(),
+  } : ({
     name: div.querySelector(".opt-name").value.trim(),
     values: div.querySelector(".opt-values").value.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
       const pm = l.match(/\s@(\d{1,2})$/); const photo = pm ? Number(pm[1]) : 0; if (pm) l = l.slice(0, pm.index).trim();
@@ -707,7 +726,7 @@ function productDialog(p) {
       if (photo) v.photo = photo;
       return v;
     }),
-  })).filter((o) => o.name && o.values.length);
+  })).filter((o) => o.name && (o.type === "text" || o.values.length));
   d.returnValue = ""; d.showModal();
   d.onclose = async () => {
     const f = new FormData(d.querySelector("form"));
