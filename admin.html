@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261201055301">
+<link rel="stylesheet" href="assets/style.css?v=20261201061218">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -156,10 +156,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261201055301";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261201055301";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261201055301";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261201055301";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261201061218";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261201061218";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261201061218";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261201061218";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -1062,7 +1062,7 @@ async function loadTraffic() {
   const max = Math.max(1, ...t.daily.map((d) => d.visitors));
   const bar = (label, n, total, extra = "") => `<div class="tbar"><span class="tl">${label}</span><span class="tt"><span style="width:${Math.max(2, (n / Math.max(1, total)) * 100)}%"></span></span><b>${n}</b>${extra}</div>`;
   const topSrc = Math.max(1, ...t.sources.map((x) => x.visitors)), topPage = Math.max(1, ...t.pages.map((x) => x.views)), devTotal = t.devices.reduce((a, x) => a + x.visitors, 0);
-  el.innerHTML = `<div class="head"><p class="muted" style="margin:0">Visits to your shop (your own visits while logged in to the dashboard aren't counted). Private: no cookies, no personal info.</p>
+  el.innerHTML = `<div class="head"><p class="muted" style="margin:0">Visits to your shop. Private: no cookies, no personal info. Robots and test browsers aren't counted, and neither are you on any browser where you've opened this dashboard.</p>
       <select id="tdays" style="width:auto">${[[7, "Last 7 days"], [30, "Last 30 days"], [90, "Last 90 days"], [365, "Last year"]].map(([v, l]) => `<option value="${v}" ${v === trafficDays ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     <div class="stats" style="margin-top:14px">
       <div class="card"><b>${t.today_visitors}</b>Visitors today</div>
@@ -1078,8 +1078,12 @@ async function loadTraffic() {
         <p class="muted" style="font-size:.85rem">"Direct" = typed your address, a bookmark, or a link from a text message.</p></div>
       <div class="card"><h3>Phone vs computer</h3>${t.devices.map((x) => bar({ phone: "📱 Phone", tablet: "📲 Tablet", computer: "💻 Computer" }[x.device], x.visitors, devTotal, `<span class="muted"> ${Math.round((x.visitors / Math.max(1, devTotal)) * 100)}%</span>`)).join("") || `<p class="muted">No visits yet.</p>`}</div>
     </div>
+    <div class="card" style="margin-top:18px"><h3>🙈 Don't count my own visits</h3>
+      <p class="muted" style="margin:0 0 8px">This browser is already skipped. To skip your <b>phone</b> or other browsers too (like Safari, or the Instagram/TikTok in-app browser), open this link once on each of them:</p>
+      <div class="inline" style="margin:0"><input id="owner-link" readonly value="${esc(location.href.replace(/admin\.html.*$/, "index.html?owner=1"))}"><button type="button" class="btn small secondary" id="copy-owner">Copy link</button></div></div>
     <div class="card" style="margin-top:18px"><h3>Most viewed pages</h3>${t.pages.map((x) => bar(esc(pageName(x.path)), x.views, topPage)).join("") || `<p class="muted">No visits yet.</p>`}</div>`;
   $("tdays").onchange = (e) => { trafficDays = +e.target.value; loadTraffic(); };
+  $("copy-owner").onclick = async () => { try { await navigator.clipboard.writeText($("owner-link").value); toast("Link copied! Open it on your phone."); } catch { $("owner-link").select(); } };
 }
 
 // ---------- Messages (Contact page) ----------

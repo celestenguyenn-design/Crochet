@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261201055301";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261201055301";
+import { createClient } from "./vendor/supabase.js?v=20261201061218";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261201061218";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -313,7 +313,15 @@ function animateTabIcon() {
 // ---------- Traffic (private, no cookies, no IP addresses) ----------
 function trackView() {
   if (window.__viewTracked || /admin\.html$/.test(location.pathname) || location.search.includes("preview")) return;
-  try { if (localStorage.getItem("is_owner") === "1") return; } catch {} // don't count the shop owner's own visits
+  // "?owner=1" marks this browser as the shop owner's (link in Dashboard → Traffic); "?owner=0" undoes it.
+  try {
+    const o = new URLSearchParams(location.search).get("owner");
+    if (o === "1") { localStorage.setItem("is_owner", "1"); setTimeout(() => alert("✅ Got it! Your visits on this browser won't be counted in your traffic."), 600); }
+    if (o === "0") localStorage.removeItem("is_owner");
+    if (localStorage.getItem("is_owner") === "1") return; // don't count the shop owner's own visits
+  } catch {}
+  // don't count robots / automated test browsers (search engine crawlers, link previews, site checks)
+  if (navigator.webdriver || /HeadlessChrome|bot\b|bot\/|crawl|spider|slurp|Lighthouse|PageSpeed|Prerender|facebookexternalhit|Pinterestbot/i.test(navigator.userAgent)) return;
   window.__viewTracked = true;
   try {
     let visitor = localStorage.getItem("v_id");

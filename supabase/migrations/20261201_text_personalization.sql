@@ -26,3 +26,8 @@ begin
   if position(old in d) = 0 then raise exception 'place_order: anchor not found'; end if;
   execute replace(d, old, new);
 end $do$;
+
+-- 2026-12-01 (traffic cleanup): automated test-browser bursts (4+ views in under 2 minutes, all "direct")
+-- were moved out of page_views into public.page_views_removed (RLS on, no policies, admin-only via SQL).
+-- 172 views / 21 visitors. Undo with: insert into page_views select <page_views columns> from page_views_removed;
+-- From now on common.js skips navigator.webdriver / headless / bot user agents, and ?owner=1 marks a browser as the owner's.
