@@ -43,6 +43,7 @@ body{width:1080px;height:1920px;overflow:hidden;font-family:Fredoka;color:#4a2e2
   <div class="t sub" id="e4" style="top:1310px;font-size:52px">link in bio ♡</div>
 </div>
 <script>
+const ETSY=location.search.includes("etsy");
 const PACKS=[
  ["s2","froggy crochet club 🐸","#6a8f55","frog-crochet-stickers",["frog-rip-it","frog-my-yarn","frog-needed-it","frog-too-many-wips","frog-im-fine","frog-merry"]],
  ["s3","baa-d crochet habits 🐑","#b5835a","baad-crochet-habits",["sheep-sheared","sheep-counting","sheep-dropped-stitch","sheep-wheres-my-hook","sheep-snacks","sheep-secret-stash"]],
@@ -55,7 +56,11 @@ for(const [id,title,ac,folder,names] of PACKS){
    names.map((n,i)=>`<img class="st pk" data-i="${i}" src="../digital/${folder}/${n}.png" style="height:390px;max-width:450px;object-fit:contain;left:${POS[i][0]-225}px;width:450px;top:${POS[i][1]}px">`).join("");
 }
 // timeline (ms)
-const SC=[["s1",0,2800],["s2",2800,6800],["s3",6800,10800],["s4",10800,14800],["s5",14800,18000],["s6",18000,21500]];
+const SC=ETSY?[["s1",0,2000],["s2",2000,5000],["s3",5000,8000],["s4",8000,11000],["s5",11000,13300],["s6",13300,15000]]
+            :[["s1",0,2800],["s2",2800,6800],["s3",6800,10800],["s4",10800,14800],["s5",14800,18000],["s6",18000,21500]];
+if(ETSY){document.querySelector("#p5 .price").textContent="$8";document.querySelector("#p5 .sub").textContent="for the bundle in my shop";
+ document.querySelector("#p6").style.display="none";document.querySelector("#e3 .pill").textContent="hookedbyceleste";
+ document.querySelector("#e4").textContent="thank you for shopping small ♡";}
 const ease=x=>1-Math.pow(1-Math.min(Math.max(x,0),1),3);
 const pop=(el,t,start,dur=380)=>{const x=(t-start)/dur; if(x<=0){el.style.opacity=0;el.style.transform="scale(.3)";return;}
   const k=x>=1?1:(x<.7?ease(x/.7)*1.1:1.1-(x-.7)/.3*.1); el.style.opacity=Math.min(1,x*2.5);
@@ -64,11 +69,11 @@ window.render=(t)=>{
   for(const [id,a,b] of SC){const s=document.getElementById(id); const fade=200;
     s.style.opacity = t<a||t>b?0 : Math.min(1,(t-a)/fade, id==="s6"?1:(b-t)/fade);
     if(t<a-50||t>b+50) continue; const lt=t-a;
-    if(id==="s1"){pop(h1a,lt,0);pop(h1b,lt,600);pop(h1img,lt,1100,450);}
-    else if(id==="s5"){pop(c1,lt,150);pop(c2,lt,400);pop(c3,lt,650);pop(p5,lt,1200);pop(p6,lt,1800);}
-    else if(id==="s6"){pop(endimg,lt,0,450);pop(e1,lt,500);pop(e2,lt,800);pop(e3,lt,1100);pop(e4,lt,1600);}
-    else{const tt=s.querySelector(".tt");pop(tt,lt,0);s.querySelectorAll(".pk").forEach(el=>pop(el,lt,450+(+el.dataset.i)*380));}
+    if(id==="s1"){const k=ETSY?.7:1;pop(h1a,lt,0);pop(h1b,lt,600*k);pop(h1img,lt,1100*k,450);}
+    else if(id==="s5"){pop(c1,lt,100);pop(c2,lt,300);pop(c3,lt,500);pop(p5,lt,ETSY?900:1200);pop(p6,lt,1800);}
+    else if(id==="s6"){const k=ETSY?.55:1;pop(endimg,lt,0,400);pop(e1,lt,500*k);pop(e2,lt,800*k);pop(e3,lt,1100*k);pop(e4,lt,1600*k);}
+    else{const tt=s.querySelector(".tt");pop(tt,lt,0);const st=ETSY?330:380;s.querySelectorAll(".pk").forEach(el=>pop(el,lt,(ETSY?250:450)+(+el.dataset.i)*st));}
   }
 };
-window.DURATION=21500;
+window.DURATION=ETSY?15000:21500;
 </script></body></html>

@@ -68,3 +68,14 @@ Also for sale on your website (Shop → Stickers): Froggy Crochet Club, Baa-d Cr
 | 📸 **Extra Etsy photos** (close-up, how it works, bundle deal) | [frog](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/extra/frog-3-closeup.png) · [frog how](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/extra/frog-4-how-it-works.png) · [sheep](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/extra/sheep-3-closeup.png) · [sheep how](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/extra/sheep-4-how-it-works.png) · [otter](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/extra/otter-3-closeup.png) · [otter how](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/extra/otter-4-how-it-works.png) · [bundle deal](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/extra/all-5-bundle-deal.png) |
 
 The PNGs are 500 px (sharp on an iPad, too small to print and resell well). There's no watermark on the stickers.
+
+## 🎬 Sticker reel videos (no sound: add a trending audio when posting)
+| What | File |
+|---|---|
+| **TikTok / Instagram Reel** (21 s, mentions hookedbyceleste.com + $7 website bundle). **Post after the domain is live.** | [sticker-reel.mp4](https://github.com/celestenguyenn-design/Crochet/raw/claude/funny-davinci-dvha1m/print/reel/sticker-reel.mp4) |
+| **Etsy listing video** (15 s, Etsy-safe: "$8 bundle in my shop", no website). Add it in each listing's Video section, any time. | [sticker-reel-etsy-15s.mp4](https://github.com/celestenguyenn-design/Crochet/raw/claude/funny-davinci-dvha1m/print/reel/sticker-reel-etsy-15s.mp4) |
+
+Caption idea: *made funny sticker packs for my fellow crocheters 🐸🐑🦦 which one is you? link in bio ♡ #crochet #crochettok #crochetersoftiktok #digitalstickers #goodnotes #smallbusiness*
+
+## 🖼️ Etsy shop banner / icon samples (not used, the user kept her artist's versions for now)
+print/etsy-shop/bannerA.png (cream), bannerB.png (pink gingham), iconA.png, iconB.png

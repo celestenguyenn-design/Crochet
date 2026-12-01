@@ -4,7 +4,7 @@ import path from "path"; import fs from "fs"; import { fileURLToPath } from "url
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../print/reel");
 const out = process.argv[2] || "/tmp/reel-frames"; fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
-await p.goto("file://" + path.join(dir, "reel.html")); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
+const etsy = process.argv[3] === "etsy"; await p.goto("file://" + path.join(dir, "reel.html") + (etsy ? "?etsy=1" : "")); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
 const D = await p.evaluate(() => window.DURATION); const fps = 30;
 for (let f = 0; f * 1000 / fps <= D; f++) {
   await p.evaluate((t) => window.render(t), f * 1000 / fps);
