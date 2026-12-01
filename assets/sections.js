@@ -1,7 +1,7 @@
 // Homepage sections: what each section type is, what settings it has, and how it looks.
 // The admin "Homepage" tab builds its editor from SECTION_TYPES, and index.html renders them.
-import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261201020445";
-import { marked, DOMPurify } from "./vendor/markdown.js?v=20261201020445";
+import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261201020925";
+import { marked, DOMPurify } from "./vendor/markdown.js?v=20261201020925";
 
 export const md = (text) => DOMPurify.sanitize(marked.parse(text || ""));
 export const linkOk = (u) => /^(https?:\/\/|#|[a-z0-9_-]+\.html)/i.test(u || "");
@@ -33,7 +33,7 @@ export const SECTION_TYPES = {
     ],
   },
   scenes: {
-    label: "Animated scenes", icon: "🎀", desc: "Your 4 animated characters (crochet girl, flower gift, clay baker, bald sheep) linking to each shop",
+    label: "Animated scenes", icon: "🎀", desc: "Your 4 animated characters (crochet girl, flower gift, clay baker, snacking sheep) linking to each shop",
     fields: [
       { key: "title", label: "Title", type: "text", default: "What I make" },
       { key: "cap1", label: "Kitty caption (Crochet)", type: "text", default: "Crochet plushies" },
@@ -299,7 +299,7 @@ export const RENDER = {
       ${card("girl-crochet-anim", s.cap1, "category.html?c=crochet", "Shop crochet")}
       ${card("flower-gift", s.cap2, "category.html?c=flowers", "Shop flowers")}
       ${card("clay-baker", s.cap3, "category.html?c=clay", "Shop clay")}
-      ${s.cap4 ? card("sheep-sheared-anim", s.cap4, "category.html?c=stickers", "Shop stickers") : ""}</div></section>`;
+      ${s.cap4 ? card("sheep-snacks-anim", s.cap4, "category.html?c=stickers", "Shop stickers") : ""}</div></section>`;
   },
   showcase(s) {
     const pics = [1, 2, 3].map((i) => [s["image" + i], s["link" + i]]).filter(([u]) => safeUrl(u));
