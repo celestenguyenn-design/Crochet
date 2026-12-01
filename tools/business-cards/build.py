@@ -197,6 +197,10 @@ files = {
   "sheet-cards-double-sided-front-up-0.25in.html": page(
       sheet(CARD_FRONT, 2, 5, 3.5, 2, "", shift_y=-0.25) +
       sheet(CARD_BACK, 2, 5, 3.5, 2, "BACKS · cut on the crop marks")),
+  # 2nd photo check (cut strip): back still ~0.3 in too high vs the front, so back moved down 0.3 in.
+  "sheet-cards-double-sided-cardstock-v2.html": page(
+      sheet(CARD_FRONT, 2, 5, 3.5, 2, "", shift_y=-0.25) +
+      sheet(CARD_BACK, 2, 5, 3.5, 2, "", shift_y=0.3)),
   "sheet-cards-double-sided.html": page(
       sheet(CARD_FRONT, 2, 5, 3.5, 2, "FRONTS · print at 100% / Actual size on cardstock, then print page 2 on the back (flip on long edge)") +
       sheet(CARD_BACK, 2, 5, 3.5, 2, "BACKS · cut on the crop marks · the rulers are only accurate if printed at 100%")),
