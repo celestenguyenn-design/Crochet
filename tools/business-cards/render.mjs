@@ -26,7 +26,7 @@ await prev.goto(url("preview.html")); await prev.evaluate(() => document.fonts.r
 await prev.locator(".screen").screenshot({ path: path.join(dir, "preview.png") });
 
 const pdf = await browser.newPage();
-for (const name of ["sheet-cards-double-sided"]) {
+for (const name of ["sheet-cards-double-sided", "sheet-cards-double-sided-front-up-0.25in"]) {
   await pdf.goto(url(name + ".html")); await pdf.evaluate(() => document.fonts.ready); await pdf.waitForTimeout(300);
   await pdf.pdf({ path: path.join(dir, name + ".pdf"), width: "8.5in", height: "11in", printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
   console.log("pdf", name);

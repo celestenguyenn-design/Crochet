@@ -163,10 +163,10 @@ body {{ font-family: Quicksand, sans-serif; color: {PLUM}; background: #eee; }}
 .rounded {{ border-radius: .125in; overflow:hidden; }}
 '''
 
-def sheet(cell_html, cols, rows, w, h, note, mirror=False):
+def sheet(cell_html, cols, rows, w, h, note, mirror=False, shift_y=0.0):
     """Cards edge-to-edge in a grid, centred on Letter, crop marks outside."""
     gw, gh = cols * w, rows * h
-    left, top = (8.5 - gw) / 2, (11 - gh) / 2
+    left, top = (8.5 - gw) / 2, (11 - gh) / 2 + shift_y
     cells = []
     for r in range(rows):
         for c in range(cols):
@@ -192,6 +192,11 @@ files = {
   "piece-card-front.html": page(CARD_FRONT),
   "piece-card-back.html": page(CARD_BACK),
   # printable sheets
+  # Her HP prints the FRONT side about 1/4 in too low on cardstock (photo check 2026-12-01), so this version
+  # moves the whole front page (cards + crop marks) up 0.25 in to land in line with the back.
+  "sheet-cards-double-sided-front-up-0.25in.html": page(
+      sheet(CARD_FRONT, 2, 5, 3.5, 2, "", shift_y=-0.25) +
+      sheet(CARD_BACK, 2, 5, 3.5, 2, "BACKS · cut on the crop marks")),
   "sheet-cards-double-sided.html": page(
       sheet(CARD_FRONT, 2, 5, 3.5, 2, "FRONTS · print at 100% / Actual size on cardstock, then print page 2 on the back (flip on long edge)") +
       sheet(CARD_BACK, 2, 5, 3.5, 2, "BACKS · cut on the crop marks · the rulers are only accurate if printed at 100%")),
