@@ -54,7 +54,7 @@ CARD_FRONT = f'''<div class="card front">
   <div class="ftxt">
     <div class="brand">hooked<span>by</span>celeste</div>
     <div class="tag">handmade crochet with love</div>
-    <div class="what">plushies · keychains<br>flowers · patterns</div>
+    <div class="what">plushies · keychains · flowers</div>
     <div class="handle"><b>{HANDLE}</b><small>Instagram &amp; TikTok</small></div>
   </div>
 </div>'''
@@ -89,14 +89,14 @@ body {{ font-family: Quicksand, sans-serif; color: {PLUM}; background: #eee; }}
 .front::before {{ content:""; position:absolute; inset:0; z-index:0; background-color:{ROSE};
   background-image: linear-gradient(90deg, rgba(226,122,168,.12) 50%, transparent 50%),
                     linear-gradient(rgba(226,122,168,.12) 50%, transparent 50%); background-size:.25in .25in; }}
-.front .mascot {{ position: relative; z-index:1; height: 1.62in; margin: .2in -.16in 0 -.14in; align-self: flex-end; flex: none;
+.front .mascot {{ position: relative; z-index:1; height: 1.7in; margin: 0 -.16in 0 -.14in; align-self: center; flex: none;
   filter: drop-shadow(0 0 .02in #fff) drop-shadow(0 0 .02in #fff); }}
 .ftxt {{ position: relative; z-index:1; flex: 1; min-width: 0; background: rgba(255,255,255,.88); border-radius: .14in;
   margin-right: .12in; padding: .1in .06in .09in; text-align: center; border: 1.5px dashed {PINK}; }}
 .brand {{ font-family: Fredoka; font-weight: 700; color: {PINK}; font-size: 15.5pt; line-height: 1; letter-spacing: -.2pt; }}
 .brand span {{ color: inherit; }}
 .tag {{ font-size: 8.5pt; font-weight: 700; margin-top: .06in; line-height: 1.15; }}
-.what {{ font-size: 7.5pt; font-weight: 700; opacity: .85; margin-top: .05in; line-height: 1.2; }}
+.what {{ font-size: 7.5pt; font-weight: 700; opacity: .85; margin-top: .05in; line-height: 1.2; white-space: nowrap; }}
 .handle {{ margin-top: .07in; font-family: Fredoka; }}
 .handle b {{ display:block; color: {PINK}; font-size: 11pt; font-weight: 600; }}
 .handle small {{ font-size: 7.5pt; font-family: Quicksand; font-weight: 700; }}
