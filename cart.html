@@ -6,7 +6,7 @@
 <title>Cart</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261130235801">
+<link rel="stylesheet" href="assets/style.css?v=20261201000202">
 </head>
 <body>
 <header id="site-header"></header>
@@ -53,15 +53,15 @@
   <div id="done-view" class="article" style="display:none"></div>
 </main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession } from "./assets/common.js?v=20261130235801";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261130235801";
+import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession } from "./assets/common.js?v=20261201000202";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261201000202";
 const s = await getSettings();
 renderChrome(s, "cart");
 const $ = (id) => document.getElementById(id);
 const depositPct = Number(s.deposit_percent) || 0;
 // Pre-orders you marked "No deposit needed": if every item in the cart is one, nothing is due now.
 const noDep = () => depositPct > 0 && !allDigital() && !payFull() && cart.get().filter((i) => !i.digital).every((i) => flags[i.product_id]?.no_deposit);
-if (s.order_note) { $("order-note").textContent = "⏳ " + s.order_note; $("order-note").style.display = ""; }
+if (s.order_note && !cart.get().every((i) => i.digital)) { $("order-note").textContent = "⏳ " + s.order_note; $("order-note").style.display = ""; }
 
 // ----- Pickup or shipping -----
 const shipFee = (sub) => (s.free_shipping_over_cents != null && sub >= s.free_shipping_over_cents) ? 0 : (s.shipping_flat_cents || 0);

@@ -1,7 +1,7 @@
 // Homepage sections: what each section type is, what settings it has, and how it looks.
 // The admin "Homepage" tab builds its editor from SECTION_TYPES, and index.html renders them.
-import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261130235801";
-import { marked, DOMPurify } from "./vendor/markdown.js?v=20261130235801";
+import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261201000202";
+import { marked, DOMPurify } from "./vendor/markdown.js?v=20261201000202";
 
 export const md = (text) => DOMPurify.sanitize(marked.parse(text || ""));
 export const linkOk = (u) => /^(https?:\/\/|#|[a-z0-9_-]+\.html)/i.test(u || "");
@@ -220,7 +220,7 @@ export function productCard(p) {
     <a href="product.html?id=${p.id}" class="img-link">${img}</a><div class="body">
     <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3><div class="price">${from}${price(p.price_cents)}</div>
     ${isLocked(p) ? `<div class="drop-tag">🔒 Drops ${esc(dropLabel(p.drop_at))}</div><div class="countdown" data-countdown="${esc(p.drop_at)}"></div><button class="btn" disabled>Coming soon</button>` : `
-    <div class="stock">${p.digital ? "📄 Digital file (PDF)" : p.preorder ? `🧸 Pre-order${p.ships_by ? ` · ships ${esc(p.ships_by)}` : ""}` : p.stock === null ? "Made to order" : soldOut ? `<span class="sold-out-text">Sold out</span>` : `${p.stock} available`}</div>
+    <div class="stock">${p.digital ? "📩 Digital download" : p.preorder ? `🧸 Pre-order${p.ships_by ? ` · ships ${esc(p.ships_by)}` : ""}` : p.stock === null ? "Made to order" : soldOut ? `<span class="sold-out-text">Sold out</span>` : `${p.stock} available`}</div>
     ${soldOut ? `<button class="btn sold-out-btn" disabled>Sold out</button>`
       : hasOptions ? `<a class="btn" href="product.html?id=${p.id}">Choose options</a>`
       : `<button class="btn" data-add="${p.id}">${p.preorder ? "Pre-order" : "Add to cart"}</button>`}`}
