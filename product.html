@@ -6,14 +6,14 @@
 <title></title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261201054528">
+<link rel="stylesheet" href="assets/style.css?v=20261201055137">
 </head>
 <body>
 <header id="site-header"></header>
 <main class="container"><div id="product"><p class="muted">Loading…</p></div></main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns, wireSignup } from "./assets/common.js?v=20261201054528";
-import { md } from "./assets/sections.js?v=20261201054528";
+import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns, wireSignup } from "./assets/common.js?v=20261201055137";
+import { md } from "./assets/sections.js?v=20261201055137";
 const s = await getSettings();
 const id = new URLSearchParams(location.search).get("id");
 const { data: p } = id ? await sb.from("products").select("*, categories(name, slug)").eq("id", id).maybeSingle() : { data: null };
@@ -43,11 +43,15 @@ else {
       ${p.preorder ? `<span class="tag">🧸 PRE-ORDER</span>` : ""} ${p.featured ? `<span class="tag">★ Best seller</span>` : ""} ${p.categories ? `<span class="tag">${esc(p.categories.name)}</span>` : ""}
       <h1 style="margin-top:10px">${esc(p.name)}</h1>
       <div class="price big" id="price">${showPrice(p.price_cents)}</div>${currency() !== "USD" ? `<p class="muted fx-note">Estimated in ${currency()}. You'll pay in US dollars (<span id="price-usd">${money(p.price_cents)}</span>).</p>` : ""}
-      ${opts.map((o, i) => `<label>${esc(o.name)}</label><div class="opt-group" data-opt="${i}">
-        ${o.values.map((v) => `<button type="button" class="opt" data-label="${esc(v.label)}">${esc(v.label)}${v.price_delta_cents ? ` <small>(${v.price_delta_cents > 0 ? "+" : "−"}${showPrice(Math.abs(v.price_delta_cents))})</small>` : ""}</button>`).join("")}</div>`).join("")}
+      ${opts.map((o, i) => { const extra = (v) => v.price_delta_cents ? ` (${v.price_delta_cents > 0 ? "+" : "−"}${showPrice(Math.abs(v.price_delta_cents))})` : "";
+        return o.display === "dropdown"
+        ? `<label for="optsel-${i}">${esc(o.name)}</label><select class="opt-select" id="optsel-${i}" data-opt="${i}"><option value="">Choose…</option>
+            ${o.values.map((v) => `<option value="${esc(v.label)}">${esc(v.label)}${extra(v)}</option>`).join("")}</select>`
+        : `<label>${esc(o.name)}</label><div class="opt-group" data-opt="${i}">
+        ${o.values.map((v) => `<button type="button" class="opt" data-label="${esc(v.label)}">${esc(v.label)}${v.price_delta_cents ? ` <small>(${v.price_delta_cents > 0 ? "+" : "−"}${showPrice(Math.abs(v.price_delta_cents))})</small>` : ""}</button>`).join("")}</div>`; }).join("")}
       ${texts.map((o, i) => `<label for="pers-${i}">✏️ ${esc(o.name)}${o.required ? "" : ` <span class="muted" style="font-weight:400">(optional)</span>`}</label>
-        <input class="pers" id="pers-${i}" data-name="${esc(o.name)}" maxlength="${Math.min(200, Number(o.max) || 40)}" placeholder="${esc(o.placeholder || "")}" autocomplete="off">
-        ${o.hint ? `<p class="muted" style="margin:4px 0 0;font-size:.88rem">${esc(o.hint)}</p>` : ""}`).join("")}
+        ${o.hint ? `<p class="muted" style="margin:2px 0 6px;font-size:.88rem">${esc(o.hint)}</p>` : ""}
+        <input class="pers" id="pers-${i}" data-name="${esc(o.name)}" maxlength="${Math.min(200, Number(o.max) || 40)}" placeholder="${esc(o.placeholder || "")}" autocomplete="off">`).join("")}
       ${locked ? `<div class="drop-box"><b>🔒 Drops ${esc(dropLabel(p.drop_at))}</b><div class="countdown big" data-countdown="${esc(p.drop_at)}"></div></div>`
         : p.digital ? `<div class="digital-box">📩 <b>Digital download</b>, not a physical item. Your download unlocks on your order page once your payment is confirmed.</div>`
         : p.preorder ? `<div class="preorder-box">🧸 <b>Pre-order</b>${p.ships_by ? `, ready ${esc(p.ships_by)}` : ""}. I'll make yours after you order${p.stock ? ` · only ${p.stock} spots left` : ""}.${p.no_deposit && Number(s.deposit_percent) > 0 ? `<br>🤝 <b>No deposit needed</b>: pay the full price before ${p.allow_pickup === false ? "it ships" : "pickup or shipping"}.` : ""}</div>`
@@ -94,6 +98,14 @@ else {
     g.querySelectorAll(".opt").forEach((x) => x.classList.toggle("active", x === b));
     chosen[opts[g.dataset.opt].name] = b.dataset.label; update();
     const v = opts[g.dataset.opt].values.find((x) => x.label === b.dataset.label);
+    if (v?.photo && photos[v.photo - 1]) showPhoto(v.photo - 1);
+    document.getElementById("err").textContent = "";
+  }));
+  el.querySelectorAll(".opt-select").forEach((sel) => sel.addEventListener("change", () => {
+    const o = opts[sel.dataset.opt];
+    if (sel.value) chosen[o.name] = sel.value; else delete chosen[o.name];
+    update();
+    const v = o.values.find((x) => x.label === sel.value);
     if (v?.photo && photos[v.photo - 1]) showPhoto(v.photo - 1);
     document.getElementById("err").textContent = "";
   }));

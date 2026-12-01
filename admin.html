@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261201054528">
+<link rel="stylesheet" href="assets/style.css?v=20261201055137">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -156,10 +156,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261201054528";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261201054528";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261201054528";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261201054528";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261201055137";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261201055137";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261201055137";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261201055137";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -694,7 +694,8 @@ function productDialog(p) {
     div.innerHTML = `<div class="inline" style="margin-top:0"><div><input class="opt-name" placeholder="Option name, e.g. Size" value="${esc(o.name)}"></div>
       <button type="button" class="btn small danger">Remove</button></div>
       <textarea class="opt-values" placeholder="Small&#10;Medium&#10;Large +5&#10;Pink @2   (shows photo #2 when picked)" style="min-height:90px; margin-top:8px">${esc(o.values.map((v) => v.label + (v.price_delta_cents ? ` ${v.price_delta_cents > 0 ? "+" : "-"}${Math.abs(v.price_delta_cents / 100)}` : "") + (v.photo ? ` @${v.photo}` : "")).join("\n"))}</textarea>
-      <p class="muted" style="margin:4px 0 0;font-size:.85rem">One choice per line. Add <b>+5</b> to charge $5 more. Add <b>@2</b> to switch to photo #2 when someone picks it.</p>`;
+      <p class="muted" style="margin:4px 0 0;font-size:.85rem">One choice per line. Add <b>+5</b> to charge $5 more. Add <b>@2</b> to switch to photo #2 when someone picks it.</p>
+      <label style="font-weight:400;margin-top:6px"><input type="checkbox" class="opt-dropdown" ${o.display === "dropdown" ? "checked" : ""}> Show as a dropdown menu (good for long lists like colors)</label>`;
     div.querySelector(".danger").onclick = () => div.remove();
     box.appendChild(div);
   };
@@ -719,6 +720,7 @@ function productDialog(p) {
     placeholder: div.querySelector(".pers-ph").value.trim(), hint: div.querySelector(".pers-hint").value.trim(),
   } : ({
     name: div.querySelector(".opt-name").value.trim(),
+    ...(div.querySelector(".opt-dropdown")?.checked ? { display: "dropdown" } : {}),
     values: div.querySelector(".opt-values").value.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
       const pm = l.match(/\s@(\d{1,2})$/); const photo = pm ? Number(pm[1]) : 0; if (pm) l = l.slice(0, pm.index).trim();
       const m = l.match(/^(.*?)\s*([+-])\s*\$?(\d+(?:\.\d{1,2})?)$/);
