@@ -46,7 +46,7 @@ Everything for printing your business cards and Cricut stickers. Tap a file name
 - You could also sell the pack on your own website, where there are no Etsy fees.
 
 ## 📱 Digital stickers (instant download, no shipping)
-Also for sale on your website (Shop → Stickers, $3 each): Froggy Crochet Club, Baa-d Crochet Habits, Otterly Hooked, next to the Mascot Sticker Pack. The zips are in the shop's private storage. Buyers get them on their order page once you mark the order **Paid in full**.
+Also for sale on your website (Shop → Stickers): Froggy Crochet Club, Baa-d Crochet Habits, Otterly Hooked at $3 each, plus the **Crochet Critters Bundle** (all 3) at $7, next to the Mascot Sticker Pack. The zips are in the shop's private storage. Buyers get them on their order page once you mark the order **Paid in full**.
 
 | What | File |
 |---|---|
@@ -60,5 +60,6 @@ Also for sale on your website (Shop → Stickers, $3 each): Froggy Crochet Club,
 | **Otterly Hooked (otter pack):** the zip buyers download (8 PNGs + how-to-use note) | [otterly-hooked.zip](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/otterly-hooked.zip) |
 | 📝 **Etsy listing text to copy and paste** (otter pack) | [ETSY-LISTING-otter.md](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/ETSY-LISTING-otter.md) |
 | Etsy listing photos (otter pack) | [cover](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/otter-listing-1-cover.png) · [in a planner](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/otter-listing-2-planner.png) |
+| **Crochet Critters Bundle (all 3 packs):** website $7, Etsy $8 | [crochet-critters-bundle.zip](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/crochet-critters-bundle.zip) · [cover photo](https://github.com/celestenguyenn-design/Crochet/blob/claude/funny-davinci-dvha1m/print/digital/bundle-listing-1-cover.png) |
 
 The PNGs are 500 px (sharp on an iPad, too small to print and resell well). There's no watermark on the stickers.

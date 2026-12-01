@@ -5,3 +5,5 @@
 -- (digital = true, $3.00, category Stickers). The upload-sticker-packs edge function was a one-time helper and is now a stub (410).
 -- Also removed the "Illustrations created with the help of AI tools..." line from the Mascot Sticker Pack
 -- description (owner's request: no AI wording on the website). Etsy listings keep their AI disclosure (Etsy rule).
+-- 2026-12-01: "Crochet Critters Bundle (3 Digital Sticker Packs)", $7.00, digital, file stickers/crochet-critters-bundle.zip
+-- (frog + sheep + otter folders), photo assets/products/crochet-critters-bundle-1-cover.jpg, sort_order 0 (shows first).
