@@ -46,7 +46,7 @@ Everything for printing your business cards and Cricut stickers. Tap a file name
 - You could also sell the pack on your own website, where there are no Etsy fees.
 
 ## 📱 Digital stickers (instant download, no shipping)
-Also for sale on your website (Stickers category, $3 each): Froggy Crochet Club, Baa-d Crochet Habits, Otterly Hooked.
+Also for sale on your website (Shop → Stickers, $3 each): Froggy Crochet Club, Baa-d Crochet Habits, Otterly Hooked, next to the Mascot Sticker Pack. The zips are in the shop's private storage. Buyers get them on their order page once you mark the order **Paid in full**.
 
 | What | File |
 |---|---|
