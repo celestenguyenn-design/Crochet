@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261202193329">
+<link rel="stylesheet" href="assets/style.css?v=20261202220415">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -156,10 +156,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261202193329";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261202193329";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261202193329";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261202193329";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261202220415";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261202220415";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261202220415";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261202220415";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -261,7 +261,7 @@ async function loadOrders() {
     const ids = [...new Set(list.flatMap((o) => o.order_items.map((i) => i.product_id)))];
     const { data: prods } = await sb.from("products").select("id, ship_box").in("id", ids);
     const boxOf = Object.fromEntries((prods || []).map((p) => [p.id, p.ship_box]));
-    const BOX = { small: [6, 4, 2, 5, 1], plush: [10, 8, 6, 16, 2], bouquet: [17, 13, 7, 16, 3] };
+    const BOX = { small: [6, 4, 2, 5, 1], plush: [9, 9, 9, 16, 2], bouquet: [17, 13, 7, 16, 3] };
     downloadCSV("pirate-ship", [["Name", "Company", "Address", "Address Line 2", "City", "State", "Zipcode", "Country", "Email", "Phone", "Order ID", "Pounds", "Ounces", "Length", "Width", "Height", "Rubber Stamp 1"],
       ...list.map((o) => {
         const a = o.ship_address; let box = BOX.small, oz = 0;
@@ -652,7 +652,7 @@ function productDialog(p) {
         <label style="font-weight:400;margin:0"><input type="checkbox" name="allow_shipping" ${p.allow_shipping !== false ? "checked" : ""}>📦 Shipping</label></div>
       <p class="muted" style="margin:4px 0 0;font-size:.85rem">Untick one if this piece is pickup-only (e.g. a big bouquet) or shipping-only. Checkout only offers what every item in the cart allows.</p>
       <label>📦 Shipping box (for live shipping prices)</label><select name="ship_box">
-        ${[["small", "Small: 6×4×2 in box, about 5 oz (keychains, clay)"], ["plush", "Plush: about 10×8×6 in box, about 1 lb"], ["bouquet", "Bouquet: 17×13×7 in box, about 1 lb"]].map(([v, l]) => `<option value="${v}" ${(p.ship_box || "small") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+        ${[["small", "Small: 6×4×2 in box, about 5 oz (keychains, clay)"], ["plush", "Plush: 9×9×9 in box, about 1 lb"], ["bouquet", "Bouquet: 17×13×7 in box, about 1 lb"]].map(([v, l]) => `<option value="${v}" ${(p.ship_box || "small") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     <label>⏰ Drop date & time (optional)</label><input name="drop_at" type="datetime-local" value="${p.drop_at ? new Date(new Date(p.drop_at).getTime() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : ""}">
     <p class="muted" style="margin:4px 0 0; font-size:.9rem">Leave blank to sell now. If set, the item shows a countdown and can't be bought until then.</p>
     <label>Category</label><select name="category_id"><option value="">— None —</option>${categories.map((c) => `<option value="${c.id}" ${c.id === p.category_id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
