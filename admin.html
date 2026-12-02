@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261202192812">
+<link rel="stylesheet" href="assets/style.css?v=20261202193329">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -156,10 +156,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261202192812";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261202192812";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261202192812";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261202192812";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261202193329";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261202193329";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261202193329";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261202193329";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -1526,6 +1526,20 @@ function loadSettings() {
     <button class="btn" style="margin-top:16px">Save</button></form>`;
   wireUploads($("settings-form"));
   // Full private backup: everything (orders, customers, waitlist, hidden items) saved as a file on your computer.
+  // Change the dashboard login password (signed-in owner only).
+  $("tab-settings").insertAdjacentHTML("beforeend", `<form class="card" id="pw-form" style="margin-top:22px"><h2 style="margin-top:0">🔑 Your login password</h2>
+    <p class="muted" style="margin-top:0">Pick a new password for signing in to this dashboard (at least 8 characters).</p>
+    <div class="row"><div><label>New password</label><input type="password" name="pw1" minlength="8" required autocomplete="new-password"></div>
+      <div><label>Type it again</label><input type="password" name="pw2" minlength="8" required autocomplete="new-password"></div></div>
+    <button class="btn" style="margin-top:10px">Save new password</button></form>`);
+  $("pw-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    if (f.get("pw1") !== f.get("pw2")) return toast("The two passwords don't match");
+    const { error } = await sb.auth.updateUser({ password: f.get("pw1") });
+    if (error) return toast(error.message);
+    e.target.reset(); toast("Password changed! Use it next time you sign in.");
+  });
   $("tab-settings").insertAdjacentHTML("beforeend", `<div class="card" style="margin-top:22px"><h2 style="margin-top:0">💾 Backup</h2>
     <p class="muted">Saves a copy of <b>everything</b> in your shop (products, pages, settings, orders, custom requests, waitlist, messages, email list, discount codes, pre-orders) as one file on this device. Keep it somewhere safe, since it has customers' details. If something ever gets messed up, send me this file and it can be put back.</p>
     <p class="muted" style="font-size:.9rem">Your public content (products, pages, settings) is also backed up automatically every few hours in GitHub, and every website change is saved there too.</p>
