@@ -424,9 +424,9 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--p
 .cat-hero { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center; background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 18%, var(--bg)), color-mix(in srgb, var(--accent) 50%, var(--bg)));
   border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); }
 .cat-hero.has-img { grid-template-columns: 260px 1fr; }
-.cat-hero img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: calc(var(--radius) - 6px); }
+.cat-hero img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 20%; border-radius: calc(var(--radius) - 6px); }
 .cat-hero h1 { margin-bottom: 8px; }
-@media (max-width: 640px) { .cat-hero.has-img { grid-template-columns: 1fr; } .cat-hero img { aspect-ratio: 16/10; } .cat-hero { padding: 18px; } }
+@media (max-width: 640px) { .cat-hero.has-img { grid-template-columns: 1fr; } .cat-hero img { aspect-ratio: 1; max-height: 62vh; } .cat-hero { padding: 18px; } }
 .notice.combo { margin-top: 20px; }
 
 /* ===== Drops ===== */
