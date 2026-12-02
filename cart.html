@@ -6,7 +6,7 @@
 <title>Cart</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261202174750">
+<link rel="stylesheet" href="assets/style.css?v=20261202182240">
 </head>
 <body>
 <header id="site-header"></header>
@@ -53,8 +53,8 @@
   <div id="done-view" class="article" style="display:none"></div>
 </main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession } from "./assets/common.js?v=20261202174750";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261202174750";
+import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession } from "./assets/common.js?v=20261202182240";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261202182240";
 const s = await getSettings();
 renderChrome(s, "cart");
 const $ = (id) => document.getElementById(id);
@@ -68,7 +68,7 @@ const shipFee = (sub) => (s.free_shipping_over_cents != null && sub >= s.free_sh
 // Some items can be pickup-only or shipping-only (set per product), so only offer what works for the whole cart.
 const flags = {};
 { const ids = [...new Set(cart.get().map((i) => i.product_id))];
-  if (ids.length) { const { data } = await sb.from("products").select("id, allow_pickup, allow_shipping, no_deposit").in("id", ids); (data || []).forEach((p) => (flags[p.id] = p)); } }
+  if (ids.length) { const { data } = await sb.from("products").select("id, allow_pickup, allow_shipping, no_deposit, preorder").in("id", ids); (data || []).forEach((p) => (flags[p.id] = p)); } }
 function paintFulfillOptions() {
   const physical = cart.get().filter((i) => !i.digital);
   const pickupOnly = physical.filter((i) => flags[i.product_id]?.allow_shipping === false), shipOnly = physical.filter((i) => flags[i.product_id]?.allow_pickup === false);
@@ -97,11 +97,12 @@ function paintPay() {
     const fee = Number(s.card_fee_percent || 0), fixed = Number(s.card_fee_fixed_cents || 0);
     opts.push(["card", `Card <span class="stripe-badge">🔒 Secure checkout by <b>stripe</b></span>`, `Visa, Mastercard, Apple Pay & more · paid instantly${fee || fixed ? ` · adds a ${[fee ? fee + "%" : "", fixed ? money(fixed) : ""].filter(Boolean).join(" + ")} card fee` : ""}`]);
   }
-  // Zelle / Venmo / PayPal only for local pickup orders (e.g. Facebook Marketplace pre-orders); I check those payments by hand.
-  if (fulfill() === "pickup") {
-    if (methods.includes("zelle")) opts.push(["zelle", "Zelle", "Local pickup only · where to send it shows after you order"]);
-    if (methods.includes("venmo")) opts.push(["venmo", "Venmo", "Local pickup only · where to send it shows after you order"]);
-    if (methods.includes("paypal")) opts.push(["paypal", "PayPal", "Local pickup only · where to send it shows after you order"]);
+  // Zelle / Venmo / PayPal only when every item is a pre-order (e.g. Facebook Marketplace pre-orders); I check those payments by hand.
+  const allPre = cart.get().length > 0 && cart.get().every((i) => flags[i.product_id]?.preorder);
+  if (allPre) {
+    if (methods.includes("zelle")) opts.push(["zelle", "Zelle", "For pre-orders · where to send it shows after you order"]);
+    if (methods.includes("venmo")) opts.push(["venmo", "Venmo", "For pre-orders · where to send it shows after you order"]);
+    if (methods.includes("paypal")) opts.push(["paypal", "PayPal", "For pre-orders · where to send it shows after you order"]);
   }
   if (!depositPct && s.allow_pay_at_pickup && fulfill() === "pickup") opts.push(["pickup", "Pay at pickup", "Cash or app when you pick up"]);
   const cur = document.querySelector("[name=pay]:checked")?.value;
