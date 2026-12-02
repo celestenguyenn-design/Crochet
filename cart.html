@@ -6,7 +6,7 @@
 <title>Cart</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261201061218">
+<link rel="stylesheet" href="assets/style.css?v=20261202174750">
 </head>
 <body>
 <header id="site-header"></header>
@@ -53,8 +53,8 @@
   <div id="done-view" class="article" style="display:none"></div>
 </main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession } from "./assets/common.js?v=20261201061218";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261201061218";
+import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession } from "./assets/common.js?v=20261202174750";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261202174750";
 const s = await getSettings();
 renderChrome(s, "cart");
 const $ = (id) => document.getElementById(id);
@@ -93,12 +93,15 @@ function paintPay() {
   const opts = [];
   // Where to send the money is only shown after the order is placed, so it isn't public.
   const methods = s.pay_methods || [];
-  if (methods.includes("zelle")) opts.push(["zelle", "Zelle", "No fees · where to send it shows after you order"]);
-  if (methods.includes("venmo")) opts.push(["venmo", "Venmo", "Where to send it shows after you order"]);
-  if (methods.includes("paypal")) opts.push(["paypal", "PayPal", "Where to send it shows after you order"]);
   if (s.card_enabled) {
     const fee = Number(s.card_fee_percent || 0), fixed = Number(s.card_fee_fixed_cents || 0);
     opts.push(["card", `Card <span class="stripe-badge">🔒 Secure checkout by <b>stripe</b></span>`, `Visa, Mastercard, Apple Pay & more · paid instantly${fee || fixed ? ` · adds a ${[fee ? fee + "%" : "", fixed ? money(fixed) : ""].filter(Boolean).join(" + ")} card fee` : ""}`]);
+  }
+  // Zelle / Venmo / PayPal only for local pickup orders (e.g. Facebook Marketplace pre-orders); I check those payments by hand.
+  if (fulfill() === "pickup") {
+    if (methods.includes("zelle")) opts.push(["zelle", "Zelle", "Local pickup only · where to send it shows after you order"]);
+    if (methods.includes("venmo")) opts.push(["venmo", "Venmo", "Local pickup only · where to send it shows after you order"]);
+    if (methods.includes("paypal")) opts.push(["paypal", "PayPal", "Local pickup only · where to send it shows after you order"]);
   }
   if (!depositPct && s.allow_pay_at_pickup && fulfill() === "pickup") opts.push(["pickup", "Pay at pickup", "Cash or app when you pick up"]);
   const cur = document.querySelector("[name=pay]:checked")?.value;
