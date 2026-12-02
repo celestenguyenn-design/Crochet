@@ -402,7 +402,10 @@
     "featured": false,
     "category_id": "8788b63d-6ee1-4309-9ea2-0a8557322040",
     "images": [
-     "assets/products/otterly-hooked-2-planner.jpg"
+     "assets/products/otterly-hooked-2-planner.jpg",
+     "assets/products/otterly-hooked-3-closeup.jpg",
+     "assets/products/otterly-hooked-4-how.jpg",
+     "assets/products/sticker-bundle-deal.jpg"
     ],
     "options": [],
     "drop_at": null,
@@ -483,7 +486,10 @@
     "featured": false,
     "category_id": "8788b63d-6ee1-4309-9ea2-0a8557322040",
     "images": [
-     "assets/products/baad-crochet-habits-2-planner.jpg"
+     "assets/products/baad-crochet-habits-2-planner.jpg",
+     "assets/products/baad-crochet-habits-3-closeup.jpg",
+     "assets/products/baad-crochet-habits-4-how.jpg",
+     "assets/products/sticker-bundle-deal.jpg"
     ],
     "options": [],
     "drop_at": null,
@@ -510,7 +516,10 @@
     "featured": false,
     "category_id": "8788b63d-6ee1-4309-9ea2-0a8557322040",
     "images": [
-     "assets/products/froggy-crochet-club-2-planner.jpg"
+     "assets/products/froggy-crochet-club-2-planner.jpg",
+     "assets/products/froggy-crochet-club-3-closeup.jpg",
+     "assets/products/froggy-crochet-club-4-how.jpg",
+     "assets/products/sticker-bundle-deal.jpg"
     ],
     "options": [],
     "drop_at": null,
@@ -838,10 +847,6 @@
        },
        {
         "label": "Yellow",
-        "price_delta_cents": 0
-       },
-       {
-        "label": "Black",
         "price_delta_cents": 0
        },
        {
@@ -1234,7 +1239,7 @@
     "name": "Mascot Sticker Pack (Printable + Digital)",
     "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n9 cute stickers of my little crochet mascot and friends:\n- 🖨️ **Printable sheet (PDF):** print on letter-size sticker paper and cut them out\n- 📱 **Digital stickers (PNG):** see-through backgrounds for GoodNotes, Notability, Canva, wallpapers and more\n\nFor personal use only. Please don't resell or share the files. 💕",
     "price_cents": 300,
-    "image_url": "assets/products/sticker-listing-1-cover.jpg",
+    "image_url": "assets/products/sticker-listing-0-cover-square.jpg",
     "stock": null,
     "active": true,
     "sort_order": 0,
@@ -1242,6 +1247,7 @@
     "featured": false,
     "category_id": "8788b63d-6ee1-4309-9ea2-0a8557322040",
     "images": [
+     "assets/products/sticker-listing-1-cover.jpg",
      "assets/products/sticker-listing-2-included.jpg",
      "assets/products/sticker-listing-3-closeup.jpg",
      "assets/products/sticker-listing-4-digital.jpg",
@@ -1324,9 +1330,13 @@
     "featured": false,
     "category_id": "8788b63d-6ee1-4309-9ea2-0a8557322040",
     "images": [
+     "assets/products/sticker-bundle-deal.jpg",
      "assets/products/froggy-crochet-club-1-cover.jpg",
      "assets/products/baad-crochet-habits-1-cover.jpg",
-     "assets/products/otterly-hooked-1-cover.jpg"
+     "assets/products/otterly-hooked-1-cover.jpg",
+     "assets/products/froggy-crochet-club-3-closeup.jpg",
+     "assets/products/baad-crochet-habits-3-closeup.jpg",
+     "assets/products/otterly-hooked-3-closeup.jpg"
     ],
     "options": [],
     "drop_at": null,
