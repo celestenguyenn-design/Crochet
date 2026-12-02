@@ -6,7 +6,7 @@
 <title>Cart</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261202190156">
+<link rel="stylesheet" href="assets/style.css?v=20261202192812">
 </head>
 <body>
 <header id="site-header"></header>
@@ -25,13 +25,15 @@
         <label>Email *</label><input name="email" type="email" required maxlength="200" autocomplete="email">
 
         <div id="address-box" hidden>
+          <label>Country *</label><select name="country" autocomplete="country" id="country"></select>
           <label>Street address *</label><input name="line1" maxlength="200" autocomplete="address-line1">
           <label>Apt, suite, etc.</label><input name="line2" maxlength="200" autocomplete="address-line2">
           <div class="row3">
             <div><label>City *</label><input name="city" maxlength="100" autocomplete="address-level2"></div>
-            <div><label>State *</label><input name="state" maxlength="30" autocomplete="address-level1" placeholder="NY"></div>
-            <div><label>ZIP *</label><input name="zip" maxlength="20" autocomplete="postal-code" inputmode="numeric"></div>
+            <div><label id="state-label">State *</label><input name="state" maxlength="30" autocomplete="address-level1" placeholder="NY"></div>
+            <div><label id="zip-label">ZIP *</label><input name="zip" maxlength="20" autocomplete="postal-code"></div>
           </div>
+          <div id="ship-rates" hidden><label>Shipping method *</label><div id="rate-options"><p class="muted">Enter your address to see shipping options.</p></div></div>
         </div>
 
         <div id="plan-box" hidden><label>How much would you like to pay now?</label><div id="plan-options"></div></div>
@@ -53,8 +55,8 @@
   <div id="done-view" class="article" style="display:none"></div>
 </main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession } from "./assets/common.js?v=20261202190156";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261202190156";
+import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession } from "./assets/common.js?v=20261202192812";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261202192812";
 const s = await getSettings();
 renderChrome(s, "cart");
 const $ = (id) => document.getElementById(id);
@@ -65,6 +67,53 @@ if (s.order_note && !cart.get().every((i) => i.digital)) { $("order-note").textC
 
 // ----- Pickup or shipping -----
 const shipFee = (sub) => (s.free_shipping_over_cents != null && sub >= s.free_shipping_over_cents) ? 0 : (s.shipping_flat_cents || 0);
+// ----- Live shipping rates (USPS prices for the customer's address, via the ship-rates function) -----
+const LIVE = !!s.live_shipping;
+let rates = [], rateSel = null, rateKey = "", rateTimer = null;
+const COUNTRIES = [["US","United States"],["CA","Canada"],["GB","United Kingdom"],["AU","Australia"],["NZ","New Zealand"],["IE","Ireland"],["DE","Germany"],["FR","France"],["NL","Netherlands"],["BE","Belgium"],["ES","Spain"],["IT","Italy"],["PT","Portugal"],["CH","Switzerland"],["AT","Austria"],["SE","Sweden"],["NO","Norway"],["DK","Denmark"],["FI","Finland"],["PL","Poland"],["CZ","Czechia"],["JP","Japan"],["KR","South Korea"],["SG","Singapore"],["HK","Hong Kong"],["TW","Taiwan"],["PH","Philippines"],["MY","Malaysia"],["TH","Thailand"],["VN","Vietnam"],["ID","Indonesia"],["IN","India"],["AE","United Arab Emirates"],["IL","Israel"],["MX","Mexico"],["BR","Brazil"],["CL","Chile"],["CO","Colombia"],["PR","Puerto Rico"],["ZA","South Africa"]];
+$("country").innerHTML = (s.allow_international === false ? COUNTRIES.slice(0, 1) : COUNTRIES).map(([c, n]) => `<option value="${c}">${n}</option>`).join("");
+const fv = (n) => (document.querySelector(`[name=${n}]`)?.value || "").trim();
+const isUS = () => (fv("country") || "US") === "US";
+const freeShip = (sub) => isUS() && s.free_shipping_over_cents != null && sub >= s.free_shipping_over_cents;
+function paintAddressLabels() {
+  $("state-label").textContent = isUS() ? "State *" : "State / Province";
+  $("zip-label").textContent = isUS() ? "ZIP *" : "Postal code";
+  document.querySelector("[name=state]").placeholder = isUS() ? "NY" : "";
+  const ship = fulfill() === "shipping";
+  document.querySelector("[name=state]").required = ship && isUS();
+  document.querySelector("[name=zip]").required = ship && isUS();
+}
+function paintRates(msg) {
+  $("ship-rates").hidden = !LIVE || fulfill() !== "shipping";
+  if (msg) { $("rate-options").innerHTML = `<p class="muted">${msg}</p>`; return; }
+  $("rate-options").innerHTML = rates.map((r) => `<label class="pay-option"><input type="radio" name="rate" value="${r.id}" ${rateSel?.id === r.id ? "checked" : ""} required><span><b>${esc(r.label.replace(/^USPS /, "USPS "))}</b> · ${money(r.amount_cents)}<br><span class="muted">${r.days ? `About ${r.days} business day${r.days > 1 ? "s" : ""} after it ships` : "Delivery time varies"}</span></span></label>`).join("");
+}
+function physicalSig() { return cart.get().filter((i) => !i.digital).map((i) => `${i.product_id}:${i.quantity}`).sort().join(","); }
+function queueRates() {
+  if (!LIVE || fulfill() !== "shipping") return;
+  const key = [fv("country"), fv("zip").replace(/\s/g, "").toLowerCase(), fv("city").toLowerCase(), fv("state").toLowerCase(), physicalSig()].join("|");
+  if (key === rateKey) return;
+  const ready = isUS() ? /^\d{5}(-\d{4})?$/.test(fv("zip")) : fv("city") && fv("line1");
+  if (!ready) { rates = []; rateSel = null; rateKey = ""; paintRates(isUS() ? "Enter your ZIP code to see shipping options." : "Enter your street and city to see shipping options."); render(); return; }
+  clearTimeout(rateTimer);
+  rateTimer = setTimeout(async () => {
+    rateKey = key; rates = []; rateSel = null; paintRates("Finding the best shipping prices…"); render();
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/ship-rates`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+        body: JSON.stringify({ address: { name: fv("name"), line1: fv("line1"), line2: fv("line2"), city: fv("city"), state: fv("state"), zip: fv("zip"), country: fv("country") || "US" },
+          items: cart.get().map((i) => ({ product_id: i.product_id, quantity: i.quantity })) }) });
+      const r = await res.json();
+      if (key !== rateKey) return;
+      if (!r.options?.length) { rateKey = ""; paintRates(esc(r.error || "No shipping options found. Please check your address.")); render(); return; }
+      rates = r.options; rateSel = rates[0]; paintRates(); render();
+    } catch { rateKey = ""; paintRates("Couldn't load shipping prices. Please check your connection and try again."); render(); }
+  }, 500);
+}
+$("address-box").addEventListener("input", (e) => { if (e.target.name === "rate") return; paintAddressLabels(); queueRates(); });
+$("address-box").addEventListener("change", (e) => {
+  if (e.target.name === "rate") { rateSel = rates.find((r) => r.id === e.target.value) || null; render(); return; }
+  paintAddressLabels(); queueRates();
+});
 // Some items can be pickup-only or shipping-only (set per product), so only offer what works for the whole cart.
 const flags = {};
 { const ids = [...new Set(cart.get().map((i) => i.product_id))];
@@ -117,7 +166,8 @@ function onFulfill() {
   $("fulfill-options").hidden = dig; $("fulfill-options").previousElementSibling.hidden = dig;
   const ship = fulfill() === "shipping";
   $("address-box").hidden = !ship;
-  ["line1", "city", "state", "zip"].forEach((n) => (document.querySelector(`[name=${n}]`).required = ship));
+  ["line1", "city"].forEach((n) => (document.querySelector(`[name=${n}]`).required = ship));
+  paintAddressLabels(); paintRates(rates.length ? "" : (LIVE && ship ? "Enter your address to see shipping options." : "")); queueRates();
   $("pickup-info").textContent = dig ? "📩 Digital download, so nothing to pick up or ship. Your download unlocks on your order page as soon as your payment is confirmed." : ship ? "" : (s.pickup_location || "");
   paintPay(); render();
 }
@@ -177,14 +227,15 @@ function render() {
     ${i.digital ? `<span class="muted" style="font-size:.85rem">📩 Digital</span>` : `<input class="qty" type="number" min="1" max="100" value="${i.quantity}" data-idx="${idx}">`}
     <button class="btn small secondary" data-remove="${idx}" type="button">Remove</button></div>`).join("");
   const sub = items.reduce((t, i) => t + i.price_cents * i.quantity, 0), off = discountFor(sub);
-  const ship = fulfill() === "shipping" ? shipFee(sub - off) : 0, total = sub - off + ship;
+  const shipping = fulfill() === "shipping", rateNeeded = shipping && LIVE && !freeShip(sub - off) && !rateSel;
+  const ship = !shipping ? 0 : LIVE ? (freeShip(sub - off) ? 0 : rateSel?.amount_cents || 0) : shipFee(sub - off), total = sub - off + ship;
   const dig = allDigital();
   paintPlan();
   const dep = dig || payFull() ? total : noDep() ? 0 : Math.ceil(total * depositPct / 100);
   $("summary").style.display = "";
   $("summary").innerHTML = line("Subtotal", money(sub))
     + (off ? line(`Discount (${esc(discount.code)})`, "−" + money(off), "good") : "")
-    + (fulfill() === "shipping" ? line("Shipping", ship ? money(ship) : "Free") : "")
+    + (shipping ? line("Shipping", rateNeeded ? "Enter address" : ship ? money(ship) : "Free") : "")
     + line("Total", money(total), "big")
     + (noDep() ? `<div class="deposit-box">${line("🤝 No deposit needed", money(0), "big")}${line(fulfill() === "shipping" ? "Pay it all before shipping" : "Pay it all at pickup", money(total))}</div>` : "")
     + (!dig && !payFull() && !noDep() && depositPct > 0 && depositPct < 100 ? `<div class="deposit-box">${line(`Due now (${depositPct}% deposit)`, money(dep), "big")}${line(fulfill() === "shipping" ? "Rest, due before shipping" : "Rest, due at pickup", money(total - dep))}</div>` : "")
@@ -210,11 +261,13 @@ if (session) {
     set("name", prof.name);
     const a = prof.address || {};
     ["line1", "line2", "city", "state", "zip"].forEach((k) => set(k, a[k]));
+    if (a.country) { $("country").value = a.country; paintAddressLabels(); }
+    queueRates();
   }
 }
 $("items").addEventListener("change", (e) => {
   const idx = e.target.dataset.idx; if (idx === undefined) return;
-  const items = cart.get(); items[idx].quantity = Math.max(1, Math.min(100, parseInt(e.target.value) || 1)); cart.save(items); render();
+  const items = cart.get(); items[idx].quantity = Math.max(1, Math.min(100, parseInt(e.target.value) || 1)); cart.save(items); render(); queueRates();
 });
 $("items").addEventListener("click", (e) => {
   const idx = e.target.dataset.remove; if (idx === undefined) return;
@@ -228,6 +281,10 @@ $("form").addEventListener("submit", async (e) => {
   const btn = $("submit"), err = $("err");
   btn.disabled = true; err.textContent = "";
   const ship = fulfill() === "shipping", hadDigital = cart.get().some((i) => i.digital);
+  if (ship && LIVE && !rateSel) {
+    const sub0 = cart.get().reduce((t, i) => t + i.price_cents * i.quantity, 0);
+    if (!freeShip(sub0 - discountFor(sub0))) { err.textContent = "Please wait for the shipping options and choose one."; btn.disabled = false; return; }
+  }
   const { data, error } = await sb.rpc("place_order", {
     p_name: f.get("name"), p_email: f.get("email"), p_phone: "",
     p_payment_method: f.get("pay"), p_notes: f.get("notes"),
@@ -235,13 +292,14 @@ $("form").addEventListener("submit", async (e) => {
     p_discount_code: discount?.code || null,
     p_fulfillment: fulfill(),
     p_pay_full: payFull(),
-    p_address: ship ? { name: f.get("name"), line1: f.get("line1"), line2: f.get("line2"), city: f.get("city"), state: f.get("state"), zip: f.get("zip") } : null,
+    p_address: ship ? { name: f.get("name"), line1: f.get("line1"), line2: f.get("line2"), city: f.get("city"), state: f.get("state"), zip: f.get("zip"), country: f.get("country") || "US" } : null,
+    p_ship_quote: ship && LIVE ? rateSel?.id || null : null,
   });
   if (error) { err.textContent = error.message; btn.disabled = false; return; }
   cart.clear();
   // Signed in? Remember these details for next time (best effort).
   if (session) sb.from("customer_profiles").upsert({ user_id: session.user.id, name: f.get("name"),
-    ...(ship ? { address: { line1: f.get("line1"), line2: f.get("line2"), city: f.get("city"), state: f.get("state"), zip: f.get("zip") } } : {}),
+    ...(ship ? { address: { line1: f.get("line1"), line2: f.get("line2"), city: f.get("city"), state: f.get("state"), zip: f.get("zip"), country: f.get("country") || "US" } } : {}),
     updated_at: new Date().toISOString() }).then(() => {});
   // Card: go straight to Stripe's secure payment page.
   if (data.payment_method === "card") {
