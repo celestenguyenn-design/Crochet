@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261202182635";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261202182635";
+import { createClient } from "./vendor/supabase.js?v=20261202183551";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261202183551";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -519,6 +519,30 @@ export const cart = {
 export function updateCartCount() {
   const el = document.getElementById("cart-count");
   if (el) el.textContent = cart.get().reduce((n, i) => n + i.quantity, 0);
+}
+
+// "Added to your cart" pop-out (like Shopify's): photo, name, options, View cart / Check out / Continue shopping.
+export function addedPopup(p, label = "") {
+  document.querySelector(".added-pop")?.remove();
+  const n = cart.get().reduce((t, i) => t + i.quantity, 0);
+  const img = safeUrl(p.image_url || (p.images || [])[0] || "");
+  const box = document.createElement("div");
+  box.className = "added-pop"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Item added to your cart");
+  box.innerHTML = `<button class="added-x" aria-label="Close">×</button>
+    <p class="added-ok">✓ Item added to your cart</p>
+    <div class="added-item">${img ? `<img src="${esc(img)}" alt="">` : ""}<div><b>${esc(p.name)}</b>${label ? `<br><span class="muted">${esc(label)}</span>` : p.preorder ? `<br><span class="muted">Pre-order</span>` : ""}</div></div>
+    <a class="btn secondary" href="cart.html">View cart (${n})</a>
+    <a class="btn" href="cart.html#form">Check out</a>
+    <button class="added-more">Continue shopping</button>`;
+  document.body.appendChild(box);
+  const close = () => { box.remove(); document.removeEventListener("keydown", onKey); document.removeEventListener("click", onOut, true); };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  const onOut = (e) => { if (!box.contains(e.target)) close(); };
+  box.querySelector(".added-x").onclick = close;
+  box.querySelector(".added-more").onclick = close;
+  document.addEventListener("keydown", onKey);
+  setTimeout(() => document.addEventListener("click", onOut, true), 0);
+  box.querySelector(".btn").focus({ preventScroll: true });
 }
 
 export function toast(msg) {

@@ -6,14 +6,14 @@
 <title></title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261202182635">
+<link rel="stylesheet" href="assets/style.css?v=20261202183551">
 </head>
 <body>
 <header id="site-header"></header>
 <main class="container"><div id="product"><p class="muted">Loading…</p></div></main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns, wireSignup } from "./assets/common.js?v=20261202182635";
-import { md } from "./assets/sections.js?v=20261202182635";
+import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns, wireSignup , addedPopup} from "./assets/common.js?v=20261202183551";
+import { md } from "./assets/sections.js?v=20261202183551";
 const s = await getSettings();
 const id = new URLSearchParams(location.search).get("id");
 const { data: p } = id ? await sb.from("products").select("*, categories(name, slug)").eq("id", id).maybeSingle() : { data: null };
@@ -123,6 +123,7 @@ else {
     const q = document.getElementById("qty"), max = Number(q.max) || 100;
     q.value = Math.min(max, Math.max(1, (parseInt(q.value) || 1) + Number(b.dataset.step)));
   });
+  let lastLabel = "";
   const addToCart = () => {
     const missing = opts.find((o) => !chosen[o.name]);
     if (missing) { document.getElementById("err").textContent = `Please choose a ${missing.name.toLowerCase()}.`; return false; }
@@ -135,10 +136,11 @@ else {
     const qty = Math.max(1, parseInt(document.getElementById("qty").value) || 1);
     if (p.stock !== null && !p.digital && cart.countOf(p.id) + qty > p.stock) { toast(`Only ${p.stock} available`); return false; }
     cart.add(p, qty, { ...chosen, ...pers });
+    lastLabel = Object.entries({ ...chosen, ...pers }).map(([k, v]) => texts.some((o) => o.name === k) ? `${k}: ${v}` : v).join(" · ") + (qty > 1 ? `${Object.keys({ ...chosen, ...pers }).length ? " · " : ""}Qty ${qty}` : "");
     document.getElementById("err").textContent = "";
     return true;
   };
-  document.getElementById("add").onclick = () => { if (addToCart()) toast(`Added ${p.name} to cart`); };
+  document.getElementById("add").onclick = () => { if (addToCart()) addedPopup(p, lastLabel); };
   const buy = document.getElementById("buy-now");
   if (buy) buy.onclick = () => { if (addToCart()) location.href = "cart.html"; };
 }

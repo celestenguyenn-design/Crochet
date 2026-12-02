@@ -6,7 +6,7 @@
 <title></title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261202182635">
+<link rel="stylesheet" href="assets/style.css?v=20261202183551">
 <!--og-->
 <meta name="description" content="Handmade crochet plushies, pipe cleaner flower bouquets &amp; polymer clay. Custom orders welcome!">
 <link rel="canonical" href="https://hookedbyceleste.com/">
@@ -31,8 +31,8 @@
 <dialog id="lightbox" class="lightbox"></dialog>
 <footer id="site-footer"></footer>
 <script type="module">
-import { sb, getSettings, renderChrome, applyTheme, esc, cart, toast, wireSignup, startCountdowns } from "./assets/common.js?v=20261202182635";
-import { renderSections, newSection, wireCarousels, loadInstagram, wireAutoplay } from "./assets/sections.js?v=20261202182635";
+import { sb, getSettings, renderChrome, applyTheme, esc, cart, toast, wireSignup, startCountdowns , addedPopup} from "./assets/common.js?v=20261202183551";
+import { renderSections, newSection, wireCarousels, loadInstagram, wireAutoplay } from "./assets/sections.js?v=20261202183551";
 
 const preview = new URLSearchParams(location.search).has("preview");
 let s = await getSettings();
@@ -86,7 +86,7 @@ home.addEventListener("click", (e) => {
   if (add) {
     const p = products.find((x) => x.id === add.dataset.add);
     if (p.stock !== null && cart.countOf(p.id) >= p.stock) return toast(`Only ${p.stock} available`);
-    cart.add(p); return toast(`Added ${p.name} to cart`);
+    cart.add(p); return addedPopup(p);
   }
   const chip = e.target.closest(".chip");
   if (chip) return filterCat(chip.dataset.cat);
