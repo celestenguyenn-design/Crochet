@@ -700,6 +700,9 @@ body::after { content: ""; position: fixed; inset: -200px 0 0; z-index: -1; poin
 /* Photo rows inside free patterns */
 .content .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 12px 0 20px; }
 .content .pgrid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; box-shadow: 0 4px 10px color-mix(in srgb, var(--primary) 14%, transparent); }
+.content .pgrid figure { margin: 0; }
+.content .pgrid figcaption { text-align: center; font-size: .9rem; font-weight: 700; margin-top: 6px; color: var(--text); word-break: break-word; }
+.content .pgrid figcaption::before { content: "@"; }
 @media print { .content .pgrid { grid-template-columns: repeat(4, 1fr); } }
 
 /* Review form on the order page */
