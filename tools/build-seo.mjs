@@ -21,7 +21,8 @@ const [settings] = await get("settings?id=eq.1&select=*");
 const site = (settings.site_url || "https://celestenguyenn-design.github.io/Crochet/").replace(/\/?$/, "/");
 const abs = (u) => !u ? "" : /^https?:\/\//.test(u) ? u : site + u.replace(/^\//, "");
 const sections = settings.home_sections || [];
-const defaultImage = abs(
+// Pages without their own photo (home, shop, FAQ…) use a 1200×630 share card, the size Facebook/iMessage expect.
+const defaultImage = abs("assets/share-cover.jpg") || abs(
   sections.find((s) => s.type === "image_banner" && s.enabled)?.settings?.image ||
   sections.find((s) => s.type === "hero" && s.enabled)?.settings?.image || settings.logo_url || "assets/photos/orange-dragon-plush.jpg");
 const shop = settings.shop_name || "My Shop";
@@ -42,7 +43,7 @@ const og = ({ title, desc, image, url, type = "website", price }) => `<!--og-->
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url)}">
-${image ? `<meta property="og:image" content="${esc(image)}">\n<meta name="twitter:image" content="${esc(image)}">` : ""}
+${image && image.endsWith("assets/share-cover.jpg") ? `<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n` : ""}${image ? `<meta property="og:image" content="${esc(image)}">\n<meta name="twitter:image" content="${esc(image)}">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">

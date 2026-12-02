@@ -109,12 +109,17 @@ Deno.serve(async (req) => {
     }
 
     if (type === "order") {
+      // Card orders: wait until Stripe says it's paid (a second trigger calls this again then),
+      // so an abandoned card checkout never sends a "new order" alert.
+      const { data: pre } = await db.from("orders").select("payment_method, payment_status").eq("id", id).maybeSingle();
+      if (pre?.payment_method === "card" && pre.payment_status === "unpaid") return Response.json({ skipped: "waiting for card payment" });
       // Claim the order atomically so it's only ever emailed once.
       const { data: o } = await db.from("orders").update({ notified_at: new Date().toISOString() })
         .eq("id", id).is("notified_at", null).select("*, order_items(*)").maybeSingle();
       if (!o) return Response.json({ skipped: "already notified" });
       const pm = { zelle: "Zelle", venmo: "Venmo", paypal: "PayPal", pickup: "Pay at pickup", card: "card (it marks itself paid when it goes through)" }[o.payment_method as string];
       const ship = o.fulfillment === "shipping";
+      const paidCard = o.payment_method === "card" && o.payment_status !== "unpaid";
       const td = "padding:4px 0", tr = (l: string, v: string, b = false) =>
         `<tr><td style="${td}${b ? ";font-weight:bold;border-top:1px solid #ddd" : ""}">${l}</td><td style="${td};text-align:right${b ? ";font-weight:bold;border-top:1px solid #ddd" : ""}">${v}</td></tr>`;
       const items = o.order_items.map((i: any) => tr(`<b>${i.quantity} ×</b> ${esc(i.name)}`, money(i.price_cents * i.quantity))).join("");
@@ -129,14 +134,15 @@ Deno.serve(async (req) => {
       const a = o.ship_address;
       const addr = ship && a ? `<p><b>📦 Ship to:</b><br>${[a.name, a.line1, a.line2, `${a.city}, ${a.state} ${a.zip}`].filter(Boolean).map(esc).join("<br>")}</p>` : o.fulfillment === "digital" ? `<p><b>📄 Digital pattern.</b> Mark the order <b>Paid in full</b> to unlock their download.</p>` : `<p><b>📍 Local pickup</b></p>`;
 
-      await send(OWNER_EMAIL!, `🧶 New order #${o.order_number} · ${money(o.total_cents)}${ship ? " (ship)" : o.fulfillment === "digital" ? " (pattern)" : " (pickup)"}`, wrap(s, `
+      await send(OWNER_EMAIL!, `${paidCard ? "💳 New paid order" : "🧶 New order"} #${o.order_number} · ${money(o.total_cents)}${ship ? " (ship)" : o.fulfillment === "digital" ? " (pattern)" : " (pickup)"}`, wrap(s, `
         <p><b>${esc(o.customer_name)}</b> placed order <b>#${o.order_number}</b>.</p>
         ${moneyTable}
-        <p style="background:#fde0e0;color:#a32020;padding:8px 12px;border-radius:10px;font-weight:bold">Nothing paid yet. ${o.deposit_cents && rest > 0 ? `Waiting for ${money(o.deposit_cents)} deposit` : `Waiting for ${money(o.total_cents)}`} by ${pm}</p>
+        ${paidCard ? `<p style="background:#dff5e3;color:#1e6b34;padding:8px 12px;border-radius:10px;font-weight:bold">💳 Paid ${money(o.amount_paid_cents || 0)} by card${o.payment_status === "paid" ? " (paid in full)" : " (deposit)"}.</p>`
+          : `<p style="background:#fde0e0;color:#a32020;padding:8px 12px;border-radius:10px;font-weight:bold">Nothing paid yet. ${o.deposit_cents && rest > 0 ? `Waiting for ${money(o.deposit_cents)} deposit` : `Waiting for ${money(o.total_cents)}`} by ${pm}</p>`}
         ${addr}
         <p>Email: ${esc(o.email)}${o.phone ? `<br>Phone: ${esc(o.phone)}` : ""}</p>
         ${o.customer_notes ? `<p><i>Note:</i> ${esc(o.customer_notes)}</p>` : ""}`), o.email);
-      await push("order", { title: `🧶 New order from ${first(o.customer_name)} for ${money(o.total_cents)}!`, body: "", url: "admin.html", tag: `order-${o.order_number}` }, s);
+      await push("order", { title: paidCard ? `💳 New paid order from ${first(o.customer_name)} for ${money(o.total_cents)}!` : `🧶 New order from ${first(o.customer_name)} for ${money(o.total_cents)}!`, body: "", url: "admin.html", tag: `order-${o.order_number}` }, s);
 
       if (FROM_EMAIL) {
         const orderLink = String(s.site_url || "").replace(/\/?$/, "/") + `order.html?n=${o.order_number}`;
@@ -147,12 +153,13 @@ Deno.serve(async (req) => {
         let pay = `You'll pay <b>${money(o.total_cents)}</b> at pickup.`;
         if (o.payment_method === "zelle") pay = `Please send your <b>${money(due)} ${what}</b> by Zelle to <b>${esc(h.zelle_handle)}</b> with <b>Order #${o.order_number}</b> in the memo.`;
         if (o.payment_method === "paypal") pay = `Please send your <b>${money(due)} ${what}</b> by PayPal to <b>${esc(h.paypal_email)}</b> with <b>Order #${o.order_number}</b> in the note.`;
-        if (o.payment_method === "card") pay = `If your card payment didn't finish, you can pay your <b>${money(due)} ${what}</b> by card anytime from your order page (order #${o.order_number}).`;
+        if (paidCard) pay = `Your card payment of <b>${money(o.amount_paid_cents || 0)}</b> went through. Thank you!`;
+        else if (o.payment_method === "card") pay = `If your card payment didn't finish, you can pay your <b>${money(due)} ${what}</b> by card anytime from your order page (order #${o.order_number}).`;
         if (o.payment_method === "venmo") pay = `Please send your <b>${money(due)} ${what}</b> by Venmo to <b>@${esc(String(h.venmo_handle || "").replace(/^@/, ""))}</b> with <b>Order #${o.order_number}</b> in the note.`;
         await send(o.email, `Your order #${o.order_number} from ${s.shop_name}`, wrap(s, `
           <p>Hi ${esc(o.customer_name)}, thank you for your order! 💕</p>
           ${moneyTable}
-          ${o.deposit_cents ? `<p style="background:#fff3cd;padding:8px 12px;border-radius:10px"><b>Your order isn't confirmed until your ${what} is received.</b></p>` : ""}
+          ${o.deposit_cents && !paidCard ? `<p style="background:#fff3cd;padding:8px 12px;border-radius:10px"><b>Your order isn't confirmed until your ${what} is received.</b></p>` : ""}
           <p>${pay}</p>
           ${o.fulfillment === "digital" ? `<p>📄 Your pattern download will appear on your order page (order #${o.order_number}) as soon as your payment is confirmed.</p>` : ship ? addr : `<p><b>📍 Pickup:</b> the address and details are on <a href="${esc(orderLink)}">your order page</a> (sign in with this email).</p>`}
           ${s.order_note ? `<p>⏳ ${esc(s.order_note)}</p>` : ""}
