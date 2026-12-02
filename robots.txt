@@ -4,4 +4,4 @@ Disallow: /admin.html
 Disallow: /cart.html
 Disallow: /account.html
 
-Sitemap: https://celestenguyenn-design.github.io/Crochet/sitemap.xml
+Sitemap: https://hookedbyceleste.com/sitemap.xml
