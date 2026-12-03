@@ -123,6 +123,17 @@ Leafeon came out so soft 🍃 the ears took forever but it was so worth it 🥹
 #crochet #amigurumi #crochetplushie #pokemoncrochet #leafeon #eevee #handmade #smallbusiness
 ```
 
+**Turtwig**
+```
+Tiny Turtwig with the cutest little leaf sprout 🌱🐢 I'm obsessed with how chunky this one came out 🥹
+
+💌 Want your own custom plushie? Request one: https://hookedbyceleste.com/custom.html
+🧶 Shop plushies, keychains, flowers & patterns: https://hookedbyceleste.com
+🆓 Free patterns: https://hookedbyceleste.com/patterns.html
+
+#crochet #amigurumi #crochetplushie #pokemoncrochet #turtwig #handmade #smallbusiness
+```
+
 ### Product links for future Shorts ("Get this one" line)
 
 | Item | Link |
