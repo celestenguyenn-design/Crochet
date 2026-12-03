@@ -1,7 +1,7 @@
 // Homepage sections: what each section type is, what settings it has, and how it looks.
 // The admin "Homepage" tab builds its editor from SECTION_TYPES, and index.html renders them.
-import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261203065311";
-import { marked, DOMPurify } from "./vendor/markdown.js?v=20261203065311";
+import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261203070352";
+import { marked, DOMPurify } from "./vendor/markdown.js?v=20261203070352";
 
 export const md = (text) => DOMPurify.sanitize(marked.parse(text || ""));
 export const linkOk = (u) => /^(https?:\/\/|#|[a-z0-9_-]+\.html)/i.test(u || "");
@@ -363,11 +363,12 @@ export const RENDER = {
       <p class="center"><a class="btn secondary" href="patterns.html">All free patterns</a></p></section>`;
   },
   social(s, d) {
-    const ig = safeUrl(d.settings.instagram_url), tt = safeUrl(d.settings.tiktok_url);
+    const ig = safeUrl(d.settings.instagram_url), tt = safeUrl(d.settings.tiktok_url), yt = safeUrl(d.settings.youtube_url);
     return `<section class="card social center"><h2>${esc(s.title)}</h2>${s.body ? `<p>${esc(s.body)}</p>` : ""}
       <div class="hero-btns">${ig ? `<a class="btn" href="${esc(ig)}" target="_blank" rel="noopener">Instagram</a>` : ""}
       ${tt ? `<a class="btn secondary" href="${esc(tt)}" target="_blank" rel="noopener">TikTok</a>` : ""}
-      ${!ig && !tt && d.preview ? `<p class="muted">(Add your links in Appearance.)</p>` : ""}</div></section>`;
+      ${yt ? `<a class="btn secondary" href="${esc(yt)}" target="_blank" rel="noopener">YouTube</a>` : ""}
+      ${!ig && !tt && !yt && d.preview ? `<p class="muted">(Add your links in Appearance.)</p>` : ""}</div></section>`;
   },
   signup(s) {
     return `<section class="card signup center"><h2>${esc(s.title)}</h2>${s.body ? `<p>${esc(s.body)}</p>` : ""}${signupForm(s.button, "homepage")}</section>`;
