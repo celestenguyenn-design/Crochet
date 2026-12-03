@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261203212449";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261203212449";
+import { createClient } from "./vendor/supabase.js?v=20261203215113";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261203215113";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -416,19 +416,21 @@ function openSignupPopup(s, paintTab) {
   document.getElementById("signup-pop")?.remove();
   const d = document.createElement("dialog");
   d.id = "signup-pop"; d.className = "signup-pop";
-  const code = esc(s.signup_offer_code || "");
-  const codeHtml = code
+  // The code isn't in the public settings: the shop only sends it back after someone joins the list.
+  let rawCode = localStorage.getItem("signup_code") || "";
+  const codeFor = (c) => { const code = esc(c);
+  return code
     ? `<p class="pop-thanks">You're in! 💕 Use this code at checkout:</p><button class="pop-code" title="Tap to copy">${code}</button><p class="muted" style="font-size:.85rem">Tap the code to copy it. Good for your first order.</p>`
-    : `<p class="pop-thanks">You're on the list! 💌</p>`;
+    : `<p class="pop-thanks">You're on the list! 💌</p>`; };
   const joined = localStorage.getItem("signup_joined") === "1";
   d.innerHTML = `<button class="pop-close" aria-label="Close">✕</button>
     ${safeUrl(s.logo_url) ? `<img class="pop-logo" src="${esc(s.logo_url)}" alt="${esc(s.shop_name)}">` : `<div class="pop-name">${esc(s.shop_name)}</div>`}
     <h2>${esc(s.signup_offer_title)}</h2>
-    ${joined ? codeHtml : `<p>${esc(s.signup_offer_text)}</p>
+    ${joined ? codeFor(rawCode) : `<p>${esc(s.signup_offer_text)}</p>
     <form class="pop-form"><input type="email" required placeholder="you@email.com" aria-label="Email"><button class="btn">Get my code</button></form>`}
     <button class="pop-skip">${joined ? "Keep shopping" : "No thanks"}</button>`;
   document.body.appendChild(d);
-  const wireCode = () => d.querySelector(".pop-code")?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(s.signup_offer_code); toast("Code copied!"); } catch {} });
+  const wireCode = () => d.querySelector(".pop-code")?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(rawCode); toast("Code copied!"); } catch {} });
   wireCode();
   const close = () => { localStorage.setItem("signup_popup_seen", Date.now()); d.close(); d.remove(); };
   d.querySelector(".pop-close").onclick = close;
@@ -438,11 +440,12 @@ function openSignupPopup(s, paintTab) {
   d.querySelector("form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector("button"); btn.disabled = true;
-    const { error } = await sb.from("subscribers").insert({ email: e.target.querySelector("input").value.trim(), source: "popup" });
-    if (error && error.code !== "23505") { toast("Hmm, check your email address."); btn.disabled = false; return; }
+    const { data, error } = await sb.rpc("join_list", { p_email: e.target.querySelector("input").value.trim(), p_source: "popup" });
+    if (error) { toast("Hmm, check your email address."); btn.disabled = false; return; }
+    rawCode = data?.code || ""; localStorage.setItem("signup_code", rawCode);
     localStorage.setItem("signup_joined", "1");
     e.target.previousElementSibling?.remove();
-    e.target.outerHTML = codeHtml;
+    e.target.outerHTML = codeFor(rawCode);
     d.querySelector(".pop-skip").textContent = "Start shopping";
     wireCode(); paintTab?.();
   });
@@ -467,8 +470,8 @@ export function wireSignup(root = document) {
     e.preventDefault();
     const email = form.querySelector("input[type=email]").value.trim();
     const btn = form.querySelector("button"); btn.disabled = true;
-    const { error } = await sb.from("subscribers").insert({ email, source: form.dataset.source || "" });
-    if (error && error.code !== "23505") { toast("Hmm, that didn't work. Check your email address."); btn.disabled = false; return; }
+    const { error } = await sb.rpc("join_list", { p_email: email, p_source: form.dataset.source || "" });
+    if (error) { toast("Hmm, that didn't work. Check your email address."); btn.disabled = false; return; }
     form.innerHTML = `<p class="signup-done">You're on the list! 💌</p>`;
   });
 }

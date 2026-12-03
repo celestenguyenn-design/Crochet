@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261203212449">
+<link rel="stylesheet" href="assets/style.css?v=20261203215113">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -170,10 +170,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261203212449";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261203212449";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261203212449";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261203212449";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261203215113";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261203215113";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261203215113";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261203215113";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -1184,7 +1184,7 @@ async function loadMarketing() {
     <label style="font-weight:400"><input type="checkbox" name="signup_popup_enabled" ${settings.signup_popup_enabled ? "checked" : ""}>Show the pop-up</label>
     <label>Headline</label><input name="signup_offer_title" value="${esc(settings.signup_offer_title)}">
     <label>Text</label><textarea name="signup_offer_text" style="min-height:70px">${esc(settings.signup_offer_text)}</textarea>
-    <label>Code they get</label><input name="signup_offer_code" value="${esc(settings.signup_offer_code)}" style="text-transform:uppercase">
+    <label>Code they get</label><input name="signup_offer_code" value="${esc(privateSettings.signup_offer_code || "")}" style="text-transform:uppercase">
     <p class="muted" style="font-size:.9rem">Make sure this code exists below. WELCOME10 (10% off, first order only, email-list members only) is already set up.</p>
     <button class="btn" style="margin-top:10px">Save pop-up</button></form>
   <div class="card" style="margin-bottom:22px"><h2>🏷️ Discount codes</h2>
@@ -1214,7 +1214,10 @@ async function loadMarketing() {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
     await saveSettings({ signup_popup_enabled: f.signup_popup_enabled === "on", signup_offer_title: f.signup_offer_title, signup_offer_text: f.signup_offer_text,
-      signup_offer_code: f.signup_offer_code.trim().toUpperCase() });
+      signup_offer_code: "" });  // the code itself is private: only people who sign up see it
+    const { error: cErr } = await sb.from("private_settings").upsert({ id: 1, signup_offer_code: f.signup_offer_code.trim().toUpperCase(), updated_at: new Date().toISOString() });
+    if (cErr) return toast(cErr.message);
+    privateSettings.signup_offer_code = f.signup_offer_code.trim().toUpperCase();
   });
   $("code-form").addEventListener("submit", async (e) => {
     e.preventDefault();
