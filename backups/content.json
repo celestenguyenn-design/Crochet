@@ -181,7 +181,7 @@
     "zelle_qr_url": "",
     "venmo_qr_url": "",
     "paypal_qr_url": "",
-    "site_url": "https://celestenguyenn-design.github.io/Crochet/",
+    "site_url": "https://hookedbyceleste.com/",
     "custom_open": true,
     "custom_closed_message": "I'm taking a little break for school, so custom orders are closed for now. Follow me on Instagram to hear when they reopen! 💕",
     "custom_reopen_text": "",
@@ -207,7 +207,8 @@
     "handmade_note": "Every piece is handmade, so yours may look slightly different from the photos in size, color or little details. That's what makes it one of a kind! 💕",
     "waitlist_open": true,
     "custom_closed_info": "## How the waitlist works\n- Join the waitlist below with your name and email\n- When a spot opens up, I'll email you a link to the custom order form, where you can add photos and all the details\n- I'll reply with a quote, and once your deposit is in, I'll start making your piece!\n\n## Please note\n- Everything is made by hand by just me, so I can only take a few custom pieces at a time\n- I invite people in the order they joined the waitlist\n- Custom pieces can take a few weeks to make. I'll give you a time estimate with your quote\n- Custom prices depend on the size and detail of your piece\n\n## FAQ\n**When will custom orders reopen?**\nI can't promise an exact date, but I'll announce it on Instagram, and everyone on the waitlist hears first! You can also join my email list for updates. 💕",
-    "bg_style": "easy"
+    "bg_style": "easy",
+    "live_shipping": true
    }
   ],
   "categories": [
@@ -387,12 +388,13 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "bouquet"
    },
    {
     "id": "0bbfc44e-6085-4fb5-b090-81d7103bf7fe",
     "name": "Otterly Hooked Digital Stickers",
-    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n8 otter stickers for anyone racing to finish handmade gifts, napping on a half-done scarf, or hiding yarn in places yarn should not be 🦦🧶\n- otterly obsessed\n- my significant otter\n- it's a work in progress\n- nap first, crochet later\n- you otter try crochet\n- emergency yarn pocket\n- gift deadline panic mode\n- otterly merry christmas 🎄\n\n📱 **Digital stickers (PNG):** see-through backgrounds, sized for GoodNotes, Notability, Procreate, Canva and other planner apps.\n\nFor personal use only. Please don't resell or share the files. 💕",
+    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n8 otter stickers for anyone racing to finish handmade gifts, napping on a half-done scarf, or hiding yarn in places yarn should not be 🦦🧶\n- otterly obsessed\n- my significant otter\n- it's a work in progress\n- nap first, crochet later\n- you otter try crochet\n- emergency yarn pocket\n- gift deadline panic mode\n- otterly merry christmas 🎄\n\n📱 **Digital stickers (PNG):** see-through backgrounds, sized for GoodNotes, Notability, Procreate, Canva and other planner apps.\n\n✏️ **How to use in GoodNotes**\n1. Download the zip from your order page, open the **Files** app and tap the zip once to unzip it.\n2. In GoodNotes, tap the **Elements** tool (⭐ icon) → **+** → **Import** → **Import from Files**.\n3. Open the unzipped folder, tap **Select**, choose all the stickers and tap **Open**. They're saved as a sticker collection in every notebook!\n\nA step-by-step guide (plus Notability, Procreate and Canva tips) is included in the download.\n\nFor personal use only. Please don't resell or share the files. 💕",
     "price_cents": 300,
     "image_url": "assets/products/otterly-hooked-1-cover.jpg",
     "stock": null,
@@ -417,7 +419,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "0ee0b062-a78f-4b73-bf38-4a9945496b0d",
@@ -425,7 +428,7 @@
     "description": "A big, chubby orange dragon friend with little wings, made by hand with chenille plush yarn. 🧡\n\nMade to order just for you.",
     "price_cents": 4500,
     "image_url": "assets/photos/orange-dragon-plush.jpg",
-    "stock": 0,
+    "stock": null,
     "active": true,
     "sort_order": 0,
     "created_at": "2026-11-27T08:17:34.021174+00:00",
@@ -442,7 +445,74 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "plush"
+   },
+   {
+    "id": "2863ebb0-9cb4-4d45-b091-64820dba1323",
+    "name": "Kawaii Friends Clay Magnets (1, 3 or 5)",
+    "description": "Cute little handmade polymer clay fridge magnets! 💕 Pick your favorite friend, or mix and match a bundle. Choose 1, 3 or 5 magnets above, then type which friends you want in \"Your picks\".\n\n🧸 Details\n- $5 each, or bundle and save: 3 for $13 or 5 for $20\n- Handmade from polymer clay and glazed for a glossy finish\n- Strong magnet on the back, great for fridges, lockers and whiteboards\n- Made to order, so every magnet is a little bit unique\n\n🎨 Want different colors?\nUse the \"Color changes\" box to tell me which colors you'd like switched (for example \"pink bow → purple bow\"). Leave it empty to get the colors shown in the photos.\n\n🎁 Great for stocking stuffers, small gifts and desk decor.\n\n⚠️ Not a toy. Not for children under 3 (small parts and magnets).",
+    "price_cents": 500,
+    "image_url": "https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/products/clay/magnets-1-table.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 0,
+    "created_at": "2026-12-02T19:03:01.927913+00:00",
+    "featured": false,
+    "category_id": "c4486e0e-f7d4-4d94-a655-b6779dff03d4",
+    "images": [
+     "https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/products/clay/magnets-2-plain.jpg",
+     "https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/products/clay/magnets-3-hand.jpg"
+    ],
+    "options": [
+     {
+      "name": "How many",
+      "values": [
+       {
+        "label": "1 magnet",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "3 magnets (save $2)",
+        "price_delta_cents": 800
+       },
+       {
+        "label": "5 magnets (save $5)",
+        "price_delta_cents": 1500
+       }
+      ],
+      "display": "dropdown"
+     },
+     {
+      "max": 120,
+      "hint": "Type which friend(s) you want, one per magnet (repeats are OK): Kitty with pink bow, Black hooded bunny, Pink hooded bunny, Puppy with backpack, Golden pudding pup.",
+      "name": "Your picks",
+      "type": "text",
+      "values": [],
+      "required": true,
+      "placeholder": "e.g. Kitty, Black bunny, Kitty"
+     },
+     {
+      "max": 80,
+      "hint": "Optional: tell me any colors you'd like switched. Leave empty for the colors in the photos.",
+      "name": "Color changes",
+      "type": "text",
+      "values": [],
+      "required": false,
+      "placeholder": "e.g. pink bow → purple bow"
+     }
+    ],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "31700a7e-7bd0-4e35-8f65-7e67880e7de0",
@@ -471,12 +541,13 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "3b21421c-8db2-4ccd-b115-4a33141d6a68",
     "name": "Baa-d Crochet Habits Digital Stickers",
-    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n8 woolly sheep stickers for anyone who has hidden a yarn haul, lost count on row 25, or searched everywhere for the hook that was in their hair the whole time 🐑🧶\n- sheared for the cause\n- shh… I'm counting\n- oops… dropped a stitch\n- yarn > therapy\n- will crochet for snacks\n- has anyone seen my hook?\n- what yarn? ewe saw nothing\n- fleece navidad 🎄\n\n📱 **Digital stickers (PNG):** see-through backgrounds, sized for GoodNotes, Notability, Procreate, Canva and other planner apps.\n\nFor personal use only. Please don't resell or share the files. 💕",
+    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n8 woolly sheep stickers for anyone who has hidden a yarn haul, lost count on row 25, or searched everywhere for the hook that was in their hair the whole time 🐑🧶\n- sheared for the cause\n- shh… I'm counting\n- oops… dropped a stitch\n- yarn > therapy\n- will crochet for snacks\n- has anyone seen my hook?\n- what yarn? ewe saw nothing\n- fleece navidad 🎄\n\n📱 **Digital stickers (PNG):** see-through backgrounds, sized for GoodNotes, Notability, Procreate, Canva and other planner apps.\n\n✏️ **How to use in GoodNotes**\n1. Download the zip from your order page, open the **Files** app and tap the zip once to unzip it.\n2. In GoodNotes, tap the **Elements** tool (⭐ icon) → **+** → **Import** → **Import from Files**.\n3. Open the unzipped folder, tap **Select**, choose all the stickers and tap **Open**. They're saved as a sticker collection in every notebook!\n\nA step-by-step guide (plus Notability, Procreate and Canva tips) is included in the download.\n\nFor personal use only. Please don't resell or share the files. 💕",
     "price_cents": 300,
     "image_url": "assets/products/baad-crochet-habits-1-cover.jpg",
     "stock": null,
@@ -501,12 +572,45 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
+   },
+   {
+    "id": "6588e4a7-e300-4314-b7c3-4826084a4dcd",
+    "name": "Couples Teddy Bear Keychain Pattern (PDF)",
+    "description": "**This is a digital PDF pattern, not a finished item.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n- Written in US crochet terms, with lots of reference photos\n- Includes a full materials list (yarn, hook size, safety eyes, stuffing…)\n- Tested pattern\n\nYou may sell items you make from this pattern, but please don't copy, share or resell the pattern itself. Patterns are non-refundable, but message me with any questions!\n\nMake a pair of magnetic kissing teddy bear keychains! Add tiny magnets and they \"kiss\" when held together, making a sweet anniversary or Valentine's gift. This PDF pattern works for a single bear or a couples set.\n\nI designed this a long time ago and it's my very first pattern! I have had multiple requests on making this pattern and I thought why not share it with the world :) \nUnfortunately, I don't have as much time to make this anymore but I want to see all of you make this and show me your wonderful work. \n\nThis teddy bear keychain is designed for a single teddy bear or a couples version!\n\nThere are images provided and materials that you will need, please don't hesitate to contact me if there are any issues!\n\nYou will need: \n- Paintbox yarn DK or any type of yarn works, it will come out the same but probably bigger\n- Stuffing \n- Safety Eyes \n- Fabric Glue or a hot glue gun for magnets (optional)\n- 2.5mm crochet hook\n\nSize: \n1 and a half inches",
+    "price_cents": 200,
+    "image_url": "https://i.etsystatic.com/51191243/r/il/50ff5d/6371703372/il_fullxfull.6371703372_97q1.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 0,
+    "created_at": "2026-11-26T23:14:44.020999+00:00",
+    "featured": false,
+    "category_id": "d39e5cce-0015-411f-8953-18ea05ae608d",
+    "images": [
+     "https://i.etsystatic.com/51191243/r/il/a7bea2/6371716366/il_fullxfull.6371716366_rz1d.jpg",
+     "https://i.etsystatic.com/51191243/r/il/835737/6371716508/il_fullxfull.6371716508_nm5y.jpg",
+     "https://i.etsystatic.com/51191243/r/il/0e2c66/6371716510/il_fullxfull.6371716510_592s.jpg",
+     "https://i.etsystatic.com/51191243/r/il/2b3387/6419799187/il_fullxfull.6419799187_fir9.jpg",
+     "https://i.etsystatic.com/51191243/r/il/84f759/6372834002/il_fullxfull.6372834002_2v8v.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": true,
+    "file_path": "patterns/teddy-bear-keychain-hookedbyceleste.pdf",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "69f5fd73-f14c-40eb-bba6-1157539fde74",
     "name": "Froggy Crochet Club Digital Stickers",
-    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n7 funny froggy stickers for anyone who has ever frogged a whole scarf, bought yarn they \"needed\", or lost a skein to the cat 🐸🧶\n- ribbit… rip it, rip it\n- MY YARN!!\n- I needed it, okay?\n- too many WIPs\n- it's fine. I'm fine.\n- merry & bright 🎄\n- hooked on crochet\n\n📱 **Digital stickers (PNG):** see-through backgrounds, sized for GoodNotes, Notability, Procreate, Canva and other planner apps.\n\nFor personal use only. Please don't resell or share the files. 💕",
+    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n7 funny froggy stickers for anyone who has ever frogged a whole scarf, bought yarn they \"needed\", or lost a skein to the cat 🐸🧶\n- ribbit… rip it, rip it\n- MY YARN!!\n- I needed it, okay?\n- too many WIPs\n- it's fine. I'm fine.\n- merry & bright 🎄\n- hooked on crochet\n\n📱 **Digital stickers (PNG):** see-through backgrounds, sized for GoodNotes, Notability, Procreate, Canva and other planner apps.\n\n✏️ **How to use in GoodNotes**\n1. Download the zip from your order page, open the **Files** app and tap the zip once to unzip it.\n2. In GoodNotes, tap the **Elements** tool (⭐ icon) → **+** → **Import** → **Import from Files**.\n3. Open the unzipped folder, tap **Select**, choose all the stickers and tap **Open**. They're saved as a sticker collection in every notebook!\n\nA step-by-step guide (plus Notability, Procreate and Canva tips) is included in the download.\n\nFor personal use only. Please don't resell or share the files. 💕",
     "price_cents": 300,
     "image_url": "assets/products/froggy-crochet-club-1-cover.jpg",
     "stock": null,
@@ -531,7 +635,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "6f69278d-7c34-414f-9e93-33dad405cd7d",
@@ -623,7 +728,48 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "bouquet"
+   },
+   {
+    "id": "74fd6bbc-eb79-458e-af42-f9541394992d",
+    "name": "Green Leafy Monsta",
+    "description": "A squishy little leaf-headed monster, crocheted by hand in soft, fuzzy lime-green velvet yarn. 🌿 He has rosy cheeks, big red eyes and a tall curly leaf on top.\n\n🧸 Details\n- Handmade crochet plush in soft velvet yarn\n- About palm-sized (see the photo for scale)\n- Made to order, so every Monsta has its own little personality\n\n🔑 Keychain?\nThis is a plush, not a keychain. A keychain can be added if you'd like, but I recommend leaving it off because he's quite large for a keychain.\n\n⚠️ Not for children under 3 (small parts).",
+    "price_cents": 3500,
+    "image_url": "https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/products/clay/leafy-monsta-1.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 0,
+    "created_at": "2026-12-02T19:08:12.532579+00:00",
+    "featured": false,
+    "category_id": "ec3424f8-d1f8-4c6f-8f9b-d263fa102761",
+    "images": [],
+    "options": [
+     {
+      "name": "Keychain",
+      "values": [
+       {
+        "label": "No keychain (recommended)",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Add a keychain",
+        "price_delta_cents": 0
+       }
+      ]
+     }
+    ],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false,
+    "ship_box": "plush"
    },
    {
     "id": "7951d4c3-5966-414f-af1a-542db81541d9",
@@ -650,7 +796,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "7e753018-9809-4659-92df-b4f08ac675d0",
@@ -678,7 +825,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "7f872242-2266-4583-8409-ca268b15d221",
@@ -710,12 +858,13 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "81670e67-155b-48b0-aac3-1ac99442db28",
     "name": "Couple Keychain Set – Magnetic Kissing Bears",
-    "description": "Two little crochet bears that \"kiss\" when they meet 🐻💋🐻\nEach bear has a tiny magnet in its snout, so they snap together nose to nose. Keep one, give one. A sweet daily reminder for couples, best friends, or long-distance partners.\n\n⭐ A shop bestseller with 5-star reviews!\n\n🎁 Perfect for:\nChristmas & Valentine's Day\nAnniversaries & birthdays\nLong-distance relationships\nBest friends\nJust because 💖\n\n🧶 Details:\n• Set of 2 handmade crochet bears (you pick each bear's color)\n• Soft cotton yarn\n• Small magnets in the snouts so the bears connect\n• About 3.5–4 inches tall\n• Keyring attached for keys, bags, or backpacks\n• Initial charm on each bear (charm colors: Light Blue, Pink, White, or Black)\n\n✍️ How to order:\n1. Pick a color for Bear 1 and Bear 2 above.\n2. In the notes at checkout, write each bear's initial and charm color.\nExample: First Bear: J, Pink / Second Bear: M, Black\nIf no charm color is chosen, I'll pick one that matches c:\n\n📦 Made to order:\nEach set is handmade just for you after you order. Please allow 5–7 days for me to make it, plus shipping time. Ordering for a holiday? Order early!\n\n⚠️ Not for children under 3. Contains small parts and magnets.\n\n💌 Questions? Message me anytime!\nInstagram: @hookedbyceleste",
+    "description": "Two little crochet bears that \"kiss\" when they meet 🐻💋🐻\nEach bear has a tiny magnet in its snout, so they snap together nose to nose. Keep one, give one. A sweet daily reminder for couples, best friends, or long-distance partners.\n\n⭐ A shop bestseller with 5-star reviews!\n\n🎁 Perfect for:\nChristmas & Valentine's Day\nAnniversaries & birthdays\nLong-distance relationships\nBest friends\nJust because 💖\n\n🧶 Details:\n• Set of 2 handmade crochet bears (you pick each bear's color)\n• Soft cotton yarn\n• Small magnets in the snouts so the bears connect\n• About 3.5–4 inches tall\n• Keyring attached for keys, bags, or backpacks\n• Initial charm on each bear (charm colors: Light Blue, Pink, White, or Black)\n\n✍️ How to order:\n1. Pick a color for Bear 1 and Bear 2 from the dropdowns above.\n2. In the \"Initial Charms + Color\" box, write each bear's initial and charm color.\nExample: J Pink / M Black\nIf no charm color is chosen, I'll pick one that matches c:\n\n📦 Made to order:\nEach set is handmade just for you after you order. Please allow 5–7 days for me to make it, plus shipping time. Ordering for a holiday? Order early!\n\n⚠️ Not for children under 3. Contains small parts and magnets.\n\n💌 Questions? Message me anytime!\nInstagram: @hookedbyceleste",
     "price_cents": 3000,
     "image_url": "https://i.etsystatic.com/51191243/r/il/91a810/6244124142/il_fullxfull.6244124142_reer.jpg",
     "stock": 5,
@@ -891,7 +1040,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "934a4b9b-f75c-464a-9f06-0593f947d7ea",
@@ -920,15 +1070,16 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "94a62516-c335-4d9e-b66b-8d5a0090f3fb",
     "name": "Brown Fox Crochet Keychain",
-    "description": "⭐ Handmade Eevee Crochet Keychain – Perfect for Pokémon Lovers!\nBring your favorite Pokémon to life with this adorable hand‑crocheted Eevee keychain. Made with soft, high‑quality yarn and crafted with care, this mini amigurumi plush is the perfect accessory for backpacks, keys, purses, or gifts for the Pokémon fan in your life.\n\nEach Eevee is made to order, giving it its own unique personality while keeping the classic Eevee look you love.\n\n 🎁 Perfect For\n- Pokémon fans\n- Anime lovers\n- Gamer gifts\n- Stocking stuffers\n- Backpack charms\n- Cute desk buddies\n- Birthday gifts for her or him",
+    "description": "⭐ Handmade Brown Fox Crochet Keychain\nA cute little fox charm, hand-crocheted with soft, high-quality yarn. 🦊 The perfect accessory for backpacks, keys or purses, or a sweet gift for the animal lover in your life.\n\nEach fox is made to order, so every one has its own little personality.\n\n🎁 Perfect For\n- Fox and animal lovers\n- Anime and gamer gifts\n- Stocking stuffers\n- Backpack charms\n- Cute desk buddies\n- Birthday gifts for her or him",
     "price_cents": 2500,
     "image_url": "https://i.etsystatic.com/51191243/r/il/ba5985/7548159657/il_fullxfull.7548159657_1cb0.jpg",
-    "stock": 0,
+    "stock": null,
     "active": true,
     "sort_order": 2,
     "created_at": "2026-11-26T23:14:44.020999+00:00",
@@ -947,7 +1098,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "97bbe75d-64b4-4491-9a47-f9315f7f85f7",
@@ -976,7 +1128,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "c313d020-c02a-4091-97d7-550e92693424",
@@ -1001,7 +1154,8 @@
     "ships_by": "January",
     "allow_pickup": true,
     "allow_shipping": false,
-    "no_deposit": true
+    "no_deposit": true,
+    "ship_box": "plush"
    },
    {
     "id": "c67fc0b0-1215-4f1d-bf30-91ba2d556a6b",
@@ -1035,7 +1189,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "cfb824a6-6e04-4f2d-937e-f70fba30793b",
@@ -1150,7 +1305,53 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "bouquet"
+   },
+   {
+    "id": "d29260ad-ac3b-40ef-8710-7d790b5cb8a0",
+    "name": "Confused Duck & Cute Penguin Clay Keychain",
+    "description": "Tiny handmade polymer clay keychain charms! 💛💙 Pick your favorite: the Confused Duck (yellow, with his little tuft of hair) or the Cute Penguin (soft blue with rosy cheeks).\n\n🧸 Details\n- Handmade polymer clay charm, sculpted and glazed by hand\n- Comes on a keychain, perfect for keys, bags or backpacks\n- Each one is made to order, so every charm is a little bit unique\n\n🎁 Great for\n- Stocking stuffers and small gifts\n- Matching keychains with a friend (get one of each!)\n- Bag charms\n\n⚠️ Not a toy. Not for children under 3 (small parts).",
+    "price_cents": 1500,
+    "image_url": "https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/products/clay/duck-penguin-1-both.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 0,
+    "created_at": "2026-12-02T19:01:43.577477+00:00",
+    "featured": false,
+    "category_id": "c4486e0e-f7d4-4d94-a655-b6779dff03d4",
+    "images": [
+     "https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/products/clay/duck-penguin-2-duck.jpg",
+     "https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/products/clay/duck-penguin-3-penguin.jpg"
+    ],
+    "options": [
+     {
+      "name": "Character",
+      "values": [
+       {
+        "label": "Confused Duck",
+        "photo": 2,
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Cute Penguin",
+        "photo": 3,
+        "price_delta_cents": 0
+       }
+      ]
+     }
+    ],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "d7804caf-5662-420c-8335-6f75de59a645",
@@ -1179,7 +1380,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "dcb06e18-b1c1-4461-9c0a-0505f026491b",
@@ -1204,7 +1406,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "plush"
    },
    {
     "id": "ddd7db41-b564-4abe-8fe4-90b083ee6fe9",
@@ -1232,12 +1435,13 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "f3f2ed88-3564-46a4-83eb-aefcb2395b6c",
     "name": "Mascot Sticker Pack (Printable + Digital)",
-    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n9 cute stickers of my little crochet mascot and friends:\n- 🖨️ **Printable sheet (PDF):** print on letter-size sticker paper and cut them out\n- 📱 **Digital stickers (PNG):** see-through backgrounds for GoodNotes, Notability, Canva, wallpapers and more\n\nFor personal use only. Please don't resell or share the files. 💕",
+    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n9 cute stickers of my little crochet mascot and friends:\n- 🖨️ **Printable sheet (PDF):** print on letter-size sticker paper and cut them out\n- 📱 **Digital stickers (PNG):** see-through backgrounds for GoodNotes, Notability, Canva, wallpapers and more\n\n✏️ **How to use in GoodNotes**\n1. Download the zip from your order page, open the **Files** app and tap the zip once to unzip it.\n2. In GoodNotes, tap the **Elements** tool (⭐ icon) → **+** → **Import** → **Import from Files**.\n3. Open the unzipped folder, tap **Select**, choose all the stickers and tap **Open**. They're saved as a sticker collection in every notebook!\n\nA step-by-step guide (plus Notability, Procreate and Canva tips) is included in the download.\n\nFor personal use only. Please don't resell or share the files. 💕",
     "price_cents": 300,
     "image_url": "assets/products/sticker-listing-0-cover-square.jpg",
     "stock": null,
@@ -1263,7 +1467,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "f436a061-3f56-48c5-9dec-77a3577f768d",
@@ -1288,7 +1493,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "plush"
    },
    {
     "id": "f675ff4e-90ee-4d7f-8ab9-d1c929899095",
@@ -1315,12 +1521,13 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "f8a0df39-a49e-4b7c-a274-28c141cdf68b",
     "name": "Crochet Critters Bundle (3 Digital Sticker Packs)",
-    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\nAll 3 funny crochet sticker packs in one: **23 stickers for $7** (save $2 vs buying them separately) 🐸🐑🦦\n- 🐸 **Froggy Crochet Club** (7): ribbit… rip it, rip it · MY YARN!! · I needed it, okay? · too many WIPs · it's fine. I'm fine. · merry & bright · hooked on crochet\n- 🐑 **Baa-d Crochet Habits** (8): sheared for the cause · shh… I'm counting · oops… dropped a stitch · yarn > therapy · will crochet for snacks · has anyone seen my hook? · what yarn? ewe saw nothing · fleece navidad\n- 🦦 **Otterly Hooked** (8): otterly obsessed · my significant otter · it's a work in progress · nap first, crochet later · you otter try crochet · emergency yarn pocket · gift deadline panic mode · otterly merry christmas\n\n📱 **Digital stickers (PNG):** see-through backgrounds, sized for GoodNotes, Notability, Procreate, Canva and other planner apps.\n\nFor personal use only. Please don't resell or share the files. 💕",
+    "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\nAll 3 funny crochet sticker packs in one: **23 stickers for $7** (save $2 vs buying them separately) 🐸🐑🦦\n- 🐸 **Froggy Crochet Club** (7): ribbit… rip it, rip it · MY YARN!! · I needed it, okay? · too many WIPs · it's fine. I'm fine. · merry & bright · hooked on crochet\n- 🐑 **Baa-d Crochet Habits** (8): sheared for the cause · shh… I'm counting · oops… dropped a stitch · yarn > therapy · will crochet for snacks · has anyone seen my hook? · what yarn? ewe saw nothing · fleece navidad\n- 🦦 **Otterly Hooked** (8): otterly obsessed · my significant otter · it's a work in progress · nap first, crochet later · you otter try crochet · emergency yarn pocket · gift deadline panic mode · otterly merry christmas\n\n📱 **Digital stickers (PNG):** see-through backgrounds, sized for GoodNotes, Notability, Procreate, Canva and other planner apps.\n\n✏️ **How to use in GoodNotes**\n1. Download the zip from your order page, open the **Files** app and tap the zip once to unzip it.\n2. In GoodNotes, tap the **Elements** tool (⭐ icon) → **+** → **Import** → **Import from Files**.\n3. Open the unzipped folder, tap **Select**, choose all the stickers and tap **Open**. They're saved as a sticker collection in every notebook!\n\nA step-by-step guide (plus Notability, Procreate and Canva tips) is included in the download.\n\nFor personal use only. Please don't resell or share the files. 💕",
     "price_cents": 700,
     "image_url": "assets/products/crochet-critters-bundle-1-cover.jpg",
     "stock": null,
@@ -1348,7 +1555,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "fe31f404-c31c-42d6-8bb8-f673f2036c72",
@@ -1356,7 +1564,7 @@
     "description": "This kawaii crochet frog keychain is a must-have for frog lovers, cottagecore fans, and anyone who adores handmade plush charms. Handcrafted with soft yarn, this froggy charm makes a cute gift for friends, a fun bag accessory, or a unique stocking stuffer.\n\nFeatures:\n\nHandmade with care: Each froggy keychain is crocheted with precision and attention to detail.\nCompact & lightweight: Perfect size for hanging on keys, backpacks, purses, or even your rearview mirror!\nUnique design: Features a sweet froggy face with big, expressive eyes and a cheerful smile.\nVersatile accessory: Great for personal use or as a thoughtful gift for frog lovers, animal enthusiasts, or fans of handmade items.\nCustomizable options: Available in a variety of colors (message for requests).\nSize:\nApproximately [5] inches tall, making it the perfect portable companion.\n\nMaterials:\nMade with soft chenille yarn, polyester stuffing, and a sturdy metal keyring to ensure durability.\n\nPerfect for:\n\nFrog lovers of all ages\nUnique gifts for birthdays, holidays, or special occasions\nA cute addition to your accessory collection\nBrighten someone’s day with this whimsical froggy keychain! It’s a delightful little treasure that will bring smiles wherever it goes. Order yours today!\n\nPattern: crochetedbyel",
     "price_cents": 1500,
     "image_url": "https://i.etsystatic.com/51191243/r/il/504145/6982102578/il_fullxfull.6982102578_lqz0.jpg",
-    "stock": 0,
+    "stock": null,
     "active": true,
     "sort_order": 3,
     "created_at": "2026-11-26T23:14:44.020999+00:00",
@@ -1397,7 +1605,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "small"
    },
    {
     "id": "ff4dce13-2ccf-4bd2-a68d-fc1ad0ae6e9a",
@@ -1521,7 +1730,8 @@
     "ships_by": "",
     "allow_pickup": true,
     "allow_shipping": true,
-    "no_deposit": false
+    "no_deposit": false,
+    "ship_box": "bouquet"
    }
   ],
   "pages": [
@@ -1556,11 +1766,70 @@
     "updated_at": "2026-11-29T18:09:55.134033+00:00"
    }
   ],
-  "patterns": [],
+  "patterns": [
+   {
+    "id": "51488291-00bc-48ce-ac26-8fd362c0e4db",
+    "slug": "ghosty-gas-ball",
+    "title": "Ghosty Gas Ball (Free Pattern)",
+    "summary": "A tiny fuzzy ghost-gas ball you can make in one piece, with needle-felted eyes and purple smoke. Free crochet pattern with photos.",
+    "cover_image_url": "assets/photos/patterns/ghastly-cover.jpg",
+    "difficulty": "Beginner",
+    "materials": "Size 2 velvet yarn in black (feel free to use any type of yarn)\nCrochet hook that matches your yarn (I used a 2.5mm)\nNeedle felting supplies and purple + white wool for the smoke and eyes (highly recommended)\nStitch marker\nScissors\nStuffing",
+    "body": "I'd love to see your finished work! Feel free to tag me **@hookedbyceleste** with your finished creations 🙂 And reach out on Instagram if you have any questions or feedback c:\n\n## Abbreviations\n\n- **R** – round\n- **mr** – magic ring\n- **sc** – single crochet\n- **inc** – increase\n- **dec** – decrease\n- **FO** – fasten off\n\n## Head & body\n\n- **R1:** 6sc in MR (6)\n- **R2:** inc x6 (12)\n- **R3:** (sc, inc) x6 (18)\n- **R4:** (2sc, inc) x6 (24)\n- **R5:** (3sc, inc) x6 (30)\n- **R6–10:** sc all around [5 rounds] (30)\n- **R11:** (3sc, dec) x6 (24)\n- **R12:** (2sc, dec) x6 (18)\n\n*If you're using regular safety eyes, place them between R6–7, 4 stitches apart.* Stuff firmly.\n\n- **R13:** (sc, dec) x6 (12)\n- **R14:** dec x6 (6)\n\nFO.\n\n## Assembly\n\n**Felt eyes:** the eyes go on R6–8. Here are some close-ups for reference, but feel free to use a picture of a ghost-gas Pokémon for reference as well! It's okay if it's not perfect, needle felting is hard (':\n\n<div class=\"pgrid\"><img src=\"assets/photos/patterns/ghastly-eyes-1.jpg\" alt=\"Felted eyes, close-up\" loading=\"lazy\"><img src=\"assets/photos/patterns/ghastly-eyes-2.jpg\" alt=\"Felted eyes from the side\" loading=\"lazy\"><img src=\"assets/photos/patterns/ghastly-eyes-3.jpg\" alt=\"Finished eyes with purple smoke\" loading=\"lazy\"></div>\n\n**Smoke / gas:** take purple wool and felt it into the back of Ghastly **loosely** in a spiral, so it looks like smoke. In my picture, I felted just a small area in the middle of the back!\n\n<div class=\"pgrid\"><img src=\"assets/photos/patterns/ghastly-smoke.jpg\" alt=\"Purple smoke felted onto the back\" loading=\"lazy\"></div>\n\n## Congratulations!! 👻\n\nYou've completed your very own Ghosty Gas Ball hehe c: I hope you enjoyed making it. Feel free to tag me in your creations ❤ Much love!\n\n---\n\n*This pattern is designed by HookedByCeleste and is for personal use only. Please do not duplicate, modify, sell or distribute it in any way. You may sell the finished product, but please credit me as the pattern designer!*",
+    "published": true,
+    "published_at": "2026-12-02T09:13:29.696083+00:00",
+    "created_at": "2026-11-27T05:25:46.58739+00:00",
+    "updated_at": "2026-11-27T05:28:30.092988+00:00",
+    "supplies": "Black velvet yarn | black velvet chenille yarn\n2.5mm crochet hook | 2.5mm crochet hook\nNeedle felting kit | needle felting kit beginner\nPurple felting wool | purple wool roving needle felting\nStitch markers | crochet stitch markers\nPolyfill stuffing | polyfill stuffing"
+   },
+   {
+    "id": "9b39a77f-3074-4db9-a48f-dc1502c5c474",
+    "slug": "chunny-the-panda",
+    "title": "Chunny the Panda (Free Pattern)",
+    "summary": "A chubby 4-inch panda with a ruffle hat and his bamboo. Free amigurumi crochet pattern with step-by-step photos.",
+    "cover_image_url": "https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-cover.jpg",
+    "difficulty": "Intermediate",
+    "materials": "Yarn in black, white and green (I used 2mm velvet yarn); the hat can be any color you like!\n2.5mm crochet hook\n6mm safety eyes\nOptional: black and white wool felt\nStitch marker\nPolyfill / stuffing\nScissors\nDarning needle",
+    "body": "Hello c: Meet Chunny! I hope you have an amazing time creating your very own panda, and I'd love to see what you make, so tag me **@hookedbyceleste** when you're finished ❤\n\nI originally made this pattern because I've been looking at endangered animals for a while now, haha. I was so happy to find out that pandas haven't been endangered since July 2021! But did you know fireflies are currently on the endangered list? :o\n\n**Approximate size:** 4 inches tall, 2 inches wide (it'll vary with your yarn, hook and tension).\n\n## Abbreviations\n\n- **mr** – magic ring\n- **sc** – single crochet\n- **inc** – increase\n- **dec** – decrease\n- **ch** – chain\n- **cc** – color change\n- **BLO** – back loops only\n- **FLO** – front loops only\n- **slst** – slip stitch\n- **FO** – fasten off\n\n## Pattern notes\n\n- Written in US terms. We'll work in continuous rounds, so no slst/ch1 needed.\n- I used the yarn under method for tighter stitches!\n- Depending on your yarn, you might need to stuff certain parts (for example the arms, bamboo or legs).\n\n## Head & body\n\n- **R1:** in white: 8sc in MR (8)\n- **R2:** 8 inc (16)\n- **R3:** (sc, inc) x8 (24)\n- **R4:** (2sc, inc) x8 (32)\n- **R5–10:** sc all around [6 rounds] (32)\n- **R11:** (2sc, dec) x8 (24)\n- **R12:** (sc, dec) x8 (16)\n\nThe back of your panda will be where you did your color change. If you're using safety eyes, place them on R7–8, 4 visible stitches apart. Stuff the head firmly.\n\n<div class=\"pgrid\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-body-1.jpg\" alt=\"Head finished\" loading=\"lazy\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-body-2.jpg\" alt=\"Color change to black\" loading=\"lazy\"></div>\n\n- **R13:** cc to black: (sc, inc) x8 (24)\n- **R14:** (2sc, inc) x8 (32)\n- **R15:** sc all around (32)\n- **R16:** cc to white: slst loosely around (32)\n- **R17–20:** sc all around [4 rounds] (32)\n- **R21:** (2sc, dec) x8 (24)\n\nFinish stuffing the body.\n\n- **R22:** dec x12 (12)\n\nFO and sew the hole closed.\n\n## Feet (make 2)\n\n- **R1:** in black: 6sc in MR (6)\n- **R2–3:** sc all around [2 rounds] (6)\n\nFO, leaving a long tail for sewing. Place the feet on R19–21, 4 visible stitches apart.\n\n## Ears (make 2)\n\n- In black: 6sc in MR\n\nFO, leaving a long tail for sewing. Sew the ears to R2–4.\n\n<div class=\"pgrid\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-feet.jpg\" alt=\"Feet sewn on\" loading=\"lazy\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-ears.jpg\" alt=\"Ears sewn on\" loading=\"lazy\"></div>\n\n## Arms (make 2)\n\n- **R1:** in black: 5sc in MR (5)\n- **R2–3:** sc all around [2 rounds] (5)\n\nFO, leaving a long tail for sewing. The arms are sewn onto the black part of the panda: sew one arm above the feet, and the other in between the two feet. That's so the panda can hold the bamboo!\n\n<div class=\"pgrid\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-arms.jpg\" alt=\"Arm placement\" loading=\"lazy\"></div>\n\n## Hat\n\n- **R1:** color of choice: 8sc in MR\n- **R2:** inc x8 (16)\n\nFor this next round, don't work into the chains. You won't be skipping any stitches.\n\n- **R3:** 2sc, inc, ch7, (2sc, inc) x2, 2sc, ch7, inc, 2sc, inc, sc (21)\n- **R4:** sc all around, but work in the BLO when you reach the chains (35) *[4sc, 7sc into the ch, 10sc, 7sc into the ch, 7sc]*\n- **R5:** (6sc, inc) x5 (40)\n- **R6:** FLO inc in every st (80). *If you're using bigger yarn, you can do FLO dc, inc instead.*\n\nFO and weave in the ends.\n\n<div class=\"pgrid\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-hat-1.jpg\" alt=\"Hat after round 3\" loading=\"lazy\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-hat-2.jpg\" alt=\"Working round 4\" loading=\"lazy\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-hat-3.jpg\" alt=\"Finished ruffle hat\" loading=\"lazy\"></div>\n\n## Tail\n\n- **R1:** in white: 4sc in MR (4)\n- **R2–3:** sc all around [2 rounds] (4)\n\nFO, leaving a long tail for sewing. Sew the tail to R18–20.\n\n<div class=\"pgrid\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-tail.jpg\" alt=\"Tail placement\" loading=\"lazy\"></div>\n\n## Bamboo\n\nIf you're using bigger yarn, stuff as you go. With smaller yarn there's no need to stuff.\n\n- **R1:** in white: 6sc in MR (6)\n- **R2:** cc to green: BLO sc all around (6)\n- **R3–8:** sc all around [5 rounds] (6)\n- **R9:** cc to white: sc all around (6)\n- **R10–15:** cc to green: sc all around [5 rounds] (6)\n- **R16:** cc to white: sc all around (6)\n- **R17:** cc to green: sc all around (6)\n- **R18:** dec x3\n\nFO, leaving a long tail for sewing.\n\n## Bamboo leaf (make 2)\n\nWorking down the chain, in green: ch7; starting in the 2nd ch from the hook: slst x2, 2sc, 2slst (big leaf). Then ch5, slst, 2sc, slst, and slst into the bottom of the big leaf. FO, leaving a long tail for sewing.\n\nSew one leaf to R3 of the bamboo, and the other to R10 on the opposite side.\n\n<div class=\"pgrid\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-leaf.jpg\" alt=\"Making the leaves\" loading=\"lazy\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-bamboo.jpg\" alt=\"Finished bamboo\" loading=\"lazy\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-bamboo-3.jpg\" alt=\"Bamboo with leaves\" loading=\"lazy\"></div>\n\n## Assembly\n\n1. Sew the bottom of your bamboo in between the legs.\n2. Sew the middle of the bamboo in between the arms.\n3. **Eyes:** if you already placed safety eyes, add black yarn to the sides of the eyes for the panda patches. If you're using felt, cut black felt patches with white felt eyes, as in the photos.\n4. Optional: add blush under the eyes. I skipped it because the bamboo was already all over his face, haha (':\n\n<div class=\"pgrid\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-bamboo-2.jpg\" alt=\"Bamboo sewn on\" loading=\"lazy\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-done-1.jpg\" alt=\"Finished Chunny\" loading=\"lazy\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-done-2.jpg\" alt=\"Finished Chunny\" loading=\"lazy\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-done-3.jpg\" alt=\"Finished Chunny\" loading=\"lazy\"><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-done-4.jpg\" alt=\"Finished Chunny\" loading=\"lazy\"></div>\n\n## Congratulations! 🐼\n\nThank you so much for using my pattern c: I'd really love to see your finished panda, so please tag me **@hookedbyceleste** if you post yours!\n\n## Tester appreciation 💕\n\nA huge thank you to my testers: yukihime_amis, _mia.made, crochet.rae, cozyastercrochet, yuukoi.designs and the.cutest.addiction.\n\n<div class=\"pgrid\"><figure><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-tester-1.jpg\" alt=\"Tester panda by yukihime_amis\" loading=\"lazy\"><figcaption>yukihime_amis</figcaption></figure><figure><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-tester-2.jpg\" alt=\"Tester panda by _mia.made\" loading=\"lazy\"><figcaption>_mia.made</figcaption></figure><figure><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-tester-3.jpg\" alt=\"Tester panda by yuukoi.designs\" loading=\"lazy\"><figcaption>yuukoi.designs</figcaption></figure><figure><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-tester-4.jpg\" alt=\"Tester panda by crochet.rae\" loading=\"lazy\"><figcaption>crochet.rae</figcaption></figure><figure><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-tester-5.jpg\" alt=\"Tester panda by cozyastercrochet\" loading=\"lazy\"><figcaption>cozyastercrochet</figcaption></figure><figure><img src=\"https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/free-patterns/panda-tester-6.jpg\" alt=\"Tester panda by the.cutest.addiction\" loading=\"lazy\"><figcaption>the.cutest.addiction</figcaption></figure></div>\n\n---\n\n*This is a free pattern by @hookedbyceleste. Please do not duplicate, modify, sell, translate or distribute it as your own. It's for personal use only. You may sell your finished panda in small quantities, but please credit me as the pattern designer!*\n",
+    "published": true,
+    "published_at": "2026-11-27T04:00:00+00:00",
+    "created_at": "2026-11-27T04:03:59.930412+00:00",
+    "updated_at": "2026-11-27T04:03:59.930412+00:00",
+    "supplies": "Velvet yarn | velvet chenille yarn\n2.5mm crochet hook | 2.5mm crochet hook\n6mm safety eyes | 6mm safety eyes\nWool felt sheets | wool felt sheets black white\nStitch markers | crochet stitch markers\nPolyfill stuffing | polyfill stuffing\nDarning needles | darning needles for yarn"
+   }
+  ],
   "faqs": [
    {
+    "id": "0b495b7e-148b-433e-a198-9d38b11c3f6a",
+    "question": "Do you offer free shipping?",
+    "answer": "Yes! US orders over $100 ship free. For other orders, you'll see real USPS shipping prices for your address at checkout, so you only pay what shipping actually costs.",
+    "sort_order": 7,
+    "created_at": "2026-12-02T19:13:26.107855+00:00"
+   },
+   {
+    "id": "4230eabf-a826-47b0-934d-2ba1074cf314",
+    "question": "How do I care for my crochet?",
+    "answer": "Your crochet piece is handmade, so a little gentle care keeps it soft and cute for years:\n\n- **Spot clean only.** Dab any marks with a damp cloth and a tiny bit of mild soap, then let it air dry.\n- **No washing machine or dryer.** They can stretch the stitches, flatten the stuffing and loosen small details.\n- **Fluffy (velvet/chenille) yarn:** gently brush it with your fingers to fluff it back up.\n- **Not a chew toy.** Keep away from pets and children under 3, since pieces like safety eyes are small parts.",
+    "sort_order": 6,
+    "created_at": "2026-12-02T19:13:26.107855+00:00"
+   },
+   {
+    "id": "49764e2b-560d-402f-b73f-451f7b479823",
+    "question": "Do you ship outside of the US?",
+    "answer": "Yes! Pick your country at checkout and you'll see the USPS international shipping prices for your address. Please note that international orders may be charged duty or customs fees by your country. These are charged by your local postal service and are unfortunately out of my control.",
+    "sort_order": 8,
+    "created_at": "2026-12-02T19:13:26.107855+00:00"
+   },
+   {
+    "id": "4ded7ba9-bd2f-4e20-8b7c-33333fdc85f9",
+    "question": "My package was lost... now what?",
+    "answer": "I do my best to make sure your order reaches you safely and on time, but once your package is with the delivery carrier, delivery is out of my control, so I can't be responsible for lost packages.\n\n**If your package is marked as delivered but you haven't received it, I recommend:**\n- Checking with household members or neighbors in case it was left nearby.\n- Looking around your delivery area, including side doors and porches.\n- Contacting your local delivery service with your tracking number. Sometimes a package is held at your post office or delivery center.\n\n**Please note:**\n- I'm not responsible for packages that the carrier marks as delivered and are then misplaced or stolen.\n- I can't give refunds for orders that show delivery confirmation.\n- If your package seems lost in transit and delivery hasn't been confirmed, please reach out within 14 days of the expected delivery date. I'll do my best to help and may be able to file a claim with the delivery service for you.",
+    "sort_order": 9,
+    "created_at": "2026-12-02T19:13:26.107855+00:00"
+   },
+   {
     "id": "61549359-3f37-450d-b697-609f0cfb48f0",
-    "question": "Refund Policy ",
+    "question": "Refund policy",
     "answer": "Unfortunately I do not take refunds or exchanges. These are handmade and custom ordered I'm sorry!",
     "sort_order": 5,
     "created_at": "2026-11-26T21:54:01.7304+00:00"
@@ -1575,7 +1844,7 @@
    {
     "id": "734faa02-b7a5-466e-a077-b97e0e1bb93f",
     "question": "How do I pay?",
-    "answer": "You can pay with Zelle, Venmo, or at pickup. Your order number goes in the payment note.",
+    "answer": "Card checkout is secure through Stripe (Visa, Mastercard, Apple Pay, Google Pay and more). For pre-orders you can also pay with Zelle, Venmo or PayPal; the details show after you place your order, and please put your order number in the payment note.",
     "sort_order": 2,
     "created_at": "2026-11-26T19:44:06.084339+00:00"
    },
@@ -1589,7 +1858,7 @@
    {
     "id": "d62d36ff-cd64-4ab6-a2ca-0d70e77bf207",
     "question": "How does pickup work?",
-    "answer": "After you order, I'll message you when it's ready and we'll set up a pickup time.",
+    "answer": "After you order, I'll message you when it's ready and we'll set up a pickup time. Please note that pickup is in New York, so it's only for local customers.",
     "sort_order": 1,
     "created_at": "2026-11-26T19:44:06.084339+00:00"
    }
