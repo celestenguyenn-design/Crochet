@@ -1,7 +1,7 @@
 // Homepage sections: what each section type is, what settings it has, and how it looks.
 // The admin "Homepage" tab builds its editor from SECTION_TYPES, and index.html renders them.
-import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261203205547";
-import { marked, DOMPurify } from "./vendor/markdown.js?v=20261203205547";
+import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261203212238";
+import { marked, DOMPurify } from "./vendor/markdown.js?v=20261203212238";
 
 export const md = (text) => DOMPurify.sanitize(marked.parse(text || ""));
 export const linkOk = (u) => /^(https?:\/\/|#|[a-z0-9_-]+\.html)/i.test(u || "");
@@ -291,7 +291,7 @@ export const RENDER = {
     const vids = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
       const v = videoEmbed(s[`video${n}`], s[`poster${n}`]); if (!v) return "";
       const link = safeUrl(s[`link${n}`]) || (/^[\w-]+\.html(\?[^\s"'<>]*)?$/.test(s[`link${n}`] || "") ? s[`link${n}`] : "");
-      return link ? `<div class="vid-wrap">${v}<a class="btn small vid-shop" href="${esc(link)}">🛒 Shop this</a></div>` : `<div class="vid-wrap">${v}</div>`;
+      return link ? `<div class="vid-wrap">${v}<a class="btn small vid-shop" href="${esc(link)}">${/custom\.html/.test(link) ? "💌 Request one like this" : "🛒 Shop this"}</a></div>` : `<div class="vid-wrap">${v}</div>`;
     }).filter(Boolean);
     if (!vids.length) return d.preview ? `<section>${head(s.title)}<p class="muted">(Paste an Instagram reel link or upload a video.)</p></section>` : "";
     const row = vids.length > 2;  // 3+ videos: one row you can swipe / scroll sideways
