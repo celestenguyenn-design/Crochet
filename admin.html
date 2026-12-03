@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261203220226">
+<link rel="stylesheet" href="assets/style.css?v=20261203220352">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -170,10 +170,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261203220226";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261203220226";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261203220226";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261203220226";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261203220352";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261203220352";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261203220352";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261203220352";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -366,6 +366,12 @@ async function loadOrders() {
       box.querySelector("[data-copy-msg]").onclick = async () => { await navigator.clipboard.writeText(msg); toast("Copied!"); };
       box.querySelector("[data-done-tell]")?.addEventListener("click", () => loadOrders());
     });
+    // ✏️ Add / Edit address: open the edit box with the address form showing.
+    card.querySelector("[data-act=edit-addr]")?.addEventListener("click", () => {
+      const det = card.querySelector(".order-edit"), box = card.querySelector(".ship-edit"), f = card.querySelector("[name=fulfillment]");
+      if (det) det.open = true; if (f) f.value = "shipping"; if (box) box.hidden = false;
+      box?.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => card.querySelector("[name=a_line1]")?.focus(), 300);
+    });
     card.querySelector("[name=fulfillment]")?.addEventListener("change", (e) => { const box = card.querySelector(".ship-edit"); if (box) box.hidden = e.target.value !== "shipping"; });
     card.querySelector("[data-act=save]").addEventListener("click", () => {
       const v = (n) => card.querySelector(`[name=${n}]`)?.value;
@@ -438,8 +444,9 @@ function orderCard(o) {
         <div><a href="mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(`Your order #${o.order_number}`)}">${esc(o.email)}</a></div>
         ${o.phone ? `<div><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>` : ""}
         ${o.customer_notes ? `<p class="cust-note">💬 ${esc(o.customer_notes)}</p>` : ""}
-        ${ship ? `<h4>Ship to</h4><div class="addr">${esc(addrText(o.ship_address))}</div>
-          <div class="inline" style="margin-top:8px"><button class="btn small secondary" data-act="copy">📋 Copy address</button>
+        ${ship ? `<h4>Ship to</h4>${o.ship_address?.line1 ? `<div class="addr">${esc(addrText(o.ship_address))}</div>` : `<div class="muted">No address yet.</div>`}
+          <div class="inline" style="margin-top:8px"><button class="btn small ${o.ship_address?.line1 ? "secondary" : ""}" data-act="edit-addr">✏️ ${o.ship_address?.line1 ? "Edit address" : "Add address"}</button>
+          ${o.ship_address?.line1 ? `<button class="btn small secondary" data-act="copy">📋 Copy address</button>` : ""}
           <a class="btn small pirate" href="https://ship.pirateship.com/" target="_blank" rel="noopener">🏴‍☠️ Open Pirate Ship</a></div>
           <label>Tracking number</label><input name="tracking" value="${esc(o.tracking_number)}" placeholder="Paste from Pirate Ship">` : ""}
       </div>
@@ -467,7 +474,7 @@ function orderCard(o) {
         ${o.fulfillment !== "digital" ? `<div><label>Pickup or shipping</label><select name="fulfillment"><option value="pickup" ${!ship ? "selected" : ""}>📍 Local pickup</option><option value="shipping" ${ship ? "selected" : ""}>📦 Shipping</option></select></div>` : ""}
         <div><label>Paid with</label><select name="payment_method">${Object.entries(PAY_METHOD_LABEL).map(([k, l]) => `<option value="${k}" ${k === o.payment_method ? "selected" : ""}>${k === "card" ? "Card (Stripe)" : l}</option>`).join("")}</select></div>
       </div>
-      ${o.fulfillment !== "digital" ? `<div class="ship-edit" ${ship ? "" : "hidden"}><label>Ship to</label>
+      ${o.fulfillment !== "digital" ? `<div class="ship-edit" ${ship ? "" : "hidden"}><label>Ship to <span class="muted" style="font-weight:400">(then tap Save below)</span></label>
         <div class="row"><div><label>Name</label><input name="a_name" value="${esc(o.ship_address?.name || o.customer_name)}"></div><div><label>Street address</label><input name="a_line1" value="${esc(o.ship_address?.line1 || "")}"></div></div>
         <div class="row"><div><label>Apt / unit (optional)</label><input name="a_line2" value="${esc(o.ship_address?.line2 || "")}"></div><div><label>City</label><input name="a_city" value="${esc(o.ship_address?.city || "")}"></div></div>
         <div class="row"><div><label>State</label><input name="a_state" value="${esc(o.ship_address?.state || "")}"></div><div><label>ZIP</label><input name="a_zip" value="${esc(o.ship_address?.zip || "")}"></div><div><label>Country</label><input name="a_country" value="${esc(o.ship_address?.country || "US")}" maxlength="2"></div></div></div>` : ""}
