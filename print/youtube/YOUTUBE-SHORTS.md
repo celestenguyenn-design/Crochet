@@ -21,7 +21,7 @@ These steps are easiest at **studio.youtube.com** on a computer. The phone app h
 **3. Branding tab: pictures**
 1. **Picture** → **Upload** → choose `youtube-profile-picture.png` → **Done**.
 2. **Banner image** → **Upload** → choose `youtube-banner.jpg`. YouTube shows what fits on a TV, a computer and a phone. The name and both mascots stay inside the phone box, so just click **Done**.
-3. Skip **Video watermark** for now.
+3. **Video watermark** → **Upload** → choose `youtube-watermark.png`. Display time: **Entire video** → **Done**. It's a little round "subscribe" button in the corner of your regular videos (YouTube doesn't show it on Shorts).
 4. Click **Publish** (top right).
 
 **4. Basic info tab: name, description, links**
