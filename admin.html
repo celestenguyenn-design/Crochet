@@ -1177,7 +1177,7 @@ async function loadMarketing() {
     sb.from("discount_codes").select("*").order("created_at", { ascending: false }),
     sb.from("subscribers").select("*").order("created_at", { ascending: false }),
   ]);
-  const desc = (c) => (c.percent_off ? `${c.percent_off}% off` : `${money(c.amount_off_cents)} off`) + (c.min_subtotal_cents ? ` orders ${money(c.min_subtotal_cents)}+` : "") + (c.first_order_only ? " · first order only" : "");
+  const desc = (c) => (c.percent_off ? `${c.percent_off}% off` : `${money(c.amount_off_cents)} off`) + (c.min_subtotal_cents ? ` orders ${money(c.min_subtotal_cents)}+` : "") + (c.first_order_only ? " · first order only" : "") + (c.subscribers_only ? " · email-list members only" : "");
   const state = (c) => !c.active ? "Off" : c.expires_at && new Date(c.expires_at) < new Date() ? "Expired" : c.max_uses && c.uses >= c.max_uses ? "Used up" : "Active";
   el.innerHTML = `<form id="popup-form" class="card" style="margin-bottom:22px"><h2>💌 "10% off" sign-up pop-up</h2>
     <p class="muted">Pops up once for new visitors (after a few seconds) with your logo. When they sign up, they're shown the code below. It won't show again for 2 weeks if they close it.</p>
@@ -1185,7 +1185,7 @@ async function loadMarketing() {
     <label>Headline</label><input name="signup_offer_title" value="${esc(settings.signup_offer_title)}">
     <label>Text</label><textarea name="signup_offer_text" style="min-height:70px">${esc(settings.signup_offer_text)}</textarea>
     <label>Code they get</label><input name="signup_offer_code" value="${esc(settings.signup_offer_code)}" style="text-transform:uppercase">
-    <p class="muted" style="font-size:.9rem">Make sure this code exists below. WELCOME10 (10% off, first order only) is already set up.</p>
+    <p class="muted" style="font-size:.9rem">Make sure this code exists below. WELCOME10 (10% off, first order only, email-list members only) is already set up.</p>
     <button class="btn" style="margin-top:10px">Save pop-up</button></form>
   <div class="card" style="margin-bottom:22px"><h2>🏷️ Discount codes</h2>
     <p class="muted">Customers type these at checkout. Tip: share a code on Instagram or on a sign at your market table.</p>
@@ -1197,6 +1197,7 @@ async function loadMarketing() {
         <div><label>Max uses (optional)</label><input name="max" type="number" min="1"></div></div>
       <label>Ends on (optional)</label><input name="expires" type="date">
       <label style="font-weight:400"><input type="checkbox" name="first">First order only (each email can use it once, on their first order)</label>
+      <label style="font-weight:400"><input type="checkbox" name="subs_only">Email-list members only (the checkout email must be signed up to your list)</label>
       <button class="btn" style="margin-top:14px">+ Create code</button></form>
     <div class="list" style="margin-top:14px">${(codes || []).map((c) => `<div class="card head" style="align-items:center; box-shadow:none; border:1px solid var(--line)">
       <div><b style="font-family:monospace; font-size:1.1rem">${esc(c.code)}</b> <span class="pill ${state(c) === "Active" ? "paid" : ""}">${state(c)}</span><br>
@@ -1219,7 +1220,7 @@ async function loadMarketing() {
     e.preventDefault();
     const f = new FormData(e.target), amt = parseFloat(f.get("amount"));
     const row = { code: f.get("code").trim().toUpperCase().replace(/\s+/g, ""), min_subtotal_cents: f.get("min") ? toCents(f.get("min")) : 0,
-      max_uses: f.get("max") ? parseInt(f.get("max")) : null, first_order_only: f.get("first") === "on", expires_at: f.get("expires") ? new Date(f.get("expires") + "T23:59:59").toISOString() : null };
+      max_uses: f.get("max") ? parseInt(f.get("max")) : null, first_order_only: f.get("first") === "on", subscribers_only: f.get("subs_only") === "on", expires_at: f.get("expires") ? new Date(f.get("expires") + "T23:59:59").toISOString() : null };
     if (f.get("kind") === "percent") { if (amt > 100) return toast("Percent can't be over 100"); row.percent_off = Math.round(amt); } else row.amount_off_cents = toCents(amt);
     const { error } = await sb.from("discount_codes").insert(row);
     toast(error ? (error.code === "23505" ? "That code already exists" : error.code === "23514" ? "Codes can only use letters, numbers, - and _" : error.message) : "Code created!");
