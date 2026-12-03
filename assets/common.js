@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261203212238";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261203212238";
+import { createClient } from "./vendor/supabase.js?v=20261203212449";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261203212449";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -337,10 +337,13 @@ function trackView() {
       const known = [["instagram", /instagram/], ["tiktok", /tiktok/], ["facebook", /facebook|fb\.|messenger/], ["google", /google\./], ["pinterest", /pinterest|pin\.it/],
         ["etsy", /etsy/], ["youtube", /youtube|youtu\.be/], ["bing", /bing\./], ["reddit", /reddit/], ["twitter / X", /twitter|t\.co|x\.com/]];
       const tag = (qs.get("utm_source") || qs.get("ref") || "").toLowerCase();
-      source = (known.find(([, re]) => re.test(tag) || re.test(host)) || [])[0]
+      // Coming back from paying (Stripe, PayPal…) isn't a new source: keep where this visitor first came from.
+      if (/(^|\.)(stripe\.com|paypal\.com|venmo\.com|zellepay\.com|cash\.app)$/.test(host)) source = localStorage.getItem("v_src0") || "direct";
+      else source = (known.find(([, re]) => re.test(tag) || re.test(host)) || [])[0]
         || (/Instagram/.test(ua) ? "instagram" : /FBAN|FBAV|FB_IAB/.test(ua) ? "facebook" : /musical_ly|TikTok|BytedanceWebview/.test(ua) ? "tiktok" : "")
         || (host ? host.slice(0, 60) : "direct");
       sessionStorage.setItem("v_src", source);
+      if (!localStorage.getItem("v_src0")) localStorage.setItem("v_src0", source);
     }
     const w = Math.min(screen.width, innerWidth);
     const device = /iPad|Tablet/i.test(navigator.userAgent) || (w >= 600 && w < 1000 && "ontouchstart" in window) ? "tablet" : w < 600 ? "phone" : "computer";
