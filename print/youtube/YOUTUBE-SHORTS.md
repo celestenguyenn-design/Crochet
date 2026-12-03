@@ -5,9 +5,39 @@ A video counts as a Short when it's vertical (9:16) and under 3 minutes. All you
 
 ---
 
-## Your channel links (do this once)
+## Setting up your channel, step by step (do this once, on a computer)
 
-YouTube Studio app (or studio.youtube.com) → **Customization** → **Basic info** → **Links** → **Add link**:
+These steps are easiest at **studio.youtube.com** on a computer. The phone app hides some of them.
+
+**1. Make the channel (skip if you already have one)**
+1. Go to youtube.com and sign in with the Google account you want the channel on.
+2. Click your round picture (top right) → **Create a channel**.
+3. Name: **hookedbyceleste**. Handle: **@hookedbyceleste**. Click **Create channel**.
+
+**2. Open Customization**
+1. Go to **studio.youtube.com**.
+2. In the left menu, click **Customization**. It has three tabs across the top: **Layout**, **Branding** and **Basic info**.
+
+**3. Branding tab: pictures**
+1. **Picture** → **Upload** → choose `youtube-profile-picture.png` → **Done**.
+2. **Banner image** → **Upload** → choose `youtube-banner.jpg`. YouTube shows what fits on a TV, a computer and a phone. The name and both mascots stay inside the phone box, so just click **Done**.
+3. Skip **Video watermark** for now.
+4. Click **Publish** (top right).
+
+**4. Basic info tab: name, description, links**
+1. **Description:** paste the channel description below.
+2. **Links** → **+ Add link**, once per row of the table below.
+3. **Links on banner:** set it to show the first link (your shop).
+4. **Contact info:** add a business email if you want brand deals to be able to reach you (optional).
+5. Click **Publish**.
+
+**5. Skip these for now**
+- **Google Ads account linking:** only for paying for ads. Not needed.
+- **Monetization / YouTube Partner Program:** unlocks once you have 1,000 subscribers plus enough Shorts views.
+
+## Your channel links
+
+YouTube Studio → **Customization** → **Basic info** → **Links** → **+ Add link**:
 
 | Title | URL |
 |---|---|
