@@ -6,7 +6,7 @@
 <title>Cart</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261203185041">
+<link rel="stylesheet" href="assets/style.css?v=20261203185827">
 </head>
 <body>
 <header id="site-header"></header>
@@ -55,8 +55,8 @@
   <div id="done-view" class="article" style="display:none"></div>
 </main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession } from "./assets/common.js?v=20261203185041";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261203185041";
+import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession } from "./assets/common.js?v=20261203185827";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261203185827";
 const s = await getSettings();
 renderChrome(s, "cart");
 const $ = (id) => document.getElementById(id);
@@ -142,16 +142,21 @@ function paintPay() {
   const opts = [];
   // Where to send the money is only shown after the order is placed, so it isn't public.
   const methods = s.pay_methods || [];
-  if (s.card_enabled) {
+  // Local pickup: Zelle / Venmo / PayPal only (no card fees on local sales). Shipped and digital orders: card,
+  // plus the apps when every item is a pre-order (e.g. Facebook pre-orders). I check app payments by hand.
+  const pickup = !allDigital() && fulfill() === "pickup";
+  const apps = methods.filter((m) => ["zelle", "venmo", "paypal"].includes(m));
+  const allPre = cart.get().length > 0 && cart.get().every((i) => flags[i.product_id]?.preorder);
+  const showApps = (pickup || allPre) && apps.length > 0;
+  if (s.card_enabled && !(pickup && apps.length)) {
     const fee = Number(s.card_fee_percent || 0), fixed = Number(s.card_fee_fixed_cents || 0);
     opts.push(["card", `Card <span class="stripe-badge">🔒 Secure checkout by <b>stripe</b></span>`, `Visa, Mastercard, Apple Pay & more · paid instantly${fee || fixed ? ` · adds a ${[fee ? fee + "%" : "", fixed ? money(fixed) : ""].filter(Boolean).join(" + ")} card fee` : ""}`]);
   }
-  // Zelle / Venmo / PayPal only when every item is a pre-order (e.g. Facebook Marketplace pre-orders); I check those payments by hand.
-  const allPre = cart.get().length > 0 && cart.get().every((i) => flags[i.product_id]?.preorder);
-  if (allPre) {
-    if (methods.includes("zelle")) opts.push(["zelle", "Zelle", "For pre-orders · where to send it shows after you order"]);
-    if (methods.includes("venmo")) opts.push(["venmo", "Venmo", "For pre-orders · where to send it shows after you order"]);
-    if (methods.includes("paypal")) opts.push(["paypal", "PayPal", "For pre-orders · where to send it shows after you order"]);
+  if (showApps) {
+    const note = pickup ? "For local pickup" : "For pre-orders";
+    if (apps.includes("zelle")) opts.push(["zelle", "Zelle", `${note} · where to send it shows after you order`]);
+    if (apps.includes("venmo")) opts.push(["venmo", "Venmo", `${note} · where to send it shows after you order`]);
+    if (apps.includes("paypal")) opts.push(["paypal", "PayPal", `${note} · where to send it shows after you order`]);
   }
   if (!depositPct && s.allow_pay_at_pickup && fulfill() === "pickup") opts.push(["pickup", "Pay at pickup", "Cash or app when you pick up"]);
   const cur = document.querySelector("[name=pay]:checked")?.value;
