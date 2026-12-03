@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261203064952";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261203064952";
+import { createClient } from "./vendor/supabase.js?v=20261203065311";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261203065311";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -95,6 +95,7 @@ export function renderChrome(s, active, pages = null) {
   const icons = [
     safeUrl(s.instagram_url) && `<a href="${esc(s.instagram_url)}" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">${ICONS.instagram}</a>`,
     safeUrl(s.tiktok_url) && `<a href="${esc(s.tiktok_url)}" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok">${ICONS.tiktok}</a>`,
+    safeUrl(s.youtube_url) && `<a href="${esc(s.youtube_url)}" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube">${ICONS.youtube}</a>`,
   ].filter(Boolean).join("");
   const ann = annText || icons ? `<div class="announcement"><div class="ann-text">${annText}</div>${icons ? `<div class="ann-social">${icons}</div>` : ""}</div>` : "";
   const infoActive = ["about", "contact", "faq", "order"].includes(active) ? "active" : "";
@@ -149,6 +150,7 @@ export function renderChrome(s, active, pages = null) {
   const socials = [
     safeUrl(s.instagram_url) && `<a href="${esc(s.instagram_url)}" target="_blank" rel="noopener">Instagram</a>`,
     safeUrl(s.tiktok_url) && `<a href="${esc(s.tiktok_url)}" target="_blank" rel="noopener">TikTok</a>`,
+    safeUrl(s.youtube_url) && `<a href="${esc(s.youtube_url)}" target="_blank" rel="noopener">YouTube</a>`,
   ].filter(Boolean).join(" · ");
   const footer = document.getElementById("site-footer");
   const paint = (pg) => {
@@ -382,6 +384,7 @@ const ICONS = {
   instagram: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>`,
   person: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg>`,
   tiktok: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9a6.3 6.3 0 1 0 5.3 6.2V8.6a7.9 7.9 0 0 0 4.4 1.4V6.7a4.6 4.6 0 0 1-4.4-4.7z"/></svg>`,
+  youtube: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3-5.8 3z"/></svg>`,
 };
 
 // ---------- "10% off" sign-up pop-up + side tab ----------
