@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261203070352">
+<link rel="stylesheet" href="assets/style.css?v=20261203185041">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -170,10 +170,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261203070352";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261203070352";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261203070352";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261203070352";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261203185041";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261203185041";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261203185041";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261203185041";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -308,7 +308,7 @@ async function loadOrders() {
     ...orders.map((o) => [o.order_number, o.created_at.slice(0, 10), o.customer_name, o.email, o.phone,
       o.order_items.map((i) => `${i.quantity} x ${i.name}`).join("; "), o.fulfillment, addrText(o.ship_address).replace(/\n/g, ", "),
       dollars(o.subtotal_cents), dollars(o.discount_cents), o.discount_code, dollars(o.shipping_cents), dollars(o.total_cents), dollars(o.deposit_cents),
-      dollars(o.amount_paid_cents), dollars(owedOf(o)), o.payment_method, PAY_LABEL[o.payment_status], STATUS_LABEL[o.status], o.tracking_number, o.admin_notes])]);
+      dollars(o.amount_paid_cents), dollars(owedOf(o)), o.paid_with ? `${o.payment_method} (${o.paid_with})` : o.payment_method, PAY_LABEL[o.payment_status], STATUS_LABEL[o.status], o.tracking_number, o.admin_notes])]);
   const save = async (id, patch) => {
     const { error } = await sb.from("orders").update(patch).eq("id", id);
     toast(error ? error.message : "Saved"); if (!error) loadOrders();
@@ -385,7 +385,7 @@ function orderCard(o) {
   const owed = owedOf(o), paidAmt = o.amount_paid_cents || 0;
   const badge = o.payment_status === "refunded" ? `<div class="paybadge grey">REFUNDED</div>`
     : o.shipping_pending && o.payment_status !== "paid" ? `<div class="paybadge yellow">${paidAmt > 0 ? `PAID ${money(paidAmt)} · ` : ""}SHIPPING NOT PAID YET</div>`
-    : o.payment_status === "paid" || (owed === 0 && o.total_cents > 0) ? `<div class="paybadge green">✓ PAID IN FULL</div>`
+    : o.payment_status === "paid" || (owed === 0 && o.total_cents > 0) ? `<div class="paybadge green">✓ PAID IN FULL${o.paid_with ? ` · ${esc(o.paid_with).toUpperCase()}` : o.payment_method !== "card" && pm ? ` · ${esc(pm).toUpperCase()}` : ""}</div>`
     : paidAmt > 0 ? `<div class="paybadge yellow">PARTLY PAID · OWES ${money(owed)}</div>`
     : `<div class="paybadge red">NOTHING PAID · ${o.deposit_cents && o.deposit_cents < o.total_cents ? `${money(o.deposit_cents)} DEPOSIT DUE` : `${money(o.total_cents)} DUE`}</div>`;
   const row = (l, v, cls = "") => `<div class="sum-line ${cls}"><span>${l}</span><span>${v}</span></div>`;
@@ -417,7 +417,8 @@ function orderCard(o) {
         ${o.deposit_cents && o.deposit_cents < o.total_cents ? row(`Deposit required`, money(o.deposit_cents)) : ""}
         ${row("Paid so far", money(paidAmt))}
         ${row("Still owed", money(owed), owed ? "owe" : "good")}
-        <div class="muted" style="font-size:.85rem; margin-top:4px">Paying by ${pm}</div>
+        ${o.paid_with ? row("Paid with", `<b>${esc(o.paid_with)}</b>`) : ""}
+        <div class="muted" style="font-size:.85rem; margin-top:4px">${o.paid_with ? "Paid by" : "Paying by"} ${pm}</div>
       </div>
       <div>
         <h4>Customer</h4>
