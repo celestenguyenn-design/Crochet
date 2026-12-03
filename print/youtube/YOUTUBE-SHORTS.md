@@ -76,6 +76,72 @@ Put the shop link first: it's the one that shows on your channel banner.
 
 ---
 
+## Every Short: how to buy (paste at the end of each description)
+
+Until your channel is verified (links are blocked), use:
+> 🛒 Want one? Custom orders & shop: link on my channel page!
+
+Once verified, use the block below. Put the "Get this one" line first if the item is in the shop (see the product list further down).
+> 🛒 Get this one: [product link]
+> 💌 Custom orders: https://hookedbyceleste.com/custom.html
+> 🧶 Shop plushies, keychains, flowers & patterns: https://hookedbyceleste.com
+
+Also say it in the video: add a text sticker in the last 2 seconds, e.g. **"custom orders → link on my channel"**.
+
+### Final descriptions with links (after verification)
+
+**Chikorita**
+```
+Watching this little leaf baby come together 🥹🌿 Fuzzy velvet yarn, tiny toes and the cutest leaf.
+
+💌 Want your own custom plushie? Request one: https://hookedbyceleste.com/custom.html
+🧶 Shop plushies, keychains, flowers & patterns: https://hookedbyceleste.com
+🆓 Free patterns: https://hookedbyceleste.com/patterns.html
+
+#crochet #amigurumi #crochetplushie #pokemoncrochet #chikorita #handmade #smallbusiness
+```
+
+**Mudkip**
+```
+This little mud fish was so fun to make 💧 that fin and those cheeks though! 🥹
+
+💌 Want your own custom plushie? Request one: https://hookedbyceleste.com/custom.html
+🧶 Shop plushies, keychains, flowers & patterns: https://hookedbyceleste.com
+🆓 Free patterns: https://hookedbyceleste.com/patterns.html
+
+#crochet #amigurumi #crochetplushie #pokemoncrochet #mudkip #handmade #smallbusiness
+```
+
+**Leafeon**
+```
+Leafeon came out so soft 🍃 the ears took forever but it was so worth it 🥹
+
+💌 Want your own custom plushie? Request one: https://hookedbyceleste.com/custom.html
+🧶 Shop plushies, keychains, flowers & patterns: https://hookedbyceleste.com
+🆓 Free patterns: https://hookedbyceleste.com/patterns.html
+
+#crochet #amigurumi #crochetplushie #pokemoncrochet #leafeon #eevee #handmade #smallbusiness
+```
+
+### Product links for future Shorts ("Get this one" line)
+
+| Item | Link |
+|---|---|
+| Couple Keychain Set (kissing bears), $30 | https://hookedbyceleste.com/p/81670e67-155b-48b0-aac3-1ac99442db28.html |
+| Couples Teddy Bear Keychain Pattern, $2 | https://hookedbyceleste.com/p/6588e4a7-e300-4314-b7c3-4826084a4dcd.html |
+| Confused Duck & Cute Penguin Clay Keychain, $15 | https://hookedbyceleste.com/p/d29260ad-ac3b-40ef-8710-7d790b5cb8a0.html |
+| Kawaii Friends Clay Magnets, $5 | https://hookedbyceleste.com/p/2863ebb0-9cb4-4d45-b091-64820dba1323.html |
+| Chubby Orange Dragon Plush, $45 | https://hookedbyceleste.com/p/0ee0b062-a78f-4b73-bf38-4a9945496b0d.html |
+| Brown Fox Crochet Keychain, $25 | https://hookedbyceleste.com/p/94a62516-c335-4d9e-b66b-8d5a0090f3fb.html |
+| Green Froggy Keychain, $15 | https://hookedbyceleste.com/p/fe31f404-c31c-42d6-8bb8-f673f2036c72.html |
+| Green Leafy Monsta, $35 | https://hookedbyceleste.com/p/74fd6bbc-eb79-458e-af42-f9541394992d.html |
+| Rose Bouquet, $40 | https://hookedbyceleste.com/p/0869017b-3e0e-43a0-acba-35bde66c3151.html |
+| Daisy Bouquet, $30 | https://hookedbyceleste.com/p/cfb824a6-6e04-4f2d-937e-f70fba30793b.html |
+| Daisy Flower Frame, $35 | https://hookedbyceleste.com/p/6f69278d-7c34-414f-9e93-33dad405cd7d.html |
+| Pipe Cleaner Flower Pot, $14 | https://hookedbyceleste.com/p/ff4dce13-2ccf-4bd2-a68d-fc1ad0ae6e9a.html |
+| Free patterns (Chunny, Ghosty) | https://hookedbyceleste.com/patterns.html |
+| All PDF patterns | https://hookedbyceleste.com (Shop → Patterns) |
+
 ## Template for your other reels (Mudkip, Leafeon, …)
 
 **Title:**
