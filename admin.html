@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261202220415">
+<link rel="stylesheet" href="assets/style.css?v=20261203064952">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -86,6 +86,20 @@
   .addr { white-space: pre-wrap; background: var(--bg); border-radius: 12px; padding: 10px 12px; font-family: inherit; }
   .cust-note { background: var(--bg); border-radius: 12px; padding: 8px 12px; }
   .order.cancelled { opacity: .55; }
+  .otabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 2px solid var(--line); margin-bottom: 14px; background: var(--card); border-radius: 14px 14px 0 0; padding: 0 6px; }
+  .otabs button { background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 10px 14px; font: inherit; font-weight: 700; color: var(--muted); cursor: pointer; }
+  .otabs button.on { color: var(--primary); border-bottom-color: var(--primary); }
+  .otabs .n { display: inline-block; min-width: 22px; padding: 0 7px; margin-left: 4px; border-radius: 99px; background: var(--line); color: var(--text); font-size: .8rem; }
+  .otabs button.on .n { background: var(--primary); color: #fff; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .chips button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 5px 12px; font: inherit; font-size: .9rem; cursor: pointer; color: var(--text); }
+  .chips button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .order-tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 18px; }
+  details.order-done > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+  details.order-done > summary::-webkit-details-marker { display: none; }
+  details.order-done > summary h3 { margin: 0; font-size: 1.05rem; }
+  details.order-done[open] > summary { margin-bottom: 8px; }
+  .done-btn { background: #2e8b57 !important; border-color: #2e8b57 !important; color: #fff !important; }
   .quick { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
   .order-edit { margin-top: 12px; } .order-edit summary { font-weight: 700; color: var(--primary); }
   .btn.pirate { background: #1e4f86; box-shadow: none; }
@@ -156,10 +170,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261202220415";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261202220415";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261202220415";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261202220415";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261203064952";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261203064952";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261203064952";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261203064952";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -225,38 +239,57 @@ const ORDER_STATUSES = ["new", "in_progress", "ready", "shipped", "picked_up", "
 const STATUS_LABEL = { new: "New", in_progress: "Being made", ready: "Ready", shipped: "Shipped", picked_up: "Picked up", cancelled: "Cancelled" };
 const PAY_LABEL = { unpaid: "Nothing paid yet", deposit_paid: "Deposit paid", paid: "Paid in full", refunded: "Refunded" };
 const label = (s) => s.replace("_", " ").replace(/^\w/, (c) => c.toUpperCase());
-const isDone = (o) => ["picked_up", "shipped", "cancelled"].includes(o.status);
+// Finished: shipped, picked up or cancelled. A paid PDF-only order is finished by itself (they download it).
+const isDone = (o) => ["picked_up", "shipped", "cancelled"].includes(o.status) || (o.fulfillment === "digital" && o.payment_status === "paid");
+const doneLabel = (o) => o.fulfillment === "shipping" ? "Shipped" : o.fulfillment === "digital" ? "Completed" : "Picked up";
 const owedOf = (o) => Math.max(0, o.total_cents - (o.amount_paid_cents || 0));
 const addrText = (a) => a ? [a.name, a.line1, a.line2, `${a.city}, ${a.state} ${a.zip}`, a.country && a.country !== "US" ? a.country : ""].filter(Boolean).join("\n") : "";
-let orderFilter = "open";
+let orderTab = "todo", orderChip = "all";
 async function loadOrders() {
   const el = $("tab-orders");
   const { data: orders, error } = await sb.from("orders").select("*, order_items(*)").order("created_at", { ascending: false }).limit(500);
   if (error) { el.innerHTML = `<p class="error">${esc(error.message)}</p>`; return; }
   const live = orders.filter((o) => o.status !== "cancelled");
-  const FILTERS = {
-    open: ["Open orders", (o) => !isDone(o)],
-    deposit: ["Waiting for deposit", (o) => o.payment_status === "unpaid" && o.status !== "cancelled"],
-    owing: ["Still owes money", (o) => o.status !== "cancelled" && o.payment_status !== "refunded" && owedOf(o) > 0],
-    toship: ["To ship", (o) => o.fulfillment === "shipping" && !isDone(o)],
-    ...Object.fromEntries(ORDER_STATUSES.map((s) => [s, [STATUS_LABEL[s], (o) => o.status === s]])),
-    all: ["All orders", () => true],
+  // Three main tabs: what still needs doing, what's finished, and cancelled.
+  const TABS = {
+    todo: ["📥 To do", (o) => !isDone(o)],
+    done: ["✅ Completed", (o) => isDone(o) && o.status !== "cancelled"],
+    cancelled: ["✖ Cancelled", (o) => o.status === "cancelled"],
+    all: ["All", () => true],
   };
-  const shown = orders.filter(FILTERS[orderFilter][1]);
+  // Quick filters inside "To do".
+  const CHIPS = {
+    all: ["Everything", () => true],
+    new: ["Not started", (o) => o.status === "new"],
+    making: ["Being made", (o) => o.status === "in_progress"],
+    ready: ["Ready for pickup", (o) => o.status === "ready"],
+    toship: ["To ship", (o) => o.fulfillment === "shipping"],
+    deposit: ["Waiting for deposit", (o) => o.payment_status === "unpaid"],
+    owing: ["Still owes money", (o) => o.payment_status !== "refunded" && owedOf(o) > 0],
+  };
+  const todo = orders.filter(TABS.todo[1]);
+  let shown = orders.filter(TABS[orderTab][1]);
+  if (orderTab === "todo") shown = shown.filter(CHIPS[orderChip][1]);
+  // To do: oldest first, so the next one to make is on top. Others: newest first.
+  if (orderTab === "todo") shown = [...shown].reverse();
+  const empty = { todo: "🎉 Nothing to do right now!", done: "Nothing completed yet. Press <b>✓ Mark as shipped / picked up</b> on an order when it's finished.", cancelled: "No cancelled orders.", all: "No orders yet." }[orderTab];
   el.innerHTML = `
     <div class="stats">
-      <div class="card"><b>${orders.filter(FILTERS.open[1]).length}</b>Open orders</div>
-      <div class="card"><b>${orders.filter(FILTERS.deposit[1]).length}</b>Waiting for deposit</div>
-      <div class="card"><b>${orders.filter(FILTERS.toship[1]).length}</b>To ship</div>
+      <div class="card"><b>${todo.length}</b>To do</div>
+      <div class="card"><b>${todo.filter(CHIPS.deposit[1]).length}</b>Waiting for deposit</div>
+      <div class="card"><b>${todo.filter(CHIPS.toship[1]).length}</b>To ship</div>
       <div class="card"><b>${money(live.reduce((t, o) => t + (o.amount_paid_cents || 0), 0))}</b>Received</div>
       <div class="card"><b>${money(live.filter((o) => o.payment_status !== "refunded").reduce((t, o) => t + owedOf(o), 0))}</b>Still owed to you</div>
     </div>
-    <div class="filters"><button class="btn small secondary" id="orders-csv">⬇ Download spreadsheet</button><button class="btn small secondary" id="pirate-csv" title="Orders waiting to ship, ready to upload to Pirate Ship">🏴‍☠️ Export for Pirate Ship</button><select id="of">${Object.entries(FILTERS).map(([k, [l]]) => `<option value="${k}" ${k === orderFilter ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-    <div class="list">${shown.length ? shown.map(orderCard).join("") : `<p class="muted">No orders here.</p>`}</div>`;
-  $("of").onchange = (e) => { orderFilter = e.target.value; loadOrders(); };
+    <div class="otabs">${Object.entries(TABS).map(([k, [l, f]]) => `<button data-otab="${k}" class="${k === orderTab ? "on" : ""}">${l}<span class="n">${orders.filter(f).length}</span></button>`).join("")}</div>
+    ${orderTab === "todo" ? `<div class="chips">${Object.entries(CHIPS).map(([k, [l, f]]) => { const n = todo.filter(f).length; return k === "all" || n ? `<button data-chip="${k}" class="${k === orderChip ? "on" : ""}">${l} (${n})</button>` : ""; }).join("")}</div>` : ""}
+    <div class="list">${shown.length ? shown.map(orderCard).join("") : `<p class="muted">${empty}</p>`}</div>
+    <div class="order-tools"><button class="btn small secondary" id="orders-csv">⬇ Download spreadsheet</button><button class="btn small secondary" id="pirate-csv" title="Orders waiting to ship, ready to upload to Pirate Ship">🏴‍☠️ Export for Pirate Ship</button></div>`;
+  el.querySelectorAll("[data-otab]").forEach((b) => b.onclick = () => { orderTab = b.dataset.otab; orderChip = "all"; loadOrders(); });
+  el.querySelectorAll("[data-chip]").forEach((b) => b.onclick = () => { orderChip = b.dataset.chip; loadOrders(); });
   // Pirate Ship: Ship → Import Spreadsheet. One row per order waiting to ship, with box size and weight.
   $("pirate-csv").onclick = async () => {
-    const list = orders.filter(FILTERS.toship[1]).filter((o) => o.ship_address);
+    const list = todo.filter(CHIPS.toship[1]).filter((o) => o.ship_address);
     if (!list.length) return toast("No orders waiting to ship");
     const ids = [...new Set(list.flatMap((o) => o.order_items.map((i) => i.product_id)))];
     const { data: prods } = await sb.from("products").select("id, ship_box").in("id", ids);
@@ -288,6 +321,11 @@ async function loadOrders() {
       if (e.target.checked) save(o.id, { deposit_cents: 0, deposit_waived: true });
       else save(o.id, { deposit_waived: false, deposit_cents: Math.ceil(o.total_cents * (Number(settings.deposit_percent) || 0) / 100) }); // bring the deposit back
     });
+    card.querySelector("[data-act=done]")?.addEventListener("click", () => {
+      if (owedOf(o) > 0 && o.payment_status !== "refunded" && !confirm(`They still owe ${money(owedOf(o))}. Mark it ${doneLabel(o).toLowerCase()} anyway?`)) return;
+      save(o.id, { status: o.fulfillment === "shipping" ? "shipped" : "picked_up" });
+    });
+    card.querySelector("[data-act=reopen]")?.addEventListener("click", () => save(o.id, { status: "in_progress" }));
     card.querySelector("[data-act=full]")?.addEventListener("click", () => save(o.id, { payment_status: "paid", amount_paid_cents: o.total_cents, shipping_pending: false }));
     card.querySelector("[data-act=orderlink]")?.addEventListener("click", async () => {
       await navigator.clipboard.writeText((settings.site_url || location.href.replace(/[^/]*$/, "")).replace(/\/?$/, "/") + "order.html?n=" + o.order_number);
@@ -352,12 +390,19 @@ function orderCard(o) {
     : `<div class="paybadge red">NOTHING PAID · ${o.deposit_cents && o.deposit_cents < o.total_cents ? `${money(o.deposit_cents)} DEPOSIT DUE` : `${money(o.total_cents)} DUE`}</div>`;
   const row = (l, v, cls = "") => `<div class="sum-line ${cls}"><span>${l}</span><span>${v}</span></div>`;
   const ship = o.fulfillment === "shipping";
-  return `<div class="card order ${o.status === "cancelled" ? "cancelled" : ""}" data-id="${o.id}">
+  const done = isDone(o);
+  const statusTxt = o.fulfillment === "digital" && done && o.status !== "cancelled" ? "Completed" : STATUS_LABEL[o.status];
+  const pills = `<span class="pill">${o.fulfillment === "digital" ? "📄 Digital" : ship ? "📦 Ship" : "📍 Pickup"}</span> <span class="pill">${statusTxt}</span>`;
+  const doneBtn = !done ? `<button class="btn small done-btn" data-act="done" title="Moves it to the Completed tab" style="margin-top:8px">✓ Mark as ${doneLabel(o).toLowerCase()}</button>` : "";
+  const reopenBtn = done && o.status !== "cancelled" && o.fulfillment !== "digital" ? `<div class="inline" style="margin-top:10px"><button class="btn small secondary" data-act="reopen">↩ Not done yet, move back to To do</button></div>` : "";
+  // Finished orders show as one tidy line; tap to open the details.
+  return `<${done ? "details" : "div"} class="card order ${done ? "order-done" : ""} ${o.status === "cancelled" ? "cancelled" : ""}" data-id="${o.id}">
+    ${done ? `<summary><h3>#${o.order_number} · ${esc(o.customer_name)} <span class="muted" style="font-weight:400;font-size:.9rem">· ${fmtDate(o.created_at)} · ${money(o.total_cents)}</span></h3><span>${pills}</span></summary>` : `
     <div class="order-top">
       <div><h3 style="margin:0">#${o.order_number} · ${esc(o.customer_name)}</h3>
         <div class="muted" style="font-size:.9rem">${fmtDate(o.created_at)}</div></div>
-      <div style="text-align:right"><span class="pill">${o.fulfillment === "digital" ? "📄 Digital" : ship ? "📦 Ship" : "📍 Pickup"}</span> <span class="pill">${STATUS_LABEL[o.status]}</span></div>
-    </div>
+      <div style="text-align:right">${pills}<br>${doneBtn}</div>
+    </div>`}
     ${badge}
     <div class="order-grid">
       <div>
@@ -411,7 +456,8 @@ function orderCard(o) {
       ${o.payment_status === "paid" ? `<button class="btn small secondary" data-act="orderlink">📋 Copy their order-page link</button>` : ""}</p>` : ""}
     <div class="inline"><button class="btn small" data-act="save">Save</button>
       <a class="btn small secondary" href="mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(`Your order #${o.order_number}`)}">Email customer</a></div>
-  </div>`;
+    ${reopenBtn}
+  </${done ? "details" : "div"}>`;
 }
 
 // ---------- Pre-orders (private work queue) ----------
