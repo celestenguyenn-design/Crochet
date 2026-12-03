@@ -75,6 +75,33 @@ $("country").innerHTML = (s.allow_international === false ? COUNTRIES.slice(0, 1
 const fv = (n) => (document.querySelector(`[name=${n}]`)?.value || "").trim();
 const isUS = () => (fv("country") || "US") === "US";
 const freeShip = (sub) => isUS() && s.free_shipping_over_cents != null && sub >= s.free_shipping_over_cents;
+// ----- NY sales tax preview (the real amount is worked out when the order is placed) -----
+const taxRates = {};  // key -> rate in percent (0 = no tax)
+let taxTimer;
+function taxKey() {
+  if (!s.tax_enabled || allDigital()) return null;
+  if (fulfill() === "pickup") return "pickup";
+  const st = (document.querySelector("[name=state]")?.value || "").trim().toUpperCase().replace(/\./g, "");
+  if (!isUS() || !["NY", "NEW YORK"].includes(st)) return null;
+  const zip = (document.querySelector("[name=zip]")?.value || "").replace(/\D/g, "").slice(0, 5);
+  return zip.length === 5 ? zip : "ny";
+}
+function taxRate() { const k = taxKey(); return k == null ? 0 : taxRates[k]; }  // undefined = still looking it up
+function queueTax() {
+  const k = taxKey();
+  if (k == null || k === "ny" || k in taxRates) return;
+  clearTimeout(taxTimer);
+  taxTimer = setTimeout(async () => {
+    let rate = null;
+    if (k === "pickup") rate = (await sb.from("tax_rates").select("rate").eq("county", s.tax_pickup_county || "").maybeSingle()).data?.rate;
+    else {
+      const z = (await sb.from("tax_zips").select("county, rate").eq("zip", k).maybeSingle()).data;
+      rate = z?.rate ?? (z ? (await sb.from("tax_rates").select("rate").eq("county", z.county).maybeSingle()).data?.rate : null);
+    }
+    taxRates[k] = Number(rate ?? s.tax_default_rate ?? 0);
+    render();
+  }, 250);
+}
 function paintAddressLabels() {
   $("state-label").textContent = isUS() ? "State *" : "State / Province";
   $("zip-label").textContent = isUS() ? "ZIP *" : "Postal code";
@@ -109,7 +136,7 @@ function queueRates() {
     } catch { rateKey = ""; paintRates("Couldn't load shipping prices. Please check your connection and try again."); render(); }
   }, 500);
 }
-$("address-box").addEventListener("input", (e) => { if (e.target.name === "rate") return; paintAddressLabels(); queueRates(); });
+$("address-box").addEventListener("input", (e) => { if (e.target.name === "rate") return; paintAddressLabels(); queueRates(); queueTax(); render(); });
 $("address-box").addEventListener("change", (e) => {
   if (e.target.name === "rate") { rateSel = rates.find((r) => r.id === e.target.value) || null; render(); return; }
   paintAddressLabels(); queueRates();
@@ -173,7 +200,7 @@ function onFulfill() {
   ["line1", "city"].forEach((n) => (document.querySelector(`[name=${n}]`).required = ship));
   paintAddressLabels(); paintRates(rates.length ? "" : (LIVE && ship ? "Enter your address to see shipping options." : "")); queueRates();
   $("pickup-info").textContent = dig ? "📩 Digital download, so nothing to pick up or ship. Your download unlocks on your order page as soon as your payment is confirmed." : ship ? "" : (s.pickup_location || "");
-  paintPay(); render();
+  paintPay(); queueTax(); render();
 }
 $("fulfill-options").addEventListener("change", onFulfill);
 
@@ -232,7 +259,11 @@ function render() {
     <button class="btn small secondary" data-remove="${idx}" type="button">Remove</button></div>`).join("");
   const sub = items.reduce((t, i) => t + i.price_cents * i.quantity, 0), off = discountFor(sub);
   const shipping = fulfill() === "shipping", rateNeeded = shipping && LIVE && !freeShip(sub - off) && !rateSel;
-  const ship = !shipping ? 0 : LIVE ? (freeShip(sub - off) ? 0 : rateSel?.amount_cents || 0) : shipFee(sub - off), total = sub - off + ship;
+  const ship = !shipping ? 0 : LIVE ? (freeShip(sub - off) ? 0 : rateSel?.amount_cents || 0) : shipFee(sub - off);
+  // Tax: physical items (after their share of the discount) + shipping. PDFs aren't taxed.
+  const phys = items.filter((i) => !i.digital).reduce((t, i) => t + i.price_cents * i.quantity, 0);
+  const rate = taxRate(), tax = rate ? Math.round((phys - off * phys / Math.max(sub, 1) + ship) * rate / 100) : 0;
+  const total = sub - off + ship + tax;
   const dig = allDigital();
   paintPlan();
   const dep = dig || payFull() ? total : noDep() ? 0 : Math.ceil(total * depositPct / 100);
@@ -240,11 +271,12 @@ function render() {
   $("summary").innerHTML = line("Subtotal", money(sub))
     + (off ? line(`Discount (${esc(discount.code)})`, "−" + money(off), "good") : "")
     + (shipping ? line("Shipping", rateNeeded ? "Enter address" : ship ? money(ship) : "Free") : "")
+    + (s.tax_enabled && taxKey() != null ? line(`NY sales tax${rate ? ` (${+rate}%)` : ""}`, rate === undefined ? "…" : taxKey() === "ny" ? "Enter ZIP" : money(tax)) : "")
     + line("Total", money(total), "big")
     + (noDep() ? `<div class="deposit-box">${line("🤝 No deposit needed", money(0), "big")}${line(fulfill() === "shipping" ? "Pay it all before shipping" : "Pay it all at pickup", money(total))}</div>` : "")
     + (!dig && !payFull() && !noDep() && depositPct > 0 && depositPct < 100 ? `<div class="deposit-box">${line(`Due now (${depositPct}% deposit)`, money(dep), "big")}${line(fulfill() === "shipping" ? "Rest, due before shipping" : "Rest, due at pickup", money(total - dep))}</div>` : "")
     + (currency() !== "USD" ? `<p class="muted fx-note">≈ ${price(total)} in ${currency()}. You'll be charged in US dollars, so the final amount depends on your bank's rate.</p>` : "")
-    + `<p class="muted" style="margin:8px 0 0; font-size:.85rem">No sales tax.</p>`;
+    + (s.tax_enabled ? "" : `<p class="muted" style="margin:8px 0 0; font-size:.85rem">No sales tax.</p>`);
   const needAgree = (depositPct > 0 && !noDep()) || dig;
   $("agree-box").hidden = !needAgree; $("agree").required = needAgree;
   if (dig) $("agree-text").innerHTML = `I understand this is a <b>digital download</b>, not a physical item, and my download unlocks once my <b>${money(total)}</b> payment is confirmed.`;

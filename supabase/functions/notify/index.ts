@@ -129,6 +129,7 @@ Deno.serve(async (req) => {
         ${tr("Subtotal", money(o.subtotal_cents ?? o.total_cents))}
         ${o.discount_cents ? tr(`Discount (${esc(o.discount_code)})`, "−" + money(o.discount_cents)) : ""}
         ${ship ? tr("Shipping", o.shipping_cents ? money(o.shipping_cents) : "Free") : ""}
+        ${o.tax_cents ? tr("NY sales tax", money(o.tax_cents)) : ""}
         ${tr("Total", money(o.total_cents), true)}
         ${o.deposit_cents && rest > 0 ? tr(`Deposit due now`, money(o.deposit_cents)) + tr(ship ? "Rest, before shipping" : "Rest, at pickup", money(rest)) : ""}</table>`;
       const a = o.ship_address;
