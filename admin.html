@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261203215113">
+<link rel="stylesheet" href="assets/style.css?v=20261203220226">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -170,10 +170,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261203215113";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261203215113";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261203215113";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261203215113";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261203220226";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261203220226";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261203220226";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261203220226";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -243,6 +243,8 @@ const label = (s) => s.replace("_", " ").replace(/^\w/, (c) => c.toUpperCase());
 const isDone = (o) => ["picked_up", "shipped", "cancelled"].includes(o.status) || (o.fulfillment === "digital" && o.payment_status === "paid");
 const doneLabel = (o) => o.fulfillment === "shipping" ? "Shipped" : o.fulfillment === "digital" ? "Completed" : "Picked up";
 const owedOf = (o) => Math.max(0, o.total_cents - (o.amount_paid_cents || 0));
+// How the customer paid. Customers can pick the first five at checkout; Etsy / Cash / Other are for orders you add or fix by hand.
+const PAY_METHOD_LABEL = { card: "Card (Stripe, marks itself paid)", zelle: "Zelle", venmo: "Venmo", paypal: "PayPal", pickup: "Pay at pickup", etsy: "Etsy", cash: "Cash", other: "Other" };
 const addrText = (a) => a ? [a.name, a.line1, a.line2, `${a.city}, ${a.state} ${a.zip}`, a.country && a.country !== "US" ? a.country : ""].filter(Boolean).join("\n") : "";
 let orderTab = "todo", orderChip = "all";
 async function loadOrders() {
@@ -364,6 +366,7 @@ async function loadOrders() {
       box.querySelector("[data-copy-msg]").onclick = async () => { await navigator.clipboard.writeText(msg); toast("Copied!"); };
       box.querySelector("[data-done-tell]")?.addEventListener("click", () => loadOrders());
     });
+    card.querySelector("[name=fulfillment]")?.addEventListener("change", (e) => { const box = card.querySelector(".ship-edit"); if (box) box.hidden = e.target.value !== "shipping"; });
     card.querySelector("[data-act=save]").addEventListener("click", () => {
       const v = (n) => card.querySelector(`[name=${n}]`)?.value;
       // Paid in full with no total yet: use the amount paid as the total. Paid in full always means nothing is owed.
@@ -375,13 +378,21 @@ async function loadOrders() {
       const shipPatch = shipIn ? { shipping_cents: shipNew, ...(shipNew > 0 || v("payment_status") === "paid" ? { shipping_pending: false } : {}) } : {};
       if (v("payment_status") === "paid") { if (!total) total = paid; paid = Math.max(paid, total); }
       const money_ = total !== o.total_cents ? { total_cents: total, subtotal_cents: Math.max(0, total - shipNew + (o.discount_cents || 0)) } : {};
-      save(o.id, { ...money_, ...shipPatch, status: v("status"), payment_status: v("payment_status"), amount_paid_cents: paid,
+      // Pickup <-> shipping, and how they paid (e.g. paid on Etsy).
+      const fulfil = v("fulfillment"), extra = { payment_method: v("payment_method") || o.payment_method };
+      if (fulfil && fulfil !== o.fulfillment) { extra.fulfillment = fulfil; if (fulfil === "shipping" && o.status === "picked_up") extra.status = "shipped"; if (fulfil === "pickup" && o.status === "shipped") extra.status = "picked_up"; }
+      if ((fulfil || o.fulfillment) === "shipping") {
+        const a = Object.fromEntries(["name", "line1", "line2", "city", "state", "zip", "country"].map((k) => [k, (v("a_" + k) || "").trim()]));
+        a.state = a.state.toUpperCase(); a.country = (a.country || "US").toUpperCase();
+        if (a.line1 || a.city || o.ship_address) extra.ship_address = a;
+      }
+      save(o.id, { ...money_, ...shipPatch, status: v("status"), payment_status: v("payment_status"), amount_paid_cents: paid, ...extra, ...(extra.status ? { status: extra.status } : {}),
         admin_notes: v("admin_notes"), ...(card.querySelector("[name=tracking]") ? { tracking_number: v("tracking").trim() } : {}) });
     });
   });
 }
 function orderCard(o) {
-  const pm = { zelle: "Zelle", venmo: "Venmo", paypal: "PayPal", pickup: "Pay at pickup", card: "Card (Stripe, marks itself paid)" }[o.payment_method];
+  const pm = PAY_METHOD_LABEL[o.payment_method] || o.payment_method;
   const owed = owedOf(o), paidAmt = o.amount_paid_cents || 0;
   const badge = o.payment_status === "refunded" ? `<div class="paybadge grey">REFUNDED</div>`
     : o.shipping_pending && o.payment_status !== "paid" ? `<div class="paybadge yellow">${paidAmt > 0 ? `PAID ${money(paidAmt)} · ` : ""}SHIPPING NOT PAID YET</div>`
@@ -444,7 +455,7 @@ function orderCard(o) {
       ${["new", "in_progress", "ready"].includes(o.status) && ship ? `<button class="btn small secondary" data-tell="shipped">📦 It shipped</button>` : ""}
       ${["shipped", "picked_up", "ready"].includes(o.status) ? `<button class="btn small secondary" data-tell="thanks">💕 Thank you + review</button>` : ""}
       <div class="tell-box" hidden></div></div>` : ""}
-    <details class="order-edit"><summary>Update status, payment & notes</summary>
+    <details class="order-edit"><summary>Update status, payment, pickup/shipping & notes</summary>
       <div class="inline">
         <div><label>Order status</label><select name="status">${ORDER_STATUSES.map((s) => `<option value="${s}" ${s === o.status ? "selected" : ""}>${STATUS_LABEL[s]}</option>`).join("")}</select></div>
         <div><label>Payment</label><select name="payment_status">${Object.entries(PAY_LABEL).map(([k, l]) => `<option value="${k}" ${k === o.payment_status ? "selected" : ""}>${l}</option>`).join("")}</select></div>
@@ -452,6 +463,14 @@ function orderCard(o) {
         <div style="max-width:140px"><label>Order total ($)</label><input name="total" type="number" step="0.01" min="0" value="${(o.total_cents / 100).toFixed(2)}"></div>
         <div style="max-width:140px"><label>Amount paid ($)</label><input name="amount_paid" type="number" step="0.01" min="0" value="${(paidAmt / 100).toFixed(2)}"></div>
       </div>
+      <div class="inline">
+        ${o.fulfillment !== "digital" ? `<div><label>Pickup or shipping</label><select name="fulfillment"><option value="pickup" ${!ship ? "selected" : ""}>📍 Local pickup</option><option value="shipping" ${ship ? "selected" : ""}>📦 Shipping</option></select></div>` : ""}
+        <div><label>Paid with</label><select name="payment_method">${Object.entries(PAY_METHOD_LABEL).map(([k, l]) => `<option value="${k}" ${k === o.payment_method ? "selected" : ""}>${k === "card" ? "Card (Stripe)" : l}</option>`).join("")}</select></div>
+      </div>
+      ${o.fulfillment !== "digital" ? `<div class="ship-edit" ${ship ? "" : "hidden"}><label>Ship to</label>
+        <div class="row"><div><label>Name</label><input name="a_name" value="${esc(o.ship_address?.name || o.customer_name)}"></div><div><label>Street address</label><input name="a_line1" value="${esc(o.ship_address?.line1 || "")}"></div></div>
+        <div class="row"><div><label>Apt / unit (optional)</label><input name="a_line2" value="${esc(o.ship_address?.line2 || "")}"></div><div><label>City</label><input name="a_city" value="${esc(o.ship_address?.city || "")}"></div></div>
+        <div class="row"><div><label>State</label><input name="a_state" value="${esc(o.ship_address?.state || "")}"></div><div><label>ZIP</label><input name="a_zip" value="${esc(o.ship_address?.zip || "")}"></div><div><label>Country</label><input name="a_country" value="${esc(o.ship_address?.country || "US")}" maxlength="2"></div></div></div>` : ""}
       <label>Private notes</label><input name="admin_notes" value="${esc(o.admin_notes)}">
     </details>
     ${o.fulfillment === "digital" || o.order_items.some((i) => /\(PDF\)/.test(i.name)) ? `<p class="muted" style="font-size:.9rem">📄 Has a pattern: once you mark it <b>Paid in full</b>, the customer can download it from their order page${o.payment_status === "paid" ? " — you can send them the link:" : "."}
