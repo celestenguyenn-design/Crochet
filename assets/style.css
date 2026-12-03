@@ -397,6 +397,18 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--p
 .vid-tt iframe { height: 740px; }
 .vid-yt iframe { aspect-ratio: 9 / 16; height: auto; }
 .vid-file video { width: 100%; display: block; max-height: 720px; background: #000; }
+.vid-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.vid-wrap > .vid { width: 100%; }
+/* 3+ videos: a sideways row you can swipe, with arrows on bigger screens */
+.vid-row { position: relative; }
+.vids-scroll { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 4px 14px; justify-content: safe center; }
+.vids-scroll::-webkit-scrollbar { display: none; }
+.vids-scroll > .vid-wrap { flex: 0 0 min(280px, 72vw); scroll-snap-align: center; }
+.vid-arrow { position: absolute; top: 42%; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--card); box-shadow: var(--shadow); font-size: 1.8rem; line-height: 1; cursor: pointer; color: inherit; }
+.vid-arrow.prev { left: -6px; } .vid-arrow.next { right: -6px; }
+.vid-arrow[hidden] { display: none; }
+.vid-hint { font-size: .85rem; margin: 2px 0 0; }
+@media (min-width: 1000px) { .vid-hint { display: none; } }
 
 /* ===== Shop ▾ menu ===== */
 .nav-drop { position: relative; }

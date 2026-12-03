@@ -1,7 +1,7 @@
 // Homepage sections: what each section type is, what settings it has, and how it looks.
 // The admin "Homepage" tab builds its editor from SECTION_TYPES, and index.html renders them.
-import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261203190043";
-import { marked, DOMPurify } from "./vendor/markdown.js?v=20261203190043";
+import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261203205547";
+import { marked, DOMPurify } from "./vendor/markdown.js?v=20261203205547";
 
 export const md = (text) => DOMPurify.sanitize(marked.parse(text || ""));
 export const linkOk = (u) => /^(https?:\/\/|#|[a-z0-9_-]+\.html)/i.test(u || "");
@@ -112,14 +112,15 @@ export const SECTION_TYPES = {
     ],
   },
   videos: {
-    label: "Videos", icon: "🎬", desc: "Show 1–2 videos: paste an Instagram reel or TikTok link, or upload a video",
+    label: "Videos", icon: "🎬", desc: "Show up to 8 videos (3 or more become a row people can swipe through): paste an Instagram reel or TikTok link, or upload a video",
     fields: [
       { key: "title", label: "Title", type: "text", default: "How I make them" },
       { key: "body", label: "Text (optional)", type: "textarea", default: "" },
-      { key: "video1", label: "Video 1 (Instagram reel / TikTok link, or upload)", type: "video", default: "" },
-      { key: "poster1", label: "Video 1 cover photo (optional, for uploaded videos)", type: "image", default: "" },
-      { key: "video2", label: "Video 2 (optional)", type: "video", default: "" },
-      { key: "poster2", label: "Video 2 cover photo (optional)", type: "image", default: "" },
+      ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((n) => [
+        { key: `video${n}`, label: n === 1 ? "Video 1 (Instagram reel / TikTok link, or upload)" : `Video ${n} (optional)`, type: "video", default: "" },
+        { key: `poster${n}`, label: `Video ${n} cover photo (optional, for uploaded videos)`, type: "image", default: "" },
+        { key: `link${n}`, label: `Video ${n} "Shop this" link (optional, e.g. a product page)`, type: "text", default: "" },
+      ]),
     ],
   },
   drop: {
@@ -287,10 +288,19 @@ export const RENDER = {
     return `<section class="card text-block" style="text-align:${s.align === "center" ? "center" : "left"}">${s.title ? `<h2>${esc(s.title)}</h2>` : ""}<div>${md(s.body)}</div></section>`;
   },
   videos(s, d) {
-    const vids = [[s.video1, s.poster1], [s.video2, s.poster2]].map(([v, p]) => videoEmbed(v, p)).filter(Boolean);
+    const vids = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
+      const v = videoEmbed(s[`video${n}`], s[`poster${n}`]); if (!v) return "";
+      const link = safeUrl(s[`link${n}`]) || (/^[\w-]+\.html(\?[^\s"'<>]*)?$/.test(s[`link${n}`] || "") ? s[`link${n}`] : "");
+      return link ? `<div class="vid-wrap">${v}<a class="btn small vid-shop" href="${esc(link)}">🛒 Shop this</a></div>` : `<div class="vid-wrap">${v}</div>`;
+    }).filter(Boolean);
     if (!vids.length) return d.preview ? `<section>${head(s.title)}<p class="muted">(Paste an Instagram reel link or upload a video.)</p></section>` : "";
+    const row = vids.length > 2;  // 3+ videos: one row you can swipe / scroll sideways
     return `<section>${head(s.title)}${s.body ? `<p class="center" style="max-width:640px;margin:0 auto 18px">${esc(s.body)}</p>` : ""}
-      <div class="vids vids-${vids.length}">${vids.join("")}</div></section>`;
+      ${row ? `<div class="vid-row"><button class="vid-arrow prev" type="button" aria-label="Previous video">‹</button>
+        <div class="vids vids-scroll">${vids.join("")}</div>
+        <button class="vid-arrow next" type="button" aria-label="Next video">›</button></div>
+        <p class="muted center vid-hint">Swipe for more videos →</p>`
+      : `<div class="vids vids-${vids.length}">${vids.join("")}</div>`}</section>`;
   },
   scenes(s) {
     const art = (f) => new URL(`art/${f}.webp`, import.meta.url).href;
@@ -427,6 +437,14 @@ export async function loadInstagram(root = document) {
 }
 // Start uploaded videos when they scroll into view, pause them when they leave (saves data and battery).
 export function wireAutoplay(root = document) {
+  // Video rows: the ‹ › arrows scroll one video at a time (phones can just swipe).
+  root.querySelectorAll(".vid-row").forEach((r) => {
+    const sc = r.querySelector(".vids-scroll"), step = () => (sc.firstElementChild?.offsetWidth || 280) + 18;
+    r.querySelector(".prev").onclick = () => sc.scrollBy({ left: -step(), behavior: "smooth" });
+    r.querySelector(".next").onclick = () => sc.scrollBy({ left: step(), behavior: "smooth" });
+    const paint = () => { r.querySelector(".prev").hidden = sc.scrollLeft < 8; r.querySelector(".next").hidden = sc.scrollLeft + sc.clientWidth > sc.scrollWidth - 8; };
+    sc.addEventListener("scroll", paint, { passive: true }); paint();
+  });
   const vids = root.querySelectorAll("video[data-autoplay]");
   if (!vids.length || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: 0.5 });
