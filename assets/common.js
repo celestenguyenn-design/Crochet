@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261204050224";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261204050224";
+import { createClient } from "./vendor/supabase.js?v=20261204053420";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261204053420";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
