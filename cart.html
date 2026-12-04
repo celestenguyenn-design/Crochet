@@ -295,7 +295,12 @@ function render() {
   paintPlan();
   const dep = dig || payFull() ? total : noDep() ? 0 : Math.ceil(total * depositPct / 100);
   $("summary").style.display = "";
-  $("summary").innerHTML = line("Subtotal", money(sub))
+  // Free-shipping progress bar (physical items, US, when free shipping is set up).
+  const goal = s.free_shipping_over_cents, left = goal - (sub - off);
+  const fsBar = goal && s.allow_shipping && !dig && (!shipping || isUS())
+    ? `<div class="fs-bar">${left > 0 ? `📦 You're <b>${money(left)}</b> away from <b>free shipping</b>!` : `🎉 Your order ships <b>free</b>!`}
+       <div class="fs-track"><div class="fs-fill" style="width:${Math.min(100, Math.round((sub - off) / goal * 100))}%"></div></div></div>` : "";
+  $("summary").innerHTML = fsBar + line("Subtotal", money(sub))
     + (off ? line(`Discount (${esc(discount.code)})`, "−" + money(off), "good") : "")
     + (shipping ? line("Shipping", rateNeeded ? "Enter address" : ship ? money(ship) : "Free") : "")
     + (s.tax_enabled && taxKey() != null ? line(`NY sales tax${rate ? ` (${+rate}%)` : ""}`, rate === undefined ? "…" : taxKey() === "ny" ? "Enter ZIP" : money(tax)) : "")

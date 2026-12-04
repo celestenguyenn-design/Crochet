@@ -144,7 +144,7 @@ else {
   const buy = document.getElementById("buy-now");
   if (buy) buy.onclick = () => { if (addToCart()) location.href = "cart.html"; };
 
-  // "You might also like": 4 other items, same category first.
+  // "You might also like": 4 items from other categories ("Suggest first" items lead).
   const { data: all } = await sb.from("products").select("*").eq("active", true);
   const picks = pickSuggestions(all, { exclude: [p.id], cats: [p.category_id], mode: "product", limit: 4, digital: !!p.digital });
   if (picks.length) {

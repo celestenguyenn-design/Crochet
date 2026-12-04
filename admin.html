@@ -743,7 +743,8 @@ function productDialog(p) {
     <p class="muted" style="margin:4px 0 0;font-size:.85rem">A personalization box lets customers type something, like initials or a name. It shows up on the order.</p>
     <div class="row"><div><label>Display order</label><input name="sort_order" type="number" value="${p.sort_order ?? 0}"></div>
     <div><label>&nbsp;</label><label style="font-weight:400"><input type="checkbox" name="active" ${p.active ? "checked" : ""}>Show on shop</label>
-    <label style="font-weight:400; margin-top:0"><input type="checkbox" name="featured" ${p.featured ? "checked" : ""}>★ Best seller (show at top of home page)</label></div></div>
+    <label style="font-weight:400; margin-top:0"><input type="checkbox" name="featured" ${p.featured ? "checked" : ""}>★ Best seller (show at top of home page)</label>
+    <label style="font-weight:400; margin-top:0"><input type="checkbox" name="suggest_first" ${p.suggest_first ? "checked" : ""}>💡 Suggest first (in "You might also like" and the cart)</label></div></div>
     <div class="inline"><button class="btn" value="save">Save</button><button class="btn secondary" value="cancel" formnovalidate>Cancel</button>
     ${p.id ? `<button class="btn danger" value="delete" formnovalidate style="margin-left:auto">Delete</button>` : ""}</div></form>`;
   wireUploads(d);
@@ -832,7 +833,7 @@ function productDialog(p) {
     if (d.returnValue !== "save") return;
     const row = { name: f.get("name"), description: f.get("description"), price_cents: toCents(f.get("price")),
       stock: f.get("stock") === "" ? null : parseInt(f.get("stock")), image_url: f.get("image_url"),
-      sort_order: parseInt(f.get("sort_order")) || 0, active: f.get("active") === "on", featured: f.get("featured") === "on",
+      sort_order: parseInt(f.get("sort_order")) || 0, active: f.get("active") === "on", featured: f.get("featured") === "on", suggest_first: f.get("suggest_first") === "on",
       category_id: f.get("category_id") || null, images: extras, options: readOptions(),
       drop_at: f.get("drop_at") ? new Date(f.get("drop_at")).toISOString() : null,
       digital: f.get("digital") === "on", file_path: f.get("file_path") || "",

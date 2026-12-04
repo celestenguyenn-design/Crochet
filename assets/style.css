@@ -977,3 +977,6 @@ html.bg-picnic body { background-image: repeating-linear-gradient(0deg, color-mi
   .also-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
   .also-item { flex: 0 0 42%; scroll-snap-align: start; }
 }
+.fs-bar { font-size: .92rem; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: var(--soft, #fdeef4); }
+.fs-track { height: 8px; border-radius: 99px; background: rgba(0,0,0,.08); margin-top: 8px; overflow: hidden; }
+.fs-fill { height: 100%; border-radius: 99px; background: var(--accent, #e07aa5); transition: width .4s; }
