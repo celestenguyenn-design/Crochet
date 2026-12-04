@@ -170,7 +170,7 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261204033647";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES } from "./assets/common.js?v=20261204033647";
 import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204033647";
 import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261204033647";
 import { renderPostHelper } from "./assets/post-helper.js?v=20261204033647";
@@ -1388,6 +1388,7 @@ function loadAppearance() {
       <span class="bg-sw bg-sw-${o.pattern || "plain"}" style="background-color:${o.swatch}"><i></i></span><span class="bg-name">${esc(o.label)}</span></label>`).join("")}</div>
     <label style="font-weight:400;margin-top:12px"><input type="checkbox" name="currency_picker" ${s.currency_picker !== false ? "checked" : ""}>Show a currency picker in the header (USD, CAD, EUR…). Prices are estimates; customers always pay in US dollars.</label>
     <label>Mouse trail (computers only)</label><select name="cursor_style">${Object.entries(TRAILS).map(([k, l]) => `<option value="${k}" ${(s.cursor_style || "sparkles") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <label>Mouse pointer (computers only)</label><select name="pointer_style">${Object.entries(POINTERS).map(([k, l]) => `<option value="${k}" ${(s.pointer_style || "off") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
     <label style="font-weight:400"><input type="checkbox" name="accounts_enabled" ${s.accounts_enabled ? "checked" : ""}>Show the 👤 account icon so customers can sign in and see their orders.
       <span class="muted" style="display:block;font-size:.85rem">Turn on only after your domain's email is set up in Supabase (sign-in emails), otherwise customers won't get their code.</span></label>
     <h2 style="margin-top:28px">Branding</h2>
