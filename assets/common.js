@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261204033647";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261204033647";
+import { createClient } from "./vendor/supabase.js?v=20261204035714";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261204035714";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -135,6 +135,7 @@ export function renderChrome(s, active, pages = null) {
   const btn = document.getElementById("menu-btn"), nav = document.getElementById("main-nav");
   paintCurrency(s);
   setupTrail(s.cursor_style || (s.cursor_sparkles === false ? "off" : "sparkles"));
+  setupPointer(s.pointer_style);
   setupPhotoSwap();
   if (s.currency_picker !== false) loadRates().then((changed) => changed && paintCurrency(s));
   setupMiniHeader();
@@ -177,6 +178,49 @@ export function renderChrome(s, active, pages = null) {
 
 // ---------- Cursor trail that follows the mouse (computers only, off for "reduce motion") ----------
 // Style is picked in Admin → Appearance: sparkles, gingerbread, ginger_snow, snow, stitches, glitter or off.
+// Custom mouse pointer (computers only): a tiny Package Panda that follows the mouse. It bobs gently,
+// tilts the way you move, gets excited over links/buttons and squishes when you click.
+// With "reduce motion" turned on in the visitor's system it's a still picture instead. Text boxes keep the normal text cursor.
+export const POINTERS = { off: "Normal arrow", panda: "🐼 Package Panda (animated)" };
+function setupPointer(style) {
+  if (style !== "panda" || window.__pointer || /admin\.html$/.test(location.pathname) || !matchMedia("(pointer: fine)").matches) return;
+  window.__pointer = true;
+  const still = new URL("art/cursor/panda-32.png", import.meta.url).href, big = new URL("art/cursor/panda.webp", import.meta.url).href;
+  const st = document.createElement("style");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    st.textContent = `html, body, a, button, label, summary, select, [role=button] { cursor: url("${still}") 2 2, auto !important; }`;
+    return document.head.appendChild(st);
+  }
+  st.textContent = `html.pp-on, html.pp-on * { cursor: none !important; }
+  html.pp-on input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=submit]):not([type=button]), html.pp-on textarea, html.pp-on [contenteditable] { cursor: text !important; }
+  .pp { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; width: 36px; height: auto; will-change: transform; opacity: 0; transition: opacity .15s; }
+  .pp.show { opacity: 1; }
+  .pp img { display: block; width: 100%; transform-origin: 30% 10%; animation: ppBob 1.6s ease-in-out infinite; transition: scale .15s; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+  .pp.hot img { scale: 1.18; animation: ppWiggle .45s ease-in-out infinite; }
+  .pp.down img { scale: .82; }
+  @keyframes ppBob { 0%,100% { translate: 0 0; rotate: -4deg; } 50% { translate: 0 -3px; rotate: 4deg; } }
+  @keyframes ppWiggle { 0%,100% { rotate: -10deg; } 50% { rotate: 10deg; } }`;
+  document.head.appendChild(st);
+  const el = document.createElement("div"); el.className = "pp"; el.setAttribute("aria-hidden", "true");
+  el.innerHTML = `<img src="${big}" alt="">`; document.body.appendChild(el);
+  const HOT = "a, button, [role=button], label, summary, select, .chip, [data-add], input[type=checkbox], input[type=radio]";
+  let x = -99, y = -99, tilt = 0, lastX = 0, raf = 0, typing = false;
+  const paint = () => { raf = 0; tilt *= 0.85; el.style.transform = `translate(${x - 4}px, ${y - 2}px) rotate(${tilt}deg)`; if (Math.abs(tilt) > 0.3) raf = requestAnimationFrame(paint); };
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    x = e.clientX; y = e.clientY; tilt = Math.max(-18, Math.min(18, tilt + (x - lastX) * 0.6)); lastX = x;
+    const t = e.target.closest?.("input, textarea, [contenteditable]");
+    typing = !!t && !t.matches("[type=checkbox], [type=radio], [type=range], [type=submit], [type=button]");
+    document.documentElement.classList.add("pp-on");
+    el.classList.toggle("show", !typing); el.classList.toggle("hot", !!e.target.closest?.(HOT));
+    if (!raf) raf = requestAnimationFrame(paint);
+  }, { passive: true });
+  addEventListener("pointerdown", () => el.classList.add("down"));
+  addEventListener("pointerup", () => el.classList.remove("down"));
+  document.addEventListener("mouseleave", () => el.classList.remove("show"));
+  addEventListener("blur", () => el.classList.remove("show"));
+}
+
 export const TRAILS = { sparkles: "✨ Pastel sparkles", gingerbread: "🍪 Gingerbread men", ginger_snow: "🍪❄️ Gingerbread + snow", snow: "❄️ Snowflakes", stitches: "✕ Little stitches", glitter: "✨ Gold dust", off: "Off" };
 function setupTrail(style) {
   if (!style || style === "off" || !TRAILS[style] || window.__trail || /admin\.html$/.test(location.pathname) || !matchMedia("(pointer: fine)").matches
