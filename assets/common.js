@@ -136,7 +136,7 @@ export function renderChrome(s, active, pages = null) {
         </span>
         <span class="cur-slot cur-menu-slot" data-cls="cur-menu"></span>
       </nav>
-    </div>`;
+    </div>${s.header_lights ? xmasLights() : ""}`;
   const btn = document.getElementById("menu-btn"), nav = document.getElementById("main-nav");
   paintCurrency(s);
   setupTrail(s.cursor_style || (s.cursor_sparkles === false ? "off" : "sparkles"));
@@ -186,6 +186,30 @@ export function renderChrome(s, active, pages = null) {
 // Custom mouse pointer (computers only): a tiny Package Panda that follows the mouse. It bobs gently,
 // tilts the way you move, gets excited over links/buttons and squishes when you click.
 // With "reduce motion" turned on in the visitor's system it's a still picture instead. Text boxes keep the normal text cursor.
+// Twinkling Christmas lights strung across the header, on both sides of the logo and menu (Settings → header_lights).
+// The wire is an SVG stretched to the width; the bulbs are placed along it, so they never get squashed.
+function xmasLights() {
+  const COLORS = ["#ff4b4b", "#2fbf5b", "#ffc935", "#3d9bff", "#ff7ab6"];
+  const SWAGS = 3, PER = 5, TOP = 6, SAG = 24; // per side: 3 dips, 5 bulbs in each
+  let n = 0;
+  const side = (cls) => {
+    let wire = "", loops = "", bulbs = "";
+    for (let k = 0; k < SWAGS; k++) {
+      const x0 = (k / SWAGS) * 100, x1 = ((k + 1) / SWAGS) * 100, mid = (x0 + x1) / 2;
+      wire += `M${x0} ${TOP} Q${mid} ${TOP + SAG * 2} ${x1} ${TOP} `;
+      if (k) loops += `<span class="xl-loop" style="left:${x0}%"></span>`;
+      for (let j = 1; j <= PER; j++) {
+        const t = j / (PER + 1), x = x0 + (x1 - x0) * t, y = TOP + SAG * 4 * t * (1 - t);
+        const tilt = Math.round((t - 0.5) * -50), c = COLORS[n % COLORS.length];
+        bulbs += `<span class="xl-bulb" style="left:${x.toFixed(2)}%;top:${y.toFixed(1)}px;--c:${c};--r:${tilt}deg;animation-delay:${((n * 0.37) % 2.4).toFixed(2)}s"></span>`;
+        n++;
+      }
+    }
+    return `<div class="xl-side ${cls}"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="${wire}" vector-effect="non-scaling-stroke"/></svg>${loops}${bulbs}</div>`;
+  };
+  return `<div class="xmas-lights" aria-hidden="true">${side("xl-left")}${side("xl-right")}</div>`;
+}
+
 export const POINTERS = { off: "Normal arrow", panda: "🐼 Package Panda (smooth, no lag)", panda_live: "🐼 Package Panda (smooth + animated)", panda_anim: "🐼 Package Panda (animated, can feel laggy)" };
 function setupPointer(style) {
   // "panda": the computer itself draws the panda as its cursor, so it moves with zero lag (a still picture,

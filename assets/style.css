@@ -988,3 +988,23 @@ html.bg-winter { --bg: #f6dcdc !important; }
 html.bg-crochet { --bg: #fdf7e6 !important; }
 html.bg-clouds { --bg: #eadcf5 !important; }
 html:is(.bg-winter, .bg-crochet, .bg-clouds) body::after { display: none; }
+
+/* ===== Twinkling Christmas lights across the header (Settings → header_lights) ===== */
+.xmas-lights { position: relative; height: 0; z-index: 2; pointer-events: none; }
+/* The string sits at the bottom of the header: on computers it's lifted up beside the menu, on phones it hangs just below. */
+.xl-side { position: absolute; top: -84px; height: 50px; width: calc(50% - 275px); }
+.xl-left { left: 0; } .xl-right { right: 0; }
+.xl-side svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.xl-side path { fill: none; stroke: #2f5d3a; stroke-width: 2.2; stroke-linecap: round; }
+.xl-loop { position: absolute; top: 0; width: 11px; height: 13px; margin-left: -5.5px; border: 2.2px solid #2f5d3a; border-radius: 50%; }
+.xl-bulb { position: absolute; width: 11px; height: 16px; margin-left: -5.5px; transform: rotate(var(--r)); transform-origin: 50% 0; }
+.xl-bulb::before { content: ""; position: absolute; left: 3px; top: 0; width: 5px; height: 5px; border-radius: 1.5px; background: #4a5a4c; }
+.xl-bulb::after { content: ""; position: absolute; left: 0; top: 4px; width: 11px; height: 13px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: radial-gradient(circle at 35% 30%, #fff9 0 18%, transparent 30%), var(--c);
+  box-shadow: 0 0 6px 1px var(--c), 0 0 14px 2px color-mix(in srgb, var(--c) 55%, transparent); }
+.xl-bulb { animation: xlTwinkle 2.4s ease-in-out infinite; }
+@keyframes xlTwinkle { 0%, 100% { opacity: 1; } 45% { opacity: .45; } 55% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .xl-bulb { animation: none; } }
+/* Narrower screens: one string across the top of the header instead of two around the menu */
+@media (max-width: 1100px) { .xl-side { top: -2px; width: 50%; } }
+@media (max-width: 640px) { .xl-bulb { scale: .8; } }

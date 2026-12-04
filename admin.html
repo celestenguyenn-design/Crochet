@@ -1387,6 +1387,7 @@ function loadAppearance() {
     <div class="bg-picks">${Object.entries(BG_STYLES).map(([k, o]) => `<label class="bg-pick"><input type="radio" name="bg_style" value="${k}" ${(s.bg_style || "classic") === k ? "checked" : ""}>
       <span class="bg-sw bg-sw-${o.pattern || "plain"}" style="background-color:${o.swatch}${o.image ? `;background-image:url(assets/art/bg/${o.image}.webp);background-size:110px` : ""}"><i></i></span><span class="bg-name">${esc(o.label)}</span></label>`).join("")}</div>
     <label style="font-weight:400;margin-top:12px"><input type="checkbox" name="currency_picker" ${s.currency_picker !== false ? "checked" : ""}>Show a currency picker in the header (USD, CAD, EUR…). Prices are estimates; customers always pay in US dollars.</label>
+    <label style="font-weight:400;margin-top:12px"><input type="checkbox" name="header_lights" ${s.header_lights ? "checked" : ""}>🎄 Twinkling Christmas lights across the top of the site</label>
     <label>Mouse trail (computers only)</label><select name="cursor_style">${Object.entries(TRAILS).map(([k, l]) => `<option value="${k}" ${(s.cursor_style || "sparkles") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
     <label>Mouse pointer (computers only)</label><select name="pointer_style">${Object.entries(POINTERS).map(([k, l]) => `<option value="${k}" ${(s.pointer_style || "off") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
     <label style="font-weight:400"><input type="checkbox" name="accounts_enabled" ${s.accounts_enabled ? "checked" : ""}>Show the 👤 account icon so customers can sign in and see their orders.
@@ -1426,7 +1427,7 @@ function loadAppearance() {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(form));
     f.corner_radius = parseInt(f.corner_radius);
-    f.currency_picker = f.currency_picker === "on"; f.accounts_enabled = f.accounts_enabled === "on";
+    f.currency_picker = f.currency_picker === "on"; f.header_lights = f.header_lights === "on"; f.accounts_enabled = f.accounts_enabled === "on";
     f.adsense_client = f.adsense_client.trim();
     if (f.adsense_client && !/^ca-pub-\d+$/.test(f.adsense_client)) return toast("AdSense ID should look like ca-pub-1234567890");
     // Banner picture lives in the homepage sections: update it, or add it at the top (hiding the text banner)
