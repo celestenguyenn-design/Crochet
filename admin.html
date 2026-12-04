@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261204075716">
+<link rel="stylesheet" href="assets/style.css?v=20261204075734">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -170,10 +170,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES } from "./assets/common.js?v=20261204075716";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204075716";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261204075716";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261204075716";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES } from "./assets/common.js?v=20261204075734";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204075734";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261204075734";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261204075734";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -193,6 +193,7 @@ async function boot() {
   }
   $("login").style.display = "none"; $("app").style.display = ""; $("logout").style.display = "";
   localStorage.setItem("is_owner", "1");
+  clearSellerBadge();
   await loadPrivate();
   showTab("orders");
 }
@@ -203,6 +204,12 @@ $("login").addEventListener("submit", async (e) => {
   if (error) $("login-err").textContent = error.message; else boot();
 });
 $("logout").addEventListener("click", async (e) => { e.preventDefault(); await sb.auth.signOut(); boot(); });
+
+// Seller app: opening the dashboard clears the red order count on the app icon.
+async function clearSellerBadge() {
+  try { await caches.delete("seller-badge"); if (navigator.clearAppBadge) await navigator.clearAppBadge(); } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("app").style.display !== "none") clearSellerBadge(); });
 
 // ---------- Tabs ----------
 const loaders = { orders: loadOrders, requests: loadRequests, messages: loadMessages, products: loadProducts, homepage: loadHomepage, gallery: loadGallery, reviews: loadReviews, pages: loadPages, marketing: loadMarketing, posthelper: () => renderPostHelper($("tab-posthelper"), { sb, settings }), markets: loadMarkets, traffic: loadTraffic, patterns: loadPatterns, appearance: loadAppearance, settings: loadSettings, app: loadSellerApp };
