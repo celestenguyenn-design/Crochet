@@ -134,5 +134,13 @@
     "sha12": "1cb5b6e0cba5",
     "file": "bg/dreamy-clouds.png (web: bg/dreamy-clouds.webp)",
     "label": "Tileable website background pattern"
+  },
+  "santa-hat": {
+    "asset_id": "521a1c2f-4ccd-4b01-9578-f426b3710f63",
+    "sha12": "872eb133e5c0",
+    "file": "xmas/santa-hat-2.png",
+    "alt_asset_id": "211fff61-7972-4d17-8842-6ca1fe2f9308",
+    "alt_file": "xmas/santa-hat-1.png",
+    "label": "Santa hat; hat 2 (mirrored) composited onto every frame of logo-anim.webp -> xmas/logo-anim-santa.webp"
   }
 }
