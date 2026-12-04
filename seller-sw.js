@@ -14,7 +14,7 @@ self.addEventListener("push", (e) => {
       tag: d.tag || undefined,
       data: { url: d.url || "admin.html" },
     }),
-    String(d.tag || "").startsWith("order-") ? bumpBadge() : null,
+    /^(order-|test$)/.test(String(d.tag || "")) ? bumpBadge() : null, // orders, plus the "Send test" button so the badge can be checked
   ]));
 });
 
