@@ -26,15 +26,46 @@ async function stripe(path: string, form?: Record<string, string>) {
   return data;
 }
 
+// What the customer actually paid with, in plain words: "Apple Pay (Visa ••4242)", "Cash App Pay", "Klarna"...
+const NAMES: Record<string, string> = { card: "Card", cashapp: "Cash App Pay", klarna: "Klarna", afterpay_clearpay: "Afterpay", affirm: "Affirm",
+  link: "Link", us_bank_account: "Bank account", amazon_pay: "Amazon Pay", paypal: "PayPal", apple_pay: "Apple Pay", google_pay: "Google Pay" };
+const BRANDS: Record<string, string> = { visa: "Visa", mastercard: "Mastercard", amex: "Amex", discover: "Discover", diners: "Diners", jcb: "JCB", unionpay: "UnionPay" };
+async function paidWith(session: any): Promise<string> {
+  try {
+    const piId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
+    if (!piId) return "";
+    const pi = await stripe(`payment_intents/${encodeURIComponent(piId)}?expand[]=payment_method&expand[]=latest_charge`);
+    const d = pi.latest_charge?.payment_method_details || {};
+    const pm = pi.payment_method || {};
+    const type = d.type || pm.type || "";
+    const c = d.card || pm.card;
+    if (type === "card" && c) {
+      const brand = BRANDS[c.brand] || (c.brand ? c.brand[0].toUpperCase() + c.brand.slice(1) : "Card");
+      const wallet = c.wallet?.type ? NAMES[c.wallet.type] || c.wallet.type : "";
+      const card = `${brand}${c.funding === "debit" ? " debit" : ""}${c.last4 ? ` ••${c.last4}` : ""}`;
+      return wallet ? `${wallet} (${card})` : card;
+    }
+    return NAMES[type] || type;
+  } catch (e) { console.error(e); return ""; }
+}
+
 // Record a paid Stripe session on its order (safe to run twice: each session counts once).
 async function apply(session: any) {
   const id = session?.metadata?.order_id;
   if (!id || session.payment_status !== "paid") return null;
   const { data: o } = await db.from("orders").select("*").eq("id", id).maybeSingle();
   if (!o) return null;
-  if ((o.stripe_paid_sessions || []).includes(session.id)) return o;
+  if ((o.stripe_paid_sessions || []).includes(session.id)) {
+    if (o.paid_with) return o;
+    const how = await paidWith(session);  // fill it in for orders paid before this was added
+    if (!how) return o;
+    const { data } = await db.from("orders").update({ paid_with: how }).eq("id", id).select("*").single();
+    return data;
+  }
   const paid = (o.amount_paid_cents || 0) + (session.amount_total || 0);
+  const how = await paidWith(session);
   const patch = {
+    ...(how ? { paid_with: o.paid_with && o.paid_with !== how ? `${o.paid_with} + ${how}` : how } : {}),
     amount_paid_cents: paid,
     payment_status: paid >= o.total_cents ? "paid" : "deposit_paid",
     stripe_paid_sessions: [...(o.stripe_paid_sessions || []), session.id],

@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261204075626";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261204075626";
+import { createClient } from "./vendor/supabase.js?v=20261204075639";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261204075639";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -51,6 +51,10 @@ export const BG_STYLES = {
   butter: { label: "Butter yellow", swatch: "#fffae6" },
   sky: { label: "Cloud blue", swatch: "#f0f6fd" },
   oatmeal: { label: "Oatmeal", swatch: "#f8efe6" },
+  // Picture patterns (SpriteCook), each with the white reading panel so words stay easy to read.
+  winter: { label: "❄️ Winter doodles (mittens, gingerbread, snow)", swatch: "#f6dcdc", image: "winter-doodles", panel: true },
+  crochet: { label: "🧶 Crochet doodles (yarn, hooks, bunnies)", swatch: "#fdf7e6", image: "crochet-doodles", panel: true },
+  clouds: { label: "☁️ Dreamy clouds & strawberries", swatch: "#eadcf5", image: "dreamy-clouds", panel: true },
 };
 
 export function applyTheme(s) {
@@ -59,7 +63,8 @@ export function applyTheme(s) {
   const style = BG_STYLES[s.bg_style] && !/admin\.html$/.test(location.pathname) ? s.bg_style : "classic", html = document.documentElement;
   Object.keys(BG_STYLES).forEach((k) => html.classList.toggle("bg-" + k, k === style));
   html.classList.toggle("readable", style !== "classic");
-  html.classList.toggle("easy-read", style === "easy");
+  html.classList.toggle("easy-read", style === "easy" || !!BG_STYLES[style].panel);
+  if (BG_STYLES[style].image) html.style.setProperty("--bg-img", `url("${new URL(`art/bg/${BG_STYLES[style].image}.webp`, import.meta.url).href}")`);
   const r = document.documentElement.style;
   r.setProperty("--primary", s.color_primary);
   r.setProperty("--accent", s.color_accent);
@@ -87,7 +92,10 @@ export async function getSettings() {
 
 // ---------- Layout ----------
 export function renderChrome(s, active, pages = null) {
-  const logo = `<img src="${new URL("art/logo-anim.webp", import.meta.url).href}" data-fb="${new URL("art/apng/logo-anim.png", import.meta.url).href}" alt="" class="logo-img logo-anim">` + `<span class="logo-text">${esc(s.shop_name)}</span>`;
+  // Holiday switch (Settings → logo_santa): the same animated logo with a Santa hat on her head.
+  const logo = (s.logo_santa
+    ? `<img src="${new URL("art/xmas/logo-anim-santa.webp", import.meta.url).href}" alt="" class="logo-img logo-anim logo-santa">`
+    : `<img src="${new URL("art/logo-anim.webp", import.meta.url).href}" data-fb="${new URL("art/apng/logo-anim.png", import.meta.url).href}" alt="" class="logo-img logo-anim">`) + `<span class="logo-text">${esc(s.shop_name)}</span>`;
   const link = (href, label, key) => `<a href="${href}" class="${active === key ? "active" : ""}">${label}</a>`;
   const annLink = /^(https?:\/\/|#|[a-z0-9_-]+\.html)/i.test(s.announcement_link || "") ? s.announcement_link : "";
   const annText = s.announcement_enabled && s.announcement_text
@@ -131,10 +139,11 @@ export function renderChrome(s, active, pages = null) {
         </span>
         <span class="cur-slot cur-menu-slot" data-cls="cur-menu"></span>
       </nav>
-    </div>`;
+    </div>${s.header_lights ? xmasLights() : ""}`;
   const btn = document.getElementById("menu-btn"), nav = document.getElementById("main-nav");
   paintCurrency(s);
   setupTrail(s.cursor_style || (s.cursor_sparkles === false ? "off" : "sparkles"));
+  setupPointer(s.pointer_style);
   setupPhotoSwap();
   if (s.currency_picker !== false) loadRates().then((changed) => changed && paintCurrency(s));
   setupMiniHeader();
@@ -177,6 +186,111 @@ export function renderChrome(s, active, pages = null) {
 
 // ---------- Cursor trail that follows the mouse (computers only, off for "reduce motion") ----------
 // Style is picked in Admin → Appearance: sparkles, gingerbread, ginger_snow, snow, stitches, glitter or off.
+// Custom mouse pointer (computers only): a tiny Package Panda that follows the mouse. It bobs gently,
+// tilts the way you move, gets excited over links/buttons and squishes when you click.
+// With "reduce motion" turned on in the visitor's system it's a still picture instead. Text boxes keep the normal text cursor.
+// Twinkling Christmas lights strung across the header, on both sides of the logo and menu (Settings → header_lights).
+// The wire is an SVG stretched to the width; the bulbs are placed along it, so they never get squashed.
+function xmasLights() {
+  const COLORS = ["#ff4b4b", "#2fbf5b", "#ffc935", "#3d9bff", "#ff7ab6"];
+  const SWAGS = 3, PER = 5, TOP = 6, SAG = 24; // per side: 3 dips, 5 bulbs in each
+  let n = 0;
+  const side = (cls) => {
+    let wire = "", loops = "", bulbs = "";
+    for (let k = 0; k < SWAGS; k++) {
+      const x0 = (k / SWAGS) * 100, x1 = ((k + 1) / SWAGS) * 100, mid = (x0 + x1) / 2;
+      wire += `M${x0} ${TOP} Q${mid} ${TOP + SAG * 2} ${x1} ${TOP} `;
+      if (k) loops += `<span class="xl-loop" style="left:${x0}%"></span>`;
+      for (let j = 1; j <= PER; j++) {
+        const t = j / (PER + 1), x = x0 + (x1 - x0) * t, y = TOP + SAG * 4 * t * (1 - t);
+        const tilt = Math.round((t - 0.5) * -50), c = COLORS[n % COLORS.length];
+        bulbs += `<span class="xl-bulb" style="left:${x.toFixed(2)}%;top:${y.toFixed(1)}px;--c:${c};--r:${tilt}deg;animation-delay:${((n * 0.37) % 2.4).toFixed(2)}s"></span>`;
+        n++;
+      }
+    }
+    return `<div class="xl-side ${cls}"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="${wire}" vector-effect="non-scaling-stroke"/></svg>${loops}${bulbs}</div>`;
+  };
+  return `<div class="xmas-lights" aria-hidden="true">${side("xl-left")}${side("xl-right")}</div>`;
+}
+
+export const POINTERS = { off: "Normal arrow", panda: "🐼 Package Panda (smooth, no lag)", panda_live: "🐼 Package Panda (smooth + animated)", panda_anim: "🐼 Package Panda (animated, can feel laggy)" };
+function setupPointer(style) {
+  // "panda": the computer itself draws the panda as its cursor, so it moves with zero lag (a still picture,
+  // which tilts over links and buttons). "panda_anim": the animated picture that follows the mouse (below).
+  if ((style === "panda" || style === "panda_live") && !window.__pointer && !/admin\.html$/.test(location.pathname)) {
+    window.__pointer = true;
+    const u = (f) => new URL("art/cursor/" + f, import.meta.url).href;
+    const cur = (f, x, y, fb) => `cursor: url("${u(f + ".png")}") ${x} ${y}, ${fb}; cursor: -webkit-image-set(url("${u(f + ".png")}") 1x, url("${u(f + "@2x.png")}") 2x) ${x} ${y}, ${fb};`;
+    const HOVER = "a, button, [role=button], label, summary, select, .chip, [data-add], input[type=checkbox], input[type=radio], .btn, .opt, .pay-option, .agree, "
+      + ".waive-tick, .gallery figure, .gallery-track figure, .photo-drop, .signup-tab, .menu-btn, .mini-menu, .pop-code, .rv-add, .vid-arrow, .cur-pick select";
+    const st = document.createElement("style");
+    st.textContent = `html, body { ${cur("panda-cursor", 4, 3, "auto")} }
+    :is(${HOVER})
+      { ${cur("panda-cursor-hover", 6, 4, "pointer").replaceAll(";", " !important;")} }
+    input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=range]), textarea, [contenteditable] { cursor: text !important; }`;
+    document.head.appendChild(st);
+    // "panda_live": still a real cursor (zero lag), but its picture is swapped 8 times a second to play the bounce + blink.
+    if (style === "panda_live" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const N = 8, rules = [];
+      for (let i = 0; i < N; i++) {
+        rules.push(`html.pf${i}, html.pf${i} body { ${cur("pf" + i, 4, 3, "auto")} }`,
+          // Over links and buttons: the same bounce, tilted and a little bigger.
+          `html.pf${i} :is(${HOVER}) { ${cur("pfh" + i, 6, 4, "pointer").replaceAll(";", " !important;")} }`);
+        new Image().src = u(`pf${i}${devicePixelRatio > 1 ? "@2x" : ""}.png`); new Image().src = u(`pfh${i}${devicePixelRatio > 1 ? "@2x" : ""}.png`);
+      }
+      const st2 = document.createElement("style"); st2.textContent = rules.join("\n"); document.head.appendChild(st2);
+      const root = document.documentElement; let i = 0; root.classList.add("pf0");
+      setInterval(() => { if (document.hidden) return; root.classList.replace("pf" + i, "pf" + (i = (i + 1) % N)); }, 125);
+    }
+    return;
+  }
+  if (style !== "panda_anim" || window.__pointer || /admin\.html$/.test(location.pathname) || !matchMedia("(pointer: fine)").matches) return;
+  window.__pointer = true;
+  const still = new URL("art/cursor/panda-32.png", import.meta.url).href, big = new URL("art/cursor/panda-pointer.webp", import.meta.url).href;
+  const st = document.createElement("style");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    st.textContent = `html, body, a, button, label, summary, select, [role=button] { cursor: url("${still}") 2 2, auto !important; }`;
+    return document.head.appendChild(st);
+  }
+  st.textContent = `html.pp-on, html.pp-on * { cursor: none !important; }
+  html.pp-on input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=submit]):not([type=button]), html.pp-on textarea, html.pp-on [contenteditable] { cursor: text !important; }
+  .pp { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; width: 36px; height: auto; will-change: transform; opacity: 0; contain: layout style; }
+  .pp.show { opacity: 1; }
+  .pp img { display: block; width: 100%; transform-origin: 30% 10%; animation: ppBob 1.6s ease-in-out infinite; transition: scale .15s; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+  .pp.hot img { scale: 1.18; animation: ppWiggle .45s ease-in-out infinite; }
+  .pp.down img { scale: .82; }
+  @keyframes ppBob { 0%,100% { translate: 0 0; rotate: -4deg; } 50% { translate: 0 -3px; rotate: 4deg; } }
+  @keyframes ppWiggle { 0%,100% { rotate: -10deg; } 50% { rotate: 10deg; } }`;
+  document.head.appendChild(st);
+  const el = document.createElement("div"); el.className = "pp"; el.setAttribute("aria-hidden", "true");
+  el.innerHTML = `<img src="${big}" alt="">`; document.body.appendChild(el);
+  const HOT = "a, button, [role=button], label, summary, select, .chip, [data-add], input[type=checkbox], input[type=radio]";
+  // Speed: the position is written straight away on every mouse move (no waiting for the next frame), using the
+  // faster "pointerrawupdate" event where the browser has it. Link/text-box checks run only when the mouse
+  // enters a new element (pointerover), not on every move.
+  let tilt = 0, lastX = 0, raf = 0, x = -99, y = -99;
+  const place = () => { el.style.transform = `translate3d(${x - 4}px, ${y - 2}px, 0) rotate(${tilt.toFixed(1)}deg)`; };
+  const settle = () => { tilt *= 0.82; place(); raf = Math.abs(tilt) > 0.3 ? requestAnimationFrame(settle) : 0; };
+  const move = (e) => {
+    if (e.pointerType !== "mouse") return;
+    x = e.clientX; y = e.clientY; tilt = Math.max(-18, Math.min(18, tilt + (x - lastX) * 0.5)); lastX = x;
+    place();
+    if (!raf) raf = requestAnimationFrame(settle);
+  };
+  addEventListener("onpointerrawupdate" in window ? "pointerrawupdate" : "pointermove", move, { passive: true });
+  addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const t = e.target.closest?.("input, textarea, [contenteditable]");
+    const typing = !!t && !t.matches("[type=checkbox], [type=radio], [type=range], [type=submit], [type=button]");
+    document.documentElement.classList.add("pp-on");
+    el.classList.toggle("show", !typing); el.classList.toggle("hot", !typing && !!e.target.closest?.(HOT));
+  }, { passive: true });
+  addEventListener("pointerdown", () => el.classList.add("down"));
+  addEventListener("pointerup", () => el.classList.remove("down"));
+  document.addEventListener("mouseleave", () => el.classList.remove("show"));
+  addEventListener("blur", () => el.classList.remove("show"));
+}
+
 export const TRAILS = { sparkles: "✨ Pastel sparkles", gingerbread: "🍪 Gingerbread men", ginger_snow: "🍪❄️ Gingerbread + snow", snow: "❄️ Snowflakes", stitches: "✕ Little stitches", glitter: "✨ Gold dust", off: "Off" };
 function setupTrail(style) {
   if (!style || style === "off" || !TRAILS[style] || window.__trail || /admin\.html$/.test(location.pathname) || !matchMedia("(pointer: fine)").matches
@@ -337,10 +451,13 @@ function trackView() {
       const known = [["instagram", /instagram/], ["tiktok", /tiktok/], ["facebook", /facebook|fb\.|messenger/], ["google", /google\./], ["pinterest", /pinterest|pin\.it/],
         ["etsy", /etsy/], ["youtube", /youtube|youtu\.be/], ["bing", /bing\./], ["reddit", /reddit/], ["twitter / X", /twitter|t\.co|x\.com/]];
       const tag = (qs.get("utm_source") || qs.get("ref") || "").toLowerCase();
-      source = (known.find(([, re]) => re.test(tag) || re.test(host)) || [])[0]
+      // Coming back from paying (Stripe, PayPal…) isn't a new source: keep where this visitor first came from.
+      if (/(^|\.)(stripe\.com|paypal\.com|venmo\.com|zellepay\.com|cash\.app)$/.test(host)) source = localStorage.getItem("v_src0") || "direct";
+      else source = (known.find(([, re]) => re.test(tag) || re.test(host)) || [])[0]
         || (/Instagram/.test(ua) ? "instagram" : /FBAN|FBAV|FB_IAB/.test(ua) ? "facebook" : /musical_ly|TikTok|BytedanceWebview/.test(ua) ? "tiktok" : "")
         || (host ? host.slice(0, 60) : "direct");
       sessionStorage.setItem("v_src", source);
+      if (!localStorage.getItem("v_src0")) localStorage.setItem("v_src0", source);
     }
     const w = Math.min(screen.width, innerWidth);
     const device = /iPad|Tablet/i.test(navigator.userAgent) || (w >= 600 && w < 1000 && "ontouchstart" in window) ? "tablet" : w < 600 ? "phone" : "computer";
@@ -413,19 +530,21 @@ function openSignupPopup(s, paintTab) {
   document.getElementById("signup-pop")?.remove();
   const d = document.createElement("dialog");
   d.id = "signup-pop"; d.className = "signup-pop";
-  const code = esc(s.signup_offer_code || "");
-  const codeHtml = code
+  // The code isn't in the public settings: the shop only sends it back after someone joins the list.
+  let rawCode = localStorage.getItem("signup_code") || "";
+  const codeFor = (c) => { const code = esc(c);
+  return code
     ? `<p class="pop-thanks">You're in! 💕 Use this code at checkout:</p><button class="pop-code" title="Tap to copy">${code}</button><p class="muted" style="font-size:.85rem">Tap the code to copy it. Good for your first order.</p>`
-    : `<p class="pop-thanks">You're on the list! 💌</p>`;
+    : `<p class="pop-thanks">You're on the list! 💌</p>`; };
   const joined = localStorage.getItem("signup_joined") === "1";
   d.innerHTML = `<button class="pop-close" aria-label="Close">✕</button>
-    ${safeUrl(s.logo_url) ? `<img class="pop-logo" src="${esc(s.logo_url)}" alt="${esc(s.shop_name)}">` : `<div class="pop-name">${esc(s.shop_name)}</div>`}
+    <img class="pop-girl" src="${new URL("art/girl-welcome-anim.webp", import.meta.url).href}" alt="" width="114" height="160">
     <h2>${esc(s.signup_offer_title)}</h2>
-    ${joined ? codeHtml : `<p>${esc(s.signup_offer_text)}</p>
+    ${joined ? codeFor(rawCode) : `<p>${esc(s.signup_offer_text)}</p>
     <form class="pop-form"><input type="email" required placeholder="you@email.com" aria-label="Email"><button class="btn">Get my code</button></form>`}
     <button class="pop-skip">${joined ? "Keep shopping" : "No thanks"}</button>`;
   document.body.appendChild(d);
-  const wireCode = () => d.querySelector(".pop-code")?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(s.signup_offer_code); toast("Code copied!"); } catch {} });
+  const wireCode = () => d.querySelector(".pop-code")?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(rawCode); toast("Code copied!"); } catch {} });
   wireCode();
   const close = () => { localStorage.setItem("signup_popup_seen", Date.now()); d.close(); d.remove(); };
   d.querySelector(".pop-close").onclick = close;
@@ -435,11 +554,12 @@ function openSignupPopup(s, paintTab) {
   d.querySelector("form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector("button"); btn.disabled = true;
-    const { error } = await sb.from("subscribers").insert({ email: e.target.querySelector("input").value.trim(), source: "popup" });
-    if (error && error.code !== "23505") { toast("Hmm, check your email address."); btn.disabled = false; return; }
+    const { data, error } = await sb.rpc("join_list", { p_email: e.target.querySelector("input").value.trim(), p_source: "popup" });
+    if (error) { toast("Hmm, check your email address."); btn.disabled = false; return; }
+    rawCode = data?.code || ""; localStorage.setItem("signup_code", rawCode);
     localStorage.setItem("signup_joined", "1");
     e.target.previousElementSibling?.remove();
-    e.target.outerHTML = codeHtml;
+    e.target.outerHTML = codeFor(rawCode);
     d.querySelector(".pop-skip").textContent = "Start shopping";
     wireCode(); paintTab?.();
   });
@@ -464,8 +584,8 @@ export function wireSignup(root = document) {
     e.preventDefault();
     const email = form.querySelector("input[type=email]").value.trim();
     const btn = form.querySelector("button"); btn.disabled = true;
-    const { error } = await sb.from("subscribers").insert({ email, source: form.dataset.source || "" });
-    if (error && error.code !== "23505") { toast("Hmm, that didn't work. Check your email address."); btn.disabled = false; return; }
+    const { error } = await sb.rpc("join_list", { p_email: email, p_source: form.dataset.source || "" });
+    if (error) { toast("Hmm, that didn't work. Check your email address."); btn.disabled = false; return; }
     form.innerHTML = `<p class="signup-done">You're on the list! 💌</p>`;
   });
 }
@@ -546,6 +666,18 @@ export function addedPopup(p, label = "") {
   document.addEventListener("keydown", onKey);
   setTimeout(() => document.addEventListener("click", onOut, true), 0);
   box.querySelector(".btn").focus({ preventScroll: true });
+}
+
+// "You might also like": picks products to suggest. Products marked "Suggest first" come first.
+// mode "cart" favours small add-ons (cheap, best sellers); mode "product" favours OTHER categories, so shoppers
+// discover things they didn't come for. digital (true/false) favours PDFs/stickers vs finished pieces. Skips sold-out, locked drops and anything excluded (already in the cart / this page).
+export function pickSuggestions(products, { exclude = [], cats = [], mode = "product", limit = 4, digital = null } = {}) {
+  const skip = new Set(exclude);
+  return (products || [])
+    .filter((p) => p.active !== false && !skip.has(p.id) && p.stock !== 0 && !isLocked(p))
+    .map((p) => ({ p, score: (p.suggest_first ? 6 : 0) + (cats.includes(p.category_id) ? (mode === "cart" ? 1 : 0) : (mode === "product" ? 3 : 0))
+      + (p.featured ? 2 : 0) + (mode === "cart" && p.price_cents <= 1500 ? 2 : 0) + (digital !== null && !!p.digital === digital ? 3 : 0) + Math.random() * 1.5 }))
+    .sort((a, b) => b.score - a.score).slice(0, limit).map((x) => x.p);
 }
 
 export function toast(msg) {

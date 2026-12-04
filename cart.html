@@ -6,7 +6,7 @@
 <title>Cart</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261204075626">
+<link rel="stylesheet" href="assets/style.css?v=20261204075639">
 </head>
 <body>
 <header id="site-header"></header>
@@ -14,7 +14,7 @@
   <div id="checkout-view">
     <h1>Your cart</h1>
     <div class="layout-2">
-      <div><div id="items"></div><div class="summary card" id="summary" style="margin-top:18px"></div></div>
+      <div><div id="items"></div><div class="summary card" id="summary" style="margin-top:18px"></div><div id="also" class="also-cart"></div></div>
       <form id="form" class="card">
         <h2>Checkout</h2>
         <label>How would you like to get your order?</label>
@@ -41,7 +41,7 @@
         <div id="pay-options"></div>
 
         <label>Discount code</label>
-        <div class="inline" style="margin-top:0"><div><input id="code" placeholder="e.g. WELCOME10" autocapitalize="characters" maxlength="30"></div><button type="button" class="btn small secondary" id="apply-code">Apply</button></div>
+        <div class="inline" style="margin-top:0"><div><input id="code" placeholder="Discount code" autocapitalize="characters" maxlength="30"></div><button type="button" class="btn small secondary" id="apply-code">Apply</button></div>
         <p class="muted" id="code-msg" style="margin:4px 0 0"></p>
 
         <label>Notes</label><textarea name="notes" maxlength="2000" placeholder="Pickup time preferences, gift notes, etc."></textarea>
@@ -55,8 +55,8 @@
   <div id="done-view" class="article" style="display:none"></div>
 </main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession } from "./assets/common.js?v=20261204075626";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204075626";
+import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession, pickSuggestions } from "./assets/common.js?v=20261204075639";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204075639";
 const s = await getSettings();
 renderChrome(s, "cart");
 const $ = (id) => document.getElementById(id);
@@ -118,6 +118,32 @@ $("address-box").addEventListener("change", (e) => {
 const flags = {};
 { const ids = [...new Set(cart.get().map((i) => i.product_id))];
   if (ids.length) { const { data } = await sb.from("products").select("id, allow_pickup, allow_shipping, no_deposit, preorder").in("id", ids); (data || []).forEach((p) => (flags[p.id] = p)); } }
+// "Add a little something?": up to 4 suggestions under the cart (small add-ons and best sellers first).
+let ALL = [], alsoKey = null;
+sb.from("products").select("*").eq("active", true).then(({ data }) => { ALL = data || []; alsoKey = null; paintAlso(); });
+function paintAlso() {
+  const box = $("also"); if (!box) return;
+  const ids = cart.get().map((i) => i.product_id), key = [...new Set(ids)].sort().join();
+  if (key === alsoKey) return; alsoKey = key;
+  const cats = ALL.filter((p) => ids.includes(p.id)).map((p) => p.category_id);
+  const items = cart.get(), dig = items.filter((i) => i.digital).length;
+  const picks = pickSuggestions(ALL, { exclude: ids, cats, mode: "cart", limit: 4, digital: items.length ? dig * 2 >= items.length : null });
+  if (!picks.length) { box.innerHTML = ""; return; }
+  const needsPage = (p) => (p.options || []).some((o) => o.values?.length || (o.type === "text" && o.required));
+  box.innerHTML = `<h3>${ids.length ? "Add a little something?" : "You might like"}</h3><div class="also-row">${picks.map((p) => {
+    const img = safeUrl(p.image_url || (p.images || [])[0] || "");
+    return `<div class="also-item"><a href="product.html?id=${p.id}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<div class="ph"></div>`}</a>
+      <a class="also-name" href="product.html?id=${p.id}">${esc(p.name)}</a><span class="muted">${price(p.price_cents)}${p.digital ? " · 📩 Digital" : ""}</span>
+      ${needsPage(p) ? `<a class="btn small secondary" href="product.html?id=${p.id}">View</a>` : `<button class="btn small" type="button" data-also-add="${p.id}">+ Add</button>`}</div>`;
+  }).join("")}</div>`;
+}
+$("also").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-also-add]"); if (!b) return;
+  const p = ALL.find((x) => x.id === b.dataset.alsoAdd); if (!p) return;
+  flags[p.id] = p; cart.add(p);
+  if (cart.get().length === 1) { location.reload(); return; }
+  paintFulfillOptions(); onFulfill(); queueRates();
+});
 function paintFulfillOptions() {
   const physical = cart.get().filter((i) => !i.digital);
   const pickupOnly = physical.filter((i) => flags[i.product_id]?.allow_shipping === false), shipOnly = physical.filter((i) => flags[i.product_id]?.allow_pickup === false);
@@ -142,16 +168,20 @@ function paintPay() {
   const opts = [];
   // Where to send the money is only shown after the order is placed, so it isn't public.
   const methods = s.pay_methods || [];
-  if (s.card_enabled) {
+  // Local pickup: Zelle / Venmo / PayPal only (no card fees on local sales). Shipped: card or the apps
+  // (many Facebook buyers want theirs shipped). PDF-only orders: card only. I check app payments by hand.
+  const pickup = !allDigital() && fulfill() === "pickup";
+  const apps = methods.filter((m) => ["zelle", "venmo", "paypal"].includes(m));
+  const showApps = !allDigital() && apps.length > 0;
+  if (s.card_enabled && !(pickup && apps.length)) {
     const fee = Number(s.card_fee_percent || 0), fixed = Number(s.card_fee_fixed_cents || 0);
     opts.push(["card", `Card <span class="stripe-badge">🔒 Secure checkout by <b>stripe</b></span>`, `Visa, Mastercard, Apple Pay & more · paid instantly${fee || fixed ? ` · adds a ${[fee ? fee + "%" : "", fixed ? money(fixed) : ""].filter(Boolean).join(" + ")} card fee` : ""}`]);
   }
-  // Zelle / Venmo / PayPal only when every item is a pre-order (e.g. Facebook Marketplace pre-orders); I check those payments by hand.
-  const allPre = cart.get().length > 0 && cart.get().every((i) => flags[i.product_id]?.preorder);
-  if (allPre) {
-    if (methods.includes("zelle")) opts.push(["zelle", "Zelle", "For pre-orders · where to send it shows after you order"]);
-    if (methods.includes("venmo")) opts.push(["venmo", "Venmo", "For pre-orders · where to send it shows after you order"]);
-    if (methods.includes("paypal")) opts.push(["paypal", "PayPal", "For pre-orders · where to send it shows after you order"]);
+  if (showApps) {
+    const note = pickup ? "For local pickup" : "I confirm it by hand";
+    if (apps.includes("zelle")) opts.push(["zelle", "Zelle", `${note} · where to send it shows after you order`]);
+    if (apps.includes("venmo")) opts.push(["venmo", "Venmo", `${note} · where to send it shows after you order`]);
+    if (apps.includes("paypal")) opts.push(["paypal", "PayPal", `${note} · where to send it shows after you order`]);
   }
   if (!depositPct && s.allow_pay_at_pickup && fulfill() === "pickup") opts.push(["pickup", "Pay at pickup", "Cash or app when you pick up"]);
   const cur = document.querySelector("[name=pay]:checked")?.value;
@@ -216,6 +246,7 @@ $("apply-code").onclick = async () => {
 // ----- Cart + totals -----
 const line = (l, v, cls = "") => `<div class="sum-line ${cls}"><span>${l}</span><span>${v}</span></div>`;
 function render() {
+  paintAlso();
   const items = cart.get();
   if (!items.length) {
     $("items").innerHTML = `<div class="card center empty-cart"><img src="assets/art/girl-cart-anim.webp" data-fb="assets/art/apng/girl-cart-anim.png" alt="" width="150" height="219"><p>Your cart is empty!</p><a class="btn" href="shop.html">Go shopping</a></div>`;
@@ -233,7 +264,12 @@ function render() {
   paintPlan();
   const dep = dig || payFull() ? total : noDep() ? 0 : Math.ceil(total * depositPct / 100);
   $("summary").style.display = "";
-  $("summary").innerHTML = line("Subtotal", money(sub))
+  // Free-shipping progress bar (physical items, US, when free shipping is set up).
+  const goal = s.free_shipping_over_cents, left = goal - (sub - off);
+  const fsBar = goal && s.allow_shipping && !dig && (!shipping || isUS())
+    ? `<div class="fs-bar">${left > 0 ? `📦 You're <b>${money(left)}</b> away from <b>free shipping</b>!` : `🎉 Your order ships <b>free</b>!`}
+       <div class="fs-track"><div class="fs-fill" style="width:${Math.min(100, Math.round((sub - off) / goal * 100))}%"></div></div></div>` : "";
+  $("summary").innerHTML = fsBar + line("Subtotal", money(sub))
     + (off ? line(`Discount (${esc(discount.code)})`, "−" + money(off), "good") : "")
     + (shipping ? line("Shipping", rateNeeded ? "Enter address" : ship ? money(ship) : "Free") : "")
     + line("Total", money(total), "big")

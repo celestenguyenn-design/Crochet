@@ -397,6 +397,18 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--p
 .vid-tt iframe { height: 740px; }
 .vid-yt iframe { aspect-ratio: 9 / 16; height: auto; }
 .vid-file video { width: 100%; display: block; max-height: 720px; background: #000; }
+.vid-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.vid-wrap > .vid { width: 100%; }
+/* 3+ videos: a sideways row you can swipe, with arrows on bigger screens */
+.vid-row { position: relative; }
+.vids-scroll { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 4px 14px; justify-content: safe center; }
+.vids-scroll::-webkit-scrollbar { display: none; }
+.vids-scroll > .vid-wrap { flex: 0 0 min(280px, 72vw); scroll-snap-align: center; }
+.vid-arrow { position: absolute; top: 42%; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--card); box-shadow: var(--shadow); font-size: 1.8rem; line-height: 1; cursor: pointer; color: inherit; }
+.vid-arrow.prev { left: -6px; } .vid-arrow.next { right: -6px; }
+.vid-arrow[hidden] { display: none; }
+.vid-hint { font-size: .85rem; margin: 2px 0 0; }
+@media (min-width: 1000px) { .vid-hint { display: none; } }
 
 /* ===== Shop ▾ menu ===== */
 .nav-drop { position: relative; }
@@ -950,3 +962,54 @@ html.bg-picnic body { background-image: repeating-linear-gradient(0deg, color-mi
 .added-pop .added-more { display: block; margin: 4px auto 0; background: none; border: 0; text-decoration: underline; cursor: pointer; color: var(--text); font: inherit; padding: 6px; }
 @media (max-width: 640px) { .added-pop { top: auto; bottom: 0; right: 0; left: 0; width: auto; border-radius: 22px 22px 0 0; animation-name: addedUp; }
   @keyframes addedUp { from { transform: translateY(100%); } to { transform: none; } } }
+
+/* "You might also like" (product pages) and "Add a little something?" (cart) */
+.also-like { margin-top: 48px; }
+.also-cart { margin-top: 18px; }
+.also-cart h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.also-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.also-item { background: var(--card, #fff); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.also-item img, .also-item .ph { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; }
+.also-item .also-name { font-weight: 700; font-size: .9rem; line-height: 1.25; color: var(--text); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.also-item .muted { font-size: .85rem; }
+.also-item .btn { margin-top: auto; width: 100%; text-align: center; box-sizing: border-box; }
+@media (max-width: 640px) {
+  .also-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .also-item { flex: 0 0 42%; scroll-snap-align: start; }
+}
+.fs-bar { font-size: .92rem; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: var(--soft, #fdeef4); }
+.fs-track { height: 8px; border-radius: 99px; background: rgba(0,0,0,.08); margin-top: 8px; overflow: hidden; }
+.fs-fill { height: 100%; border-radius: 99px; background: var(--accent, #e07aa5); transition: width .4s; }
+.pop-girl { display: block; width: auto; height: 160px; margin: -4px auto 8px; filter: drop-shadow(0 6px 8px color-mix(in srgb, var(--primary) 22%, transparent)); }
+
+/* Picture-pattern backgrounds (BG_STYLES with an image): the pattern tiles behind a white reading panel */
+html:is(.bg-winter, .bg-crochet, .bg-clouds) body { background: var(--bg-img) 0 0 / 460px 460px repeat fixed, var(--bg); }
+html.bg-winter { --bg: #f6dcdc !important; }
+html.bg-crochet { --bg: #fdf7e6 !important; }
+html.bg-clouds { --bg: #eadcf5 !important; }
+html:is(.bg-winter, .bg-crochet, .bg-clouds) body::after { display: none; }
+
+/* ===== Twinkling Christmas lights across the header (Settings → header_lights) ===== */
+.xmas-lights { position: relative; height: 0; z-index: 2; pointer-events: none; }
+/* The string sits at the bottom of the header: on computers it's lifted up beside the menu, on phones it hangs just below. */
+.xl-side { position: absolute; top: -84px; height: 50px; width: calc(50% - 275px); }
+.xl-left { left: 0; } .xl-right { right: 0; }
+.xl-side svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.xl-side path { fill: none; stroke: #2f5d3a; stroke-width: 2.2; stroke-linecap: round; }
+.xl-loop { position: absolute; top: 0; width: 11px; height: 13px; margin-left: -5.5px; border: 2.2px solid #2f5d3a; border-radius: 50%; }
+.xl-bulb { position: absolute; width: 11px; height: 16px; margin-left: -5.5px; transform: rotate(var(--r)); transform-origin: 50% 0; }
+.xl-bulb::before { content: ""; position: absolute; left: 3px; top: 0; width: 5px; height: 5px; border-radius: 1.5px; background: #4a5a4c; }
+.xl-bulb::after { content: ""; position: absolute; left: 0; top: 4px; width: 11px; height: 13px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: radial-gradient(circle at 35% 30%, #fff9 0 18%, transparent 30%), var(--c);
+  box-shadow: 0 0 6px 1px var(--c), 0 0 14px 2px color-mix(in srgb, var(--c) 55%, transparent); }
+.xl-bulb { animation: xlTwinkle 2.4s ease-in-out infinite; }
+@keyframes xlTwinkle { 0%, 100% { opacity: 1; } 45% { opacity: .45; } 55% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .xl-bulb { animation: none; } }
+/* Narrower screens: one string across the top of the header instead of two around the menu */
+@media (max-width: 1100px) { .xl-side { top: -2px; width: 50%; } }
+@media (max-width: 640px) { .xl-bulb { scale: .8; } }
+
+/* Santa logo: drawn bigger (the hat needs room) but negative margins keep the exact same layout box as the normal logo, so she never shifts. */
+.header-inner .logo-img.logo-santa, .header-inner.centered .logo-img.logo-santa { height: 87px; margin: -19px -9.5px 0; }
+@media (max-width: 640px) { .header-inner .logo-img.logo-santa, .header-inner.centered .logo-img.logo-santa { height: 56px; margin: -12px -6px 0; } }
+#mini-header .logo-img.logo-santa { height: 53px !important; margin: -11px -5.5px 0; }

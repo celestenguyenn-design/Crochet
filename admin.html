@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261204075626">
+<link rel="stylesheet" href="assets/style.css?v=20261204075639">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -170,10 +170,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, BG_STYLES } from "./assets/common.js?v=20261204075626";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204075626";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261204075626";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261204075626";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES } from "./assets/common.js?v=20261204075639";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204075639";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261204075639";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261204075639";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -250,6 +250,8 @@ const label = (s) => s.replace("_", " ").replace(/^\w/, (c) => c.toUpperCase());
 const isDone = (o) => ["picked_up", "shipped", "cancelled"].includes(o.status) || (o.fulfillment === "digital" && o.payment_status === "paid");
 const doneLabel = (o) => o.fulfillment === "shipping" ? "Shipped" : o.fulfillment === "digital" ? "Completed" : "Picked up";
 const owedOf = (o) => Math.max(0, o.total_cents - (o.amount_paid_cents || 0));
+// How the customer paid. Customers can pick the first five at checkout; Etsy / Cash / Other are for orders you add or fix by hand.
+const PAY_METHOD_LABEL = { card: "Card (Stripe, marks itself paid)", zelle: "Zelle", venmo: "Venmo", paypal: "PayPal", pickup: "Pay at pickup", etsy: "Etsy", cash: "Cash", other: "Other" };
 const addrText = (a) => a ? [a.name, a.line1, a.line2, `${a.city}, ${a.state} ${a.zip}`, a.country && a.country !== "US" ? a.country : ""].filter(Boolean).join("\n") : "";
 let orderTab = "todo", orderChip = "all";
 async function loadOrders() {
@@ -315,7 +317,7 @@ async function loadOrders() {
     ...orders.map((o) => [o.order_number, o.created_at.slice(0, 10), o.customer_name, o.email, o.phone,
       o.order_items.map((i) => `${i.quantity} x ${i.name}`).join("; "), o.fulfillment, addrText(o.ship_address).replace(/\n/g, ", "),
       dollars(o.subtotal_cents), dollars(o.discount_cents), o.discount_code, dollars(o.shipping_cents), dollars(o.total_cents), dollars(o.deposit_cents),
-      dollars(o.amount_paid_cents), dollars(owedOf(o)), o.payment_method, PAY_LABEL[o.payment_status], STATUS_LABEL[o.status], o.tracking_number, o.admin_notes])]);
+      dollars(o.amount_paid_cents), dollars(owedOf(o)), o.paid_with ? `${o.payment_method} (${o.paid_with})` : o.payment_method, PAY_LABEL[o.payment_status], STATUS_LABEL[o.status], o.tracking_number, o.admin_notes])]);
   const save = async (id, patch) => {
     const { error } = await sb.from("orders").update(patch).eq("id", id);
     toast(error ? error.message : "Saved"); if (!error) loadOrders();
@@ -371,6 +373,13 @@ async function loadOrders() {
       box.querySelector("[data-copy-msg]").onclick = async () => { await navigator.clipboard.writeText(msg); toast("Copied!"); };
       box.querySelector("[data-done-tell]")?.addEventListener("click", () => loadOrders());
     });
+    // ✏️ Add / Edit address: open the edit box with the address form showing.
+    card.querySelector("[data-act=edit-addr]")?.addEventListener("click", () => {
+      const det = card.querySelector(".order-edit"), box = card.querySelector(".ship-edit"), f = card.querySelector("[name=fulfillment]");
+      if (det) det.open = true; if (f) f.value = "shipping"; if (box) box.hidden = false;
+      box?.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => card.querySelector("[name=a_line1]")?.focus(), 300);
+    });
+    card.querySelector("[name=fulfillment]")?.addEventListener("change", (e) => { const box = card.querySelector(".ship-edit"); if (box) box.hidden = e.target.value !== "shipping"; });
     card.querySelector("[data-act=save]").addEventListener("click", () => {
       const v = (n) => card.querySelector(`[name=${n}]`)?.value;
       // Paid in full with no total yet: use the amount paid as the total. Paid in full always means nothing is owed.
@@ -382,17 +391,25 @@ async function loadOrders() {
       const shipPatch = shipIn ? { shipping_cents: shipNew, ...(shipNew > 0 || v("payment_status") === "paid" ? { shipping_pending: false } : {}) } : {};
       if (v("payment_status") === "paid") { if (!total) total = paid; paid = Math.max(paid, total); }
       const money_ = total !== o.total_cents ? { total_cents: total, subtotal_cents: Math.max(0, total - shipNew + (o.discount_cents || 0)) } : {};
-      save(o.id, { ...money_, ...shipPatch, status: v("status"), payment_status: v("payment_status"), amount_paid_cents: paid,
+      // Pickup <-> shipping, and how they paid (e.g. paid on Etsy).
+      const fulfil = v("fulfillment"), extra = { payment_method: v("payment_method") || o.payment_method };
+      if (fulfil && fulfil !== o.fulfillment) { extra.fulfillment = fulfil; if (fulfil === "shipping" && o.status === "picked_up") extra.status = "shipped"; if (fulfil === "pickup" && o.status === "shipped") extra.status = "picked_up"; }
+      if ((fulfil || o.fulfillment) === "shipping") {
+        const a = Object.fromEntries(["name", "line1", "line2", "city", "state", "zip", "country"].map((k) => [k, (v("a_" + k) || "").trim()]));
+        a.state = a.state.toUpperCase(); a.country = (a.country || "US").toUpperCase();
+        if (a.line1 || a.city || o.ship_address) extra.ship_address = a;
+      }
+      save(o.id, { ...money_, ...shipPatch, status: v("status"), payment_status: v("payment_status"), amount_paid_cents: paid, ...extra, ...(extra.status ? { status: extra.status } : {}),
         admin_notes: v("admin_notes"), ...(card.querySelector("[name=tracking]") ? { tracking_number: v("tracking").trim() } : {}) });
     });
   });
 }
 function orderCard(o) {
-  const pm = { zelle: "Zelle", venmo: "Venmo", paypal: "PayPal", pickup: "Pay at pickup", card: "Card (Stripe, marks itself paid)" }[o.payment_method];
+  const pm = PAY_METHOD_LABEL[o.payment_method] || o.payment_method;
   const owed = owedOf(o), paidAmt = o.amount_paid_cents || 0;
   const badge = o.payment_status === "refunded" ? `<div class="paybadge grey">REFUNDED</div>`
     : o.shipping_pending && o.payment_status !== "paid" ? `<div class="paybadge yellow">${paidAmt > 0 ? `PAID ${money(paidAmt)} · ` : ""}SHIPPING NOT PAID YET</div>`
-    : o.payment_status === "paid" || (owed === 0 && o.total_cents > 0) ? `<div class="paybadge green">✓ PAID IN FULL</div>`
+    : o.payment_status === "paid" || (owed === 0 && o.total_cents > 0) ? `<div class="paybadge green">✓ PAID IN FULL${o.paid_with ? ` · ${esc(o.paid_with).toUpperCase()}` : o.payment_method !== "card" && pm ? ` · ${esc(pm).toUpperCase()}` : ""}</div>`
     : paidAmt > 0 ? `<div class="paybadge yellow">PARTLY PAID · OWES ${money(owed)}</div>`
     : `<div class="paybadge red">NOTHING PAID · ${o.deposit_cents && o.deposit_cents < o.total_cents ? `${money(o.deposit_cents)} DEPOSIT DUE` : `${money(o.total_cents)} DUE`}</div>`;
   const row = (l, v, cls = "") => `<div class="sum-line ${cls}"><span>${l}</span><span>${v}</span></div>`;
@@ -424,7 +441,8 @@ function orderCard(o) {
         ${o.deposit_cents && o.deposit_cents < o.total_cents ? row(`Deposit required`, money(o.deposit_cents)) : ""}
         ${row("Paid so far", money(paidAmt))}
         ${row("Still owed", money(owed), owed ? "owe" : "good")}
-        <div class="muted" style="font-size:.85rem; margin-top:4px">Paying by ${pm}</div>
+        ${o.paid_with ? row("Paid with", `<b>${esc(o.paid_with)}</b>`) : ""}
+        <div class="muted" style="font-size:.85rem; margin-top:4px">${o.paid_with ? "Paid by" : "Paying by"} ${pm}</div>
       </div>
       <div>
         <h4>Customer</h4>
@@ -432,8 +450,9 @@ function orderCard(o) {
         <div><a href="mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(`Your order #${o.order_number}`)}">${esc(o.email)}</a></div>
         ${o.phone ? `<div><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>` : ""}
         ${o.customer_notes ? `<p class="cust-note">💬 ${esc(o.customer_notes)}</p>` : ""}
-        ${ship ? `<h4>Ship to</h4><div class="addr">${esc(addrText(o.ship_address))}</div>
-          <div class="inline" style="margin-top:8px"><button class="btn small secondary" data-act="copy">📋 Copy address</button>
+        ${ship ? `<h4>Ship to</h4>${o.ship_address?.line1 ? `<div class="addr">${esc(addrText(o.ship_address))}</div>` : `<div class="muted">No address yet.</div>`}
+          <div class="inline" style="margin-top:8px"><button class="btn small ${o.ship_address?.line1 ? "secondary" : ""}" data-act="edit-addr">✏️ ${o.ship_address?.line1 ? "Edit address" : "Add address"}</button>
+          ${o.ship_address?.line1 ? `<button class="btn small secondary" data-act="copy">📋 Copy address</button>` : ""}
           <a class="btn small pirate" href="https://ship.pirateship.com/" target="_blank" rel="noopener">🏴‍☠️ Open Pirate Ship</a></div>
           <label>Tracking number</label><input name="tracking" value="${esc(o.tracking_number)}" placeholder="Paste from Pirate Ship">` : ""}
       </div>
@@ -449,7 +468,7 @@ function orderCard(o) {
       ${["new", "in_progress", "ready"].includes(o.status) && ship ? `<button class="btn small secondary" data-tell="shipped">📦 It shipped</button>` : ""}
       ${["shipped", "picked_up", "ready"].includes(o.status) ? `<button class="btn small secondary" data-tell="thanks">💕 Thank you + review</button>` : ""}
       <div class="tell-box" hidden></div></div>` : ""}
-    <details class="order-edit"><summary>Update status, payment & notes</summary>
+    <details class="order-edit"><summary>Update status, payment, pickup/shipping & notes</summary>
       <div class="inline">
         <div><label>Order status</label><select name="status">${ORDER_STATUSES.map((s) => `<option value="${s}" ${s === o.status ? "selected" : ""}>${STATUS_LABEL[s]}</option>`).join("")}</select></div>
         <div><label>Payment</label><select name="payment_status">${Object.entries(PAY_LABEL).map(([k, l]) => `<option value="${k}" ${k === o.payment_status ? "selected" : ""}>${l}</option>`).join("")}</select></div>
@@ -457,6 +476,14 @@ function orderCard(o) {
         <div style="max-width:140px"><label>Order total ($)</label><input name="total" type="number" step="0.01" min="0" value="${(o.total_cents / 100).toFixed(2)}"></div>
         <div style="max-width:140px"><label>Amount paid ($)</label><input name="amount_paid" type="number" step="0.01" min="0" value="${(paidAmt / 100).toFixed(2)}"></div>
       </div>
+      <div class="inline">
+        ${o.fulfillment !== "digital" ? `<div><label>Pickup or shipping</label><select name="fulfillment"><option value="pickup" ${!ship ? "selected" : ""}>📍 Local pickup</option><option value="shipping" ${ship ? "selected" : ""}>📦 Shipping</option></select></div>` : ""}
+        <div><label>Paid with</label><select name="payment_method">${Object.entries(PAY_METHOD_LABEL).map(([k, l]) => `<option value="${k}" ${k === o.payment_method ? "selected" : ""}>${k === "card" ? "Card (Stripe)" : l}</option>`).join("")}</select></div>
+      </div>
+      ${o.fulfillment !== "digital" ? `<div class="ship-edit" ${ship ? "" : "hidden"}><label>Ship to <span class="muted" style="font-weight:400">(then tap Save below)</span></label>
+        <div class="row"><div><label>Name</label><input name="a_name" value="${esc(o.ship_address?.name || o.customer_name)}"></div><div><label>Street address</label><input name="a_line1" value="${esc(o.ship_address?.line1 || "")}"></div></div>
+        <div class="row"><div><label>Apt / unit (optional)</label><input name="a_line2" value="${esc(o.ship_address?.line2 || "")}"></div><div><label>City</label><input name="a_city" value="${esc(o.ship_address?.city || "")}"></div></div>
+        <div class="row"><div><label>State</label><input name="a_state" value="${esc(o.ship_address?.state || "")}"></div><div><label>ZIP</label><input name="a_zip" value="${esc(o.ship_address?.zip || "")}"></div><div><label>Country</label><input name="a_country" value="${esc(o.ship_address?.country || "US")}" maxlength="2"></div></div></div>` : ""}
       <label>Private notes</label><input name="admin_notes" value="${esc(o.admin_notes)}">
     </details>
     ${o.fulfillment === "digital" || o.order_items.some((i) => /\(PDF\)/.test(i.name)) ? `<p class="muted" style="font-size:.9rem">📄 Has a pattern: once you mark it <b>Paid in full</b>, the customer can download it from their order page${o.payment_status === "paid" ? " — you can send them the link:" : "."}
@@ -722,7 +749,8 @@ function productDialog(p) {
     <p class="muted" style="margin:4px 0 0;font-size:.85rem">A personalization box lets customers type something, like initials or a name. It shows up on the order.</p>
     <div class="row"><div><label>Display order</label><input name="sort_order" type="number" value="${p.sort_order ?? 0}"></div>
     <div><label>&nbsp;</label><label style="font-weight:400"><input type="checkbox" name="active" ${p.active ? "checked" : ""}>Show on shop</label>
-    <label style="font-weight:400; margin-top:0"><input type="checkbox" name="featured" ${p.featured ? "checked" : ""}>★ Best seller (show at top of home page)</label></div></div>
+    <label style="font-weight:400; margin-top:0"><input type="checkbox" name="featured" ${p.featured ? "checked" : ""}>★ Best seller (show at top of home page)</label>
+    <label style="font-weight:400; margin-top:0"><input type="checkbox" name="suggest_first" ${p.suggest_first ? "checked" : ""}>💡 Suggest first (in "You might also like" and the cart)</label></div></div>
     <div class="inline"><button class="btn" value="save">Save</button><button class="btn secondary" value="cancel" formnovalidate>Cancel</button>
     ${p.id ? `<button class="btn danger" value="delete" formnovalidate style="margin-left:auto">Delete</button>` : ""}</div></form>`;
   wireUploads(d);
@@ -811,7 +839,7 @@ function productDialog(p) {
     if (d.returnValue !== "save") return;
     const row = { name: f.get("name"), description: f.get("description"), price_cents: toCents(f.get("price")),
       stock: f.get("stock") === "" ? null : parseInt(f.get("stock")), image_url: f.get("image_url"),
-      sort_order: parseInt(f.get("sort_order")) || 0, active: f.get("active") === "on", featured: f.get("featured") === "on",
+      sort_order: parseInt(f.get("sort_order")) || 0, active: f.get("active") === "on", featured: f.get("featured") === "on", suggest_first: f.get("suggest_first") === "on",
       category_id: f.get("category_id") || null, images: extras, options: readOptions(),
       drop_at: f.get("drop_at") ? new Date(f.get("drop_at")).toISOString() : null,
       digital: f.get("digital") === "on", file_path: f.get("file_path") || "",
@@ -1182,15 +1210,15 @@ async function loadMarketing() {
     sb.from("discount_codes").select("*").order("created_at", { ascending: false }),
     sb.from("subscribers").select("*").order("created_at", { ascending: false }),
   ]);
-  const desc = (c) => (c.percent_off ? `${c.percent_off}% off` : `${money(c.amount_off_cents)} off`) + (c.min_subtotal_cents ? ` orders ${money(c.min_subtotal_cents)}+` : "") + (c.first_order_only ? " · first order only" : "");
+  const desc = (c) => (c.percent_off ? `${c.percent_off}% off` : `${money(c.amount_off_cents)} off`) + (c.min_subtotal_cents ? ` orders ${money(c.min_subtotal_cents)}+` : "") + (c.first_order_only ? " · first order only" : "") + (c.subscribers_only ? " · email-list members only" : "");
   const state = (c) => !c.active ? "Off" : c.expires_at && new Date(c.expires_at) < new Date() ? "Expired" : c.max_uses && c.uses >= c.max_uses ? "Used up" : "Active";
   el.innerHTML = `<form id="popup-form" class="card" style="margin-bottom:22px"><h2>💌 "10% off" sign-up pop-up</h2>
     <p class="muted">Pops up once for new visitors (after a few seconds) with your logo. When they sign up, they're shown the code below. It won't show again for 2 weeks if they close it.</p>
     <label style="font-weight:400"><input type="checkbox" name="signup_popup_enabled" ${settings.signup_popup_enabled ? "checked" : ""}>Show the pop-up</label>
     <label>Headline</label><input name="signup_offer_title" value="${esc(settings.signup_offer_title)}">
     <label>Text</label><textarea name="signup_offer_text" style="min-height:70px">${esc(settings.signup_offer_text)}</textarea>
-    <label>Code they get</label><input name="signup_offer_code" value="${esc(settings.signup_offer_code)}" style="text-transform:uppercase">
-    <p class="muted" style="font-size:.9rem">Make sure this code exists below. WELCOME10 (10% off, first order only) is already set up.</p>
+    <label>Code they get</label><input name="signup_offer_code" value="${esc(privateSettings.signup_offer_code || "")}" style="text-transform:uppercase">
+    <p class="muted" style="font-size:.9rem">Make sure this code exists below. WELCOME10 (10% off, first order only, email-list members only) is already set up.</p>
     <button class="btn" style="margin-top:10px">Save pop-up</button></form>
   <div class="card" style="margin-bottom:22px"><h2>🏷️ Discount codes</h2>
     <p class="muted">Customers type these at checkout. Tip: share a code on Instagram or on a sign at your market table.</p>
@@ -1202,6 +1230,7 @@ async function loadMarketing() {
         <div><label>Max uses (optional)</label><input name="max" type="number" min="1"></div></div>
       <label>Ends on (optional)</label><input name="expires" type="date">
       <label style="font-weight:400"><input type="checkbox" name="first">First order only (each email can use it once, on their first order)</label>
+      <label style="font-weight:400"><input type="checkbox" name="subs_only">Email-list members only (the checkout email must be signed up to your list)</label>
       <button class="btn" style="margin-top:14px">+ Create code</button></form>
     <div class="list" style="margin-top:14px">${(codes || []).map((c) => `<div class="card head" style="align-items:center; box-shadow:none; border:1px solid var(--line)">
       <div><b style="font-family:monospace; font-size:1.1rem">${esc(c.code)}</b> <span class="pill ${state(c) === "Active" ? "paid" : ""}">${state(c)}</span><br>
@@ -1218,13 +1247,16 @@ async function loadMarketing() {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
     await saveSettings({ signup_popup_enabled: f.signup_popup_enabled === "on", signup_offer_title: f.signup_offer_title, signup_offer_text: f.signup_offer_text,
-      signup_offer_code: f.signup_offer_code.trim().toUpperCase() });
+      signup_offer_code: "" });  // the code itself is private: only people who sign up see it
+    const { error: cErr } = await sb.from("private_settings").upsert({ id: 1, signup_offer_code: f.signup_offer_code.trim().toUpperCase(), updated_at: new Date().toISOString() });
+    if (cErr) return toast(cErr.message);
+    privateSettings.signup_offer_code = f.signup_offer_code.trim().toUpperCase();
   });
   $("code-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = new FormData(e.target), amt = parseFloat(f.get("amount"));
     const row = { code: f.get("code").trim().toUpperCase().replace(/\s+/g, ""), min_subtotal_cents: f.get("min") ? toCents(f.get("min")) : 0,
-      max_uses: f.get("max") ? parseInt(f.get("max")) : null, first_order_only: f.get("first") === "on", expires_at: f.get("expires") ? new Date(f.get("expires") + "T23:59:59").toISOString() : null };
+      max_uses: f.get("max") ? parseInt(f.get("max")) : null, first_order_only: f.get("first") === "on", subscribers_only: f.get("subs_only") === "on", expires_at: f.get("expires") ? new Date(f.get("expires") + "T23:59:59").toISOString() : null };
     if (f.get("kind") === "percent") { if (amt > 100) return toast("Percent can't be over 100"); row.percent_off = Math.round(amt); } else row.amount_off_cents = toCents(amt);
     const { error } = await sb.from("discount_codes").insert(row);
     toast(error ? (error.code === "23505" ? "That code already exists" : error.code === "23514" ? "Codes can only use letters, numbers, - and _" : error.message) : "Code created!");
@@ -1359,9 +1391,12 @@ function loadAppearance() {
     <label>Background style</label>
     <p class="muted" style="margin:0 0 6px;font-size:.9rem">Every style except Classic also makes the small gray notes darker and easier to read. Save to see it on your site.</p>
     <div class="bg-picks">${Object.entries(BG_STYLES).map(([k, o]) => `<label class="bg-pick"><input type="radio" name="bg_style" value="${k}" ${(s.bg_style || "classic") === k ? "checked" : ""}>
-      <span class="bg-sw bg-sw-${o.pattern || "plain"}" style="background-color:${o.swatch}"><i></i></span><span class="bg-name">${esc(o.label)}</span></label>`).join("")}</div>
+      <span class="bg-sw bg-sw-${o.pattern || "plain"}" style="background-color:${o.swatch}${o.image ? `;background-image:url(assets/art/bg/${o.image}.webp);background-size:110px` : ""}"><i></i></span><span class="bg-name">${esc(o.label)}</span></label>`).join("")}</div>
     <label style="font-weight:400;margin-top:12px"><input type="checkbox" name="currency_picker" ${s.currency_picker !== false ? "checked" : ""}>Show a currency picker in the header (USD, CAD, EUR…). Prices are estimates; customers always pay in US dollars.</label>
+    <label style="font-weight:400;margin-top:12px"><input type="checkbox" name="logo_santa" ${s.logo_santa ? "checked" : ""}>🎅 Santa hat on the logo girl in the header</label>
+    <label style="font-weight:400;margin-top:12px"><input type="checkbox" name="header_lights" ${s.header_lights ? "checked" : ""}>🎄 Twinkling Christmas lights across the top of the site</label>
     <label>Mouse trail (computers only)</label><select name="cursor_style">${Object.entries(TRAILS).map(([k, l]) => `<option value="${k}" ${(s.cursor_style || "sparkles") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <label>Mouse pointer (computers only)</label><select name="pointer_style">${Object.entries(POINTERS).map(([k, l]) => `<option value="${k}" ${(s.pointer_style || "off") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
     <label style="font-weight:400"><input type="checkbox" name="accounts_enabled" ${s.accounts_enabled ? "checked" : ""}>Show the 👤 account icon so customers can sign in and see their orders.
       <span class="muted" style="display:block;font-size:.85rem">Turn on only after your domain's email is set up in Supabase (sign-in emails), otherwise customers won't get their code.</span></label>
     <h2 style="margin-top:28px">Branding</h2>
@@ -1399,7 +1434,7 @@ function loadAppearance() {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(form));
     f.corner_radius = parseInt(f.corner_radius);
-    f.currency_picker = f.currency_picker === "on"; f.accounts_enabled = f.accounts_enabled === "on";
+    f.currency_picker = f.currency_picker === "on"; f.header_lights = f.header_lights === "on"; f.logo_santa = f.logo_santa === "on"; f.accounts_enabled = f.accounts_enabled === "on";
     f.adsense_client = f.adsense_client.trim();
     if (f.adsense_client && !/^ca-pub-\d+$/.test(f.adsense_client)) return toast("AdSense ID should look like ca-pub-1234567890");
     // Banner picture lives in the homepage sections: update it, or add it at the top (hiding the text banner)
