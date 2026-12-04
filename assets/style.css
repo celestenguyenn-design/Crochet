@@ -980,3 +980,4 @@ html.bg-picnic body { background-image: repeating-linear-gradient(0deg, color-mi
 .fs-bar { font-size: .92rem; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: var(--soft, #fdeef4); }
 .fs-track { height: 8px; border-radius: 99px; background: rgba(0,0,0,.08); margin-top: 8px; overflow: hidden; }
 .fs-fill { height: 100%; border-radius: 99px; background: var(--accent, #e07aa5); transition: width .4s; }
+.pop-girl { display: block; width: auto; height: 160px; margin: -4px auto 8px; filter: drop-shadow(0 6px 8px color-mix(in srgb, var(--primary) 22%, transparent)); }
