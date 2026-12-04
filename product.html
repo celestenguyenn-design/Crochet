@@ -6,14 +6,14 @@
 <title></title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261204061156">
+<link rel="stylesheet" href="assets/style.css?v=20261204075716">
 </head>
 <body>
 <header id="site-header"></header>
 <main class="container"><div id="product"><p class="muted">Loading…</p></div></main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns, wireSignup , addedPopup, pickSuggestions} from "./assets/common.js?v=20261204061156";
-import { md, productCard, wireCarousels } from "./assets/sections.js?v=20261204061156";
+import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns, wireSignup , addedPopup, pickSuggestions} from "./assets/common.js?v=20261204075716";
+import { md, productCard, wireCarousels } from "./assets/sections.js?v=20261204075716";
 const s = await getSettings();
 const id = new URLSearchParams(location.search).get("id");
 const { data: p } = id ? await sb.from("products").select("*, categories(name, slug)").eq("id", id).maybeSingle() : { data: null };
@@ -29,6 +29,7 @@ if (!p) { el.innerHTML = `<h1>Item not found</h1><p><a href="index.html">← Bac
 else {
   document.title = p.name; renderChrome(s, "shop");
   const photos = [p.image_url, ...(p.images || [])].filter(safeUrl);
+  const vid = safeUrl(p.video_url || ""), poster = safeUrl(p.video_poster || "");
   const opts = (p.options || []).filter((o) => o.type !== "text" && o.values?.length);
   const texts = (p.options || []).filter((o) => o.type === "text" && o.name);
   const locked = isLocked(p);
@@ -37,7 +38,8 @@ else {
   <div class="pdp">
     <div class="pdp-photos">
       ${photos.length ? `<img id="main-img" class="pdp-main" src="${esc(photos[0])}" alt="${esc(p.name)}">` : `<div class="pdp-main ph"></div>`}
-      ${photos.length > 1 ? `<div class="thumbs">${photos.map((u, i) => `<button class="${i ? "" : "active"}" data-src="${esc(u)}"><img src="${esc(u)}" alt=""></button>`).join("")}</div>` : ""}
+      ${vid ? `<video id="main-vid" class="pdp-main" src="${esc(vid)}" ${poster ? `poster="${esc(poster)}"` : ""} controls playsinline loop preload="metadata" hidden></video>` : ""}
+      ${photos.length > 1 || vid ? `<div class="thumbs">${photos.map((u, i) => `<button class="${i ? "" : "active"}" data-src="${esc(u)}"><img src="${esc(u)}" alt=""></button>`).join("")}${vid ? `<button class="vid-thumb" data-video aria-label="Play video"><img src="${esc(poster || photos[0] || "")}" alt=""><span>▶</span></button>` : ""}</div>` : ""}
     </div>
     <div class="pdp-info card">
       ${p.preorder ? `<span class="tag">🧸 PRE-ORDER</span>` : ""} ${p.featured ? `<span class="tag">★ Best seller</span>` : ""} ${p.categories ? `<span class="tag">${esc(p.categories.name)}</span>` : ""}
@@ -112,11 +114,17 @@ else {
   }));
   function showPhoto(i) {
     const img = document.getElementById("main-img"); if (!img || !photos[i]) return;
+    const v = document.getElementById("main-vid"); if (v) { v.pause(); v.hidden = true; } img.hidden = false;
     img.src = photos[i];
     el.querySelectorAll(".thumbs button").forEach((x, j) => x.classList.toggle("active", j === i));
   }
   el.querySelector(".thumbs")?.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.video !== undefined) {
+      const v = document.getElementById("main-vid"), img = document.getElementById("main-img");
+      if (img) img.hidden = true; v.hidden = false; v.play().catch(() => {});
+      el.querySelectorAll(".thumbs button").forEach((x) => x.classList.toggle("active", x === b)); return;
+    }
     showPhoto([...el.querySelectorAll(".thumbs button")].indexOf(b));
   });
   el.querySelectorAll("[data-step]").forEach((b) => b.onclick = () => {

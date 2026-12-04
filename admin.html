@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261204061156">
+<link rel="stylesheet" href="assets/style.css?v=20261204075716">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -170,10 +170,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES } from "./assets/common.js?v=20261204061156";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204061156";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261204061156";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261204061156";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES } from "./assets/common.js?v=20261204075716";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204075716";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261204075716";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261204075716";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -733,6 +733,10 @@ function productDialog(p) {
     <label>More photos</label>
     <div class="extra-photos" id="extra-photos"></div>
     <input type="file" accept="image/*" multiple id="extra-upload">
+    <label>🎥 Video (optional)</label>
+    <input name="video_url" id="video-url" value="${esc(p.video_url || "")}" placeholder="Upload a short video, or paste a link to an .mp4">
+    <input type="file" accept="video/mp4,video/quicktime,video/*" id="video-upload" style="margin-top:6px">
+    <p class="muted" style="margin:4px 0 0;font-size:.85rem">Shows as a ▶ thumbnail under the photos. Short clips (under 30 seconds) load fastest. iPhone videos may not play in every browser, so if one won't play, send it to Claude to convert.</p>
     <label>Options <span class="muted" style="font-weight:400">(optional — like size or color)</span></label>
     <p class="muted" style="margin:0 0 8px; font-size:.9rem">One choice per line. To charge more for a choice, add the extra amount: <code>Large +5</code>.
       Bouquet idea: option name <code>Add a crochet friend</code> with choices <code>No thanks</code> / <code>Mini plush +15</code></p>
@@ -777,6 +781,12 @@ function productDialog(p) {
     d.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { extras.splice(+b.dataset.rm, 1); paintExtras(); });
   };
   paintExtras();
+  d.querySelector("#video-upload").onchange = async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    if (file.size > 50e6) return toast("That video is over 50 MB. Please trim it first.");
+    toast("Uploading video…"); const url = await uploadImage(file);
+    if (url) { d.querySelector("#video-url").value = url; toast("Video uploaded! Save the product to keep it."); }
+  };
   d.querySelector("#extra-upload").onchange = async (e) => {
     for (const file of e.target.files) { toast("Uploading…"); const url = await uploadImage(file); if (url) extras.push(url); paintExtras(); }
   };
@@ -837,7 +847,7 @@ function productDialog(p) {
       drop_at: f.get("drop_at") ? new Date(f.get("drop_at")).toISOString() : null,
       digital: f.get("digital") === "on", file_path: f.get("file_path") || "",
       preorder: f.get("preorder") === "on", ships_by: (f.get("ships_by") || "").trim(),
-      allow_pickup: f.get("allow_pickup") === "on", allow_shipping: f.get("allow_shipping") === "on", ship_box: f.get("ship_box") || "small",
+      allow_pickup: f.get("allow_pickup") === "on", allow_shipping: f.get("allow_shipping") === "on", ship_box: f.get("ship_box") || "small", video_url: (f.get("video_url") || "").trim(), ...((f.get("video_url") || "").trim() !== (p.video_url || "") ? { video_poster: "" } : {}),
       no_deposit: f.get("preorder") === "on" && f.get("no_deposit") === "on" };
     if (row.digital) { row.stock = null; row.allow_pickup = true; row.allow_shipping = true; }
     else if (!row.allow_pickup && !row.allow_shipping) { row.allow_pickup = row.allow_shipping = true; toast("Neither was ticked, so pickup and shipping are both allowed"); }

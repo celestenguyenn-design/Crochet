@@ -1013,3 +1013,9 @@ html:is(.bg-winter, .bg-crochet, .bg-clouds) body::after { display: none; }
 .header-inner .logo-img.logo-santa, .header-inner.centered .logo-img.logo-santa { height: 87px; margin: -19px -9.5px 0; }
 @media (max-width: 640px) { .header-inner .logo-img.logo-santa, .header-inner.centered .logo-img.logo-santa { height: 56px; margin: -12px -6px 0; } }
 #mini-header .logo-img.logo-santa { height: 53px !important; margin: -11px -5.5px 0; }
+
+/* Product video thumbnail (play badge) and player */
+.thumbs .vid-thumb { position: relative; }
+.thumbs .vid-thumb span { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 1.4rem; text-shadow: 0 1px 6px rgba(0,0,0,.6); background: rgba(0,0,0,.18); }
+video.pdp-main { object-fit: contain; background: #000; }
+.pdp-photos [hidden] { display: none !important; }
