@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261204075734">
+<link rel="stylesheet" href="assets/style.css?v=20261204083519">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -170,10 +170,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES } from "./assets/common.js?v=20261204075734";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204075734";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261204075734";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261204075734";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES } from "./assets/common.js?v=20261204083519";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204083519";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261204083519";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261204083519";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -1541,6 +1541,7 @@ async function loadSellerApp() {
     <div class="inline">${!pushOK() ? `<p class="muted">This browser can't show notifications${isIOS() ? ". Open it from your home screen (step 1) and try again" : ""}.</p>`
       : here ? `<button class="btn" id="app-save">Save alert choices</button> <button class="btn secondary" id="app-test">Send a test notification</button> <button class="btn secondary" id="app-samples">Send sample notifications</button> <button class="btn small danger" id="app-off">Turn off on this device</button>`
       : `<button class="btn" id="app-on">🔔 Turn on notifications</button>`}</div>
+    <p class="muted" style="font-size:.9rem;margin-top:10px">🔴 <b>Red number on the app icon</b> (one per new order; it clears when you open the app). On iPhone it's switched on in the phone's own <b>Settings</b> app, not here: <b>Settings → Notifications →</b> this app <b>→ Badges</b>. Needs iOS 16.4 or newer.</p>
     <h3 style="margin-top:22px">Devices getting notifications (${subs?.length || 0})</h3>
     ${(subs || []).map((x) => `<div class="inline" style="align-items:center;margin-top:6px"><div>${x.endpoint === mine?.endpoint ? "📱 <b>This device</b>" : "📱 " + esc(x.device || "Another device")} <span class="muted" style="font-size:.85rem">· since ${new Date(x.created_at).toLocaleDateString()}</span></div>
       <button class="btn small danger" data-rmdev="${x.id}">Remove</button></div>`).join("") || `<p class="muted">None yet.</p>`}
