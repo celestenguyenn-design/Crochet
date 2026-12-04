@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261204035714";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261204035714";
+import { createClient } from "./vendor/supabase.js?v=20261204041525";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261204041525";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -185,7 +185,7 @@ export const POINTERS = { off: "Normal arrow", panda: "🐼 Package Panda (anima
 function setupPointer(style) {
   if (style !== "panda" || window.__pointer || /admin\.html$/.test(location.pathname) || !matchMedia("(pointer: fine)").matches) return;
   window.__pointer = true;
-  const still = new URL("art/cursor/panda-32.png", import.meta.url).href, big = new URL("art/cursor/panda.webp", import.meta.url).href;
+  const still = new URL("art/cursor/panda-32.png", import.meta.url).href, big = new URL("art/cursor/panda-pointer.webp", import.meta.url).href;
   const st = document.createElement("style");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     st.textContent = `html, body, a, button, label, summary, select, [role=button] { cursor: url("${still}") 2 2, auto !important; }`;
