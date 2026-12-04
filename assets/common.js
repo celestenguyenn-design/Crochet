@@ -500,7 +500,7 @@ function openSignupPopup(s, paintTab) {
     : `<p class="pop-thanks">You're on the list! 💌</p>`; };
   const joined = localStorage.getItem("signup_joined") === "1";
   d.innerHTML = `<button class="pop-close" aria-label="Close">✕</button>
-    ${safeUrl(s.logo_url) ? `<img class="pop-logo" src="${esc(s.logo_url)}" alt="${esc(s.shop_name)}">` : `<div class="pop-name">${esc(s.shop_name)}</div>`}
+    <img class="pop-girl" src="${new URL("art/girl-welcome-anim.webp", import.meta.url).href}" alt="" width="114" height="160">
     <h2>${esc(s.signup_offer_title)}</h2>
     ${joined ? codeFor(rawCode) : `<p>${esc(s.signup_offer_text)}</p>
     <form class="pop-form"><input type="email" required placeholder="you@email.com" aria-label="Email"><button class="btn">Get my code</button></form>`}

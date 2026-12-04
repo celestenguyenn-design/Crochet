@@ -105,5 +105,16 @@
     "sha12": "02e7cc9fa5a7",
     "file": "assets/art/cursor/panda-anim-b.webp",
     "label": "Option B pointer animation: 8 frames 640x640, same treats every frame, blink"
+  },
+  "girl-welcome": {
+    "still": "27dccbee-e8d1-4091-9d7e-b79c147f97c8",
+    "sha12": "9c8b56bf1f19",
+    "file": "girl-welcome-1.png",
+    "alt_still": "0447d1aa-af49-4d8e-9fc9-5c45023ab2bd",
+    "alt_file": "girl-welcome-2.png",
+    "animation": "2e104932-a38e-40a4-865f-0c05305d49da",
+    "anim_file": "originals/girl-welcome-anim.webp (web copy: girl-welcome-anim.webp, 320px tall)",
+    "anim_sha12": "d839313607f6",
+    "label": "Mascot holding a WELCOME! letter, for the sign-up pop-up"
   }
 }
