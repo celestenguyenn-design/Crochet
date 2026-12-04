@@ -181,11 +181,11 @@ export function renderChrome(s, active, pages = null) {
 // Custom mouse pointer (computers only): a tiny Package Panda that follows the mouse. It bobs gently,
 // tilts the way you move, gets excited over links/buttons and squishes when you click.
 // With "reduce motion" turned on in the visitor's system it's a still picture instead. Text boxes keep the normal text cursor.
-export const POINTERS = { off: "Normal arrow", panda: "🐼 Package Panda (smooth, no lag)", panda_anim: "🐼 Package Panda (animated, can feel laggy)" };
+export const POINTERS = { off: "Normal arrow", panda: "🐼 Package Panda (smooth, no lag)", panda_live: "🐼 Package Panda (smooth + animated)", panda_anim: "🐼 Package Panda (animated, can feel laggy)" };
 function setupPointer(style) {
   // "panda": the computer itself draws the panda as its cursor, so it moves with zero lag (a still picture,
   // which tilts over links and buttons). "panda_anim": the animated picture that follows the mouse (below).
-  if (style === "panda" && !window.__pointer && !/admin\.html$/.test(location.pathname)) {
+  if ((style === "panda" || style === "panda_live") && !window.__pointer && !/admin\.html$/.test(location.pathname)) {
     window.__pointer = true;
     const u = (f) => new URL("art/cursor/" + f, import.meta.url).href;
     const cur = (f, x, y, fb) => `cursor: url("${u(f + ".png")}") ${x} ${y}, ${fb}; cursor: -webkit-image-set(url("${u(f + ".png")}") 1x, url("${u(f + "@2x.png")}") 2x) ${x} ${y}, ${fb};`;
@@ -195,7 +195,16 @@ function setupPointer(style) {
       .waive-tick, .gallery figure, .gallery-track figure, .photo-drop, .signup-tab, .menu-btn, .mini-menu, .pop-code, .rv-add, .vid-arrow, .cur-pick select)
       { ${cur("panda-cursor-hover", 6, 4, "pointer").replaceAll(";", " !important;")} }
     input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=range]), textarea, [contenteditable] { cursor: text !important; }`;
-    return document.head.appendChild(st);
+    document.head.appendChild(st);
+    // "panda_live": still a real cursor (zero lag), but its picture is swapped 8 times a second to play the bounce + blink.
+    if (style === "panda_live" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const N = 8, rules = [];
+      for (let i = 0; i < N; i++) { rules.push(`html.pf${i}, html.pf${i} body { ${cur("pf" + i, 4, 3, "auto")} }`); new Image().src = u(`pf${i}${devicePixelRatio > 1 ? "@2x" : ""}.png`); }
+      const st2 = document.createElement("style"); st2.textContent = rules.join("\n"); document.head.appendChild(st2);
+      const root = document.documentElement; let i = 0; root.classList.add("pf0");
+      setInterval(() => { if (document.hidden) return; root.classList.replace("pf" + i, "pf" + (i = (i + 1) % N)); }, 125);
+    }
+    return;
   }
   if (style !== "panda_anim" || window.__pointer || /admin\.html$/.test(location.pathname) || !matchMedia("(pointer: fine)").matches) return;
   window.__pointer = true;
