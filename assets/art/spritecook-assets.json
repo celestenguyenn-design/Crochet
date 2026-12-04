@@ -142,5 +142,25 @@
     "alt_asset_id": "211fff61-7972-4d17-8842-6ca1fe2f9308",
     "alt_file": "xmas/santa-hat-1.png",
     "label": "Santa hat; hat 2 (mirrored) composited onto every frame of logo-anim.webp -> xmas/logo-anim-santa.webp"
+  },
+  "logo-girl-frame-upload": {
+    "asset_id": "e258b1a3-c071-473a-8225-385e24b8a0c7",
+    "note": "uploaded frame 1 of logo-anim.webp, used as edit source"
+  },
+  "logo-girl-santa-still": {
+    "asset_id": "0c272410-a317-440d-bdd7-4944e8e2599c",
+    "note": "logo girl redrawn wearing a Santa hat (variation A)"
+  },
+  "logo-girl-santa-still (alt)": {
+    "asset_id": "18bebcbe-249f-44c3-b9c2-752876e22a7c",
+    "note": "variation B, unused"
+  },
+  "logo-anim-santa": {
+    "asset_id": "df3d8fac-ff1c-4d06-af05-f067a9ac2041",
+    "file": "assets/art/xmas/logo-anim-santa.webp",
+    "original": "assets/art/originals/logo-anim-santa.webp",
+    "sha12": "4b575f5f2446",
+    "original_sha12": "a2097cbaac42",
+    "note": "8-frame blink/smile idle, resized to 300px with bottom fade"
   }
 }
