@@ -6,7 +6,7 @@
 <title>Cart</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261203220352">
+<link rel="stylesheet" href="assets/style.css?v=20261204033647">
 </head>
 <body>
 <header id="site-header"></header>
@@ -14,7 +14,7 @@
   <div id="checkout-view">
     <h1>Your cart</h1>
     <div class="layout-2">
-      <div><div id="items"></div><div class="summary card" id="summary" style="margin-top:18px"></div></div>
+      <div><div id="items"></div><div class="summary card" id="summary" style="margin-top:18px"></div><div id="also" class="also-cart"></div></div>
       <form id="form" class="card">
         <h2>Checkout</h2>
         <label>How would you like to get your order?</label>
@@ -55,8 +55,8 @@
   <div id="done-view" class="article" style="display:none"></div>
 </main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession } from "./assets/common.js?v=20261203220352";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261203220352";
+import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession, pickSuggestions } from "./assets/common.js?v=20261204033647";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204033647";
 const s = await getSettings();
 renderChrome(s, "cart");
 const $ = (id) => document.getElementById(id);
@@ -118,6 +118,32 @@ $("address-box").addEventListener("change", (e) => {
 const flags = {};
 { const ids = [...new Set(cart.get().map((i) => i.product_id))];
   if (ids.length) { const { data } = await sb.from("products").select("id, allow_pickup, allow_shipping, no_deposit, preorder").in("id", ids); (data || []).forEach((p) => (flags[p.id] = p)); } }
+// "Add a little something?": up to 4 suggestions under the cart (small add-ons and best sellers first).
+let ALL = [], alsoKey = null;
+sb.from("products").select("*").eq("active", true).then(({ data }) => { ALL = data || []; alsoKey = null; paintAlso(); });
+function paintAlso() {
+  const box = $("also"); if (!box) return;
+  const ids = cart.get().map((i) => i.product_id), key = [...new Set(ids)].sort().join();
+  if (key === alsoKey) return; alsoKey = key;
+  const cats = ALL.filter((p) => ids.includes(p.id)).map((p) => p.category_id);
+  const items = cart.get(), dig = items.filter((i) => i.digital).length;
+  const picks = pickSuggestions(ALL, { exclude: ids, cats, mode: "cart", limit: 4, digital: items.length ? dig * 2 >= items.length : null });
+  if (!picks.length) { box.innerHTML = ""; return; }
+  const needsPage = (p) => (p.options || []).some((o) => o.values?.length || (o.type === "text" && o.required));
+  box.innerHTML = `<h3>${ids.length ? "Add a little something?" : "You might like"}</h3><div class="also-row">${picks.map((p) => {
+    const img = safeUrl(p.image_url || (p.images || [])[0] || "");
+    return `<div class="also-item"><a href="product.html?id=${p.id}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<div class="ph"></div>`}</a>
+      <a class="also-name" href="product.html?id=${p.id}">${esc(p.name)}</a><span class="muted">${price(p.price_cents)}${p.digital ? " · 📩 Digital" : ""}</span>
+      ${needsPage(p) ? `<a class="btn small secondary" href="product.html?id=${p.id}">View</a>` : `<button class="btn small" type="button" data-also-add="${p.id}">+ Add</button>`}</div>`;
+  }).join("")}</div>`;
+}
+$("also").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-also-add]"); if (!b) return;
+  const p = ALL.find((x) => x.id === b.dataset.alsoAdd); if (!p) return;
+  flags[p.id] = p; cart.add(p);
+  if (cart.get().length === 1) { location.reload(); return; }
+  paintFulfillOptions(); onFulfill(); queueRates();
+});
 function paintFulfillOptions() {
   const physical = cart.get().filter((i) => !i.digital);
   const pickupOnly = physical.filter((i) => flags[i.product_id]?.allow_shipping === false), shipOnly = physical.filter((i) => flags[i.product_id]?.allow_pickup === false);
@@ -220,6 +246,7 @@ $("apply-code").onclick = async () => {
 // ----- Cart + totals -----
 const line = (l, v, cls = "") => `<div class="sum-line ${cls}"><span>${l}</span><span>${v}</span></div>`;
 function render() {
+  paintAlso();
   const items = cart.get();
   if (!items.length) {
     $("items").innerHTML = `<div class="card center empty-cart"><img src="assets/art/girl-cart-anim.webp" data-fb="assets/art/apng/girl-cart-anim.png" alt="" width="150" height="219"><p>Your cart is empty!</p><a class="btn" href="shop.html">Go shopping</a></div>`;
@@ -237,7 +264,12 @@ function render() {
   paintPlan();
   const dep = dig || payFull() ? total : noDep() ? 0 : Math.ceil(total * depositPct / 100);
   $("summary").style.display = "";
-  $("summary").innerHTML = line("Subtotal", money(sub))
+  // Free-shipping progress bar (physical items, US, when free shipping is set up).
+  const goal = s.free_shipping_over_cents, left = goal - (sub - off);
+  const fsBar = goal && s.allow_shipping && !dig && (!shipping || isUS())
+    ? `<div class="fs-bar">${left > 0 ? `📦 You're <b>${money(left)}</b> away from <b>free shipping</b>!` : `🎉 Your order ships <b>free</b>!`}
+       <div class="fs-track"><div class="fs-fill" style="width:${Math.min(100, Math.round((sub - off) / goal * 100))}%"></div></div></div>` : "";
+  $("summary").innerHTML = fsBar + line("Subtotal", money(sub))
     + (off ? line(`Discount (${esc(discount.code)})`, "−" + money(off), "good") : "")
     + (shipping ? line("Shipping", rateNeeded ? "Enter address" : ship ? money(ship) : "Free") : "")
     + line("Total", money(total), "big")

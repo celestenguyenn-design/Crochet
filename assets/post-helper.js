@@ -1,6 +1,6 @@
 // Dashboard "Post Helper": write one caption, get a ready-to-paste version for every platform.
 // Nothing is posted automatically; drafts are kept in this browser (localStorage).
-import { esc, toast } from "./common.js?v=20261203220352";
+import { esc, toast } from "./common.js?v=20261204033647";
 
 const TAGS = {
   general: ["#crochet", "#handmade", "#smallbusiness", "#crochetersofinstagram", "#crochettiktok", "#shopsmall", "#handmadegifts", "#crochetaddict", "#nyc", "#brooklyn"],
