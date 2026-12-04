@@ -554,6 +554,17 @@ export function addedPopup(p, label = "") {
   box.querySelector(".btn").focus({ preventScroll: true });
 }
 
+// "You might also like": picks products to suggest. mode "cart" favours small add-ons (cheap, best sellers);
+// mode "product" favours the same category. digital (true/false) favours PDFs/stickers vs finished pieces. Skips sold-out, locked drops and anything excluded (already in the cart / this page).
+export function pickSuggestions(products, { exclude = [], cats = [], mode = "product", limit = 4, digital = null } = {}) {
+  const skip = new Set(exclude);
+  return (products || [])
+    .filter((p) => p.active !== false && !skip.has(p.id) && p.stock !== 0 && !isLocked(p))
+    .map((p) => ({ p, score: (cats.includes(p.category_id) ? (mode === "cart" ? 1 : 3) : 0)
+      + (p.featured ? 2 : 0) + (mode === "cart" && p.price_cents <= 1500 ? 2 : 0) + (digital !== null && !!p.digital === digital ? 3 : 0) + Math.random() * 1.5 }))
+    .sort((a, b) => b.score - a.score).slice(0, limit).map((x) => x.p);
+}
+
 export function toast(msg) {
   const t = document.createElement("div");
   t.className = "toast"; t.textContent = msg;
