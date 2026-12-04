@@ -82,5 +82,85 @@
   },
   "yarn-badge": {
     "gif_file": "yarn-badge.gif (128x128, 8 frames, 300ms; made from assets/icon/yarn/f0-f7.png, for the small Discord activity circle)"
+  },
+  "package-panda-cutout (upload)": {
+    "asset_id": "400818a4-91b5-4a42-933a-c75d93145de9",
+    "file": "assets/art/cursor/panda.webp",
+    "label": "User's iPhone cutout of the Package Panda, uploaded as the animation source"
+  },
+  "package-panda-anim-a (box bounce)": {
+    "asset_id": "eb26bd2f-d86b-4ec3-b87a-350e20997aad",
+    "sha12": "b784a7954752",
+    "file": "assets/art/cursor/panda-anim-a.webp",
+    "label": "Option A pointer animation: 8 frames 480x640, box bounce + treats"
+  },
+  "package-panda-drawn-b (still)": {
+    "asset_id": "dbe37ab6-007e-4c61-9d95-e609a7601312",
+    "sha12": "46e643a74f62",
+    "file": "assets/art/cursor/panda-drawn-b.png",
+    "label": "Option B: drawn sticker-style Package Panda, made from the user's cutout"
+  },
+  "package-panda-anim-b (box bounce + blink)": {
+    "asset_id": "591937e9-cb94-4e32-be3f-d36e9b56dddc",
+    "sha12": "02e7cc9fa5a7",
+    "file": "assets/art/cursor/panda-anim-b.webp",
+    "label": "Option B pointer animation: 8 frames 640x640, same treats every frame, blink"
+  },
+  "girl-welcome": {
+    "still": "27dccbee-e8d1-4091-9d7e-b79c147f97c8",
+    "sha12": "9c8b56bf1f19",
+    "file": "girl-welcome-1.png",
+    "alt_still": "0447d1aa-af49-4d8e-9fc9-5c45023ab2bd",
+    "alt_file": "girl-welcome-2.png",
+    "animation": "2e104932-a38e-40a4-865f-0c05305d49da",
+    "anim_file": "originals/girl-welcome-anim.webp (web copy: girl-welcome-anim.webp, 320px tall)",
+    "anim_sha12": "d839313607f6",
+    "label": "Mascot holding a WELCOME! letter, for the sign-up pop-up"
+  },
+  "bg-winter-doodles": {
+    "asset_id": "5cf71f2d-325b-43bf-926b-6f8109ee04dd",
+    "sha12": "8462b1b78ef4",
+    "file": "bg/winter-doodles.png (web: bg/winter-doodles.webp)",
+    "label": "Tileable website background pattern"
+  },
+  "bg-crochet-doodles": {
+    "asset_id": "96edbbe3-69de-45c7-aef5-66af618ccb05",
+    "sha12": "07805ae8703f",
+    "file": "bg/crochet-doodles.png (web: bg/crochet-doodles.webp)",
+    "label": "Tileable website background pattern"
+  },
+  "bg-dreamy-clouds": {
+    "asset_id": "21593d8b-01ce-4648-a860-c9e45afe7916",
+    "sha12": "1cb5b6e0cba5",
+    "file": "bg/dreamy-clouds.png (web: bg/dreamy-clouds.webp)",
+    "label": "Tileable website background pattern"
+  },
+  "santa-hat": {
+    "asset_id": "521a1c2f-4ccd-4b01-9578-f426b3710f63",
+    "sha12": "872eb133e5c0",
+    "file": "xmas/santa-hat-2.png",
+    "alt_asset_id": "211fff61-7972-4d17-8842-6ca1fe2f9308",
+    "alt_file": "xmas/santa-hat-1.png",
+    "label": "Santa hat (old composite approach, retired; files removed)"
+  },
+  "logo-girl-frame-upload": {
+    "asset_id": "e258b1a3-c071-473a-8225-385e24b8a0c7",
+    "note": "uploaded frame 1 of logo-anim.webp, used as edit source"
+  },
+  "logo-girl-santa-still": {
+    "asset_id": "0c272410-a317-440d-bdd7-4944e8e2599c",
+    "note": "logo girl redrawn wearing a Santa hat (variation A)"
+  },
+  "logo-girl-santa-still (alt)": {
+    "asset_id": "18bebcbe-249f-44c3-b9c2-752876e22a7c",
+    "note": "variation B, unused"
+  },
+  "logo-anim-santa": {
+    "asset_id": "df3d8fac-ff1c-4d06-af05-f067a9ac2041",
+    "file": "assets/art/xmas/logo-anim-santa.webp",
+    "original": "assets/art/originals/logo-anim-santa.webp",
+    "sha12": "4b575f5f2446",
+    "original_sha12": "a2097cbaac42",
+    "note": "8-frame blink/smile idle, resized to 300px with bottom fade"
   }
 }

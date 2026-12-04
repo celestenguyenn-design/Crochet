@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261204053420">
+<link rel="stylesheet" href="assets/style.css?v=20261204061156">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -170,10 +170,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES } from "./assets/common.js?v=20261204053420";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204053420";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261204053420";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261204053420";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES } from "./assets/common.js?v=20261204061156";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204061156";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261204061156";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261204061156";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -1386,6 +1386,7 @@ function loadAppearance() {
     <div class="bg-picks">${Object.entries(BG_STYLES).map(([k, o]) => `<label class="bg-pick"><input type="radio" name="bg_style" value="${k}" ${(s.bg_style || "classic") === k ? "checked" : ""}>
       <span class="bg-sw bg-sw-${o.pattern || "plain"}" style="background-color:${o.swatch}${o.image ? `;background-image:url(assets/art/bg/${o.image}.webp);background-size:110px` : ""}"><i></i></span><span class="bg-name">${esc(o.label)}</span></label>`).join("")}</div>
     <label style="font-weight:400;margin-top:12px"><input type="checkbox" name="currency_picker" ${s.currency_picker !== false ? "checked" : ""}>Show a currency picker in the header (USD, CAD, EUR…). Prices are estimates; customers always pay in US dollars.</label>
+    <label style="font-weight:400;margin-top:12px"><input type="checkbox" name="logo_santa" ${s.logo_santa ? "checked" : ""}>🎅 Santa hat on the logo girl in the header</label>
     <label style="font-weight:400;margin-top:12px"><input type="checkbox" name="header_lights" ${s.header_lights ? "checked" : ""}>🎄 Twinkling Christmas lights across the top of the site</label>
     <label>Mouse trail (computers only)</label><select name="cursor_style">${Object.entries(TRAILS).map(([k, l]) => `<option value="${k}" ${(s.cursor_style || "sparkles") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
     <label>Mouse pointer (computers only)</label><select name="pointer_style">${Object.entries(POINTERS).map(([k, l]) => `<option value="${k}" ${(s.pointer_style || "off") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -1426,7 +1427,7 @@ function loadAppearance() {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(form));
     f.corner_radius = parseInt(f.corner_radius);
-    f.currency_picker = f.currency_picker === "on"; f.header_lights = f.header_lights === "on"; f.accounts_enabled = f.accounts_enabled === "on";
+    f.currency_picker = f.currency_picker === "on"; f.header_lights = f.header_lights === "on"; f.logo_santa = f.logo_santa === "on"; f.accounts_enabled = f.accounts_enabled === "on";
     f.adsense_client = f.adsense_client.trim();
     if (f.adsense_client && !/^ca-pub-\d+$/.test(f.adsense_client)) return toast("AdSense ID should look like ca-pub-1234567890");
     // Banner picture lives in the homepage sections: update it, or add it at the top (hiding the text banner)
