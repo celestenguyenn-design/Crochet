@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261204045928";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261204045928";
+import { createClient } from "./vendor/supabase.js?v=20261204050224";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261204050224";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -189,17 +189,23 @@ function setupPointer(style) {
     window.__pointer = true;
     const u = (f) => new URL("art/cursor/" + f, import.meta.url).href;
     const cur = (f, x, y, fb) => `cursor: url("${u(f + ".png")}") ${x} ${y}, ${fb}; cursor: -webkit-image-set(url("${u(f + ".png")}") 1x, url("${u(f + "@2x.png")}") 2x) ${x} ${y}, ${fb};`;
+    const HOVER = "a, button, [role=button], label, summary, select, .chip, [data-add], input[type=checkbox], input[type=radio], .btn, .opt, .pay-option, .agree, "
+      + ".waive-tick, .gallery figure, .gallery-track figure, .photo-drop, .signup-tab, .menu-btn, .mini-menu, .pop-code, .rv-add, .vid-arrow, .cur-pick select";
     const st = document.createElement("style");
     st.textContent = `html, body { ${cur("panda-cursor", 4, 3, "auto")} }
-    :is(a, button, [role=button], label, summary, select, .chip, [data-add], input[type=checkbox], input[type=radio], .btn, .opt, .pay-option, .agree,
-      .waive-tick, .gallery figure, .gallery-track figure, .photo-drop, .signup-tab, .menu-btn, .mini-menu, .pop-code, .rv-add, .vid-arrow, .cur-pick select)
+    :is(${HOVER})
       { ${cur("panda-cursor-hover", 6, 4, "pointer").replaceAll(";", " !important;")} }
     input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=range]), textarea, [contenteditable] { cursor: text !important; }`;
     document.head.appendChild(st);
     // "panda_live": still a real cursor (zero lag), but its picture is swapped 8 times a second to play the bounce + blink.
     if (style === "panda_live" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const N = 8, rules = [];
-      for (let i = 0; i < N; i++) { rules.push(`html.pf${i}, html.pf${i} body { ${cur("pf" + i, 4, 3, "auto")} }`); new Image().src = u(`pf${i}${devicePixelRatio > 1 ? "@2x" : ""}.png`); }
+      for (let i = 0; i < N; i++) {
+        rules.push(`html.pf${i}, html.pf${i} body { ${cur("pf" + i, 4, 3, "auto")} }`,
+          // Over links and buttons: the same bounce, tilted and a little bigger.
+          `html.pf${i} :is(${HOVER}) { ${cur("pfh" + i, 6, 4, "pointer").replaceAll(";", " !important;")} }`);
+        new Image().src = u(`pf${i}${devicePixelRatio > 1 ? "@2x" : ""}.png`); new Image().src = u(`pfh${i}${devicePixelRatio > 1 ? "@2x" : ""}.png`);
+      }
       const st2 = document.createElement("style"); st2.textContent = rules.join("\n"); document.head.appendChild(st2);
       const root = document.documentElement; let i = 0; root.classList.add("pf0");
       setInterval(() => { if (document.hidden) return; root.classList.replace("pf" + i, "pf" + (i = (i + 1) % N)); }, 125);
