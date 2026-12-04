@@ -181,9 +181,23 @@ export function renderChrome(s, active, pages = null) {
 // Custom mouse pointer (computers only): a tiny Package Panda that follows the mouse. It bobs gently,
 // tilts the way you move, gets excited over links/buttons and squishes when you click.
 // With "reduce motion" turned on in the visitor's system it's a still picture instead. Text boxes keep the normal text cursor.
-export const POINTERS = { off: "Normal arrow", panda: "🐼 Package Panda (animated)" };
+export const POINTERS = { off: "Normal arrow", panda: "🐼 Package Panda (smooth, no lag)", panda_anim: "🐼 Package Panda (animated, can feel laggy)" };
 function setupPointer(style) {
-  if (style !== "panda" || window.__pointer || /admin\.html$/.test(location.pathname) || !matchMedia("(pointer: fine)").matches) return;
+  // "panda": the computer itself draws the panda as its cursor, so it moves with zero lag (a still picture,
+  // which tilts over links and buttons). "panda_anim": the animated picture that follows the mouse (below).
+  if (style === "panda" && !window.__pointer && !/admin\.html$/.test(location.pathname)) {
+    window.__pointer = true;
+    const u = (f) => new URL("art/cursor/" + f, import.meta.url).href;
+    const cur = (f, x, y, fb) => `cursor: url("${u(f + ".png")}") ${x} ${y}, ${fb}; cursor: -webkit-image-set(url("${u(f + ".png")}") 1x, url("${u(f + "@2x.png")}") 2x) ${x} ${y}, ${fb};`;
+    const st = document.createElement("style");
+    st.textContent = `html, body { ${cur("panda-cursor", 4, 3, "auto")} }
+    :is(a, button, [role=button], label, summary, select, .chip, [data-add], input[type=checkbox], input[type=radio], .btn, .opt, .pay-option, .agree,
+      .waive-tick, .gallery figure, .gallery-track figure, .photo-drop, .signup-tab, .menu-btn, .mini-menu, .pop-code, .rv-add, .vid-arrow, .cur-pick select)
+      { ${cur("panda-cursor-hover", 6, 4, "pointer").replaceAll(";", " !important;")} }
+    input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=range]), textarea, [contenteditable] { cursor: text !important; }`;
+    return document.head.appendChild(st);
+  }
+  if (style !== "panda_anim" || window.__pointer || /admin\.html$/.test(location.pathname) || !matchMedia("(pointer: fine)").matches) return;
   window.__pointer = true;
   const still = new URL("art/cursor/panda-32.png", import.meta.url).href, big = new URL("art/cursor/panda-pointer.webp", import.meta.url).href;
   const st = document.createElement("style");
