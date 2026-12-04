@@ -12,7 +12,7 @@
     "pickup_instructions": "",
     "allow_pay_at_pickup": true,
     "adsense_client": "",
-    "updated_at": "2026-12-03T21:22:24.738666+00:00",
+    "updated_at": "2026-12-04T08:30:56.722+00:00",
     "color_primary": "#e27aa8",
     "color_accent": "#d9c6f5",
     "color_background": "#fff6fa",
@@ -221,7 +221,9 @@
     "tax_enabled": false,
     "tax_pickup_county": "Kings",
     "tax_default_rate": 8,
-    "pointer_style": "panda"
+    "pointer_style": "panda_live",
+    "header_lights": false,
+    "logo_santa": true
    }
   ],
   "categories": [
