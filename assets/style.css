@@ -1010,6 +1010,7 @@ html:is(.bg-winter, .bg-crochet, .bg-clouds) body::after { display: none; }
 @media (max-width: 640px) { .xl-bulb { scale: .8; } }
 
 /* Santa-hat logo: the picture is taller (room for the hat), so it's shown taller to keep her face the same size */
-.header-inner .logo-img.logo-santa, .header-inner.centered .logo-img.logo-santa { height: 87px; margin-top: -10px; }
-@media (max-width: 640px) { .header-inner .logo-img.logo-santa, .header-inner.centered .logo-img.logo-santa { height: 56px; margin-top: -6px; } }
-#mini-header .logo-img.logo-santa { height: 53px !important; margin-top: -6px; }
+/* Santa logo: drawn bigger (the hat needs room) but negative margins keep the exact same layout box as the normal logo, so she never shifts. */
+.header-inner .logo-img.logo-santa, .header-inner.centered .logo-img.logo-santa { height: 87px; margin: -19px -9.5px 0; }
+@media (max-width: 640px) { .header-inner .logo-img.logo-santa, .header-inner.centered .logo-img.logo-santa { height: 56px; margin: -12px -6px 0; } }
+#mini-header .logo-img.logo-santa { height: 53px !important; margin: -11px -5.5px 0; }
