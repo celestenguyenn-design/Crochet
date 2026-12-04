@@ -12,7 +12,7 @@
     "pickup_instructions": "",
     "allow_pay_at_pickup": true,
     "adsense_client": "",
-    "updated_at": "2026-11-27T16:03:50.792+00:00",
+    "updated_at": "2026-12-03T21:22:24.738666+00:00",
     "color_primary": "#e27aa8",
     "color_accent": "#d9c6f5",
     "color_background": "#fff6fa",
@@ -88,11 +88,19 @@
       "enabled": true,
       "settings": {
        "body": "",
+       "link1": "custom.html",
+       "link2": "product.html?id=1144715f-af9c-4397-a651-9e8e16c54f62",
+       "link3": "custom.html",
+       "link4": "custom.html",
        "title": "Watch me make them 🧶",
        "video1": "assets/videos/chikorita.mp4",
-       "video2": "",
+       "video2": "assets/videos/package-panda.mp4",
+       "video3": "assets/videos/mudkip.mp4",
+       "video4": "assets/videos/turtwig.mp4",
        "poster1": "assets/photos/green-leaf-plush.jpg",
-       "poster2": ""
+       "poster2": "assets/videos/package-panda-poster.jpg",
+       "poster3": "assets/videos/mudkip-poster.jpg",
+       "poster4": "assets/videos/turtwig-poster.jpg"
       }
      },
      {
@@ -170,13 +178,13 @@
     "signup_popup_enabled": true,
     "signup_offer_title": "Get 10% off your first order!",
     "signup_offer_text": "Join the list for new makes and restocks, and get a little thank-you code. 💌",
-    "signup_offer_code": "WELCOME10",
+    "signup_offer_code": "",
     "order_note": "Please allow up to 2 weeks for shipping thank you! <3 ",
     "deposit_percent": 50,
     "allow_shipping": true,
     "allow_pickup": true,
     "shipping_flat_cents": 700,
-    "free_shipping_over_cents": 10000,
+    "free_shipping_over_cents": 7500,
     "paypal_email": "",
     "zelle_qr_url": "",
     "venmo_qr_url": "",
@@ -199,7 +207,7 @@
     "accounts_enabled": false,
     "currency_picker": true,
     "cursor_sparkles": true,
-    "cursor_style": "gingerbread",
+    "cursor_style": "snow",
     "safety_note": "Not for children under 3. This piece has small parts, like plastic safety eyes, that could come loose and become a choking hazard. Please keep it away from babies and toddlers, supervise young children, and check it now and then for loose parts or wear.",
     "safety_categories": [
      "crochet"
@@ -208,7 +216,12 @@
     "waitlist_open": true,
     "custom_closed_info": "## How the waitlist works\n- Join the waitlist below with your name and email\n- When a spot opens up, I'll email you a link to the custom order form, where you can add photos and all the details\n- I'll reply with a quote, and once your deposit is in, I'll start making your piece!\n\n## Please note\n- Everything is made by hand by just me, so I can only take a few custom pieces at a time\n- I invite people in the order they joined the waitlist\n- Custom pieces can take a few weeks to make. I'll give you a time estimate with your quote\n- Custom prices depend on the size and detail of your piece\n\n## FAQ\n**When will custom orders reopen?**\nI can't promise an exact date, but I'll announce it on Instagram, and everyone on the waitlist hears first! You can also join my email list for updates. 💕",
     "bg_style": "easy",
-    "live_shipping": true
+    "live_shipping": true,
+    "youtube_url": "https://www.youtube.com/channel/UCFEmAdgg7kEmISaexkPD2zw",
+    "tax_enabled": false,
+    "tax_pickup_county": "Kings",
+    "tax_default_rate": 8,
+    "pointer_style": "panda"
    }
   ],
   "categories": [
@@ -389,7 +402,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "bouquet"
+    "ship_box": "bouquet",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "0bbfc44e-6085-4fb5-b090-81d7103bf7fe",
@@ -420,7 +436,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "0ee0b062-a78f-4b73-bf38-4a9945496b0d",
@@ -446,7 +465,42 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "plush"
+    "ship_box": "plush",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
+   },
+   {
+    "id": "1144715f-af9c-4397-a651-9e8e16c54f62",
+    "name": "Package Panda Clay Keychain",
+    "description": "This little panda just got a special delivery! 🐼📦 A chubby panda hugging a tiny open box filled with mini holiday goodies: a red gift, a green present and a little gingerbread friend peeking out.\n\n🧸 Details\n- Handmade polymer clay charm, sculpted and glazed by hand\n- About 1.5 inches tall, with a silver loop for a keychain or bag clip\n- Made to order, so every panda is a little bit unique\n\n🎁 Great for\n- Stocking stuffers and Christmas gifts\n- Anyone who loves pandas (or online shopping 📦)\n- Bag charms and keychains\n\n⚠️ Not a toy. Not for children under 3 (small parts).",
+    "price_cents": 2500,
+    "image_url": "https://hookedbyceleste.com/assets/products/clay/package-panda-1.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": 0,
+    "created_at": "2026-12-03T20:50:03.58423+00:00",
+    "featured": true,
+    "category_id": "c4486e0e-f7d4-4d94-a655-b6779dff03d4",
+    "images": [
+     "https://hookedbyceleste.com/assets/products/clay/package-panda-2.jpg",
+     "https://hookedbyceleste.com/assets/products/clay/package-panda-3.jpg"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false,
+    "ship_box": "small",
+    "video_url": "https://hookedbyceleste.com/assets/videos/package-panda.mp4",
+    "video_poster": "https://hookedbyceleste.com/assets/videos/package-panda-poster.jpg",
+    "suggest_first": true
    },
    {
     "id": "2863ebb0-9cb4-4d45-b091-64820dba1323",
@@ -512,7 +566,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "31700a7e-7bd0-4e35-8f65-7e67880e7de0",
@@ -542,7 +599,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "3b21421c-8db2-4ccd-b115-4a33141d6a68",
@@ -573,7 +633,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "6588e4a7-e300-4314-b7c3-4826084a4dcd",
@@ -605,7 +668,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "69f5fd73-f14c-40eb-bba6-1157539fde74",
@@ -636,7 +702,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "6f69278d-7c34-414f-9e93-33dad405cd7d",
@@ -729,7 +798,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "bouquet"
+    "ship_box": "bouquet",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "74fd6bbc-eb79-458e-af42-f9541394992d",
@@ -769,7 +841,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "plush"
+    "ship_box": "plush",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "7951d4c3-5966-414f-af1a-542db81541d9",
@@ -797,7 +872,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "7e753018-9809-4659-92df-b4f08ac675d0",
@@ -826,7 +904,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "7f872242-2266-4583-8409-ca268b15d221",
@@ -859,7 +940,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "81670e67-155b-48b0-aac3-1ac99442db28",
@@ -1041,7 +1125,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "assets/videos/kissing-bears.mp4",
+    "video_poster": "assets/videos/kissing-bears-poster.jpg",
+    "suggest_first": false
    },
    {
     "id": "934a4b9b-f75c-464a-9f06-0593f947d7ea",
@@ -1071,7 +1158,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "94a62516-c335-4d9e-b66b-8d5a0090f3fb",
@@ -1099,7 +1189,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "97bbe75d-64b4-4491-9a47-f9315f7f85f7",
@@ -1129,7 +1222,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "c313d020-c02a-4091-97d7-550e92693424",
@@ -1155,7 +1251,10 @@
     "allow_pickup": true,
     "allow_shipping": false,
     "no_deposit": true,
-    "ship_box": "plush"
+    "ship_box": "plush",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "c67fc0b0-1215-4f1d-bf30-91ba2d556a6b",
@@ -1190,7 +1289,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "cfb824a6-6e04-4f2d-937e-f70fba30793b",
@@ -1306,7 +1408,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "bouquet"
+    "ship_box": "bouquet",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "d29260ad-ac3b-40ef-8710-7d790b5cb8a0",
@@ -1351,7 +1456,41 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
+   },
+   {
+    "id": "d3779243-9bee-4e48-aafd-5675b93eba54",
+    "name": "Maggie - 4x snorlax ",
+    "description": "2 small ones $25 each \n2 big ones $110 each \n\nLarge pattern -lilcrochetedthings\nsmall pattern - ilonacrochets",
+    "price_cents": 27000,
+    "image_url": "https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/1796333986001-11zqzz.png",
+    "stock": 0,
+    "active": true,
+    "sort_order": 0,
+    "created_at": "2026-12-03T21:39:52.585173+00:00",
+    "featured": false,
+    "category_id": null,
+    "images": [
+     "https://vujfyzsbuagarlhtyebs.supabase.co/storage/v1/object/public/images/1796333987923-q4kqik.png"
+    ],
+    "options": [],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": true,
+    "ships_by": "January",
+    "allow_pickup": true,
+    "allow_shipping": false,
+    "no_deposit": false,
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "d7804caf-5662-420c-8335-6f75de59a645",
@@ -1381,7 +1520,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "dcb06e18-b1c1-4461-9c0a-0505f026491b",
@@ -1393,7 +1535,7 @@
     "active": true,
     "sort_order": 0,
     "created_at": "2026-11-27T08:17:34.021174+00:00",
-    "featured": true,
+    "featured": false,
     "category_id": "ec3424f8-d1f8-4c6f-8f9b-d263fa102761",
     "images": [],
     "options": [],
@@ -1407,7 +1549,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "plush"
+    "ship_box": "plush",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "ddd7db41-b564-4abe-8fe4-90b083ee6fe9",
@@ -1436,7 +1581,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "f3f2ed88-3564-46a4-83eb-aefcb2395b6c",
@@ -1468,7 +1616,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "f436a061-3f56-48c5-9dec-77a3577f768d",
@@ -1494,7 +1645,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "plush"
+    "ship_box": "plush",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "f675ff4e-90ee-4d7f-8ab9-d1c929899095",
@@ -1522,7 +1676,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "f8a0df39-a49e-4b7c-a274-28c141cdf68b",
@@ -1556,7 +1713,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "fe31f404-c31c-42d6-8bb8-f673f2036c72",
@@ -1606,7 +1766,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small"
+    "ship_box": "small",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
    },
    {
     "id": "ff4dce13-2ccf-4bd2-a68d-fc1ad0ae6e9a",
@@ -1731,7 +1894,10 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "bouquet"
+    "ship_box": "bouquet",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": true
    }
   ],
   "pages": [
@@ -1759,7 +1925,7 @@
     "id": "a676fbc9-68b0-48f4-a09f-15c510e915a2",
     "slug": "shop-policies",
     "title": "Shop Policies",
-    "body": "## Pickup or shipping\nYou can choose **local pickup** (free) or **shipping** at checkout.\n\n- **Pickup:** the pickup details are on your order page after you order. I'll let you know when your order is ready.\n- **Shipping:** $7 flat, and **free on orders over $100**. Please allow up to 2 weeks for your order to be made and shipped. I'll email you a tracking number when it ships.\n\n## Payment\nYou can pay with **Zelle, Venmo, PayPal or card** (card payments are handled securely by Stripe). Where to send a Zelle, Venmo or PayPal payment is shown after you place your order. Please put your **order number** in the payment note.\n\nA **50% deposit** is due when you order, and your order isn't confirmed or started until it's received. The rest is due before pickup or before your order ships. You can also choose to pay in full up front.\n\n## Cancellations\nYou can cancel an order before it's made. Custom orders can't be cancelled once I've started working on them.\n\n## Returns\nBecause every piece is handmade, all sales are final. If something arrives damaged or isn't right, message me and I'll make it right.\n\n## PDF patterns\nPatterns are digital downloads, not finished items. Your download unlocks on your order page once your payment is confirmed. Patterns are for personal use only, so please don't share or resell the file. Because they're digital, patterns can't be refunded.\n\n## Safety\n**Not for children under 3.** Crochet pieces can have small parts, like plastic safety eyes, that could come loose and become a choking hazard. Please keep them away from babies and toddlers, supervise young children, and check pieces now and then for loose parts or wear. Keychains and charms are decorations, not toys.\n\n## Every piece is one of a kind\nEverything is made by hand, so your piece may look slightly different from the photos in size, color or little details. That's what makes it special! 💕\n\n## Care\nHand wash cold and lay flat to dry.",
+    "body": "## Pickup or shipping\nYou can choose **local pickup** (free) or **shipping** at checkout.\n\n- **Pickup:** the pickup details are on your order page after you order. I'll let you know when your order is ready.\n- **Shipping:** the real USPS price for your address (shown at checkout), and **free on US orders over $75**. Please allow up to 2 weeks for your order to be made and shipped. I'll email you a tracking number when it ships.\n\n## Payment\nYou can pay with **Zelle, Venmo, PayPal or card** (card payments are handled securely by Stripe). Where to send a Zelle, Venmo or PayPal payment is shown after you place your order. Please put your **order number** in the payment note.\n\nA **50% deposit** is due when you order, and your order isn't confirmed or started until it's received. The rest is due before pickup or before your order ships. You can also choose to pay in full up front.\n\n## Cancellations\nYou can cancel an order before it's made. Custom orders can't be cancelled once I've started working on them.\n\n## Returns\nBecause every piece is handmade, all sales are final. If something arrives damaged or isn't right, message me and I'll make it right.\n\n## PDF patterns\nPatterns are digital downloads, not finished items. Your download unlocks on your order page once your payment is confirmed. Patterns are for personal use only, so please don't share or resell the file. Because they're digital, patterns can't be refunded.\n\n## Safety\n**Not for children under 3.** Crochet pieces can have small parts, like plastic safety eyes, that could come loose and become a choking hazard. Please keep them away from babies and toddlers, supervise young children, and check pieces now and then for loose parts or wear. Keychains and charms are decorations, not toys.\n\n## Every piece is one of a kind\nEverything is made by hand, so your piece may look slightly different from the photos in size, color or little details. That's what makes it special! 💕\n\n## Care\nHand wash cold and lay flat to dry.",
     "published": true,
     "show_in_footer": true,
     "sort_order": 1,
@@ -1802,7 +1968,7 @@
    {
     "id": "0b495b7e-148b-433e-a198-9d38b11c3f6a",
     "question": "Do you offer free shipping?",
-    "answer": "Yes! US orders over $100 ship free. For other orders, you'll see real USPS shipping prices for your address at checkout, so you only pay what shipping actually costs.",
+    "answer": "Yes! US orders over $75 ship free. For other orders, you'll see real USPS shipping prices for your address at checkout, so you only pay what shipping actually costs.",
     "sort_order": 7,
     "created_at": "2026-12-02T19:13:26.107855+00:00"
    },
