@@ -1385,7 +1385,7 @@ function loadAppearance() {
     <label>Background style</label>
     <p class="muted" style="margin:0 0 6px;font-size:.9rem">Every style except Classic also makes the small gray notes darker and easier to read. Save to see it on your site.</p>
     <div class="bg-picks">${Object.entries(BG_STYLES).map(([k, o]) => `<label class="bg-pick"><input type="radio" name="bg_style" value="${k}" ${(s.bg_style || "classic") === k ? "checked" : ""}>
-      <span class="bg-sw bg-sw-${o.pattern || "plain"}" style="background-color:${o.swatch}"><i></i></span><span class="bg-name">${esc(o.label)}</span></label>`).join("")}</div>
+      <span class="bg-sw bg-sw-${o.pattern || "plain"}" style="background-color:${o.swatch}${o.image ? `;background-image:url(assets/art/bg/${o.image}.webp);background-size:110px` : ""}"><i></i></span><span class="bg-name">${esc(o.label)}</span></label>`).join("")}</div>
     <label style="font-weight:400;margin-top:12px"><input type="checkbox" name="currency_picker" ${s.currency_picker !== false ? "checked" : ""}>Show a currency picker in the header (USD, CAD, EUR…). Prices are estimates; customers always pay in US dollars.</label>
     <label>Mouse trail (computers only)</label><select name="cursor_style">${Object.entries(TRAILS).map(([k, l]) => `<option value="${k}" ${(s.cursor_style || "sparkles") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
     <label>Mouse pointer (computers only)</label><select name="pointer_style">${Object.entries(POINTERS).map(([k, l]) => `<option value="${k}" ${(s.pointer_style || "off") === k ? "selected" : ""}>${l}</option>`).join("")}</select>

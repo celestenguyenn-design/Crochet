@@ -981,3 +981,10 @@ html.bg-picnic body { background-image: repeating-linear-gradient(0deg, color-mi
 .fs-track { height: 8px; border-radius: 99px; background: rgba(0,0,0,.08); margin-top: 8px; overflow: hidden; }
 .fs-fill { height: 100%; border-radius: 99px; background: var(--accent, #e07aa5); transition: width .4s; }
 .pop-girl { display: block; width: auto; height: 160px; margin: -4px auto 8px; filter: drop-shadow(0 6px 8px color-mix(in srgb, var(--primary) 22%, transparent)); }
+
+/* Picture-pattern backgrounds (BG_STYLES with an image): the pattern tiles behind a white reading panel */
+html:is(.bg-winter, .bg-crochet, .bg-clouds) body { background: var(--bg-img) 0 0 / 460px 460px repeat fixed, var(--bg); }
+html.bg-winter { --bg: #f6dcdc !important; }
+html.bg-crochet { --bg: #fdf7e6 !important; }
+html.bg-clouds { --bg: #eadcf5 !important; }
+html:is(.bg-winter, .bg-crochet, .bg-clouds) body::after { display: none; }

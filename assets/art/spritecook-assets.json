@@ -116,5 +116,23 @@
     "anim_file": "originals/girl-welcome-anim.webp (web copy: girl-welcome-anim.webp, 320px tall)",
     "anim_sha12": "d839313607f6",
     "label": "Mascot holding a WELCOME! letter, for the sign-up pop-up"
+  },
+  "bg-winter-doodles": {
+    "asset_id": "5cf71f2d-325b-43bf-926b-6f8109ee04dd",
+    "sha12": "8462b1b78ef4",
+    "file": "bg/winter-doodles.png (web: bg/winter-doodles.webp)",
+    "label": "Tileable website background pattern"
+  },
+  "bg-crochet-doodles": {
+    "asset_id": "96edbbe3-69de-45c7-aef5-66af618ccb05",
+    "sha12": "07805ae8703f",
+    "file": "bg/crochet-doodles.png (web: bg/crochet-doodles.webp)",
+    "label": "Tileable website background pattern"
+  },
+  "bg-dreamy-clouds": {
+    "asset_id": "21593d8b-01ce-4648-a860-c9e45afe7916",
+    "sha12": "1cb5b6e0cba5",
+    "file": "bg/dreamy-clouds.png (web: bg/dreamy-clouds.webp)",
+    "label": "Tileable website background pattern"
   }
 }

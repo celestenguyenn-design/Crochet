@@ -51,6 +51,10 @@ export const BG_STYLES = {
   butter: { label: "Butter yellow", swatch: "#fffae6" },
   sky: { label: "Cloud blue", swatch: "#f0f6fd" },
   oatmeal: { label: "Oatmeal", swatch: "#f8efe6" },
+  // Picture patterns (SpriteCook), each with the white reading panel so words stay easy to read.
+  winter: { label: "❄️ Winter doodles (mittens, gingerbread, snow)", swatch: "#f6dcdc", image: "winter-doodles", panel: true },
+  crochet: { label: "🧶 Crochet doodles (yarn, hooks, bunnies)", swatch: "#fdf7e6", image: "crochet-doodles", panel: true },
+  clouds: { label: "☁️ Dreamy clouds & strawberries", swatch: "#eadcf5", image: "dreamy-clouds", panel: true },
 };
 
 export function applyTheme(s) {
@@ -59,7 +63,8 @@ export function applyTheme(s) {
   const style = BG_STYLES[s.bg_style] && !/admin\.html$/.test(location.pathname) ? s.bg_style : "classic", html = document.documentElement;
   Object.keys(BG_STYLES).forEach((k) => html.classList.toggle("bg-" + k, k === style));
   html.classList.toggle("readable", style !== "classic");
-  html.classList.toggle("easy-read", style === "easy");
+  html.classList.toggle("easy-read", style === "easy" || !!BG_STYLES[style].panel);
+  if (BG_STYLES[style].image) html.style.setProperty("--bg-img", `url("${new URL(`art/bg/${BG_STYLES[style].image}.webp`, import.meta.url).href}")`);
   const r = document.documentElement.style;
   r.setProperty("--primary", s.color_primary);
   r.setProperty("--accent", s.color_accent);
