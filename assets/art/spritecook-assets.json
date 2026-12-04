@@ -82,5 +82,16 @@
   },
   "yarn-badge": {
     "gif_file": "yarn-badge.gif (128x128, 8 frames, 300ms; made from assets/icon/yarn/f0-f7.png, for the small Discord activity circle)"
+  },
+  "package-panda-cutout (upload)": {
+    "asset_id": "400818a4-91b5-4a42-933a-c75d93145de9",
+    "file": "assets/art/cursor/panda.webp",
+    "label": "User's iPhone cutout of the Package Panda, uploaded as the animation source"
+  },
+  "package-panda-anim-a (box bounce)": {
+    "asset_id": "eb26bd2f-d86b-4ec3-b87a-350e20997aad",
+    "sha12": "b784a7954752",
+    "file": "assets/art/cursor/panda-anim-a.webp",
+    "label": "Option A pointer animation: 8 frames 480x640, box bounce + treats"
   }
 }
