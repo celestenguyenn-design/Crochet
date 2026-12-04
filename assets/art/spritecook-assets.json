@@ -93,5 +93,17 @@
     "sha12": "b784a7954752",
     "file": "assets/art/cursor/panda-anim-a.webp",
     "label": "Option A pointer animation: 8 frames 480x640, box bounce + treats"
+  },
+  "package-panda-drawn-b (still)": {
+    "asset_id": "dbe37ab6-007e-4c61-9d95-e609a7601312",
+    "sha12": "46e643a74f62",
+    "file": "assets/art/cursor/panda-drawn-b.png",
+    "label": "Option B: drawn sticker-style Package Panda, made from the user's cutout"
+  },
+  "package-panda-anim-b (box bounce + blink)": {
+    "asset_id": "591937e9-cb94-4e32-be3f-d36e9b56dddc",
+    "sha12": "02e7cc9fa5a7",
+    "file": "assets/art/cursor/panda-anim-b.webp",
+    "label": "Option B pointer animation: 8 frames 640x640, same treats every frame, blink"
   }
 }
