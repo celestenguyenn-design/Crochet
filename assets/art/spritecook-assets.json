@@ -141,7 +141,7 @@
     "file": "xmas/santa-hat-2.png",
     "alt_asset_id": "211fff61-7972-4d17-8842-6ca1fe2f9308",
     "alt_file": "xmas/santa-hat-1.png",
-    "label": "Santa hat; hat 2 (mirrored) composited onto every frame of logo-anim.webp -> xmas/logo-anim-santa.webp"
+    "label": "Santa hat (old composite approach, retired; files removed)"
   },
   "logo-girl-frame-upload": {
     "asset_id": "e258b1a3-c071-473a-8225-385e24b8a0c7",
