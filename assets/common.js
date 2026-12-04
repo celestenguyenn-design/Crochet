@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261204041525";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261204041525";
+import { createClient } from "./vendor/supabase.js?v=20261204043556";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261204043556";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -181,9 +181,23 @@ export function renderChrome(s, active, pages = null) {
 // Custom mouse pointer (computers only): a tiny Package Panda that follows the mouse. It bobs gently,
 // tilts the way you move, gets excited over links/buttons and squishes when you click.
 // With "reduce motion" turned on in the visitor's system it's a still picture instead. Text boxes keep the normal text cursor.
-export const POINTERS = { off: "Normal arrow", panda: "🐼 Package Panda (animated)" };
+export const POINTERS = { off: "Normal arrow", panda: "🐼 Package Panda (smooth, no lag)", panda_anim: "🐼 Package Panda (animated, can feel laggy)" };
 function setupPointer(style) {
-  if (style !== "panda" || window.__pointer || /admin\.html$/.test(location.pathname) || !matchMedia("(pointer: fine)").matches) return;
+  // "panda": the computer itself draws the panda as its cursor, so it moves with zero lag (a still picture,
+  // which tilts over links and buttons). "panda_anim": the animated picture that follows the mouse (below).
+  if (style === "panda" && !window.__pointer && !/admin\.html$/.test(location.pathname)) {
+    window.__pointer = true;
+    const u = (f) => new URL("art/cursor/" + f, import.meta.url).href;
+    const cur = (f, x, y, fb) => `cursor: url("${u(f + ".png")}") ${x} ${y}, ${fb}; cursor: -webkit-image-set(url("${u(f + ".png")}") 1x, url("${u(f + "@2x.png")}") 2x) ${x} ${y}, ${fb};`;
+    const st = document.createElement("style");
+    st.textContent = `html, body { ${cur("panda-cursor", 4, 3, "auto")} }
+    :is(a, button, [role=button], label, summary, select, .chip, [data-add], input[type=checkbox], input[type=radio], .btn, .opt, .pay-option, .agree,
+      .waive-tick, .gallery figure, .gallery-track figure, .photo-drop, .signup-tab, .menu-btn, .mini-menu, .pop-code, .rv-add, .vid-arrow, .cur-pick select)
+      { ${cur("panda-cursor-hover", 6, 4, "pointer").replaceAll(";", " !important;")} }
+    input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=range]), textarea, [contenteditable] { cursor: text !important; }`;
+    return document.head.appendChild(st);
+  }
+  if (style !== "panda_anim" || window.__pointer || /admin\.html$/.test(location.pathname) || !matchMedia("(pointer: fine)").matches) return;
   window.__pointer = true;
   const still = new URL("art/cursor/panda-32.png", import.meta.url).href, big = new URL("art/cursor/panda-pointer.webp", import.meta.url).href;
   const st = document.createElement("style");
@@ -193,7 +207,7 @@ function setupPointer(style) {
   }
   st.textContent = `html.pp-on, html.pp-on * { cursor: none !important; }
   html.pp-on input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=submit]):not([type=button]), html.pp-on textarea, html.pp-on [contenteditable] { cursor: text !important; }
-  .pp { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; width: 36px; height: auto; will-change: transform; opacity: 0; transition: opacity .15s; }
+  .pp { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; width: 36px; height: auto; will-change: transform; opacity: 0; contain: layout style; }
   .pp.show { opacity: 1; }
   .pp img { display: block; width: 100%; transform-origin: 30% 10%; animation: ppBob 1.6s ease-in-out infinite; transition: scale .15s; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
   .pp.hot img { scale: 1.18; animation: ppWiggle .45s ease-in-out infinite; }
@@ -204,16 +218,25 @@ function setupPointer(style) {
   const el = document.createElement("div"); el.className = "pp"; el.setAttribute("aria-hidden", "true");
   el.innerHTML = `<img src="${big}" alt="">`; document.body.appendChild(el);
   const HOT = "a, button, [role=button], label, summary, select, .chip, [data-add], input[type=checkbox], input[type=radio]";
-  let x = -99, y = -99, tilt = 0, lastX = 0, raf = 0, typing = false;
-  const paint = () => { raf = 0; tilt *= 0.85; el.style.transform = `translate(${x - 4}px, ${y - 2}px) rotate(${tilt}deg)`; if (Math.abs(tilt) > 0.3) raf = requestAnimationFrame(paint); };
-  addEventListener("pointermove", (e) => {
+  // Speed: the position is written straight away on every mouse move (no waiting for the next frame), using the
+  // faster "pointerrawupdate" event where the browser has it. Link/text-box checks run only when the mouse
+  // enters a new element (pointerover), not on every move.
+  let tilt = 0, lastX = 0, raf = 0, x = -99, y = -99;
+  const place = () => { el.style.transform = `translate3d(${x - 4}px, ${y - 2}px, 0) rotate(${tilt.toFixed(1)}deg)`; };
+  const settle = () => { tilt *= 0.82; place(); raf = Math.abs(tilt) > 0.3 ? requestAnimationFrame(settle) : 0; };
+  const move = (e) => {
     if (e.pointerType !== "mouse") return;
-    x = e.clientX; y = e.clientY; tilt = Math.max(-18, Math.min(18, tilt + (x - lastX) * 0.6)); lastX = x;
+    x = e.clientX; y = e.clientY; tilt = Math.max(-18, Math.min(18, tilt + (x - lastX) * 0.5)); lastX = x;
+    place();
+    if (!raf) raf = requestAnimationFrame(settle);
+  };
+  addEventListener("onpointerrawupdate" in window ? "pointerrawupdate" : "pointermove", move, { passive: true });
+  addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse") return;
     const t = e.target.closest?.("input, textarea, [contenteditable]");
-    typing = !!t && !t.matches("[type=checkbox], [type=radio], [type=range], [type=submit], [type=button]");
+    const typing = !!t && !t.matches("[type=checkbox], [type=radio], [type=range], [type=submit], [type=button]");
     document.documentElement.classList.add("pp-on");
-    el.classList.toggle("show", !typing); el.classList.toggle("hot", !!e.target.closest?.(HOT));
-    if (!raf) raf = requestAnimationFrame(paint);
+    el.classList.toggle("show", !typing); el.classList.toggle("hot", !typing && !!e.target.closest?.(HOT));
   }, { passive: true });
   addEventListener("pointerdown", () => el.classList.add("down"));
   addEventListener("pointerup", () => el.classList.remove("down"));
