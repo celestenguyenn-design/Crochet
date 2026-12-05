@@ -1183,6 +1183,8 @@ async function loadTraffic() {
     <div class="card"><h3>Visitors per day</h3>
       <div class="tchart">${t.daily.map((d) => `<div class="tcol" title="${new Date(d.day).toLocaleDateString(undefined, { month: "short", day: "numeric" })}: ${d.visitors} visitors, ${d.views} views"><span style="height:${(d.visitors / max) * 100}%"></span></div>`).join("")}</div>
       <div class="tchart-axis"><span>${new Date(t.daily[0]?.day).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span><span>Today</span></div></div>
+    <div class="card" style="margin-top:18px"><h3>Each day</h3>
+      <div style="max-height:380px; overflow:auto">${[...t.daily].reverse().map((d) => bar(`${new Date(d.day).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}`, d.visitors, max, `<span class="muted"> visitors · ${d.views} views</span>`)).join("")}</div></div>
     <div class="order-grid" style="margin-top:18px">
       <div class="card"><h3>Where visitors come from</h3>${t.sources.map((x) => bar(`${SOURCE_ICON[x.source] || "🌐"} ${esc(x.source[0].toUpperCase() + x.source.slice(1))}`, x.visitors, topSrc)).join("") || `<p class="muted">No visits yet.</p>`}
         <p class="muted" style="font-size:.85rem">"Direct" = typed your address, a bookmark, or a link from a text message.</p></div>
