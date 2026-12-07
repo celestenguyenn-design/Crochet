@@ -6,7 +6,7 @@
 <title>Cart</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261204083519">
+<link rel="stylesheet" href="assets/style.css?v=20261207184710">
 </head>
 <body>
 <header id="site-header"></header>
@@ -55,8 +55,8 @@
   <div id="done-view" class="article" style="display:none"></div>
 </main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession, pickSuggestions } from "./assets/common.js?v=20261204083519";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261204083519";
+import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession, pickSuggestions } from "./assets/common.js?v=20261207184710";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261207184710";
 const s = await getSettings();
 renderChrome(s, "cart");
 const $ = (id) => document.getElementById(id);
@@ -149,7 +149,9 @@ function paintFulfillOptions() {
   const pickupOnly = physical.filter((i) => flags[i.product_id]?.allow_shipping === false), shipOnly = physical.filter((i) => flags[i.product_id]?.allow_pickup === false);
   const fOpts = [];
   if (s.allow_pickup !== false && !shipOnly.length) fOpts.push(["pickup", "📍 Local pickup", "Free"]);
-  if (s.allow_shipping && !pickupOnly.length) fOpts.push(["shipping", "📦 Shipping", s.free_shipping_over_cents != null ? `${money(s.shipping_flat_cents)} · free over ${money(s.free_shipping_over_cents)}` : money(s.shipping_flat_cents)]);
+  // With live rates the price depends on the address, so don't show the flat price here.
+  const shipPrice = LIVE ? "Price shown after you enter your address" : money(s.shipping_flat_cents);
+  if (s.allow_shipping && !pickupOnly.length) fOpts.push(["shipping", "📦 Shipping", s.free_shipping_over_cents != null ? `${shipPrice} · free over ${money(s.free_shipping_over_cents)}${LIVE ? " (US)" : ""}` : shipPrice]);
   const cur = document.querySelector("[name=fulfill]:checked")?.value;
   const why = pickupOnly.length && s.allow_shipping ? `<p class="muted" style="margin:4px 0 0;font-size:.88rem">📍 ${pickupOnly.map((i) => esc(i.name)).join(", ")} ${pickupOnly.length > 1 ? "are" : "is"} pickup only.</p>`
     : shipOnly.length && s.allow_pickup !== false ? `<p class="muted" style="margin:4px 0 0;font-size:.88rem">📦 ${shipOnly.map((i) => esc(i.name)).join(", ")} ${shipOnly.length > 1 ? "are" : "is"} shipping only.</p>` : "";
