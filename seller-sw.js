@@ -15,8 +15,14 @@ self.addEventListener("push", (e) => {
       data: { url: d.url || "admin.html" },
     }),
     /^(order-|test$)/.test(String(d.tag || "")) ? bumpBadge() : null, // orders, plus the "Send test" button so the badge can be checked
+    /^order-/.test(String(d.tag || "")) ? tellOpenDashboards() : null, // open dashboards check for the new order and play the cha-ching
   ]));
 });
+
+async function tellOpenDashboards() {
+  const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  wins.forEach((w) => w.postMessage({ type: "order-push" }));
+}
 
 // Red number on the app icon: one per new order since the dashboard was last opened.
 // The count lives in a tiny cache entry so the dashboard can reset it (see clearSellerBadge in admin.html).

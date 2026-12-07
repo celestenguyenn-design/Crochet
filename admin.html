@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261207184710">
+<link rel="stylesheet" href="assets/style.css?v=20261207185110">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -170,10 +170,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES } from "./assets/common.js?v=20261207184710";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261207184710";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261207184710";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261207184710";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES } from "./assets/common.js?v=20261207185110";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261207185110";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261207185110";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261207185110";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -194,6 +194,7 @@ async function boot() {
   $("login").style.display = "none"; $("app").style.display = ""; $("logout").style.display = "";
   localStorage.setItem("is_owner", "1");
   clearSellerBadge();
+  startOrderWatch();
   await loadPrivate();
   showTab("orders");
 }
@@ -210,6 +211,57 @@ async function clearSellerBadge() {
   try { await caches.delete("seller-badge"); if (navigator.clearAppBadge) await navigator.clearAppBadge(); } catch {}
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("app").style.display !== "none") clearSellerBadge(); });
+
+// ---------- Cha-ching on new orders ----------
+// While the dashboard is open, it checks for new orders every 20 s (and right away when a push arrives)
+// and plays a cash-register sound. Unpaid card orders wait until they're paid, like the phone alerts.
+// The sound is made in the browser (no sound file). Switch: localStorage order_sound ("0" = off).
+let audioCtx = null;
+const soundOn = () => localStorage.getItem("order_sound") !== "0";
+function unlockAudio() {
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch {}
+}
+["pointerdown", "keydown", "touchstart"].forEach((ev) => document.addEventListener(ev, unlockAudio, { passive: true }));
+function chaChing() {
+  unlockAudio(); const ctx = audioCtx; if (!ctx) return;
+  const t0 = ctx.currentTime + 0.02, out = ctx.createGain(); out.gain.value = 0.55; out.connect(ctx.destination);
+  // "cha": a short rattly noise burst, like a register drawer
+  const len = Math.floor(ctx.sampleRate * 0.12), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+  const noise = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain();
+  noise.buffer = buf; bp.type = "bandpass"; bp.frequency.value = 3200; bp.Q.value = 0.8; ng.gain.value = 0.7;
+  noise.connect(bp).connect(ng).connect(out); noise.start(t0);
+  // "ching": two bright bell strikes with a little shimmer
+  const bell = (at, f) => [1, 2.76, 5.4].forEach((m, k) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = f * m;
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime([0.5, 0.18, 0.07][k], at + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + [1.1, 0.6, 0.3][k]);
+    o.connect(g).connect(out); o.start(at); o.stop(at + 1.2);
+  });
+  bell(t0 + 0.13, 1568); bell(t0 + 0.24, 2093);
+}
+const announced = new Set(); let watchStarted = false, watchBusy = false;
+const isRealOrder = (o) => !(o.payment_method === "card" && o.payment_status === "unpaid");
+async function checkNewOrders(first) {
+  if (watchBusy) return; watchBusy = true;
+  try {
+    const { data } = await sb.from("orders").select("id, order_number, payment_method, payment_status").order("created_at", { ascending: false }).limit(25);
+    const fresh = (data || []).filter((o) => isRealOrder(o) && !announced.has(o.id));
+    fresh.forEach((o) => announced.add(o.id));
+    if (!first && fresh.length) {
+      if (soundOn()) chaChing();
+      toast(fresh.length > 1 ? `🎉 ${fresh.length} new orders!` : `🎉 New order${fresh[0].order_number ? " #" + fresh[0].order_number : ""}!`);
+      if (!$("tab-orders").hidden) loadOrders();
+    }
+  } catch (x) { console.warn("order watch", x); } finally { watchBusy = false; }
+}
+function startOrderWatch() {
+  if (watchStarted) return; watchStarted = true;
+  checkNewOrders(true); setInterval(() => checkNewOrders(false), 20000);
+  navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.type === "order-push") checkNewOrders(false); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkNewOrders(false); });
+}
 
 // ---------- Tabs ----------
 const loaders = { orders: loadOrders, requests: loadRequests, messages: loadMessages, products: loadProducts, homepage: loadHomepage, gallery: loadGallery, reviews: loadReviews, pages: loadPages, marketing: loadMarketing, posthelper: () => renderPostHelper($("tab-posthelper"), { sb, settings }), markets: loadMarkets, traffic: loadTraffic, patterns: loadPatterns, appearance: loadAppearance, settings: loadSettings, app: loadSellerApp };
@@ -1541,6 +1593,10 @@ async function loadSellerApp() {
     <div class="inline">${!pushOK() ? `<p class="muted">This browser can't show notifications${isIOS() ? ". Open it from your home screen (step 1) and try again" : ""}.</p>`
       : here ? `<button class="btn" id="app-save">Save alert choices</button> <button class="btn secondary" id="app-test">Send a test notification</button> <button class="btn secondary" id="app-samples">Send sample notifications</button> <button class="btn small danger" id="app-off">Turn off on this device</button>`
       : `<button class="btn" id="app-on">🔔 Turn on notifications</button>`}</div>
+    <h3 style="margin-top:22px">🔊 Cha-ching sound</h3>
+    <label style="font-weight:400"><input type="checkbox" id="app-sound" ${soundOn() ? "checked" : ""}> Play a cha-ching when a new order comes in</label>
+    <div class="inline"><button class="btn secondary small" id="app-sound-test">▶ Play it</button></div>
+    <p class="muted" style="font-size:.9rem">Works while this dashboard is open, on your computer or with the seller app on your screen (tap the page once after opening it so your browser allows sound). When the app is closed, your phone plays its normal notification sound instead.</p>
     <p class="muted" style="font-size:.9rem;margin-top:10px">🔴 <b>Red number on the app icon</b> (one per new order; it clears when you open the app). On iPhone it's switched on in the phone's own <b>Settings</b> app, not here: <b>Settings → Notifications →</b> this app <b>→ Badges</b>. Needs iOS 16.4 or newer.</p>
     <h3 style="margin-top:22px">Devices getting notifications (${subs?.length || 0})</h3>
     ${(subs || []).map((x) => `<div class="inline" style="align-items:center;margin-top:6px"><div>${x.endpoint === mine?.endpoint ? "📱 <b>This device</b>" : "📱 " + esc(x.device || "Another device")} <span class="muted" style="font-size:.85rem">· since ${new Date(x.created_at).toLocaleDateString()}</span></div>
@@ -1562,6 +1618,8 @@ async function loadSellerApp() {
       toast("Notifications on! 🔔"); await notifyFn({ type: "test" }); loadSellerApp();
     } catch (x) { console.error(x); err("That didn't work. Make sure you're in the home-screen app (iPhone) and try again."); e.target.disabled = false; }
   });
+  $("app-sound").onchange = (e) => { localStorage.setItem("order_sound", e.target.checked ? "1" : "0"); toast(e.target.checked ? "Cha-ching on 🔊" : "Sound off"); };
+  $("app-sound-test").onclick = () => chaChing();
   $("app-save")?.addEventListener("click", async () => {
     const { error } = await sb.from("push_subscriptions").update({ kinds: chosen() }).eq("id", here.id); toast(error ? error.message : "Saved");
   });
