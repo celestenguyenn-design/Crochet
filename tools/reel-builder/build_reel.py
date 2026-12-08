@@ -59,7 +59,7 @@ CAPTIONS = [
     (4.50, 9.00, "...okay, a few more", "top"),
     (9.00, 12.00, "two big ones\nfor the bulb", "top"),
     (12.00, 13.50, "the pink bulb", "top"),
-    (13.50, 15.00, "tiny feet!", "top"),
+    (13.50, 15.00, "tiny ears!", "top"),
     (15.00, 16.50, "head + body", "top"),
     (16.50, 17.25, "sewing it together", "top"),
     (17.25, 18.75, "leaf collar...", "top"),
