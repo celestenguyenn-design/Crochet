@@ -1,7 +1,7 @@
 """Build a 9:16 cozy build-along reel from still photos and video clips.
 
 Usage: python3 build_reel.py MEDIA_DIR OUT_DIR [REEL_CONFIG.py]
-Run compose_sounds.py once first to create sounds/*.wav.
+Run compose_sounds.py once first to create sounds/*.wav; make a fresh SFX set per reel with compose_sfx.py.
 Edit SHOTS (photo names, beats, focus, zoom) and CAPTIONS for each new reel, or put them
 in a config file (see reels/cubone.py) that overrides the defaults below.
 A shot is a photo tuple, or Clip(...) for a video (iPhone HDR clips are tonemapped and
@@ -26,6 +26,9 @@ MUSIC_OFFSET = 0.0  # seconds into the music file where the reel starts, or "aut
 # "auto" (needs librosa): find the song's beats and start the reel on a downbeat near
 # MUSIC_OFFSET_NEAR, so every cut, pop and the reveal land on the music's beat.
 MUSIC_OFFSET_NEAR = 2.5
+# sound effects: give each reel its own set (compose_sfx.py THEME), not Ivysaur's every time
+POP_SFX = "leaf-pop.wav"
+REVEAL_SFX = "sparkle-reveal.wav"
 FONT = str(HERE / "fonts" / "Nunito-ExtraBold.ttf")
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else HERE / "out")
 OUT.mkdir(parents=True, exist_ok=True)
@@ -348,7 +351,7 @@ def auto_offset(music_path, near):
 
 
 def mix_audio(path_audio, with_music):
-    pop, sparkle, music = (MUSIC_DIR / "leaf-pop.wav", MUSIC_DIR / "sparkle-reveal.wav",
+    pop, sparkle, music = (MUSIC_DIR / POP_SFX, MUSIC_DIR / REVEAL_SFX,
                            Path(MUSIC_FILE) if Path(MUSIC_FILE).is_absolute() else MUSIC_DIR / MUSIC_FILE)
     inputs, chains, labels = [], [], []
     k = 0

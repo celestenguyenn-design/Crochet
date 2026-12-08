@@ -39,3 +39,10 @@ tonemapped to normal video, then white-balanced (`gains`, or `"auto"`) and given
 
 `reels/cubone.py` is the example. Songs: `sounds/cubone-ai-song.mp3` (ends ~25 s, its last
 chord lands on the reveal) and `sounds/cubone-ai-song-2.mp3` (runs the whole reel).
+
+## Sound effects: a new set for each reel
+
+Don't reuse Ivysaur's leaf pop and sparkle on every reel. `python3 compose_sfx.py THEME [ROOT]`
+makes `sounds/THEME-pop.wav` and `sounds/THEME-reveal.wav` in the song's key (ROOT 62 = D):
+`wood` (marimba tok + harp sweep; Cubone), `bubble` (water blip + glass chimes), `pluck`
+(kalimba + music-box twinkle). Set `POP_SFX` / `REVEAL_SFX` in the reel config.

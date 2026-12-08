@@ -34,3 +34,5 @@ POPS = [2.25, 5.25, 13.50, 16.50]
 SPARKLES = [(0.30, 0.36), (0.70, 0.33), (0.76, 0.50), (0.27, 0.55), (0.60, 0.25),
             (0.40, 0.24), (0.80, 0.42), (0.22, 0.44)]
 MUSIC_OFFSET_NEAR = 2.0  # song 1: its last big downbeat (~22.9 s) lands on the reveal
+POP_SFX = "wood-pop.wav"        # woody "tok", like a bone knock
+REVEAL_SFX = "wood-reveal.wav"  # harp sweep in D (the songs' key)
