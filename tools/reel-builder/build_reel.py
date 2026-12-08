@@ -18,7 +18,10 @@ PHOTOS = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "photos"
 MUSIC_DIR = HERE / "sounds"
 # cozy-song.wav (real instruments, compose_song.py) or cozy-lofi-original.wav (compose_sounds.py)
 MUSIC_FILE = "cozy-song.wav"
-MUSIC_OFFSET = 0.0  # seconds into the music file where the reel starts
+MUSIC_OFFSET = 0.0  # seconds into the music file where the reel starts, or "auto"
+# "auto" (needs librosa): find the song's beats and start the reel on a downbeat near
+# MUSIC_OFFSET_NEAR, so every cut, pop and the reveal land on the music's beat.
+MUSIC_OFFSET_NEAR = 2.5
 FONT = str(HERE / "fonts" / "Nunito-ExtraBold.ttf")
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else HERE / "out")
 OUT.mkdir(parents=True, exist_ok=True)
@@ -210,12 +213,40 @@ def render(path_video):
     ff.wait()
 
 
+def auto_offset(music_path, near):
+    """Start time in the song so reel beat 0 is a downbeat (the song must be ~BEAT apart)."""
+    import librosa
+    y, sr = librosa.load(str(music_path), sr=22050)
+    onset = librosa.onset.onset_strength(y=y, sr=sr)
+    times = librosa.times_like(onset, sr=sr)
+    _, beats = librosa.beat.beat_track(y=y, sr=sr, units="time", start_bpm=60 / BEAT)
+    period = float(np.median(np.diff(beats)))
+    if abs(period / BEAT - 2) < 0.15:      # tracker locked onto half notes
+        period /= 2
+    if abs(period - BEAT) > 0.03:
+        print(f"warning: song beat {period:.3f}s differs from reel beat {BEAT}s; sync will drift")
+    end = times[-1] - TOTAL
+    # best beat phase, then best downbeat (which of 4 beats is strongest)
+    phases = np.arange(0, BEAT, 0.005)
+    phase = max(phases, key=lambda p: np.interp(np.arange(p, end, BEAT), times, onset).sum())
+    grid = np.arange(phase, end, BEAT)
+    strength = np.interp(grid, times, onset)
+    bar_phase = max(range(4), key=lambda k: strength[k::4].mean())
+    downbeats = grid[bar_phase::4]
+    best = float(downbeats[np.argmin(abs(downbeats - near))])
+    print(f"music offset {best:.3f}s (beat phase {phase:.3f}s)")
+    return best
+
+
 def mix_audio(path_audio, with_music):
     pop, sparkle, music = (MUSIC_DIR / "leaf-pop.wav", MUSIC_DIR / "sparkle-reveal.wav",
                            Path(MUSIC_FILE) if Path(MUSIC_FILE).is_absolute() else MUSIC_DIR / MUSIC_FILE)
     inputs, chains, labels = [], [], []
     k = 0
     if with_music:
+        global MUSIC_OFFSET
+        if MUSIC_OFFSET == "auto":
+            MUSIC_OFFSET = auto_offset(music, MUSIC_OFFSET_NEAR)
         inputs += ["-i", str(music)]
         chains.append(f"[{k}]atrim={MUSIC_OFFSET}:{MUSIC_OFFSET + TOTAL},asetpts=PTS-STARTPTS,afade=t=out:st={TOTAL - 1.2}:d=1.2,volume=0.85[m]")
         labels.append("[m]")
