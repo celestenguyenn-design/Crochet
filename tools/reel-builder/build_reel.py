@@ -1,10 +1,14 @@
-"""Build a 9:16 cozy build-along reel from still photos.
+"""Build a 9:16 cozy build-along reel from still photos and video clips.
 
-Usage: python3 build_reel.py PHOTO_DIR OUT_DIR
+Usage: python3 build_reel.py MEDIA_DIR OUT_DIR [REEL_CONFIG.py]
 Run compose_sounds.py once first to create sounds/*.wav.
-Edit SHOTS (photo names, beats, focus, zoom) and CAPTIONS for each new reel.
+Edit SHOTS (photo names, beats, focus, zoom) and CAPTIONS for each new reel, or put them
+in a config file (see reels/cubone.py) that overrides the defaults below.
+A shot is a photo tuple, or Clip(...) for a video (iPhone HDR clips are tonemapped and
+graded for warm, even lighting).
 Writes reel-with-music.mp4 and reel-sfx-only.mp4 (for adding a sound in Instagram).
 """
+import json
 import math
 import subprocess
 import sys
@@ -13,7 +17,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent
 PHOTOS = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "photos"
 MUSIC_DIR = HERE / "sounds"
 # cozy-song.wav (real instruments, compose_song.py) or cozy-lofi-original.wav (compose_sounds.py)
@@ -56,6 +60,24 @@ SHOTS = [
 ]
 TOTAL = 25.0
 
+
+class Clip:
+    """A video shot: plays src_in..src_out of MEDIA_DIR/name, sped up or slowed to fill `beats`.
+
+    gains: (r, g, b) white-balance multipliers, "auto" (gray-world, clamped), or None.
+    """
+
+    def __init__(self, name, beats, src_in=0.0, src_out=None, gains="auto"):
+        self.name, self.beats, self.src_in, self.src_out, self.gains = name, beats, src_in, src_out, gains
+
+
+# warm, lifted "cozy lamp" grade applied to every clip after white balance
+GRADE = ("curves=all='0/0.04 0.2/0.29 0.5/0.6 0.85/0.91 1/0.985',"
+         "eq=contrast=1.03:saturation=1.12,unsharp=5:5:0.35")
+HLG_TO_SDR = ("zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=203,"
+              "format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0:peak=4,"
+              "zscale=t=bt709:m=bt709:r=tv,format=yuv420p")
+
 # (start, end, text, position) — position "top" or "bottom"
 CAPTIONS = [
     (0.15, 2.25, "crocheting an Ivysaur\nfrom scratch", "bottom"),
@@ -76,13 +98,23 @@ CAPTIONS = [
 # sound-effect cue times (seconds)
 POPS = [2.25, 4.50, 5.25, 6.00, 6.75, 7.50, 8.25, 17.25, 18.00, 18.75]
 SPARKLE_AT = None  # filled in below: start of the final hero shot
+SPARKLES = [(0.30, 0.30), (0.72, 0.27), (0.80, 0.45), (0.25, 0.52), (0.62, 0.20),
+            (0.40, 0.18), (0.85, 0.36), (0.20, 0.38)]  # around the plush (fractions of frame)
+
+if len(sys.argv) > 3:  # per-reel config overrides everything above
+    exec(compile(open(sys.argv[3]).read(), sys.argv[3], "exec"))
 
 # ---------- timeline ----------
 timeline = []
 t = 0.0
-for i, (name, beats, fx, fy, z0, z1) in enumerate(SHOTS):
+for shot in SHOTS:
+    beats = shot.beats if isinstance(shot, Clip) else shot[1]
     dur = beats * BEAT if beats else TOTAL - t
-    timeline.append((t, t + dur, name, fx, fy, z0, z1))
+    if isinstance(shot, Clip):
+        timeline.append((t, t + dur, shot))
+    else:
+        name, _, fx, fy, z0, z1 = shot
+        timeline.append((t, t + dur, name, fx, fy, z0, z1))
     t += dur
 SPARKLE_AT = timeline[-1][0]
 CROSSFADE = 0.35  # only into the final reveal
@@ -93,14 +125,96 @@ _cache = {}
 def base_image(name):
     """Load a photo once, sized so a 1.10x zoom still covers the 9:16 frame."""
     if name not in _cache:
-        im = Image.open(PHOTOS / f"{name}.jpg").convert("RGB")
+        path = next(p for ext in (".jpg", ".jpeg", ".png", ".JPG", ".PNG", ".heic")
+                    if (p := PHOTOS / f"{name}{ext}").exists())
+        im = Image.open(path).convert("RGB")
         scale = max(W / im.width, H / im.height) * 1.10
         im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
         _cache[name] = im
     return _cache[name]
 
 
+def _probe(path, entries):
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          entries, "-of", "json", str(path)], capture_output=True, text=True).stdout
+    return json.loads(out)
+
+
+def _clip_path(name):
+    return next(p for ext in ("", ".MOV", ".mov", ".mp4", ".MP4")
+                if (p := PHOTOS / f"{name}{ext}").is_file())
+
+
+def _clip_filters(path, src_len, dur, gains):
+    vf = []
+    info = _probe(path, "stream=color_transfer")["streams"][0]
+    speed = src_len / dur
+    vf.append(f"setpts=(PTS-STARTPTS)/{speed:.5f},fps={FPS}")
+    vf.append(f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=bicubic,crop={W}:{H}")
+    if info.get("color_transfer") == "arib-std-b67":  # iPhone HDR (HLG)
+        vf.append(HLG_TO_SDR)
+    if gains:
+        r, g, b = (min(max(x, 0.94), 1.06) for x in gains)
+        vf.append(f"colorchannelmixer=rr={r:.3f}:gg={g:.3f}:bb={b:.3f}")
+    vf.append(GRADE)
+    return ",".join(vf)
+
+
+def auto_gains(path, src_in, src_out):
+    """Gray-world white balance from a few frames (the grade clamps it to +-6%)."""
+    import io
+    sums = np.zeros(3)
+    for k in range(3):
+        ts = src_in + (src_out - src_in) * (k + 0.5) / 3
+        png = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{ts:.3f}", "-i", str(path),
+                              "-vf", _clip_filters(path, 1, 1, None).replace(GRADE, "null"),
+                              "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"],
+                             capture_output=True).stdout
+        sums += np.asarray(Image.open(io.BytesIO(png)).convert("RGB"), float).reshape(-1, 3).mean(0)
+    return tuple(sums.mean() / sums)
+
+
+class ClipReader:
+    """Streams graded frames of one Clip; holds the last frame past the end."""
+
+    def __init__(self, clip, dur):
+        path = _clip_path(clip.name)
+        src_out = clip.src_out
+        if src_out is None:
+            src_out = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                            "-of", "csv=p=0", str(path)], capture_output=True,
+                                           text=True).stdout)
+        gains = clip.gains
+        if gains == "auto":
+            gains = auto_gains(path, clip.src_in, src_out)
+        self.n = round(dur * FPS)
+        self.proc = subprocess.Popen(
+            ["ffmpeg", "-v", "error", "-ss", f"{clip.src_in:.3f}", "-t", f"{src_out - clip.src_in:.3f}",
+             "-i", str(path), "-vf", _clip_filters(path, src_out - clip.src_in, dur, gains),
+             "-frames:v", str(self.n + 2), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+            stdout=subprocess.PIPE)
+        self.index, self.last = -1, None
+
+    def frame(self, i):
+        while self.index < i:
+            buf = self.proc.stdout.read(W * H * 3)
+            if len(buf) < W * H * 3:
+                break  # source ran out: hold the last frame
+            self.last = Image.frombytes("RGB", (W, H), buf)
+            self.index += 1
+        return self.last
+
+
+_readers = {}
+
+
 def frame_for(shot, t):
+    if isinstance(shot[2], Clip):
+        start, end, clip = shot
+        key = id(shot)
+        if key not in _readers:
+            _readers[key] = ClipReader(clip, end - start)
+        return _readers[key].frame(max(0, round((t - start) * FPS)))
     start, end, name, fx, fy, z0, z1 = shot
     p = (t - start) / max(end - start, 1e-6)
     p = 0.5 - 0.5 * math.cos(math.pi * min(max(p, 0), 1))  # ease in-out
@@ -162,11 +276,6 @@ def star(size, alpha):
     return out
 
 
-rng = np.random.default_rng(3)
-# sparkles around the plush in the final shot (fractions of the frame)
-SPARKLES = [(0.30, 0.30), (0.72, 0.27), (0.80, 0.45), (0.25, 0.52), (0.62, 0.20),
-            (0.40, 0.18), (0.85, 0.36), (0.20, 0.38)]
-
 
 def draw_sparkles(img, t):
     dt = t - SPARKLE_AT
@@ -196,7 +305,7 @@ def render(path_video):
         t = f / FPS
         idx = max(i for i, s in enumerate(timeline) if s[0] <= t + 1e-9)
         shot = timeline[idx]
-        img = frame_for(shot, t)
+        img = frame_for(shot, t).copy()
         # crossfade into the final reveal
         if idx == len(timeline) - 1 and t - shot[0] < CROSSFADE:
             prev = frame_for(timeline[idx - 1], t)

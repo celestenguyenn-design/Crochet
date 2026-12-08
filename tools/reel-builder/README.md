@@ -27,3 +27,15 @@ a downbeat, so cuts, pops and the reveal land on the music. Ask for 80 BPM in th
 box, no drums for the first 8 seconds, then soft brushed drums, mellow upright bass and nylon guitar come
 in. Sweet glockenspiel melody, warm and calm, ends softly on a held piano chord", 32 s, 80 BPM; auto offset picked 3.815 s (sounds/ivysaur-ai-song.mp3, the version she liked).
 It ignored "no drums" but ended nicely on the held chord. Results vary per run; make 2 and pick.
+
+## Video clips (Cubone and later)
+
+Shots can be video clips too: `Clip("IMG_0396", beats, src_in, src_out, gains)` plays that
+part of the clip sped up or slowed down to fill its beats. iPhone HDR (HLG) clips are
+tonemapped to normal video, then white-balanced (`gains`, or `"auto"`) and given the warm
+"cozy lamp" grade (`GRADE`). Put each reel's shots, captions and music in its own config:
+
+    python3 build_reel.py ~/cubone ~/cubone/out reels/cubone.py
+
+`reels/cubone.py` is the example. Songs: `sounds/cubone-ai-song.mp3` (ends ~25 s, its last
+chord lands on the reveal) and `sounds/cubone-ai-song-2.mp3` (runs the whole reel).
