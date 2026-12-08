@@ -46,3 +46,12 @@ Don't reuse Ivysaur's leaf pop and sparkle on every reel. `python3 compose_sfx.p
 makes `sounds/THEME-pop.wav` and `sounds/THEME-reveal.wav` in the song's key (ROOT 62 = D):
 `wood` (marimba tok + harp sweep; Cubone), `bubble` (water blip + glass chimes), `pluck`
 (kalimba + music-box twinkle). Set `POP_SFX` / `REVEAL_SFX` in the reel config.
+
+## Fixing older reels / product videos
+
+`python3 fix_video.py IN.mp4 OUT.mp4 [--end SECONDS] [--strength 1.0] [--no-tonemap]` gives a
+finished video the same warm lighting fix (iPhone HDR tonemap, gentle white balance, cozy grade)
+and can cut an app end screen (`--end`). Used 2026-12-08 on the site's Mudkip (CapCut outro cut
+at 35.5 s), Turtwig (`--no-tonemap`: it was edited already, only the HDR tag was wrong),
+Chikorita and Leafeon videos. Package Panda and the kissing bears were left alone: their
+bright pink scenes washed out with the grade.
