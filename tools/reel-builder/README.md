@@ -16,3 +16,13 @@ Needs: ffmpeg, Python 3 with numpy, scipy, pillow (and fluidsynth + mido for com
    (the second is for adding a sound from Instagram's library).
 
 Font: Nunito ExtraBold (SIL Open Font License, see fonts/OFL-LICENSE.txt).
+
+## AI-made music (optional, free)
+
+`./ai_song.sh WORK_DIR "caption" 32` makes an instrumental with ACE-Step 1.5 (MIT license) on the CPU,
+about 3-4 minutes per song after a one-time ~5 GB model download. Then set MUSIC_FILE to the mp3's path
+and MUSIC_OFFSET to where the reel should start in it. The Ivysaur version used this caption:
+"gentle cozy lo-fi instrumental for a crochet video. Starts very soft with only warm felt piano and music
+box, no drums for the first 8 seconds, then soft brushed drums, mellow upright bass and nylon guitar come
+in. Sweet glockenspiel melody, warm and calm, ends softly on a held piano chord", 32 s, offset 2.7 s.
+It ignored "no drums" but ended nicely on the held chord. Results vary per run; make 2 and pick.

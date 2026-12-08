@@ -18,6 +18,7 @@ PHOTOS = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "photos"
 MUSIC_DIR = HERE / "sounds"
 # cozy-song.wav (real instruments, compose_song.py) or cozy-lofi-original.wav (compose_sounds.py)
 MUSIC_FILE = "cozy-song.wav"
+MUSIC_OFFSET = 0.0  # seconds into the music file where the reel starts
 FONT = str(HERE / "fonts" / "Nunito-ExtraBold.ttf")
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else HERE / "out")
 OUT.mkdir(parents=True, exist_ok=True)
@@ -211,12 +212,12 @@ def render(path_video):
 
 def mix_audio(path_audio, with_music):
     pop, sparkle, music = (MUSIC_DIR / "leaf-pop.wav", MUSIC_DIR / "sparkle-reveal.wav",
-                           MUSIC_DIR / MUSIC_FILE)
+                           Path(MUSIC_FILE) if Path(MUSIC_FILE).is_absolute() else MUSIC_DIR / MUSIC_FILE)
     inputs, chains, labels = [], [], []
     k = 0
     if with_music:
         inputs += ["-i", str(music)]
-        chains.append(f"[{k}]atrim=0:{TOTAL},afade=t=out:st={TOTAL - 1.2}:d=1.2,volume=0.85[m]")
+        chains.append(f"[{k}]atrim={MUSIC_OFFSET}:{MUSIC_OFFSET + TOTAL},asetpts=PTS-STARTPTS,afade=t=out:st={TOTAL - 1.2}:d=1.2,volume=0.85[m]")
         labels.append("[m]")
         k += 1
     inputs += ["-i", str(pop)]
@@ -232,7 +233,7 @@ def mix_audio(path_audio, with_music):
     chains.append(f"[{k}]adelay={ms}|{ms},volume=0.8[sp]")
     labels.append("[sp]")
     chains.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0:duration=longest,"
-                  f"atrim=0:{TOTAL},alimiter=limit=0.8,apad=whole_dur={TOTAL}[out]")
+                  f"atrim=0:{TOTAL},alimiter=limit=0.8:level=0,apad=whole_dur={TOTAL}[out]")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(chains),
                     "-map", "[out]", "-c:a", "pcm_s16le", str(path_audio)], check=True)
 
