@@ -16,6 +16,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 HERE = Path(__file__).parent
 PHOTOS = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "photos"
 MUSIC_DIR = HERE / "sounds"
+# cozy-song.wav (real instruments, compose_song.py) or cozy-lofi-original.wav (compose_sounds.py)
+MUSIC_FILE = "cozy-song.wav"
 FONT = str(HERE / "fonts" / "Nunito-ExtraBold.ttf")
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else HERE / "out")
 OUT.mkdir(parents=True, exist_ok=True)
@@ -29,7 +31,7 @@ BROWN = (92, 60, 36)
 # Leaf photos 0051-0056 share one framing and don't zoom, so they play as stop-motion.
 SHOTS = [
     ("HERO",     3, 0.55, 0.42, 1.12, 1.20),
-    ("IMG_0051", 2, 0.50, 0.45, 1.00, 1.00),
+    ("IMG_0051", 3, 0.50, 0.45, 1.00, 1.00),
     ("IMG_0052", 1, 0.50, 0.45, 1.00, 1.00),
     ("IMG_0053", 1, 0.50, 0.45, 1.00, 1.00),
     ("IMG_0054", 1, 0.50, 0.45, 1.00, 1.00),
@@ -41,7 +43,7 @@ SHOTS = [
     ("IMG_0058", 2, 0.52, 0.50, 1.00, 1.05),
     ("IMG_0059", 2, 0.50, 0.48, 1.00, 1.05),
     ("IMG_0061", 2, 0.50, 0.48, 1.00, 1.05),
-    ("IMG_0062", 2, 0.48, 0.45, 1.00, 1.05),
+    ("IMG_0062", 1, 0.48, 0.45, 1.00, 1.05),
     ("IMG_0065", 1, 0.45, 0.42, 1.00, 1.03),
     ("IMG_0066", 1, 0.50, 0.42, 1.00, 1.03),
     ("IMG_0067", 1, 0.45, 0.45, 1.00, 1.03),
@@ -53,13 +55,13 @@ TOTAL = 25.0
 # (start, end, text, position) — position "top" or "bottom"
 CAPTIONS = [
     (0.15, 2.25, "crocheting an Ivysaur\nfrom scratch", "bottom"),
-    (2.25, 3.75, "it starts with\none tiny leaf", "top"),
-    (3.75, 8.25, "...okay, a few more", "top"),
-    (8.25, 11.25, "two big ones\nfor the bulb", "top"),
-    (11.25, 12.75, "the pink bulb", "top"),
-    (12.75, 14.25, "tiny feet!", "top"),
-    (14.25, 15.75, "head + body", "top"),
-    (15.75, 17.25, "sewing it all together", "top"),
+    (2.25, 4.50, "it starts with\none tiny leaf", "top"),
+    (4.50, 9.00, "...okay, a few more", "top"),
+    (9.00, 12.00, "two big ones\nfor the bulb", "top"),
+    (12.00, 13.50, "the pink bulb", "top"),
+    (13.50, 15.00, "tiny feet!", "top"),
+    (15.00, 16.50, "head + body", "top"),
+    (16.50, 17.25, "sewing it together", "top"),
     (17.25, 18.75, "leaf collar...", "top"),
     (18.75, 19.50, "leaf collar: done", "top"),
     (19.50, 21.00, "bulb on top", "top"),
@@ -68,7 +70,7 @@ CAPTIONS = [
 ]
 
 # sound-effect cue times (seconds)
-POPS = [2.25, 3.75, 4.50, 5.25, 6.00, 6.75, 7.50, 17.25, 18.00, 18.75]
+POPS = [2.25, 4.50, 5.25, 6.00, 6.75, 7.50, 8.25, 17.25, 18.00, 18.75]
 SPARKLE_AT = None  # filled in below: start of the final hero shot
 
 # ---------- timeline ----------
@@ -209,7 +211,7 @@ def render(path_video):
 
 def mix_audio(path_audio, with_music):
     pop, sparkle, music = (MUSIC_DIR / "leaf-pop.wav", MUSIC_DIR / "sparkle-reveal.wav",
-                           MUSIC_DIR / "cozy-lofi-original.wav")
+                           MUSIC_DIR / MUSIC_FILE)
     inputs, chains, labels = [], [], []
     k = 0
     if with_music:
