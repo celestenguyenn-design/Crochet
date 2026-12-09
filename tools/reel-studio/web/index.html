@@ -37,6 +37,7 @@
     <div class="spacer"></div>
     <button class="icon-btn" id="undo" title="Undo (Ctrl+Z)">↶</button>
     <button class="icon-btn" id="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+    <button class="btn" id="phoneBtn" title="Open your newest export on your phone (same Wi-Fi)">📱 Phone</button>
     <button class="btn" id="coverBtn" title="Make a cover / thumbnail picture">🖼 Cover</button>
     <button class="btn primary" id="exportBtn">Export</button>
   </header>
@@ -323,6 +324,14 @@ clay charm"></textarea>
       <div id="cvResult"></div>
       <div class="modal-actions"><button class="btn" id="cvClose">Close</button><button class="btn primary" id="cvSave">Save JPG</button></div>
     </div>
+  </div>
+</div>
+<!-- send to phone -->
+<div class="modal hidden" id="phoneModal">
+  <div class="modal-card phone-card">
+    <h2>📱 Send to phone</h2>
+    <div id="phoneBody"></div>
+    <div class="modal-actions"><button class="btn" id="phoneStop">Stop sharing</button><button class="btn" id="phoneClose">Close</button></div>
   </div>
 </div>
 <div id="toast" class="toast hidden"></div>

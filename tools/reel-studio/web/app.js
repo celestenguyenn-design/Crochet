@@ -609,6 +609,7 @@ async function doExport() {
       <div class="export-files">${r.files.map(f => `<a class="btn ${f.includes("music") ? "primary" : ""}" href="${url(f)}?download=1">⬇ ${f.includes("sfx-only") ? "Sound effects only (add a trending sound in the app)" : "With music"}</a>`).join("")}
       <div class="section-title">Publish kit</div><div id="kit"></div></div></div>`;
     publishKit($("#kit"));
+    if (window.afterExport) window.afterExport(r);
   } catch (e) { body.innerHTML = `<p>Export failed: ${e.message}</p>`; }
 }
 function publishKit(el) {

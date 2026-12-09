@@ -716,6 +716,37 @@ def get_cover(pid: str, name: str, download: int = 0):
     return FileResponse(f, filename=f.name if download else None)
 
 
+# ---------------------------------------------------------------- send to phone
+
+
+@app.post("/api/projects/{pid}/phone")
+async def send_to_phone(pid: str, req: Request):
+    """QR code for the newest export (or the given files) and the latest cover."""
+    body = await req.json()
+    from . import phone
+    p = load(pid)
+    d = DATA / pid
+    files = []
+    if body.get("files"):
+        for f in body["files"]:
+            stamp, _, name = f.partition("/")
+            files.append(d / "renders" / Path(stamp).name / Path(name).name)
+    else:
+        latest = sorted((d / "renders").glob("*/*.mp4"), reverse=True) if (d / "renders").exists() else []
+        if latest:
+            folder = latest[0].parent
+            files = sorted(folder.glob("*.mp4"), key=lambda f: ("sfx-only" in f.name, f.name))
+    if body.get("cover", True) and (p.get("cover") or {}).get("file"):
+        files.append(d / "covers" / p["cover"]["file"])
+    return phone.share(p["name"], files)
+
+
+@app.delete("/api/phone")
+def stop_phone():
+    from . import phone
+    return phone.stop()
+
+
 @app.exception_handler(ValueError)
 def value_error(_, e):
     return JSONResponse(dict(detail=str(e)), status_code=400)

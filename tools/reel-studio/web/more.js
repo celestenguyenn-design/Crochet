@@ -504,8 +504,31 @@ async function saveCover() {
   btn.disabled = false; btn.textContent = "Save JPG";
 }
 
+// ---------------------------------------------------------------- send to phone
+async function sendToPhone(files) {
+  $("#phoneModal").classList.remove("hidden");
+  const body = $("#phoneBody"); body.innerHTML = `<p class="muted">Making your QR code…</p>`;
+  try {
+    const r = await api(`/api/projects/${S.pid}/phone`, { method: "POST", body: JSON.stringify(files ? { files } : {}) });
+    body.innerHTML = `<p>Point your phone's camera at this code. Your phone must be on the <b>same Wi-Fi</b> as this computer.</p>
+      <div class="qr">${r.qr}</div>
+      <div class="phone-url"></div>
+      <p class="muted small">Sharing ${r.files.length} file${r.files.length === 1 ? "" : "s"}: ${r.files.map(f => f.replace(/^.*?-(music|sfx-only)\.mp4$/, (m, k) => k === "music" ? "reel with music" : "sound-effects-only version").replace(/\.jpg$/, " (cover)")).join(", ")}. The link works for ${r.expires_hours} hours or until you press Stop sharing. Nothing is uploaded anywhere.</p>
+      <ol><li>If Windows asks whether Python can use networks, tick <b>Private networks</b> and click Allow.</li>
+      <li>Phone says it can't connect? Check it's on the same Wi-Fi (not mobile data), then make a new code.</li></ol>`;
+    $(".phone-url", body).textContent = r.url;
+  } catch (e) { body.innerHTML = `<p>Couldn't share: ${e.message}</p>`; }
+}
+window.afterExport = r => {
+  const box = $(".export-files"); if (!box) return;
+  const b = document.createElement("button"); b.className = "btn"; b.textContent = "📱 Send to phone (QR code)";
+  b.onclick = () => sendToPhone(r.files); box.insertBefore(b, $(".section-title", box));
+};
+
 // ---------------------------------------------------------------- wire up
 (function bindMore() {
+  $("#phoneBtn").onclick = () => sendToPhone(); $("#phoneClose").onclick = () => $("#phoneModal").classList.add("hidden");
+  $("#phoneStop").onclick = async () => { await api("/api/phone", { method: "DELETE" }); $("#phoneModal").classList.add("hidden"); toast("Stopped sharing: the phone links no longer work"); };
   $("#coverBtn").onclick = openCover; $("#cvClose").onclick = () => $("#coverModal").classList.add("hidden");
   $("#cvT").oninput = coverBg; $("#cvStickers").onchange = coverBg;
   $("#cvTitle").oninput = () => { clearTimeout(CV.tt); CV.tt = setTimeout(coverTitle, 250); };
