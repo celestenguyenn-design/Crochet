@@ -525,8 +525,60 @@ window.afterExport = r => {
   b.onclick = () => sendToPhone(r.files); box.insertBefore(b, $(".section-title", box));
 };
 
+// ---------------------------------------------------------------- 3 variations
+const PACE_LABEL = { calm: "Calm", snappy: "Snappy", asmr: "ASMR" };
+async function openVariations(reshuffle) {
+  if (!S.p.shots.length) return toast("Add clips first");
+  stop(); $("#varModal").classList.remove("hidden");
+  if (reshuffle || !S.p.variations?.plan) {
+    $("#varCards").innerHTML = `<p class="muted">Planning…</p>`;
+    S.p.variations = await api(`/api/projects/${S.pid}/variations/plan`, { method: "POST", body: JSON.stringify({ seed: Math.random() }) });
+  }
+  renderVariations();
+}
+function renderVariations() {
+  const V = S.p.variations || {}, files = V.files || {}, g = $("#varCards"); g.innerHTML = "";
+  for (const v of V.plan || []) {
+    const f = S.meta.flavors[v.flavor] || {}, out = files[v.id] || [];
+    ensureFont(f.font);
+    const d = document.createElement("div"); d.className = "vcard";
+    d.innerHTML = `<div class="vhead"><span>Variation ${v.n}</span><span class="tag">${v.flavor}</span></div>
+      ${out.length ? `<video src="/api/projects/${S.pid}/renders/${out[0]}" controls playsinline preload="metadata"></video>` : `<div class="vsample"></div>`}
+      <div class="vrow">Hook: <b class="vhook"></b></div>
+      <div class="vrow">Pace <b>${PACE_LABEL[v.pace] || v.pace}</b> · Sounds <b>${v.sfx}</b> <button class="chip vplay" title="Hear the sound set">▶</button></div>
+      <div class="vrow">${FLAVOR_BLURB[v.flavor] || ""}</div>
+      ${out.length ? `<div class="vacts">${out.map(x => `<a class="btn" href="/api/projects/${S.pid}/renders/${x}?download=1">⬇ ${x.includes("sfx-only") ? "No music" : "With music"}</a>`).join("")}
+        <button class="btn vphone">📱</button><button class="btn primary vuse">Use this one</button></div>` : ""}`;
+    $(".vhook", d).textContent = "“" + v.hook + "”";
+    const sm = $(".vsample", d);
+    if (sm) { sm.textContent = v.hook; sm.style.fontFamily = `'${f.font}'`; sm.style.color = `rgb(${f.fill})`; if (f.stroke) sm.style.webkitTextStroke = `1px rgb(${f.stroke})`; if (f.box) sm.style.background = `rgba(${f.box[0].slice(0, 3)},${(f.box[0][3] ?? 255) / 255})`; }
+    $(".vplay", d).onclick = () => { playSfx(v.sfx, "pop"); setTimeout(() => playSfx(v.sfx, "reveal"), 450); };
+    if (out.length) {
+      $(".vphone", d).onclick = () => sendToPhone(out);
+      $(".vuse", d).onclick = async () => {
+        if (!confirm(`Switch this reel to variation ${v.n} (${v.flavor}, ${PACE_LABEL[v.pace]})? You can undo it.`)) return;
+        const q = await api(`/api/projects/${S.pid}/variations/${v.id}/use`, { method: "POST" });
+        commit(q, { saved: true }); $("#varModal").classList.add("hidden"); toast(`Now using variation ${v.n} ✦ (undo to go back)`);
+      };
+    }
+    g.append(d);
+  }
+  $("#varGo").textContent = Object.keys(files).length ? "Render again" : "Render all 3";
+}
+async function renderVariationsJob() {
+  const bar = $("#varProgress"); bar.classList.remove("hidden"); $("#varGo").disabled = $("#varShuffle").disabled = true;
+  try {
+    const j = await api(`/api/projects/${S.pid}/variations/render`, { method: "POST" });
+    const r = await watchJob(j.id, (f, m) => setBar(bar, f, m));
+    S.p.variations.files = r.files; bar.classList.add("hidden"); renderVariations(); toast("3 variations ready ✦");
+  } catch (e) { setBar(bar, 1, "Didn't finish: " + e.message); }
+  $("#varGo").disabled = $("#varShuffle").disabled = false;
+}
+
 // ---------------------------------------------------------------- wire up
 (function bindMore() {
+  $("#varBtn").onclick = () => openVariations(false); $("#varShuffle").onclick = () => openVariations(true);
+  $("#varClose").onclick = () => $("#varModal").classList.add("hidden"); $("#varGo").onclick = renderVariationsJob;
   $("#phoneBtn").onclick = () => sendToPhone(); $("#phoneClose").onclick = () => $("#phoneModal").classList.add("hidden");
   $("#phoneStop").onclick = async () => { await api("/api/phone", { method: "DELETE" }); $("#phoneModal").classList.add("hidden"); toast("Stopped sharing: the phone links no longer work"); };
   $("#coverBtn").onclick = openCover; $("#cvClose").onclick = () => $("#coverModal").classList.add("hidden");

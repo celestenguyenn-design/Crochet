@@ -83,6 +83,11 @@ Keys: Space play/pause · ←/→ one frame (Shift: one beat) · Ctrl+Z / Ctrl+S
   Only those files are shared, behind a random link that expires after 24 hours or when you press
   *Stop sharing*; the editor itself stays private to your PC and nothing is uploaded anywhere. The first time,
   Windows may ask whether Python can use networks: tick **Private networks** and Allow.
+- **✨ 3 variations** (top bar): three versions of the same edit, each with its own flavor, pace (calm,
+  snappy, ASMR), hook and sound-effect set, all different from the current reel and from each other
+  (flavors you haven't used lately come first). 🔀 Shuffle for new ideas, **Render all 3**, then download,
+  send to your phone, or **Use this one** (undoable). New reels also start with a flavor and sound set you
+  haven't used lately, so every reel gets its own.
 
 ## The free AI
 

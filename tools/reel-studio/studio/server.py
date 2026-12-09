@@ -14,7 +14,7 @@ from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import analyze, assistant, engine, music_gen, narrator, speech, trends, update
+from . import analyze, assistant, engine, music_gen, narrator, speech, trends, update, variations, writer
 from .project import PACES, apply_ops, auto_edit, new_project
 
 ROOT = engine.ROOT
@@ -174,6 +174,10 @@ def projects():
 async def create(req: Request):
     body = await req.json()
     p = new_project(body.get("name"))
+    try:  # every reel gets its own flavor and sound effects: start with ones you haven't used lately
+        p["flavor"], p["sfx"]["theme"] = variations.fresh_look(DATA)
+    except Exception:
+        pass
     save(p)
     (DATA / p["id"] / "media").mkdir(exist_ok=True)
     return p
@@ -745,6 +749,63 @@ async def send_to_phone(pid: str, req: Request):
 def stop_phone():
     from . import phone
     return phone.stop()
+
+
+# ---------------------------------------------------------------- 3 variations
+
+
+@app.post("/api/projects/{pid}/variations/plan")
+async def variations_plan(pid: str, req: Request):
+    body = await req.json()
+    with LOCKS.setdefault(pid, threading.Lock()):
+        p = load(pid)
+        if not p["shots"]:
+            raise HTTPException(400, "Add clips first.")
+        p["variations"] = dict(plan=variations.plan(p, DATA, body.get("seed")), files={})
+        save(p)
+    return p["variations"]
+
+
+@app.post("/api/projects/{pid}/variations/render")
+def variations_render(pid: str):
+    p = load(pid)
+    vs = (p.get("variations") or {}).get("plan")
+    if not vs:
+        raise HTTPException(400, "Plan the variations first.")
+    d = DATA / pid
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    safe = "".join(ch if ch.isalnum() else "-" for ch in p["name"].lower()).strip("-") or "reel"
+
+    def work(prog):
+        files = {}
+        for i, v in enumerate(vs):
+            q = variations.build(p, v)
+            span = (i / len(vs), (i + 1) / len(vs))
+            fs = engine.render(q, d / "media", d / "renders" / f"{stamp}-v{v['n']}",
+                               lambda f, m: prog(span[0] + (span[1] - span[0]) * f, f"Variation {v['n']} of {len(vs)}: {m}"),
+                               project_dir=d, name=f"{safe}-v{v['n']}-{v['flavor']}")
+            files[v["id"]] = [f"{stamp}-v{v['n']}/{f.name}" for f in fs]
+        with LOCKS.setdefault(pid, threading.Lock()):
+            q = load(pid)
+            if (q.get("variations") or {}).get("plan"):
+                q["variations"]["files"] = files
+                save(q)
+        return dict(files=files)
+    return job("variations", work)
+
+
+@app.post("/api/projects/{pid}/variations/{vid}/use")
+def variations_use(pid: str, vid: str):
+    with LOCKS.setdefault(pid, threading.Lock()):
+        p = load(pid)
+        v = next((v for v in (p.get("variations") or {}).get("plan", []) if v["id"] == vid), None)
+        if not v:
+            raise HTTPException(404, "No such variation")
+        q = variations.build(p, v)
+        q["name"], q["id"] = p["name"], p["id"]
+        q.pop("variation_of", None)
+        q["hook_style"] = v.get("hook_style")
+        return save(q)
 
 
 @app.exception_handler(ValueError)
