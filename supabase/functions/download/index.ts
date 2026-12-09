@@ -68,7 +68,10 @@ Deno.serve(async (req) => {
         try { path = await stamped(f.file_path, order_number, email); } catch (e) { console.error("stamp failed", f.file_path, e); }
       }
       const ext = /\.zip$/i.test(f.file_path) ? "zip" : "pdf";
-      const { data } = await db.storage.from(BUCKET).createSignedUrl(path, 60 * 60, { download: `${f.name.replace(/[^\w\- ()]/g, "")}.${ext}` });
+      // Saved file name, e.g. "Pikaboo Low Sew Pattern - hookedbyceleste.pdf". Brackets are left out because
+      // storage double-encodes them (the file used to save as "...%28PDF%29.pdf").
+      const base = f.name.replace(/\s*\((pdf|zip)\)\s*/gi, " ").replace(/[^\w\- ]/g, "").replace(/\s+/g, " ").trim() || "pattern";
+      const { data } = await db.storage.from(BUCKET).createSignedUrl(path, 60 * 60, { download: `${base} - hookedbyceleste.${ext}` });
       if (data?.signedUrl) out.push({ name: f.name, url: data.signedUrl });
     }
     return Response.json({ downloads: out }, { headers: cors });
