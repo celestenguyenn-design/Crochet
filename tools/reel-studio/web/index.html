@@ -73,6 +73,7 @@
     <button class="icon-btn" id="ideasBack" title="Home">‹</button>
     <div class="brand">🎬 Ideas &amp; how to film</div>
     <div class="spacer"></div>
+    <button class="btn" id="ideasWeek" title="Film one piece once and get 4 different reels to post through the week">📅 Film once, get a week of reels</button>
     <button class="btn primary" id="ideasMagic">✨ I filmed it: make my reel</button>
   </header>
   <div class="ideas-grid">
@@ -445,6 +446,12 @@ clay charm"></textarea>
     <div class="mg-page hidden" data-p="2">
       <h2>What did you make?</h2>
       <input id="mgTopic" class="mg-topic" placeholder="e.g. tiny crochet bee">
+      <div class="section-title">How many?</div>
+      <div id="mgHowMany" class="chips how-many">
+        <button class="chip active" data-n="1" data-mode="one">1 reel <small>fastest</small></button>
+        <button class="chip" data-n="3" data-mode="pick">3 to pick from <small>keep the best</small></button>
+        <button class="chip" data-n="4" data-mode="week">📅 A week of reels <small>4 different kinds, one per post day</small></button>
+      </div>
       <div class="section-title">Vibe</div>
       <div id="mgVibes" class="chips"></div>
       <div class="section-title">Reel idea</div>
@@ -458,6 +465,7 @@ clay charm"></textarea>
       <p class="muted small" id="mgStage">This takes a minute or two. You can leave this open.</p>
     </div>
     <div class="mg-page hidden" data-p="4">
+      <div id="mgMulti" class="hidden"></div>
       <div class="mg-result">
         <video id="mgVideo" controls playsinline loop></video>
         <div class="mg-side">
@@ -469,6 +477,7 @@ clay charm"></textarea>
             <button class="btn" id="mgPhone">📱 Send to phone</button>
             <button class="btn" id="mgAgain">🔀 Make a different one</button>
             <button class="btn" id="mgEdit">✏️ Fine-tune it</button>
+            <button class="btn hidden" id="mgBackAll">‹ All of them</button>
           </div>
           <div id="mgCheck" class="mg-check-box"></div>
           <div class="section-title">Captions to paste when you post</div>

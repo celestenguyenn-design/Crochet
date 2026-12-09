@@ -947,7 +947,10 @@ async def make_it_for_me(pid: str, req: Request):
             p0 = load(pid)
             if topic:
                 p0["name"] = topic[:60]
-            r = magic.recipe(p0, DATA, body.get("vibe") or "surprise", body.get("idea") or None, seed, topic)
+            r = magic.recipe(p0, DATA, body.get("vibe") or "surprise", body.get("idea") or None, seed, topic,
+                             body.get("format"))
+            if body.get("label"):
+                p0["name"] = f"{topic or p0['name']} · {body['label']}"[:70]
             prog(0.2, "Finding the best moments and writing an original song…")
             q, extra = magic.build(p0, r, seed, DATA / pid / "music")
             prog(0.6, "Writing your hook, captions and hashtags…")
@@ -980,6 +983,33 @@ async def make_it_for_me(pid: str, req: Request):
         return dict(recipe=r, about=magic.describe(r, extra["song"]), stickers=extra["stickers"], hook=extra["hook"],
                     question=extra["question"])
     return job("magic", work)
+
+
+@app.get("/api/magic/week")
+def magic_week(n: int = 4):
+    from . import magic
+    return magic.week_plan(DATA, max(2, min(7, n)))
+
+
+@app.post("/api/projects/{pid}/clone")
+async def clone_project(pid: str, req: Request):
+    """A new reel with the same clips (linked, not copied: no extra disk space), ready for its own edit."""
+    body = await req.json()
+    src = load(pid)
+    q = new_project(body.get("name") or src["name"])
+    q["media"] = src["media"]
+    q["topic"] = src.get("topic")
+    d0, d1 = DATA / pid, DATA / q["id"]
+    for sub in ("media", "proxies", "thumbs"):
+        (d1 / sub).mkdir(parents=True, exist_ok=True)
+        for f in (d0 / sub).glob("*") if (d0 / sub).exists() else []:
+            if f.is_file():
+                try:
+                    os.link(f, d1 / sub / f.name)
+                except OSError:
+                    shutil.copy2(f, d1 / sub / f.name)
+    save(q)
+    return q
 
 
 # ---------------------------------------------------------------- engagement check

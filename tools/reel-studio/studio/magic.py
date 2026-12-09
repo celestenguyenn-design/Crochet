@@ -138,7 +138,7 @@ def fingerprint(r):
     return "|".join(str(r.get(k)) for k in ("flavor", "font", "transition", "reveal", "genre", "sfx", "pace"))
 
 
-def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic=""):
+def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=None):
     from . import coach
     rng = random.Random(seed)
     recent = recent_recipes(data_dir, p["id"])
@@ -148,7 +148,7 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic=""):
     thing = thing_of(p, topic)
     if not idea:
         idea = coach.suggest_idea(thing) if vibe == "surprise" and rng.random() < 0.5 else None
-    fmt_key = (coach.IDEAS.get(idea) or {}).get("format") if idea else None
+    fmt_key = fmt if fmt in FORMATS else (coach.IDEAS.get(idea) or {}).get("format") if idea else None
     if not fmt_key:
         fmt_key = _pick(rng, ["end-first", "question", "pov", "speedrun", "asmr"], "format", recent,
                         {"asmr": ["asmr"], "upbeat": ["speedrun", "pov", "question"], "calm": ["end-first", "asmr"],
@@ -183,6 +183,30 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic=""):
     r["material"] = material(p, topic)
     r["fingerprint"] = fingerprint(r)
     return r
+
+
+WEEK_FORMATS = ["asmr", "speedrun", "small-biz", "question", "end-first", "tutorial", "before-after", "pov"]
+DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def week_plan(data_dir, n=4, today=None, seed=None):
+    """n different kinds of reel from one filming session, spread over the week (fresh ones first)."""
+    from datetime import date, timedelta
+    rng = random.Random(seed)
+    recent = recent_recipes(data_dir, n=20)
+    use = {f: 0.0 for f in WEEK_FORMATS}
+    for rank, r in enumerate(recent):
+        if r.get("format") in use:
+            use[r["format"]] += 1 / (1 + rank * 0.5)
+    fmts = sorted(WEEK_FORMATS, key=lambda f: (use[f], rng.random()))[:n]
+    # mix it up: a calm one, a fast one, a shop one, a comment one… in an order that alternates
+    order = {"asmr": 0, "speedrun": 1, "small-biz": 2, "question": 3, "end-first": 4, "tutorial": 5, "before-after": 6, "pov": 7}
+    fmts.sort(key=lambda f: order[f])
+    today = today or date.today()
+    gap = 6 / max(1, n - 1)          # spread from tomorrow to a week from now
+    days = [today + timedelta(days=1 + int(i * gap + 0.5)) for i in range(n)]
+    return [dict(format=f, name=FORMATS[f]["name"], day=DAY_NAMES[d.weekday()], date=d.isoformat())
+            for f, d in zip(fmts, days)]
 
 
 def _fill(t, thing, mat, secs, rng):

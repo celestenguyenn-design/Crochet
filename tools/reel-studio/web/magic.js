@@ -1,7 +1,7 @@
 /* Reel Studio for beginners: "Make a reel for me" (clips in → finished, one-of-a-kind reel out)
    and "Ideas & how to film" (what's trending + a shot-by-shot filming plan). */
 "use strict";
-const MG = { files: [], inbox: null, poll: null, pid: null, vibe: "surprise", coach: null, busy: false, last: null, opts: {} };
+const MG = { files: [], count: 1, mode: "one", optsBy: {}, multi: null, inbox: null, poll: null, pid: null, vibe: "surprise", coach: null, busy: false, last: null, opts: {} };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 async function coachData(force) {
@@ -20,6 +20,8 @@ async function openMagic(pre = {}) {
   $("#magicModal").classList.remove("hidden"); mgPage(1);
   const c = await coachData();
   $("#mgTopic").value = pre.topic || "";
+  MG.count = pre.week ? 4 : 1; MG.mode = pre.week ? "week" : "one"; MG.multi = null;
+  $$("#mgHowMany .chip").forEach(x => x.classList.toggle("active", x.dataset.mode === MG.mode));
   const vb = $("#mgVibes"); vb.innerHTML = ""; MG.vibe = pre.vibe || "surprise";
   for (const [k, label] of Object.entries(c.vibes)) {
     const b = document.createElement("button"); b.className = "chip" + (k === MG.vibe ? " active" : ""); b.textContent = label;
@@ -90,12 +92,43 @@ function uploadWithProgress(pid, files, onp) {
 }
 const stageBar = (a, b) => (f, m) => { setBar($("#mgBar"), a + (b - a) * f, m); };
 
+async function mgBuildOne(pid, opts, a, b, label) {
+  // one finished reel: the recipe + edit (server), stickers + cover title (drawn here), then the export
+  const say = m => (label ? `${label}: ` : "") + m;
+  const span = (x, y) => (f, m) => setBar($("#mgBar"), a + (b - a) * (x + (y - x) * f), say(m));
+  const j = await api(`/api/projects/${pid}/magic`, { method: "POST", body: JSON.stringify(Object.assign({ seed: Math.floor(Math.random() * 1e9) }, opts)) });
+  const r = await watchJob(j.id, span(0, 0.25));
+  S.pid = pid;
+  span(0.25, 0.3)(0, "Adding stickers…");
+  let p = await api(`/api/projects/${pid}`);
+  const ovs = [];
+  for (const st of r.stickers) {
+    try {
+      const blob = st.kind === "emoji" ? await emojiPng(st.text) : await textPng(st.text, st.style, st.font, st.color);
+      const up = await uploadSticker(blob);
+      ovs.push({ id: Math.random().toString(16).slice(2, 10), magic: true, kind: st.kind === "emoji" ? "sticker" : "text", file: up.file, text: st.text, style: st.style, font: st.font, color: st.color, x: st.x, y: st.y, scale: st.scale, rot: st.rot || 0, start: st.start, end: st.end, anim: st.anim });
+    } catch (e) { console.warn("sticker", e); }
+  }
+  p.overlays = (p.overlays || []).filter(o => !o.magic).concat(ovs);
+  await api(`/api/projects/${pid}`, { method: "PUT", body: JSON.stringify(p) });
+  span(0.3, 0.32)(0, "Making the cover…");
+  try {
+    const T = p.shots.reduce((x, s) => x + s.dur, 0), revealAt = T - p.shots[p.shots.length - 1].dur;
+    const st = r.stickers.find(s => s.kind === "text") || { style: "bubble", font: "Sniglet-ExtraBold", color: "#ff7eb6" };
+    const title = await uploadSticker(await textPng(r.hook.length > 18 ? r.hook.replace(/^(.{6,18}?)\s/, "$1\n") : r.hook, st.style, st.font, st.color));
+    await api(`/api/projects/${pid}/cover`, { method: "POST", body: JSON.stringify({ t: Math.min(T - 0.3, revealAt + 1.0), title_file: title.file, title: r.hook, style: st.style, font: st.font, color: st.color, x: 0.5, y: 0.2, scale: 0.8, grid: true, stickers: false }) });
+  } catch (e) { console.warn("cover", e); }
+  const rj = await api(`/api/projects/${pid}/render`, { method: "POST" });
+  const out = await watchJob(rj.id, span(0.32, 1));
+  return Object.assign(r, { pid, files: out.files });
+}
 async function mgMake(again) {
   if (MG.busy) return;
   MG.busy = true; mgPage(3); $("#mgStage").textContent = "This takes a minute or two. You can leave this open.";
   const topic = again ? MG.opts.topic : $("#mgTopic").value.trim();
-  const opts = again ? MG.opts : { topic, vibe: MG.vibe, idea: $("#mgIdea").value, narrate: $("#mgNarrate").checked, voice: $("#mgVoice").value };
-  MG.opts = opts;
+  const opts = again ? (MG.optsBy[MG.pid] || MG.opts) : { topic, vibe: MG.vibe, idea: $("#mgIdea").value, narrate: $("#mgNarrate").checked, voice: $("#mgVoice").value };
+  if (!again) { MG.opts = opts; MG.optsBy = {}; MG.multi = null; }
+  const count = again ? 1 : MG.count;
   try {
     if (!MG.pid) {
       setBar($("#mgBar"), 0.01, "Starting…");
@@ -112,42 +145,67 @@ async function mgMake(again) {
         await watchJob(im.id, stageBar(local.length ? 0.26 : 0.05, 0.34));
       }
     }
-    const j = await api(`/api/projects/${MG.pid}/magic`, { method: "POST", body: JSON.stringify(Object.assign({ seed: Math.floor(Math.random() * 1e9) }, opts)) });
-    const r = await watchJob(j.id, stageBar(0.34, 0.52));
-    // stickers and the cover title are drawn here (the browser has the fonts and color emoji)
-    S.pid = MG.pid;
-    setBar($("#mgBar"), 0.53, "Adding stickers…");
-    let p = await api(`/api/projects/${MG.pid}`);
-    const ovs = [];
-    for (const st of r.stickers) {
-      try {
-        const blob = st.kind === "emoji" ? await emojiPng(st.text) : await textPng(st.text, st.style, st.font, st.color);
-        const up = await uploadSticker(blob);
-        ovs.push({ id: Math.random().toString(16).slice(2, 10), magic: true, kind: st.kind === "emoji" ? "sticker" : "text", file: up.file, text: st.text, style: st.style, font: st.font, color: st.color, x: st.x, y: st.y, scale: st.scale, rot: st.rot || 0, start: st.start, end: st.end, anim: st.anim });
-      } catch (e) { console.warn("sticker", e); }
+    if (count === 1) {
+      MG.last = await mgBuildOne(MG.pid, opts, 0.34, 1);
+      if (MG.multi) { const k = MG.multi.findIndex(x => x.pid === MG.pid); if (k >= 0) MG.multi[k] = Object.assign(MG.last, { plan: MG.multi[k].plan }); }
+      await showMgResult();
+    } else {
+      $("#mgStage").textContent = `Making ${count} different reels from your clips: about ${count}-${count * 2} minutes. You can leave this open.`;
+      const plan = MG.mode === "week" ? await api(`/api/magic/week?n=${count}`) : Array.from({ length: count }, (_, i) => ({ name: `version ${i + 1}` }));
+      const pids = [MG.pid];
+      for (let i = 1; i < count; i++) pids.push((await api(`/api/projects/${MG.pid}/clone`, { method: "POST", body: JSON.stringify({}) })).id);
+      const res = [];
+      for (let i = 0; i < count; i++) {
+        const o = Object.assign({}, opts, { label: plan[i].name }, plan[i].format ? { format: plan[i].format, idea: "" } : {});
+        MG.optsBy[pids[i]] = o;
+        const a = 0.34 + 0.66 * i / count, b = 0.34 + 0.66 * (i + 1) / count;
+        res.push(Object.assign(await mgBuildOne(pids[i], o, a, b, `Reel ${i + 1} of ${count}`), { plan: plan[i] }));
+      }
+      MG.multi = res;
+      await showMgMulti();
     }
-    p.overlays = (p.overlays || []).filter(o => !o.magic).concat(ovs);
-    await api(`/api/projects/${MG.pid}`, { method: "PUT", body: JSON.stringify(p) });
-    setBar($("#mgBar"), 0.56, "Making the cover…");
-    try {
-      const T = p.shots.reduce((a, s) => a + s.dur, 0), revealAt = T - p.shots[p.shots.length - 1].dur;
-      const st = r.stickers.find(s => s.kind === "text") || { style: "bubble", font: "Sniglet-ExtraBold", color: "#ff7eb6" };
-      const title = await uploadSticker(await textPng(r.hook.length > 18 ? r.hook.replace(/^(.{6,18}?)\s/, "$1\n") : r.hook, st.style, st.font, st.color));
-      await api(`/api/projects/${MG.pid}/cover`, { method: "POST", body: JSON.stringify({ t: Math.min(T - 0.3, revealAt + 1.0), title_file: title.file, title: r.hook, style: st.style, font: st.font, color: st.color, x: 0.5, y: 0.2, scale: 0.8, grid: true, stickers: false }) });
-    } catch (e) { console.warn("cover", e); }
-    const rj = await api(`/api/projects/${MG.pid}/render`, { method: "POST" });
-    const out = await watchJob(rj.id, stageBar(0.58, 1));
-    MG.last = Object.assign(r, { files: out.files });
-    await showMgResult();
   } catch (e) {
     $("#mgStage").textContent = "Something went wrong: " + e.message + (MG.pid ? " · Your clips are saved: open the reel from the home screen to fix it." : "");
     setBar($("#mgBar"), 1, "Stopped");
   } finally { MG.busy = false; }
 }
+async function showMgMulti() {
+  mgPage(4); $("#mgVideo").pause();
+  $(".mg-result").classList.add("hidden"); const el = $("#mgMulti"); el.classList.remove("hidden");
+  const week = MG.mode === "week";
+  el.innerHTML = `<h2>${week ? "📅 Your week of reels" : "✨ Pick your favorite"}</h2>
+    <p class="muted small">${week ? "Same clips, different reels: post one on each day below so your feed never repeats itself. Open one to download it, send it to your phone and copy its captions." : "Three different takes on your clips. Play them, then keep the one you like best (the others are deleted), or keep them all."}</p>
+    <div class="mg-grid"></div>${week ? "" : `<div class="modal-actions" style="justify-content:flex-start"><button class="btn" id="mgKeepAll">Keep all three</button></div>`}`;
+  const g = $(".mg-grid", el);
+  for (const r of MG.multi) {
+    const p = await api(`/api/projects/${r.pid}`);
+    const main = r.files.find(f => f.endsWith("-music.mp4")) || r.files[0];
+    const ck = await api(`/api/projects/${r.pid}/check`).catch(() => null);
+    const pick = k => (r.about.find(a => a.k === k) || {}).v || "";
+    const c = document.createElement("div"); c.className = "mg-card";
+    c.innerHTML = `<video src="/api/projects/${r.pid}/renders/${main}" ${p.cover && p.cover.file ? `poster="/api/projects/${r.pid}/covers/${encodeURIComponent(p.cover.file)}"` : ""} controls playsinline loop preload="none"></video>
+      <div class="mg-card-top"><b>${week ? "📅 " + esc(r.plan.day) : esc(r.plan.name)}</b>${ck ? `<span class="badge">✅ ${ck.score}/${ck.of}</span>` : ""}</div>
+      <div class="muted small">${esc(pick("Idea"))} · ${esc(pick("Pace"))} · ${esc(pick("Look"))}</div>
+      <div class="muted small">♪ ${esc(pick("Song").split(" in ")[0])} · “${esc(r.hook)}”</div>
+      <div class="mg-card-btns"><button class="btn small-btn" data-open>Open</button>${week ? "" : `<button class="btn primary small-btn" data-keep>⭐ Keep this one</button>`}</div>`;
+    $("[data-open]", c).onclick = () => { MG.pid = r.pid; MG.last = r; showMgResult(); };
+    const kb = $("[data-keep]", c);
+    if (kb) kb.onclick = async () => {
+      if (!confirm("Keep this one and delete the other two?")) return;
+      for (const o of MG.multi) if (o.pid !== r.pid) await api(`/api/projects/${o.pid}`, { method: "DELETE" });
+      const q = await api(`/api/projects/${r.pid}`); q.name = MG.opts.topic || q.name.split(" · ")[0];
+      await api(`/api/projects/${r.pid}`, { method: "PUT", body: JSON.stringify(q) });
+      MG.multi = null; MG.pid = r.pid; MG.last = r; showMgResult(); toast("Kept ⭐");
+    };
+    g.append(c);
+  }
+  const ka = $("#mgKeepAll"); if (ka) ka.onclick = () => { closeMagic(); toast("All three are on your home screen"); };
+}
 async function showMgResult() {
   const r = MG.last, pid = MG.pid;
   S.pid = pid; S.p = await api(`/api/projects/${pid}`);
-  mgPage(4);
+  mgPage(4); $("#mgMulti").classList.add("hidden"); $(".mg-result").classList.remove("hidden");
+  $("#mgBackAll").classList.toggle("hidden", !MG.multi);
   const main = r.files.find(f => f.endsWith("-music.mp4")) || r.files[0];
   const url = f => `/api/projects/${pid}/renders/${f}`;
   const v = $("#mgVideo"); v.src = url(main); v.play().catch(() => {});
@@ -250,6 +308,7 @@ function hideIdeas() { $("#ideas").classList.add("hidden"); showHome(); }
 (function initMagic() {
   $("#magicBtn").onclick = () => openMagic();
   $("#ideasBtn").onclick = showIdeas; $("#ideasBack").onclick = hideIdeas;
+  $("#ideasWeek").onclick = () => openMagic({ topic: $("#ifThing").value.trim(), week: true });
   $("#ideasMagic").onclick = () => openMagic({ topic: $("#ifThing").value.trim(), idea: IF.idea });
   $("#ifGo").onclick = () => getPlan(""); $("#ifThing").onkeydown = e => { if (e.key === "Enter") getPlan(""); };
   $$("#magicModal [data-close]").forEach(b => b.onclick = closeMagic);
@@ -259,6 +318,11 @@ function hideIdeas() { $("#ideas").classList.add("hidden"); showHome(); }
   dz.ondragleave = () => dz.classList.remove("over");
   dz.ondrop = e => { e.preventDefault(); dz.classList.remove("over"); addMgFiles(e.dataTransfer.files); };
   $("#mgPhoneBtn").onclick = mgPhone;
+  $("#mgBackAll").onclick = () => { $("#mgVideo").pause(); showMgMulti(); };
+  $$("#mgHowMany .chip").forEach(b => b.onclick = () => {
+    MG.count = +b.dataset.n; MG.mode = b.dataset.mode;
+    $$("#mgHowMany .chip").forEach(x => x.classList.toggle("active", x === b));
+  });
   $("#mgNext").onclick = () => { mgPage(2); $("#mgTopic").focus(); };
   $("#mgBack").onclick = () => mgPage(1);
   $("#mgGo").onclick = () => mgMake(false);
