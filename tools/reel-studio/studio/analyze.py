@@ -63,11 +63,10 @@ def sample_frames(src, fps=2.0, size=(72, 128)):
     return np.frombuffer(raw[: n * w * h], np.uint8).reshape(n, h, w).astype(np.float32)
 
 
-def highlights(src, window=4.0, top=6, fps=2.0):
-    """Best moments of a clip: steady, sharp, with hands actively working (not frozen, not chaos).
-
-    Returns [(start, end, score 0..1)], best first, non-overlapping.
-    """
+def highlights(src, window=4.0, top=8, fps=2.0, stats=None):
+    """Best moments of a clip: steady, sharp, bright enough, with hands actively working (not frozen,
+    not chaos, not blurry or dark). Returns [(start, end, score 0..1)], best first, non-overlapping.
+    If `stats` is a dict, it's filled with numbers used to spot the finished-piece shot."""
     fr = sample_frames(src, fps)
     if len(fr) < 3:
         d = probe(src)["duration"]
@@ -85,6 +84,16 @@ def highlights(src, window=4.0, top=6, fps=2.0):
     s_score = (sharp - sharp.min()) / max(np.ptp(sharp), 1e-3)
     d_score = (detail - detail.min()) / max(np.ptp(detail), 1e-3)
     score = 0.45 * m_score + 0.35 * s_score + 0.2 * d_score
+    luma = fr.mean(axis=(1, 2))
+    score *= np.clip((luma - 25) / 45, 0.15, 1.0)                  # too dark: lights off, hand over the lens
+    score *= np.clip(0.35 + sharp / max(np.percentile(sharp, 75), 1e-3), 0.3, 1.0)   # blurry / out of focus
+    if stats is not None:
+        n = len(fr)
+        tail = slice(int(n * 0.7), n)
+        stats.update(motion=round(float(motion[1:].mean()), 3), tail_motion=round(float(motion[tail].mean()), 3),
+                     detail=round(float(detail.mean()), 3), sharp=round(float(sharp.mean()), 3),
+                     tail_detail=round(float(detail[tail].mean()), 3), brightness=round(float(luma.mean()), 1),
+                     dark=round(float((luma < 40).mean()), 3))
     k = max(1, int(window * fps))
     win = np.convolve(score, np.ones(k) / k, mode="valid")
     picks, used = [], np.zeros(len(win), bool)
@@ -117,7 +126,9 @@ def import_media(src, project_dir):
         strip = pdir / "thumbs" / (src.stem + ".jpg")
         if not strip.exists():
             filmstrip(proxy, strip)
-        entry["highlights"] = highlights(proxy)
+        stats = {}
+        entry["highlights"] = highlights(proxy, stats=stats)
+        entry["stats"] = stats
     elif kind == "photo":
         proxy = pdir / "proxies" / (src.stem + ".jpg")
         if not proxy.exists():

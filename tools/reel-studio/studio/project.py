@@ -10,9 +10,9 @@ import uuid
 from .engine import FLAVORS, RAMPS, SFX_THEMES
 
 PACES = {  # beats per step, source speed, ramp
-    "calm": dict(beats=6, speed=2.0, ramp="none", hook=4, reveal=10),
-    "snappy": dict(beats=4, speed=3.0, ramp="slow-end", hook=3, reveal=8),
-    "asmr": dict(beats=8, speed=1.0, ramp="none", hook=4, reveal=10),
+    "calm": dict(beats=6, speed=2.0, ramp="none", hook=4, reveal=10, steps=4),
+    "snappy": dict(beats=4, speed=3.0, ramp="slow-end", hook=3, reveal=8, steps=6),
+    "asmr": dict(beats=8, speed=1.0, ramp="none", hook=4, reveal=10, steps=3),
 }
 POSITIONS = ("top", "middle", "bottom", "bottom2")
 
@@ -54,6 +54,32 @@ def make_shot(p, media, beats, speed=2.0, center=None, ramp="none", zoom=(1.0, 1
                 dur=round(dur, 4), ramp=ramp, zoom=list(zoom), focus=list(focus), gains=None)
 
 
+def finale_of(media):
+    """Which file shows the finished piece. Usually the last one, but a photo or a calm, detailed clip
+    (the piece held still, turning slowly) near the end wins if it clearly looks more like a reveal."""
+    if len(media) == 1:
+        return media[0]
+    n = len(media)
+    vids = [m for m in media if m.get("stats")]
+    lo = {k: min(m["stats"][k] for m in vids) for k in ("tail_motion", "tail_detail")} if vids else {}
+    hi = {k: max(m["stats"][k] for m in vids) for k in ("tail_motion", "tail_detail")} if vids else {}
+
+    def norm(m, k):
+        return (m["stats"][k] - lo[k]) / max(hi[k] - lo[k], 1e-6)
+
+    def score(i, m):
+        order = i / (n - 1)
+        if m["kind"] == "photo":
+            return 0.55 + 0.45 * order
+        if not m.get("stats") or len(vids) < 2:
+            return 0.6 * order
+        return 0.45 * order + 0.35 * (1 - norm(m, "tail_motion")) + 0.2 * norm(m, "tail_detail") - m["stats"].get("dark", 0)
+
+    scores = [score(i, m) for i, m in enumerate(media)]
+    best = max(range(n), key=lambda i: scores[i])
+    return media[best] if scores[best] > scores[-1] + 0.15 else media[-1]
+
+
 def auto_edit(p, pace=None, max_steps=7):
     """A first draft: hook on the finished piece, the best moment of each clip in order, reveal."""
     pace = pace or p.get("pace", "calm")
@@ -62,26 +88,60 @@ def auto_edit(p, pace=None, max_steps=7):
     media = sorted(p["media"], key=lambda m: m["name"])
     if not media:
         raise ValueError("Import some clips or photos first.")
-    finale = media[-1]
-    middle = media[:-1] if len(media) > 1 else media
+    finale = finale_of(media)
+    single = len(media) == 1 and finale["kind"] == "video"
+    middle = [m for m in media if m is not finale] or [finale]
     # if there are more clips than steps, keep the best-scoring ones (still in filming order)
     if len(middle) > max_steps:
         ranked = sorted(middle, key=lambda m: -(m["highlights"][0][2] if m.get("highlights") else 0.5))
         keep = {m["name"] for m in ranked[:max_steps]}
         middle = [m for m in middle if m["name"] in keep]
 
-    def best_center(m, rank=0):
-        hl = m.get("highlights") or []
-        if len(hl) > rank:
-            return (hl[rank][0] + hl[rank][1]) / 2
-        return m.get("duration", 0) / 2
+    def center(w):
+        return (w[0] + w[1]) / 2
 
-    shots = [make_shot(p, finale, cfg["hook"], speed=1.0, center=best_center(finale, 1 if len(finale.get("highlights") or []) > 1 else 0),
-                       zoom=(1.25, 1.35))]
+    # the finished piece: the hook and the reveal (one long recording: look near its end)
+    fin_hl = list(finale.get("highlights") or [])
+    reveal_c = center(fin_hl[0]) if fin_hl else finale.get("duration", 0) / 2
+    hook_c = center(fin_hl[1]) if len(fin_hl) > 1 else reveal_c
+    if single:   # one long recording: it ends on the finished piece
+        dur = finale.get("duration", 0)
+        reveal_c, hook_c = max(dur / 2, dur - 2.8), max(dur / 2, dur - 5.5)
+
+    # steps: one per clip, and long clips (one long recording, a time-lapse) get several, in time order
+    want = min(max_steps, max(len(middle), cfg.get("steps", 5)))
+    alloc = {m["name"]: 1 for m in middle}
+    longest = sorted((m for m in middle if m["kind"] == "video"), key=lambda m: -m.get("duration", 0))
+    extra = want - len(middle)
+    while extra > 0 and longest:
+        grew = False
+        for m in longest:
+            if extra <= 0:
+                break
+            if m.get("duration", 0) >= 10 * (alloc[m["name"]] + 1) and len(m.get("highlights") or []) > alloc[m["name"]]:
+                alloc[m["name"]] += 1
+                extra -= 1
+                grew = True
+        if not grew:
+            break
+    shots = [make_shot(p, finale, cfg["hook"], speed=1.0, center=hook_c, zoom=(1.25, 1.35))]
     for m in middle:
-        shots.append(make_shot(p, m, cfg["beats"], speed=cfg["speed"], center=best_center(m), ramp=cfg["ramp"],
-                               zoom=(1.0, 1.06)))
-    shots.append(make_shot(p, finale, cfg["reveal"], speed=1.0, center=best_center(finale), zoom=(1.1, 1.3)))
+        hl = list(m.get("highlights") or [])
+        src_len = cfg["beats"] * beat(p) * cfg["speed"]
+        if single:   # don't reuse the ending
+            hl = [w for w in hl if center(w) + src_len / 2 <= m.get("duration", 0) * 0.85] or hl[:1]
+        top = max((w[2] for w in hl), default=0)
+        k, picks = alloc[m["name"]], []
+        for w in hl:                       # best first, only good moments, never overlapping
+            if w[2] >= 0.55 * top and all(abs(center(w) - center(x)) >= src_len for x in picks):
+                picks.append(w)
+            if len(picks) >= k:
+                break
+        picks = sorted(picks, key=lambda w: w[0]) or [None]
+        for w in picks:
+            shots.append(make_shot(p, m, cfg["beats"], speed=cfg["speed"], center=center(w) if w else None,
+                                   ramp=cfg["ramp"], zoom=(1.0, 1.06)))
+    shots.append(make_shot(p, finale, cfg["reveal"], speed=1.0, center=reveal_c, zoom=(1.1, 1.3)))
     p["shots"] = shots
     b = beat(p)
     hook_end = shots[0]["dur"]
