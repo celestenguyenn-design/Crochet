@@ -56,6 +56,9 @@ class Look:
     def __init__(self, flavor, here, overrides=None):
         self.s = dict(FLAVORS[flavor])
         self.s.update(overrides or {})
+        for k in ("fill", "stroke"):   # colors saved as JSON come back as lists; drawing needs tuples
+            if isinstance(self.s.get(k), list):
+                self.s[k] = tuple(self.s[k])
         self.name = flavor
         self.fontpath = str(here / "fonts" / f"{self.s['font']}.ttf")
         self._fonts = {}

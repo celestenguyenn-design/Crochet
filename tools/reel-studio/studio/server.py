@@ -888,6 +888,96 @@ def get_report():
     return report.compute(DATA)
 
 
+# ---------------------------------------------------------------- make it for me
+
+
+@app.post("/api/projects/{pid}/magic")
+async def make_it_for_me(pid: str, req: Request):
+    """Build a finished, one-of-a-kind reel from the clips: edit, look, original song, captions, copy."""
+    from . import magic
+    body = await req.json()
+    p = load(pid)
+    if not p["media"]:
+        raise HTTPException(400, "Add your clips first.")
+    topic = str(body.get("topic") or "").strip()
+
+    def work(prog):
+        import random as _r
+        seed = body.get("seed") or _r.randrange(1 << 30)
+        prog(0.05, "Choosing a style your recent reels haven't used…")
+        with LOCKS.setdefault(pid, threading.Lock()):
+            p0 = load(pid)
+            if topic:
+                p0["name"] = topic[:60]
+            r = magic.recipe(p0, DATA, body.get("vibe") or "surprise", body.get("idea") or None, seed, topic)
+            prog(0.2, "Finding the best moments and writing an original song…")
+            q, extra = magic.build(p0, r, seed, DATA / pid / "music")
+            prog(0.6, "Writing your hook, captions and hashtags…")
+            try:
+                q["copy"] = writer.write(q, topic, seed, use_ai=True)
+                q["copy"]["hooks"].insert(0, dict(text=extra["hook"], style=r["hook_style"]))
+                q["copy"]["hooks"] = q["copy"]["hooks"][:5]
+            except Exception:
+                traceback.print_exc()
+            q["topic"] = topic
+            save(q)
+        if body.get("narrate"):
+            prog(0.7, "Recording the AI voiceover…")
+            script = magic.narration(r, q, extra["hook"])
+            fit = sum(s["dur"] for s in q["shots"]) - 0.6
+            wav, caps, secs, _ = narrator.narrate(script, body.get("voice") or "heart", 1.0, fit, DATA / pid / "voiceover",
+                                                  lambda f, m: prog(0.7 + 0.25 * f, m))
+            with LOCKS.setdefault(pid, threading.Lock()):
+                q = load(pid)
+                q["voiceover"] = dict(file=wav.name, start=0.0, volume=1.0, narrator=True, seconds=round(secs, 2),
+                                      script=script, voice=body.get("voice") or "heart")
+                q["music"]["volume"] = min(q["music"].get("volume", 0.8), 0.6)
+                save(q)
+        prog(1.0, "Done")
+        return dict(recipe=r, about=magic.describe(r, extra["song"]), stickers=extra["stickers"], hook=extra["hook"],
+                    question=extra["question"])
+    return job("magic", work)
+
+
+# ---------------------------------------------------------------- ideas & how to film
+
+
+@app.get("/api/coach")
+def coach_home():
+    from . import coach, magic
+    return dict(ideas=coach.ideas_list(), season=coach.season(), hot=coach.hot_topics(DATA),
+                has_key=bool(trends.load_settings(DATA).get("youtube_key")), links=trends.LINKS, ig_tip=trends.IG_TIP,
+                vibes={k: v["label"] for k, v in magic.VIBES.items()}, voices=narrator.VOICES)
+
+
+@app.get("/api/coach/print")
+def coach_print(idea: str = "", thing: str = ""):
+    from starlette.responses import HTMLResponse
+    from . import coach
+    pl = coach.plan(idea or coach.suggest_idea(thing), thing)
+    return HTMLResponse(coach.shotlist_html(pl).replace("</title>", "</title><script>onload=()=>print()</script>", 1))
+
+
+@app.get("/api/coach/plan")
+def coach_plan(idea: str = "", thing: str = ""):
+    from . import coach
+    return coach.plan(idea or coach.suggest_idea(thing), thing)
+
+
+@app.post("/api/coach/phone")
+async def coach_phone(req: Request):
+    """The shot list as a tick-box page on your phone (same QR sharing as exports)."""
+    from . import coach, phone
+    body = await req.json()
+    pl = coach.plan(body.get("idea") or coach.suggest_idea(body.get("thing", "")), body.get("thing", ""))
+    d = DATA / "_shotlists"
+    d.mkdir(exist_ok=True)
+    safe = "".join(ch if ch.isalnum() else "-" for ch in (pl["thing"] or pl["name"]).lower()).strip("-")[:40] or "reel"
+    f = d / f"shot-list-{safe}.html"
+    f.write_text(coach.shotlist_html(pl), encoding="utf-8")
+    return phone.share(f"Shot list: {pl['name']}", [f])
+
+
 @app.exception_handler(ValueError)
 def value_error(_, e):
     return JSONResponse(dict(detail=str(e)), status_code=400)

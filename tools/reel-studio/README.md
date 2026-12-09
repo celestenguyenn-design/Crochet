@@ -18,9 +18,44 @@ offers **Update now** when something new is ready. You never need to download th
 Mac/Linux: `./start.sh`. To edit from your phone on the same Wi-Fi: `Start Reel Studio.bat --lan`
 and open the address it prints.
 
-## Making a reel
+## Easiest: ✨ Make a reel for me
 
-1. **New reel** → drop in your clips/photos (iPhone HDR is fixed automatically).
+On the home screen, click **✨ Make a reel for me**:
+
+1. Drop in your clips (3-8 short clips; the last one should show the finished piece).
+2. Type what you made ("tiny crochet bee"), pick a vibe (Surprise me, Cute, Cozy, Satisfying ASMR,
+   Upbeat, Calm) and, if you like, a reel idea and an AI voice telling the story.
+3. A couple of minutes later you get the finished reel: download it, send it to your phone with a QR code,
+   copy the ready-made Instagram/TikTok/YouTube captions and hashtags, **🔀 Make a different one**, or
+   **✏️ Fine-tune it** in the editor.
+
+Every reel comes out one of a kind. Reel Studio picks the reel idea, pace, look, font, caption animation,
+transition, reveal effect, color look, text colors, sound-effect set, hook, step captions, ending question and
+stickers, favoring what your recent reels **haven't** used, and checks the whole mix against your last reels.
+Each one also gets its **own original song** (cozy lo-fi, cute & bouncy, dreamy music box, upbeat pop, warm
+acoustic or café bossa) written for that reel in a second or two on your PC: a soft intro under the hook, the
+beat during the steps and a lift right on the reveal. The songs are 100% yours, so no copyright claims.
+It also makes a cover (plus the 4:5 grid crop). Nothing is ever posted for you.
+
+## 🎬 Ideas & how to film
+
+The second button on the home screen helps you decide what to film and how:
+
+- **What people are looking for right now**: this month's ideas (December: ornaments, last-minute gifts,
+  stocking stuffers…) and what's coming next, so you can film ahead.
+- **🔥 Hot right now**: the most-watched crochet & clay Shorts from the last 2 weeks and the words that keep
+  showing up in them (needs the same free YouTube API key as the Trends tab; the page shows how to get one),
+  plus links to TikTok's trend pages.
+- **Reel ideas that keep working** (finished piece first, satisfying ASMR, speedrun, POV order packing,
+  before → after, quick tip, a day in my shop, guess/rate it), each with a **shot-by-shot plan**: what to film,
+  from which angle, for how long, and a tip for each shot, plus tips for your exact piece and hook ideas.
+- **How do I film…**: type what you're making ("granny square bag", "polymer clay frog") for a plan made for it.
+- **📱 Shot list to my phone** opens a tick-box checklist on your phone to follow while you film; **🖨 Print** too.
+- **✨ I filmed it: make my reel** goes straight into Make a reel for me with that idea.
+
+## Making a reel yourself
+
+1. **✏️ Edit it myself** (or the + card) → drop in your clips/photos (iPhone HDR is fixed automatically).
    Name files in filming order; the **last file should show the finished piece** (it becomes the hook and the reveal).
 2. It picks the best moment from every clip (steady, sharp, hands working) and makes a first edit.
    Try **Calm / Snappy / ASMR** for a different first edit.
@@ -120,4 +155,6 @@ Meta Business Suite (Instagram + Facebook), TikTok's desktop scheduler, YouTube 
 - `studio/project.py`: project format, auto edit, and the edit operations (shared by buttons and AI).
 - `studio/assistant.py`: Ollama prompt + built-in phrase matcher.
 - `studio/server.py`: local web server. `web/`: the editor (plain HTML/CSS/JS, no build step).
+- `studio/magic.py`: Make a reel for me (the one-of-a-kind recipe). `studio/tunes.py`: original songs.
+  `studio/coach.py`: ideas, seasons, trending words and shot lists. `web/magic.js`: those screens.
 - Projects (copied clips, previews, exports) live in `projects/`, which is not uploaded to GitHub.

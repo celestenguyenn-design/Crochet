@@ -56,8 +56,17 @@ def thing_of(p, topic=""):
     return t or ("crochet plushie" if material(p) == "crochet" else "clay charm")
 
 
+EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿️‍⃣]")
+
+
+def no_emoji(text):
+    """On-screen captions are drawn with the reel's fonts, which have no emoji (they'd show as boxes)."""
+    return re.sub(r"[ \t]{2,}", " ", EMOJI_RE.sub("", text or "")).strip()
+
+
 def wrap2(text, limit=20):
-    """Put a long on-screen line on two balanced lines."""
+    """Put a long on-screen line on two balanced lines (without emoji: see no_emoji)."""
+    text = no_emoji(text)
     if "\n" in text:
         return text.strip()
     text = " ".join(text.split())

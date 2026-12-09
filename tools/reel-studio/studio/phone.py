@@ -66,6 +66,11 @@ class Handler(BaseHTTPRequestHandler):
             s = self._share(parts[1])
             if not s:
                 return self._text(404, "This link has expired. Make a new QR code in Reel Studio.")
+            if len(s["files"]) == 1 and s["files"][0].suffix.lower() == ".html":   # a shot list: open it right away
+                self.send_response(302)
+                self.send_header("Location", f"/f/{parts[1]}/0/{quote(s['files'][0].name)}")
+                self.end_headers()
+                return
             items = []
             for i, f in enumerate(s["files"]):
                 url = f"/f/{parts[1]}/{i}/{quote(f.name)}"

@@ -1,0 +1,233 @@
+/* Reel Studio for beginners: "Make a reel for me" (clips in → finished, one-of-a-kind reel out)
+   and "Ideas & how to film" (what's trending + a shot-by-shot filming plan). */
+"use strict";
+const MG = { files: [], pid: null, vibe: "surprise", coach: null, busy: false, last: null, opts: {} };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function coachData(force) {
+  if (!MG.coach || force) MG.coach = await api("/api/coach");
+  return MG.coach;
+}
+
+// ---------------------------------------------------------------- make a reel for me
+function mgPage(n) {
+  $$("#magicModal .mg-page").forEach(p => p.classList.toggle("hidden", +p.dataset.p !== n));
+  $$("#magicModal .mg-steps span").forEach(s => { s.classList.toggle("on", +s.dataset.s === n); s.classList.toggle("done", +s.dataset.s < n); });
+}
+async function openMagic(pre = {}) {
+  if (MG.busy) { $("#magicModal").classList.remove("hidden"); return; }
+  MG.files = []; MG.pid = null; MG.last = null; $("#mgFiles").value = ""; renderMgFiles();
+  $("#magicModal").classList.remove("hidden"); mgPage(1);
+  const c = await coachData();
+  $("#mgTopic").value = pre.topic || "";
+  const vb = $("#mgVibes"); vb.innerHTML = ""; MG.vibe = pre.vibe || "surprise";
+  for (const [k, label] of Object.entries(c.vibes)) {
+    const b = document.createElement("button"); b.className = "chip" + (k === MG.vibe ? " active" : ""); b.textContent = label;
+    b.onclick = () => { MG.vibe = k; $$(".chip", vb).forEach(x => x.classList.toggle("active", x === b)); };
+    vb.append(b);
+  }
+  const sel = $("#mgIdea"); sel.length = 1;
+  for (const i of c.ideas) sel.add(new Option(`${i.emoji} ${i.name}`, i.id));
+  sel.value = pre.idea || "";
+  const vs = $("#mgVoice"); if (!vs.length) for (const [k, v] of Object.entries(c.voices)) vs.add(new Option(v[0], k));
+}
+function closeMagic() {
+  $("#magicModal").classList.add("hidden");
+  if (!MG.busy && !$("#home").classList.contains("hidden")) showHome();
+}
+function addMgFiles(list) {
+  const ok = [...list].filter(f => /^(video|image)\//.test(f.type) || /\.(mov|mp4|m4v|webm|mkv|jpe?g|png|webp|heic)$/i.test(f.name));
+  const have = new Set(MG.files.map(f => f.name));
+  MG.files = MG.files.concat(ok.filter(f => !have.has(f.name))).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  if (ok.length < list.length) toast("Skipped files that aren't videos or photos");
+  renderMgFiles();
+}
+function renderMgFiles() {
+  const el = $("#mgList"); el.innerHTML = "";
+  MG.files.forEach((f, i) => {
+    const d = document.createElement("div"); d.className = "mg-file" + (i === MG.files.length - 1 && MG.files.length > 1 ? " last" : "");
+    d.innerHTML = `<span>${/^image|\.(jpe?g|png|webp|heic)$/i.test(f.type || f.name) ? "🖼" : "🎞"}</span><b></b><span class="muted small">${(f.size / 1048576).toFixed(1)} MB${i === MG.files.length - 1 && MG.files.length > 1 ? " · finished piece (hook + reveal)" : ""}</span><button class="icon-btn small" title="Remove">✕</button>`;
+    $("b", d).textContent = f.name;
+    $("button", d).onclick = () => { MG.files.splice(i, 1); renderMgFiles(); };
+    el.append(d);
+  });
+  $("#mgNext").disabled = !MG.files.length;
+}
+function uploadWithProgress(pid, files, onp) {
+  return new Promise((res, rej) => {
+    const fd = new FormData(); for (const f of files) fd.append("files", f, f.name);
+    const x = new XMLHttpRequest(); x.open("POST", `/api/projects/${pid}/upload`);
+    x.upload.onprogress = e => e.lengthComputable && onp(e.loaded / e.total);
+    x.onload = () => x.status < 300 ? res(JSON.parse(x.responseText)) : rej(new Error(x.responseText || x.statusText));
+    x.onerror = () => rej(new Error("Upload failed"));
+    x.send(fd);
+  });
+}
+const stageBar = (a, b) => (f, m) => { setBar($("#mgBar"), a + (b - a) * f, m); };
+
+async function mgMake(again) {
+  if (MG.busy) return;
+  MG.busy = true; mgPage(3); $("#mgStage").textContent = "This takes a minute or two. You can leave this open.";
+  const topic = again ? MG.opts.topic : $("#mgTopic").value.trim();
+  const opts = again ? MG.opts : { topic, vibe: MG.vibe, idea: $("#mgIdea").value, narrate: $("#mgNarrate").checked, voice: $("#mgVoice").value };
+  MG.opts = opts;
+  try {
+    if (!MG.pid) {
+      setBar($("#mgBar"), 0.01, "Starting…");
+      const p = await api("/api/projects", { method: "POST", body: JSON.stringify({ name: topic || "My reel" }) });
+      MG.pid = p.id;
+      const up = await uploadWithProgress(MG.pid, MG.files, f => setBar($("#mgBar"), 0.02 + 0.16 * f, `Copying your clips… ${Math.round(f * 100)}%`));
+      await watchJob(up.id, stageBar(0.18, 0.34));
+    }
+    const j = await api(`/api/projects/${MG.pid}/magic`, { method: "POST", body: JSON.stringify(Object.assign({ seed: Math.floor(Math.random() * 1e9) }, opts)) });
+    const r = await watchJob(j.id, stageBar(0.34, 0.52));
+    // stickers and the cover title are drawn here (the browser has the fonts and color emoji)
+    S.pid = MG.pid;
+    setBar($("#mgBar"), 0.53, "Adding stickers…");
+    let p = await api(`/api/projects/${MG.pid}`);
+    const ovs = [];
+    for (const st of r.stickers) {
+      try {
+        const blob = st.kind === "emoji" ? await emojiPng(st.text) : await textPng(st.text, st.style, st.font, st.color);
+        const up = await uploadSticker(blob);
+        ovs.push({ id: Math.random().toString(16).slice(2, 10), magic: true, kind: st.kind === "emoji" ? "sticker" : "text", file: up.file, text: st.text, style: st.style, font: st.font, color: st.color, x: st.x, y: st.y, scale: st.scale, rot: st.rot || 0, start: st.start, end: st.end, anim: st.anim });
+      } catch (e) { console.warn("sticker", e); }
+    }
+    p.overlays = (p.overlays || []).filter(o => !o.magic).concat(ovs);
+    await api(`/api/projects/${MG.pid}`, { method: "PUT", body: JSON.stringify(p) });
+    setBar($("#mgBar"), 0.56, "Making the cover…");
+    try {
+      const T = p.shots.reduce((a, s) => a + s.dur, 0), revealAt = T - p.shots[p.shots.length - 1].dur;
+      const st = r.stickers.find(s => s.kind === "text") || { style: "bubble", font: "Sniglet-ExtraBold", color: "#ff7eb6" };
+      const title = await uploadSticker(await textPng(r.hook.length > 18 ? r.hook.replace(/^(.{6,18}?)\s/, "$1\n") : r.hook, st.style, st.font, st.color));
+      await api(`/api/projects/${MG.pid}/cover`, { method: "POST", body: JSON.stringify({ t: Math.min(T - 0.3, revealAt + 1.0), title_file: title.file, title: r.hook, style: st.style, font: st.font, color: st.color, x: 0.5, y: 0.2, scale: 0.8, grid: true, stickers: false }) });
+    } catch (e) { console.warn("cover", e); }
+    const rj = await api(`/api/projects/${MG.pid}/render`, { method: "POST" });
+    const out = await watchJob(rj.id, stageBar(0.58, 1));
+    MG.last = Object.assign(r, { files: out.files });
+    await showMgResult();
+  } catch (e) {
+    $("#mgStage").textContent = "Something went wrong: " + e.message + (MG.pid ? " · Your clips are saved: open the reel from the home screen to fix it." : "");
+    setBar($("#mgBar"), 1, "Stopped");
+  } finally { MG.busy = false; }
+}
+async function showMgResult() {
+  const r = MG.last, pid = MG.pid;
+  S.pid = pid; S.p = await api(`/api/projects/${pid}`);
+  mgPage(4);
+  const main = r.files.find(f => f.endsWith("-music.mp4")) || r.files[0];
+  const url = f => `/api/projects/${pid}/renders/${f}`;
+  const v = $("#mgVideo"); v.src = url(main); v.play().catch(() => {});
+  $("#mgDownload").href = url(main) + "?download=1";
+  $("#mgTitle").textContent = (S.p.topic || S.p.name || "Your reel") + " ✨";
+  $("#mgAbout").innerHTML = r.about.map(a => `<span class="about"><small>${esc(a.k)}</small>${esc(a.v)}</span>`).join("");
+  const cp = $("#mgCopy"); cp.innerHTML = "";
+  if (S.p.copy) cp.append(...copyBoxes(S.p.copy));
+  $("#mgPhone").onclick = () => sendToPhone(r.files);
+}
+function mgEdit() { const id = MG.pid; $("#magicModal").classList.add("hidden"); $("#mgVideo").pause(); $("#ideas").classList.add("hidden"); openProject(id); }
+
+// ---------------------------------------------------------------- ideas & how to film
+const IF = { idea: "", thing: "" };
+async function showIdeas() {
+  $("#home").classList.add("hidden"); $("#ideas").classList.remove("hidden");
+  const c = await coachData(true);
+  const s = c.season;
+  $("#ifSeason").innerHTML = `<div class="season-head"><span class="badge">${esc(s.month)}</span><b>${esc(s.title)}</b></div>
+    <p class="muted small">What people are looking for right now. Click one for a filming plan.</p>
+    <div class="chips">${s.ideas.map(i => `<button class="chip" data-t="${esc(i)}">${esc(i)}</button>`).join("")}</div>
+    <p class="small">💡 ${esc(s.tip)}</p>
+    <p class="muted small">Coming up next: <b>${esc(s.next_title)}</b>: ${s.next_ideas.map(esc).join(", ")}</p>`;
+  $$("#ifSeason .chip").forEach(b => b.onclick = () => { $("#ifThing").value = b.dataset.t; getPlan(""); });
+  renderHot(c);
+  const g = $("#ifIdeas"); g.innerHTML = "";
+  for (const i of c.ideas) {
+    const d = document.createElement("div"); d.className = "idea-card";
+    d.innerHTML = `<div class="ic-top"><span class="big">${i.emoji}</span><span class="badge">${esc(i.level)}</span></div><b>${esc(i.name)}</b><p class="muted small">${esc(i.why)}</p><div class="muted small">🎞 ${esc(i.length)} · 🎬 ~${i.film_minutes} min filming · ${i.shots} shots</div>`;
+    d.onclick = () => getPlan(i.id);
+    g.append(d);
+  }
+  const sel = $("#ifIdea"); sel.length = 1; for (const i of c.ideas) sel.add(new Option(`${i.emoji} ${i.name}`, i.id));
+}
+function renderHot(c) {
+  const el = $("#ifHot"), h = c.hot;
+  const links = `<div class="hot-links">${c.links.map(([n, u]) => `<a class="chip" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div><p class="muted small">${esc(c.ig_tip)}</p>`;
+  if (h.have && h.videos.length) {
+    el.innerHTML = `<div class="section-title" style="margin-top:0">🔥 Hot right now <span class="muted small">most-watched crochet &amp; clay Shorts from the last 2 weeks</span> <button class="small-btn btn" id="hotRefresh">↻</button></div>
+      <p class="muted small">Words that keep coming up (click one for a plan):</p>
+      <div class="chips">${h.words.map(w => `<button class="chip" data-t="${esc(w)}">${esc(w)}</button>`).join("")}</div>
+      <div class="hot-vids">${h.videos.map(v => `<a href="${esc(v.url)}" target="_blank" rel="noopener" class="hot-vid">${v.thumb ? `<img src="${esc(v.thumb)}" alt="">` : ""}<span>${esc(v.title)}</span><small class="muted">${v.per_day.toLocaleString()} views/day · ${esc(v.channel)}</small></a>`).join("")}</div>${links}`;
+    $$("#ifHot .chip[data-t]").forEach(b => b.onclick = () => { $("#ifThing").value = "crochet " + b.dataset.t; getPlan(""); });
+    $("#hotRefresh").onclick = () => loadHot(true);
+  } else if (c.has_key) {
+    el.innerHTML = `<div class="section-title" style="margin-top:0">🔥 Hot right now</div><p class="muted small">See what's getting the most views in crochet &amp; clay this week.</p><button class="btn" id="hotLoad">Load this week's trends</button>${links}`;
+    $("#hotLoad").onclick = () => loadHot(true);
+  } else {
+    el.innerHTML = `<div class="section-title" style="margin-top:0">🔥 Hot right now</div>
+      <p class="muted small">To see this week's most-watched crochet &amp; clay Shorts, paste a free YouTube API key (one-time):
+      go to <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud ↗</a>, click <b>Enable</b>, then <b>Credentials → Create credentials → API key</b>, and paste it here. It's free and stays on this computer.</p>
+      <div class="ask-row"><input id="hotKey" placeholder="paste your YouTube API key"><button class="btn" id="hotSave">Save</button></div>${links}`;
+    $("#hotSave").onclick = async () => { const k = $("#hotKey").value.trim(); if (!k) return; await api("/api/settings", { method: "POST", body: JSON.stringify({ youtube_key: k }) }); loadHot(true); };
+  }
+}
+async function loadHot(refresh) {
+  $("#ifHot").insertAdjacentHTML("afterbegin", `<p class="muted small">Loading trends…</p>`);
+  try {
+    const t = await api(`/api/trends?refresh=${refresh ? 1 : 0}`);
+    if (t.youtube && t.youtube.error) toast("YouTube said: " + t.youtube.error, 6000);
+  } catch (e) { toast(e.message, 5000); }
+  renderHot(await coachData(true));
+}
+async function getPlan(idea) {
+  IF.idea = idea || $("#ifIdea").value; IF.thing = $("#ifThing").value.trim();
+  const pl = await api(`/api/coach/plan?idea=${encodeURIComponent(IF.idea)}&thing=${encodeURIComponent(IF.thing)}`);
+  IF.idea = pl.id; $("#ifIdea").value = pl.id;
+  const el = $("#ifPlan");
+  el.innerHTML = `<div class="plan-head"><span class="big">${pl.emoji}</span><div><h2>${esc(pl.name)}${pl.thing ? ` <span class="muted">· ${esc(pl.thing)}</span>` : ""}</h2>
+      <div><span class="badge">${esc(pl.length)} reel</span> <span class="badge">~${pl.film_minutes} min filming</span> <span class="badge">${esc(pl.level)}</span></div></div></div>
+    <p>${esc(pl.why)}</p>
+    <div class="section-title">🎬 Shots to film <span class="muted small">(tick them off as you go)</span></div>
+    <ol class="shot-list">${pl.shots.map((s, i) => `<li><label><input type="checkbox"><span class="num">${i + 1}</span><span><b>${esc(s.what)}</b><small>📐 ${esc(s.angle)}${s.seconds ? ` · ⏱ record about ${s.seconds}s` : ""}</small><small>💡 ${esc(s.tip)}</small></span></label></li>`).join("")}</ol>
+    <div class="section-title">🧶 Tips for this piece</div><ul class="tips">${pl.piece_tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    <div class="section-title">💬 Hooks for the first second <span class="muted small">(click to copy)</span></div>
+    <div class="chips">${pl.hooks.map(h => `<button class="chip hook-chip">${esc(h)}</button>`).join("")}</div>
+    <details class="setup"><summary>📱 Setup: light, phone, sound</summary><ul class="tips">${pl.setup.map(s => `<li><b>${esc(s.title)}:</b> ${esc(s.text)}</li>`).join("")}</ul></details>
+    <div class="plan-actions"><button class="btn" id="ifPhone">📱 Shot list to my phone</button><button class="btn" id="ifPrint">🖨 Print</button><button class="btn primary" id="ifMake">✨ I filmed it: make my reel</button></div>`;
+  $$(".hook-chip", el).forEach(b => b.onclick = () => { navigator.clipboard.writeText(b.textContent); toast("Hook copied"); });
+  $("#ifPhone").onclick = planToPhone;
+  $("#ifPrint").onclick = () => window.open(`/api/coach/print?idea=${encodeURIComponent(IF.idea)}&thing=${encodeURIComponent(IF.thing)}`);
+  $("#ifMake").onclick = () => openMagic({ topic: IF.thing, idea: IF.idea, vibe: pl.vibe });
+  el.scrollTop = 0;
+}
+async function planToPhone() {
+  $("#phoneModal").classList.remove("hidden");
+  const body = $("#phoneBody"); body.innerHTML = `<p class="muted">Making your QR code…</p>`;
+  try {
+    const r = await api("/api/coach/phone", { method: "POST", body: JSON.stringify({ idea: IF.idea, thing: IF.thing }) });
+    body.innerHTML = `<p>Point your phone's camera at this code (same Wi-Fi as this computer), then tap the shot list to open it. Tick the shots off while you film.</p>
+      <div class="qr">${r.qr}</div><div class="phone-url"></div>
+      <p class="muted small">The link works for ${r.expires_hours} hours or until you press Stop sharing. If Windows asks whether Python can use networks, tick <b>Private networks</b> and Allow.</p>`;
+    $(".phone-url", body).textContent = r.url;
+  } catch (e) { body.innerHTML = `<p>Couldn't share: ${esc(e.message)}</p>`; }
+}
+function hideIdeas() { $("#ideas").classList.add("hidden"); showHome(); }
+
+// ---------------------------------------------------------------- wiring
+(function initMagic() {
+  $("#magicBtn").onclick = () => openMagic();
+  $("#ideasBtn").onclick = showIdeas; $("#ideasBack").onclick = hideIdeas;
+  $("#ideasMagic").onclick = () => openMagic({ topic: $("#ifThing").value.trim(), idea: IF.idea });
+  $("#ifGo").onclick = () => getPlan(""); $("#ifThing").onkeydown = e => { if (e.key === "Enter") getPlan(""); };
+  $$("#magicModal [data-close]").forEach(b => b.onclick = closeMagic);
+  $("#mgFiles").onchange = e => addMgFiles(e.target.files);
+  const dz = $("#mgDrop");
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add("over"); };
+  dz.ondragleave = () => dz.classList.remove("over");
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove("over"); addMgFiles(e.dataTransfer.files); };
+  $("#mgNext").onclick = () => { mgPage(2); $("#mgTopic").focus(); };
+  $("#mgBack").onclick = () => mgPage(1);
+  $("#mgGo").onclick = () => mgMake(false);
+  $("#mgAgain").onclick = () => { $("#mgVideo").pause(); mgMake(true); };
+  $("#mgEdit").onclick = mgEdit;
+  coachData().then(c => { $("#seasonLine").textContent = `${c.season.month}: ${c.season.title.toLowerCase()} season. What's trending, and a shot-by-shot plan for filming it.`; }).catch(() => {});
+})();

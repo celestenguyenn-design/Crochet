@@ -1,0 +1,319 @@
+"""Make it for me: drop in clips, say what it is, get a finished reel nobody else has.
+
+A "recipe" picks every creative choice for the reel: the reel idea (format), pace, flavor, font,
+caption entrance, transition, reveal effect, color look, text colors, sound-effect set, an original
+song (genre + its own melody, made by studio/tunes.py), the hook and its kind, step captions, the
+ending line and the stickers. Each choice favors what your recent reels have NOT used, and the whole
+combination is checked against your last reels so no two come out the same.
+"""
+import random
+import re
+from pathlib import Path
+
+from . import tunes
+from .engine import FLAVORS, SFX_THEMES
+from .project import apply_ops, auto_edit, total
+from .writer import material, no_emoji, thing_of, wrap2
+
+ANIMS = ["fade", "pop", "words", "type", "bounce", "slide"]
+TRANSITIONS = ["cut", "flash", "zoom", "whip", "dip", "crossfade"]
+REVEALS = ["sparkles", "hearts", "confetti", "petals", "bubbles"]
+GRADES = ["cozy", "soft", "clean", "film"]
+from .assistant import FONTS  # noqa: E402  (all the editor's fonts)
+# (text fill, outline) palettes; outline None = soft shadowless text on a label
+PALETTES = {
+    "cream": ("#fff4e0", "#5c3c24"), "blush": ("#ffffff", "#d0587e"), "mint": ("#f2fff8", "#2f7a5c"),
+    "sky": ("#ffffff", "#40608c"), "lilac": ("#fbf5ff", "#7a4fa0"), "peach": ("#fff6ee", "#c0603a"),
+    "cocoa": ("#fff8f0", "#4a2f26"), "berry": ("#fff0f6", "#9c2758"),
+}
+STICKER_STYLES = ["bubble", "pill", "neon", "rainbow", "outline", "pop3d"]
+STICKER_ANIMS = ["pop", "bounce", "spin", "slide", "wiggle", "float", "pulse"]
+STICKER_COLORS = ["#ff7eb6", "#ff9f5a", "#7cc8ff", "#9b7bff", "#3fbf8f", "#ff5f7e", "#f2b705"]
+
+VIBES = {
+    "surprise": dict(label="Surprise me ✨"),
+    "cute": dict(label="Cute 🎀", flavors=["marshmallow", "bubbly", "sticker"], genres=["bouncy", "musicbox", "pop"],
+                 paces=["snappy", "calm"], reveals=["hearts", "confetti", "bubbles", "sparkles"],
+                 transitions=["flash", "zoom", "dip", "crossfade"], palettes=["blush", "lilac", "berry", "sky", "peach"]),
+    "cozy": dict(label="Cozy ☕", flavors=["classic", "journal", "airy"], genres=["lofi", "acoustic", "bossa"],
+                 paces=["calm"], reveals=["sparkles", "petals", "hearts"], transitions=["crossfade", "dip", "cut", "whip"],
+                 grades=["cozy", "film"], palettes=["cream", "cocoa", "peach"]),
+    "asmr": dict(label="Satisfying ASMR 🔊", flavors=["airy", "classic", "journal"], genres=["musicbox", "lofi"],
+                 paces=["asmr"], reveals=["sparkles", "petals", "bubbles"], transitions=["crossfade", "cut", "dip"],
+                 grades=["soft", "clean", "film"]),
+    "upbeat": dict(label="Upbeat & fun 🎉", flavors=["sticker", "bubbly", "journal", "marshmallow"], genres=["pop", "bouncy"],
+                   paces=["snappy"], reveals=["confetti", "hearts", "bubbles"], transitions=["zoom", "whip", "flash"]),
+    "calm": dict(label="Calm & aesthetic 🌿", flavors=["airy", "journal", "classic"], genres=["musicbox", "acoustic", "bossa"],
+                 paces=["calm"], reveals=["sparkles", "petals"], transitions=["crossfade", "dip"], grades=["soft", "clean", "film"],
+                 palettes=["mint", "cream", "sky", "lilac"]),
+}
+# reel ideas (studio/coach.py) -> how the edit is built
+FORMATS = {
+    "end-first": dict(name="Finished piece first", hook_styles=["wait", "story", "question"]),
+    "asmr": dict(name="Satisfying ASMR", hook_styles=["asmr"], pace="asmr"),
+    "speedrun": dict(name="Speedrun", hook_styles=["speed"], pace="snappy"),
+    "small-biz": dict(name="Packing an order", hook_styles=["pov"]),
+    "before-after": dict(name="Before → after", hook_styles=["story"], max_steps=1),
+    "tutorial": dict(name="Quick tip", hook_styles=["challenge", "question"], pace="calm"),
+    "question": dict(name="Guess / rate it", hook_styles=["question"]),
+    "pov": dict(name="POV", hook_styles=["pov"]),
+}
+
+HOOKS = {
+    "wait": ["wait till you see the end", "the ending is too cute 🥹", "don't skip the reveal", "it gets cuter, i promise",
+             "watch till the last second", "the last second 🥺"],
+    "story": ["this started as {stuff}", "from {stuff} to {thing}", "i made a {thing} and…", "my most requested {thing}",
+              "a ball of {stuff} became this", "made this for my shop and i'm obsessed"],
+    "question": ["guess what i'm making 👀", "rate this {thing} 1-10", "keep it or gift it?", "how long did this take?",
+                 "what should i name it?"],
+    "asmr": ["sound on 🔊", "the squish at the end 🤭", "satisfying {material} asmr", "turn your sound up for this"],
+    "speed": ["{hours} hours in {secs} seconds", "making a {thing} in {secs} seconds", "start to finish: {thing} ⏱",
+              "{thing} speedrun ⏱"],
+    "pov": ["pov: you ordered a {thing}", "pov: your {thing} is made just for you", "pov: you found a tiny {material} shop",
+            "packing your order 📦"],
+    "challenge": ["can i make it even tinier?", "first try making a {thing}", "the trick that changed my {material}",
+                  "making the tiniest {thing} ever"],
+}
+STEPS = {
+    "crochet": [
+        ["it starts with a magic ring", "round by round…", "the shape appears", "stuffing time ☁️", "tiny details",
+         "almost there…"],
+        ["step 1: pick the yarn", "chain, chain, chain", "it's getting round!", "a little stuffing", "now the face 🥹",
+         "the finishing touch"],
+        ["choosing colors 🎨", "the first rounds", "building it up", "squish squish", "sewing it together", "last bits ✨"],
+        ["yarn + hook = ?", "keep going…", "it's taking shape", "fluffing it up", "giving it a face", "one more detail"],
+    ],
+    "clay": [
+        ["mixing the colors", "rolling the base", "shaping it", "tiny details", "into the oven 🔥", "glaze for the shine ✨"],
+        ["picking colors 🎨", "squish, roll, shape", "adding the little bits", "the face 🥹", "baking time", "the shine"],
+        ["start with a ball", "pressing it flat", "building the shape", "teeny tiny details", "baked!", "finishing touch"],
+    ],
+}
+REVEAL_LINES = ["ta-da! 🎉", "meet the {thing} 🥹", "all done ✨", "say hi! 👋", "finished 🤍", "the final look",
+                "the {thing} is ready ✨", "here it is!"]
+QUESTIONS = ["keep it or gift it?", "rate it 1-10 👇", "what should i name it?", "which color next? 👇",
+             "would you want one?", "should i make more?"]
+EMOJI_FOR = [(r"bee", "🐝"), (r"frog", "🐸"), (r"bear|teddy", "🧸"), (r"bunny|rabbit", "🐰"), (r"cat|kitty", "🐱"),
+             (r"panda", "🐼"), (r"duck", "🦆"), (r"octopus", "🐙"), (r"whale", "🐳"), (r"penguin", "🐧"),
+             (r"flower|tulip|rose|bouquet", "🌷"), (r"sunflower", "🌻"), (r"heart|valentine", "💖"), (r"mushroom", "🍄"),
+             (r"strawberr", "🍓"), (r"christmas|ornament|tree", "🎄"), (r"snow", "⛄"), (r"santa", "🎅"),
+             (r"gingerbread|cookie", "🍪"), (r"pumpkin", "🎃"), (r"ghost", "👻"), (r"butterfly", "🦋"),
+             (r"cake|dessert", "🍰"), (r"bag|tote", "👜"), (r"hat|beanie", "🧢"), (r"dog|puppy", "🐶"), (r"dino", "🦖"),
+             (r"axolotl", "🦎"), (r"sheep|lamb", "🐑"), (r"fox", "🦊"), (r"star", "⭐"), (r"moon", "🌙")]
+CUTE_EMOJI = ["✨", "💖", "🥹", "🌸", "🎀", "🫶", "⭐", "🤍", "🧶", "💫"]
+
+
+def recent_recipes(data_dir, skip=None, n=15):
+    import json
+    out = []
+    for f in sorted(Path(data_dir).glob("*/project.json"), key=lambda f: -f.stat().st_mtime)[:n + 1]:
+        if f.parent.name == skip:
+            continue
+        try:
+            p = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        r = dict(p.get("recipe") or {})
+        r.setdefault("flavor", p.get("flavor"))
+        r.setdefault("sfx", (p.get("sfx") or {}).get("theme"))
+        st = p.get("style") or {}
+        for k in ("font", "anim", "transition", "reveal", "grade"):
+            r.setdefault(k, st.get(k) or (FLAVORS.get(p.get("flavor")) or {}).get(k))
+        out.append(r)
+    return out[:n]
+
+
+def _pick(rng, options, key, recent, prefer=None):
+    """Least-used-lately option (newest reels weigh most), with a little randomness; `prefer` first."""
+    use = {o: 0.0 for o in options}
+    for rank, r in enumerate(recent):
+        v = r.get(key)
+        if v in use:
+            use[v] += 1.0 / (1 + rank * 0.5)
+    pref = set(prefer or [])
+    return min(options, key=lambda o: (use[o] + (0 if not pref or o in pref else 2.5) + rng.random() * 0.6))
+
+
+def fingerprint(r):
+    return "|".join(str(r.get(k)) for k in ("flavor", "font", "transition", "reveal", "genre", "sfx", "pace"))
+
+
+def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic=""):
+    from . import coach
+    rng = random.Random(seed)
+    recent = recent_recipes(data_dir, p["id"])
+    if p.get("recipe"):           # "make a different one": the version you just saw counts as the newest
+        recent.insert(0, p["recipe"])
+    v = VIBES.get(vibe) or VIBES["surprise"]
+    thing = thing_of(p, topic)
+    if not idea:
+        idea = coach.suggest_idea(thing) if vibe == "surprise" and rng.random() < 0.5 else None
+    fmt_key = (coach.IDEAS.get(idea) or {}).get("format") if idea else None
+    if not fmt_key:
+        fmt_key = _pick(rng, ["end-first", "question", "pov", "speedrun", "asmr"], "format", recent,
+                        {"asmr": ["asmr"], "upbeat": ["speedrun", "pov", "question"], "calm": ["end-first", "asmr"],
+                         "cozy": ["end-first", "pov"], "cute": ["end-first", "question", "pov"]}.get(vibe))
+    fmt = FORMATS[fmt_key]
+    seen = {fingerprint(r) for r in recent}
+    for attempt in range(12):
+        r = dict(vibe=vibe, idea=idea, format=fmt_key, format_name=fmt["name"])
+        r["pace"] = fmt.get("pace") or _pick(rng, ["calm", "snappy", "asmr"], "pace", recent, v.get("paces"))
+        r["flavor"] = _pick(rng, list(FLAVORS), "flavor", recent, v.get("flavors"))
+        base = FLAVORS[r["flavor"]]
+        # mix the flavor with fresh pieces so it's not the same preset every time
+        r["font"] = _pick(rng, FONTS, "font", recent, [base["font"]] if rng.random() < 0.4 else None)
+        r["anim"] = _pick(rng, ANIMS, "anim", recent)
+        r["transition"] = _pick(rng, TRANSITIONS, "transition", recent, v.get("transitions"))
+        r["reveal"] = _pick(rng, REVEALS, "reveal", recent, v.get("reveals"))
+        r["grade"] = _pick(rng, GRADES, "grade", recent, v.get("grades"))
+        r["palette"] = _pick(rng, list(PALETTES), "palette", recent, v.get("palettes"))
+        genres = v.get("genres")
+        if r["pace"] == "asmr":          # slow, close-up reels get a soft song
+            genres = [g for g in (genres or ["musicbox", "lofi", "acoustic"]) if g in ("musicbox", "lofi", "acoustic")] or ["musicbox"]
+        r["genre"] = _pick(rng, list(tunes.GENRES), "genre", recent, genres)
+        r["sfx"] = _pick(rng, list(SFX_THEMES), "sfx", recent)
+        r["hook_style"] = _pick(rng, fmt["hook_styles"], "hook_style", recent)
+        r["sticker_style"] = _pick(rng, STICKER_STYLES, "sticker_style", recent)
+        r["sticker_anim"] = _pick(rng, STICKER_ANIMS, "sticker_anim", recent)
+        r["step_set"] = rng.randrange(100)
+        r["song_seed"] = rng.randrange(1, 10 ** 6)
+        if fingerprint(r) not in seen:
+            break
+    r["thing"] = thing
+    r["material"] = material(p, topic)
+    r["fingerprint"] = fingerprint(r)
+    return r
+
+
+def _fill(t, thing, mat, secs, rng):
+    stuff = "yarn" if mat == "crochet" else "clay"
+    return t.format(thing=thing, material=mat, stuff=stuff, secs=int(round(secs)), hours=rng.choice([2, 3, 4, 5]))
+
+
+def hook_for(r, p, rng, avoid=()):
+    secs = total(p) or 20
+    opts = [_fill(h, r["thing"], r["material"], secs, rng) for h in HOOKS[r["hook_style"]]]
+    opts = [o for o in opts if o.lower() not in {a.lower() for a in avoid}] or opts
+    return rng.choice(opts)
+
+
+def emoji_for(thing, rng):
+    for pat, e in EMOJI_FOR:
+        if re.search(pat, thing.lower()):
+            return e
+    return rng.choice(CUTE_EMOJI)
+
+
+def build(p, r, seed=None, music_dir=None):
+    """Apply a recipe to the project (a new copy). Returns (project, extras for the editor/stickers)."""
+    rng = random.Random(seed if seed is not None else r.get("song_seed"))
+    q = dict(p)
+    q = apply_ops(q, [])[0]
+    fmt = FORMATS[r["format"]]
+    # the song decides the tempo, so cuts land on its beat
+    lo, hi = tunes.GENRES[r["genre"]][1]
+    bpm = rng.randint(lo, hi)
+    q["bpm"] = bpm
+    auto_edit(q, r["pace"], max_steps=fmt.get("max_steps", 7))
+    fill, stroke = PALETTES[r["palette"]]
+    if FLAVORS[r["flavor"]].get("box"):     # text sits on a white label: use the palette's dark color
+        fill = stroke
+    ops = [{"op": "set_flavor", "name": r["flavor"]}]
+    for k in ("font", "anim", "transition", "reveal", "grade"):
+        ops.append({"op": "set_style", "key": k, "value": r[k]})
+    ops += [{"op": "set_style", "key": "fill", "value": fill}]
+    if FLAVORS[r["flavor"]].get("stroke"):
+        ops.append({"op": "set_style", "key": "stroke", "value": stroke})
+    ops.append({"op": "set_sfx", "theme": r["sfx"], "volume": 0.5 if r["pace"] == "asmr" else 0.6})
+    q, _ = apply_ops(q, ops)
+    q["flavor"] = r["flavor"]
+
+    # captions: hook, a line per step (not every step: some breathing room), reveal and a question
+    hook = hook_for(r, q, rng)
+    mat = r["material"]
+    sets = STEPS["crochet" if mat == "crochet" else "clay"]
+    lines = sets[r["step_set"] % len(sets)]
+    mids = len(q["shots"]) - 2
+    cap_ops = [{"op": "caption_for_shot", "index": 0, "text": wrap2(hook)}]
+    if r["format"] == "before-after":
+        cap_ops += [{"op": "caption_for_shot", "index": 1, "text": "before"},
+                    {"op": "caption_for_shot", "index": -1, "pos": "bottom", "text": "after"}]
+    else:
+        if r["format"] == "tutorial":
+            picked = [f"step {i + 1}" for i in range(mids)]
+        else:
+            idx = sorted(rng.sample(range(len(lines)), min(len(lines), mids))) if mids else []
+            picked = [lines[i] for i in idx]
+            if mids > 3:                       # leave one step without text so it breathes
+                picked[rng.randrange(1, mids - 1)] = ""
+        for i, text in enumerate(picked[:mids]):
+            cap_ops.append({"op": "caption_for_shot", "index": i + 1, "text": no_emoji(text)})
+        reveal = _fill(rng.choice(REVEAL_LINES), r["thing"], mat, 0, rng)
+        cap_ops.append({"op": "caption_for_shot", "index": -1, "pos": "bottom", "text": no_emoji(reveal)})
+    q, _ = apply_ops(q, cap_ops)
+    q["hook_style"] = r["hook_style"]
+
+    # format extras
+    if r["format"] == "asmr" or r["pace"] == "asmr":
+        q["clay_audio"] = 0.95
+    elif r["format"] in ("small-biz", "tutorial"):
+        q["clay_audio"] = 0.7
+
+    # an original song, written to this reel: soft intro, groove, lift on the reveal
+    T = total(q)
+    reveal_at = T - q["shots"][-1]["dur"]
+    song = None
+    if music_dir is not None:
+        Path(music_dir).mkdir(parents=True, exist_ok=True)
+        name = f"original-{r['genre']}-{r['song_seed']}.wav"
+        song = tunes.make(Path(music_dir) / name, r["genre"], T, reveal_at, seed=r["song_seed"], bpm=bpm)
+        vol = 0.3 if r["pace"] == "asmr" else 0.5 if r["format"] == "tutorial" else 0.8
+        q["music"] = dict(file=name, offset=0.0, near=0.0, volume=vol, resolved=0.0)
+        song["file"] = name
+
+    # stickers for the editor to draw (it has the fonts and emoji): one by the hook, one on the reveal
+    question = rng.choice(QUESTIONS)
+    emo = emoji_for(r["thing"], rng)
+    color = rng.choice(STICKER_COLORS)
+    font = rng.choice(FONTS)
+    hook_end = q["shots"][0]["dur"]
+    stickers = [dict(kind="emoji", text=emo, start=0.15, end=round(hook_end, 2), x=rng.choice([0.2, 0.8]), y=0.33,
+                     scale=0.18, anim=r["sticker_anim"], rot=rng.choice([-12, -6, 6, 12]))]
+    if r["format"] == "asmr":
+        stickers.append(dict(kind="text", text="sound on 🔊", style="pill", font=font, color=color,
+                             start=round(hook_end, 2), end=round(hook_end + 2.5, 2), x=0.5, y=0.8, scale=0.4, anim="pop", rot=0))
+    stickers.append(dict(kind="text", text=question, style=r["sticker_style"], font=font, color=color,
+                         start=round(reveal_at + 1.2, 2), end=round(T, 2), x=0.5, y=0.6,
+                         scale=min(0.8, 0.2 + 0.03 * len(question)), anim=r["sticker_anim"], rot=rng.choice([-4, 0, 4])))
+    stickers.append(dict(kind="emoji", text=rng.choice([e for e in CUTE_EMOJI if e != emo]), start=round(reveal_at + 0.4, 2),
+                         end=round(T, 2), x=rng.choice([0.18, 0.82]), y=0.72, scale=0.14, anim="float",
+                         rot=rng.choice([-10, 10])))
+    q["overlays"] = [o for o in (q.get("overlays") or []) if not o.get("magic")]
+    q["recipe"] = r
+    q["question"] = question
+    return q, dict(hook=hook, stickers=stickers, song=song, question=question)
+
+
+def describe(r, song=None):
+    """The 'why it's one of a kind' chips."""
+    from .project import PACES  # noqa: F401
+    out = [("Idea", r["format_name"]), ("Pace", {"asmr": "ASMR"}.get(r["pace"], r["pace"].title())), ("Look", r["flavor"].title()),
+           ("Font", r["font"].split("-")[0]), ("Captions", r["anim"]), ("Transition", r["transition"]),
+           ("Reveal", r["reveal"]), ("Color", r["grade"]), ("Text colors", r["palette"]),
+           ("Sound effects", r["sfx"]), ("Hook", r["hook_style"]),
+           ("Song", (song or {}).get("label", tunes.GENRES[r["genre"]][0]) + (f" in {song['key']}, {song['bpm']:.0f} BPM" if song else ""))]
+    return [dict(k=k, v=v) for k, v in out]
+
+
+def narration(r, q, hook):
+    """A short voiceover script that matches the reel."""
+    caps = [c["text"].replace("\n", " ") for c in q["captions"] if c.get("pos") == "top" and c.get("text")][1:4]
+    h = no_emoji(hook).strip(" .…")
+    lines = [h[:1].upper() + h[1:] + ("" if h.endswith(("?", "!")) else ".")]
+    for c in caps:
+        c = re.sub(r"[^\w\s,'!?.-]", "", c).strip()
+        if c:
+            lines.append(c[0].upper() + c[1:] + ("" if c.endswith((".", "!", "?")) else "."))
+    lines.append(re.sub(r"[^\w\s,'!?.-]", "", q.get("question") or "would you keep it or gift it?").strip().capitalize()
+                 .rstrip("?") + "?")
+    return "\n".join(lines)

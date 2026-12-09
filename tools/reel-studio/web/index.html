@@ -6,6 +6,7 @@
 <title>Reel Studio</title>
 <link rel="stylesheet" href="/web/app.css">
 <link rel="stylesheet" href="/web/more.css">
+<link rel="stylesheet" href="/web/magic.css">
 </head>
 <body>
 <div id="updateBar" class="update-bar hidden">
@@ -21,12 +22,17 @@
     <div class="brand"><span class="logo">✦</span> Reel Studio</div>
     <div class="spacer"></div>
     <button class="btn" id="reportBtn">📈 What's working</button>
-    <button class="btn primary" id="newProject">+ New reel</button>
+    <button class="btn" id="newProject">✏️ Edit it myself</button>
   </header>
   <div class="home-hero">
     <h1>Make something people stop scrolling for.</h1>
-    <p>Drop in your clips. Reel Studio picks the best moments, syncs them to the beat, and you tell it what to change in plain words.</p>
+    <p>Drop in your clips and Reel Studio makes the whole reel for you: edit, look, original song, captions and hashtags. Every one comes out different.</p>
+    <div class="start-cards">
+      <button class="start-card magic" id="magicBtn"><span class="big">✨</span><b>Make a reel for me</b><span>Drop in your clips, say what you made. Done in a couple of minutes.</span></button>
+      <button class="start-card" id="ideasBtn"><span class="big">🎬</span><b>Ideas &amp; how to film</b><span id="seasonLine">What's trending, and a shot-by-shot plan for filming it.</span></button>
+    </div>
   </div>
+  <div class="section-title home-sub">Your reels <span class="muted small">(click one to fine-tune it in the editor)</span></div>
   <div id="projectGrid" class="project-grid"></div>
 </section>
 
@@ -58,6 +64,29 @@
       <div id="rpTips"></div>
       <div id="rpDims" class="rp-dims"></div>
     </div>
+  </div>
+</section>
+
+<!-- ============ ideas & how to film ============ -->
+<section id="ideas" class="screen hidden">
+  <header class="home-head">
+    <button class="icon-btn" id="ideasBack" title="Home">‹</button>
+    <div class="brand">🎬 Ideas &amp; how to film</div>
+    <div class="spacer"></div>
+    <button class="btn primary" id="ideasMagic">✨ I filmed it: make my reel</button>
+  </header>
+  <div class="ideas-grid">
+    <div class="ideas-col">
+      <div class="ref-card ask-card">
+        <div class="section-title" style="margin-top:0">How do I film…</div>
+        <div class="ask-row"><input id="ifThing" placeholder="what are you making? e.g. crochet bee, granny square bag"><select id="ifIdea"><option value="">best idea for it</option></select><button class="btn primary" id="ifGo">Get my shot list</button></div>
+      </div>
+      <div id="ifSeason" class="ref-card season-card"></div>
+      <div id="ifHot" class="ref-card"></div>
+      <div class="section-title">Reel ideas that keep working</div>
+      <div id="ifIdeas" class="idea-cards"></div>
+    </div>
+    <div class="ideas-col plan-col" id="ifPlan"><div class="plan-empty muted">Pick an idea or type what you're making, and you'll get a shot-by-shot filming plan here.</div></div>
   </div>
 </section>
 
@@ -388,8 +417,60 @@ clay charm"></textarea>
   </div>
 </div>
 <div id="toast" class="toast hidden"></div>
+<div class="modal hidden" id="magicModal">
+  <div class="modal-card magic-card">
+    <div class="mg-steps"><span data-s="1">1 Clips</span><span data-s="2">2 About it</span><span data-s="3">3 Making</span><span data-s="4">4 Your reel</span></div>
+    <div class="mg-page" data-p="1">
+      <h2>✨ Drop in your clips</h2>
+      <label class="dropzone" id="mgDrop"><input type="file" id="mgFiles" multiple accept="video/*,image/*" hidden>
+        <span class="big">📥</span><b>Drop videos or photos here</b><span class="muted small">or click to choose them</span></label>
+      <div id="mgList" class="mg-list"></div>
+      <ul class="mg-tips muted small"><li>Clips are used in name order, which on phones is the order you filmed them.</li>
+        <li>The <b>last clip should show the finished piece</b>: it becomes the hook and the reveal.</li>
+        <li>3 to 8 short clips work best. No idea what to film? Try 🎬 Ideas &amp; how to film.</li></ul>
+      <div class="modal-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="mgNext" disabled>Next ›</button></div>
+    </div>
+    <div class="mg-page hidden" data-p="2">
+      <h2>What did you make?</h2>
+      <input id="mgTopic" class="mg-topic" placeholder="e.g. tiny crochet bee">
+      <div class="section-title">Vibe</div>
+      <div id="mgVibes" class="chips"></div>
+      <div class="section-title">Reel idea</div>
+      <select id="mgIdea"><option value="">Pick for me</option></select>
+      <label class="mg-check"><input type="checkbox" id="mgNarrate"> 🗣 Add an AI voice telling the story <select id="mgVoice"></select></label>
+      <div class="modal-actions"><button class="btn" id="mgBack">‹ Back</button><button class="btn primary" id="mgGo">✨ Make my reel</button></div>
+    </div>
+    <div class="mg-page hidden" data-p="3">
+      <h2>Making your reel…</h2>
+      <div class="progress" id="mgBar"><div></div><span></span></div>
+      <p class="muted small" id="mgStage">This takes a minute or two. You can leave this open.</p>
+    </div>
+    <div class="mg-page hidden" data-p="4">
+      <div class="mg-result">
+        <video id="mgVideo" controls playsinline loop></video>
+        <div class="mg-side">
+          <h2 id="mgTitle">Your reel is ready ✨</h2>
+          <div class="section-title">What makes this one yours</div>
+          <div id="mgAbout" class="about-chips"></div>
+          <div class="mg-actions">
+            <a class="btn primary" id="mgDownload">⬇ Download</a>
+            <button class="btn" id="mgPhone">📱 Send to phone</button>
+            <button class="btn" id="mgAgain">🔀 Make a different one</button>
+            <button class="btn" id="mgEdit">✏️ Fine-tune it</button>
+          </div>
+          <div class="section-title">Captions to paste when you post</div>
+          <div id="mgCopy"></div>
+          <p class="muted small">Nothing is posted for you: download it or send it to your phone, then post it from the app.</p>
+        </div>
+      </div>
+      <div class="modal-actions"><button class="btn" data-close>Done</button></div>
+    </div>
+  </div>
+</div>
+
 <script src="/web/app.js"></script>
 <script src="/web/features.js"></script>
 <script src="/web/more.js"></script>
+<script src="/web/magic.js"></script>
 </body>
 </html>
