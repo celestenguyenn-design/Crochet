@@ -808,6 +808,33 @@ def variations_use(pid: str, vid: str):
         return save(q)
 
 
+# ---------------------------------------------------------------- hook & caption writer
+
+
+@app.post("/api/projects/{pid}/write")
+async def write_copy(pid: str, req: Request):
+    body = await req.json()
+    p = load(pid)
+    topic = (body.get("topic") if body.get("topic") is not None else p.get("topic")) or ""
+    out = writer.write(p, topic, body.get("seed"), use_ai=body.get("ai", True))
+    with LOCKS.setdefault(pid, threading.Lock()):
+        q = load(pid)
+        q["topic"], q["copy"] = topic, out
+        save(q)
+    return out
+
+
+@app.post("/api/projects/{pid}/hook")
+async def use_hook(pid: str, req: Request):
+    """Put a hook on the first step (2 balanced lines) and remember its style for the report."""
+    body = await req.json()
+    text = writer.wrap2(str(body.get("text", "")).strip())
+    q, notes = apply_ops(load(pid), [{"op": "caption_for_shot", "index": 0, "text": text}])
+    q["hook_style"] = body.get("style") or writer.style_of(text)
+    save(q)
+    return dict(project=q, notes=notes)
+
+
 @app.exception_handler(ValueError)
 def value_error(_, e):
     return JSONResponse(dict(detail=str(e)), status_code=400)

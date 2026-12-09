@@ -27,7 +27,7 @@ HOOKS = {
               "my most requested {thing}", "made this for my shop and i'm obsessed"],
     "asmr": ["sound on for this one 🔊", "the squish at the end 🤭", "satisfying {material} asmr",
              "the most satisfying part is the end"],
-    "challenge": ["can i make a {thing} this tiny?", "making the tiniest {thing} ever", "first try making a {thing}",
+    "challenge": ["can i make it even tinier?", "making the tiniest {thing} ever", "first try making a {thing}",
                   "making a {thing} with only {n} colors"],
 }
 STUFF = {"clay": "clay", "crochet": "yarn"}
@@ -102,7 +102,7 @@ def template_hooks(p, n=5, topic="", seed=None, avoid=()):
     rng = random.Random(seed)
     styles = list(HOOKS)
     rng.shuffle(styles)
-    out, avoid = [], {a.lower().strip() for a in avoid if a}
+    out, avoid = [], {" ".join(a.split()).lower() for a in avoid if a}
     for st in styles * 3:
         if len(out) >= n:
             break
@@ -159,20 +159,21 @@ def write(p, topic="", seed=None, use_ai=True):
             out = None
     if out is None:
         hooks = template_hooks(p, 5, topic, seed, avoid=[current])
-        ask = rng.choice(["would you keep it or gift it? 🤍", "which color should i make next? 👇",
-                          "what should i name this one?", "rate it 1-10 👇"])
+        used = " ".join(h["text"] for h in hooks[:2]).lower()
+        ask = rng.choice([a for a in ["would you keep it or gift it? 🤍", "which color should i make next? 👇",
+                                      "what should i name this one?", "rate it 1-10 👇"] if a.split("?")[0][:12] not in used])
         cozy = rng.choice([f"every little {thing} is made by hand, one tiny detail at a time.",
                            f"this {thing} took me way longer than this video, but look at that face 🥹",
                            f"made with love (and a lot of {STUFF[mat]}) in my tiny studio."])
         out = dict(hooks=hooks,
                    instagram=f"{hooks[0]['text']} ✨\n\n{cozy}\n\n{ask}\n\nshop is linked in my bio 🛍️",
-                   tiktok=f"{hooks[1]['text']} {ask}",
+                   tiktok=f"{hooks[1]['text']} ✨ {ask}",
                    youtube_title=f"Making a {thing.title()} | Satisfying {'Crochet' if mat == 'crochet' else 'Polymer Clay'} Process"[:95],
                    engine="builtin")
     out["hashtags"] = " ".join(tags)
     out["hashtags_tiktok"] = " ".join(tags[:4] + ["#fyp"])
     out["youtube_title"] = out["youtube_title"].rstrip() + (" #shorts" if "#shorts" not in out["youtube_title"] else "")
-    out["youtube_description"] = (f"{out['instagram'].splitlines()[0]}\n\nhandmade by @{HANDLE}\n\n"
-                                  + " ".join(tags[:6]) + " #shorts")
+    out["youtube_description"] = (out["instagram"].replace("shop is linked in my bio", "shop link on my channel page")
+                                  + "\n\nhandmade by @" + HANDLE + "\n\n" + " ".join(tags[:6]) + " #shorts")
     out["material"], out["thing"] = mat, thing
     return out

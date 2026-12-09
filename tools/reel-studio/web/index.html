@@ -187,6 +187,7 @@
       <nav class="tabs" data-group="right">
         <button data-tab="ai" class="active">✨ Ask AI</button>
         <button data-tab="inspect">Edit</button>
+        <button data-tab="writer">✍ Writer</button>
       </nav>
       <div class="tab-body chat" data-body="ai">
         <div class="ai-status" id="aiStatus"></div>
@@ -198,6 +199,14 @@
         </form>
       </div>
       <div class="tab-body hidden" data-body="inspect" id="inspector"></div>
+      <div class="tab-body hidden" data-body="writer" id="writer">
+        <div class="section-title">What is it?</div>
+        <div class="row"><input id="wrTopic" placeholder="e.g. tiny clay panda charm"><button class="btn primary" id="wrGo">✨ Write</button></div>
+        <p class="muted small" id="wrEngine"></p>
+        <div class="section-title">5 hooks <span class="muted small">(click one to put it on the first step)</span></div>
+        <div id="wrHooks" class="hook-list"></div>
+        <div id="wrCopy"></div>
+      </div>
     </aside>
   </div>
 

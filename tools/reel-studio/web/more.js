@@ -575,8 +575,62 @@ async function renderVariationsJob() {
   $("#varGo").disabled = $("#varShuffle").disabled = false;
 }
 
+// ---------------------------------------------------------------- hook & caption writer
+const HOOK_STYLE = { wait: "wait for it", pov: "POV", question: "question", speed: "speedrun", story: "story", asmr: "sound on", challenge: "challenge", other: "other" };
+const COPY_FIELDS = [["instagram", "Instagram caption", 2200], ["hashtags", "Hashtags (Instagram)", 0], ["tiktok", "TikTok caption", 2200],
+  ["hashtags_tiktok", "Hashtags (TikTok)", 0], ["youtube_title", "YouTube Shorts title", 100], ["youtube_description", "YouTube description", 5000]];
+function renderWriter() {
+  const c = S.p.copy, el = $("#wrCopy"), hl = $("#wrHooks");
+  if (document.activeElement !== $("#wrTopic")) $("#wrTopic").value = S.p.topic || "";
+  hl.innerHTML = ""; el.innerHTML = "";
+  if (!c) { hl.innerHTML = `<div class="muted small">Say what it is (or leave it: I'll use the reel's name) and press ✨ Write.</div>`; $("#wrEngine").textContent = ""; return; }
+  $("#wrEngine").textContent = c.engine === "ai" ? "Written by your free local AI." : "Built-in writer (turn on the free AI in ✨ Ask AI for more original lines).";
+  const cur = (S.p.captions.find(x => x.pos === "top" && x.text) || {}).text || "";
+  for (const h of c.hooks || []) {
+    const b = document.createElement("button"); b.className = "hook" + (cur.replace(/\n/g, " ") === h.text ? " active" : "");
+    b.innerHTML = `<span></span><span class="tag">${HOOK_STYLE[h.style] || h.style}</span>`; $("span", b).textContent = h.text;
+    b.onclick = async () => { const r = await api(`/api/projects/${S.pid}/hook`, { method: "POST", body: JSON.stringify(h) }); commit(r.project, { saved: true }); seek(0.4); toast("Hook set ✦ (undo to go back)"); };
+    hl.append(b);
+  }
+  el.append(...copyBoxes(c));
+}
+function copyBoxes(c) {
+  return COPY_FIELDS.filter(([k]) => c[k]).map(([k, label, max]) => {
+    const box = document.createElement("div"); box.className = "copy-box";
+    box.innerHTML = `<div class="lbl"><span class="muted small">${label}</span><span><span class="count"></span> <button class="small-btn btn">Copy</button></span></div><textarea></textarea>`;
+    const ta = $("textarea", box), cnt = $(".count", box);
+    ta.value = c[k]; ta.rows = Math.min(8, c[k].split("\n").length + (c[k].length > 60 ? 1 : 0));
+    const upd = () => { cnt.textContent = max ? `${ta.value.length}/${max}` : `${(ta.value.match(/#/g) || []).length} tags`; cnt.style.color = max && ta.value.length > max ? "#ff8a8a" : ""; };
+    ta.oninput = () => { upd(); if (S.p.copy) { S.p.copy[k] = ta.value; scheduleSave(); } }; upd();
+    $("button", box).onclick = () => { navigator.clipboard.writeText(ta.value); toast("Copied: paste it in the app when you post"); };
+    return box;
+  });
+}
+async function writeCopy() {
+  const btn = $("#wrGo"); btn.disabled = true; btn.textContent = "Writing…";
+  try {
+    const c = await api(`/api/projects/${S.pid}/write`, { method: "POST", body: JSON.stringify({ topic: $("#wrTopic").value.trim(), seed: Math.random() }) });
+    S.p.copy = c; S.p.topic = $("#wrTopic").value.trim(); renderWriter();
+  } catch (e) { toast("Couldn't write: " + e.message, 5000); }
+  btn.disabled = false; btn.textContent = "✨ Write";
+}
+// the publish kit after an export uses the writer too (copy-paste only: nothing is ever posted for you)
+window.publishKit = async function (el) {
+  el.innerHTML = `<p class="muted small">Writing captions…</p>`;
+  try {
+    const c = S.p.copy || await api(`/api/projects/${S.pid}/write`, { method: "POST", body: JSON.stringify({}) });
+    S.p.copy = c; el.innerHTML = ""; el.append(...copyBoxes(c));
+    const p = document.createElement("p"); p.className = "muted small"; p.textContent = "Paste these in Instagram, TikTok or YouTube when you post. More hooks and new versions: the ✍ Writer tab."; el.append(p);
+  } catch (e) { el.innerHTML = `<p class="muted small">Captions: open the ✍ Writer tab.</p>`; }
+};
+
 // ---------------------------------------------------------------- wire up
 (function bindMore() {
+  $("#wrGo").onclick = writeCopy; $("#wrTopic").onkeydown = e => { if (e.key === "Enter") writeCopy(); };
+  $("#wrTopic").onchange = e => { S.p.topic = e.target.value.trim(); scheduleSave(); };
+  document.querySelector('.tabs[data-group=right]').addEventListener("click", e => { if (e.target.dataset.tab === "writer") renderWriter(); });
+  const baseExtras = window.renderExtras;
+  window.renderExtras = () => { if (baseExtras) baseExtras(); if (!$("#writer").classList.contains("hidden")) renderWriter(); };
   $("#varBtn").onclick = () => openVariations(false); $("#varShuffle").onclick = () => openVariations(true);
   $("#varClose").onclick = () => $("#varModal").classList.add("hidden"); $("#varGo").onclick = renderVariationsJob;
   $("#phoneBtn").onclick = () => sendToPhone(); $("#phoneClose").onclick = () => $("#phoneModal").classList.add("hidden");

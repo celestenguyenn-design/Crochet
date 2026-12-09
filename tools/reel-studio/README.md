@@ -88,6 +88,11 @@ Keys: Space play/pause · ←/→ one frame (Shift: one beat) · Ctrl+Z / Ctrl+S
   (flavors you haven't used lately come first). 🔀 Shuffle for new ideas, **Render all 3**, then download,
   send to your phone, or **Use this one** (undoable). New reels also start with a flavor and sound set you
   haven't used lately, so every reel gets its own.
+- **✍ Writer** (right panel): say what it is ("tiny clay panda charm") and press ✨ Write: 5 hooks of
+  different kinds (wait-for-it, POV, question, speedrun, story, sound-on, challenge; click one to put it on
+  the first step), an Instagram caption, a TikTok caption, hashtags for each, and a YouTube Shorts title and
+  description, each with a Copy button and a character count. Uses the free local AI when it's on, built-in
+  templates when it isn't. The publish kit after an export uses it too. Nothing is ever posted for you.
 
 ## The free AI
 
