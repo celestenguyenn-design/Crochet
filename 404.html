@@ -19,6 +19,16 @@
   <p><a class="btn" href="index.html">Go to the homepage</a> <a class="btn secondary" href="category.html?c=crochet">Shop crochet</a></p>
 </main>
 <footer id="site-footer"></footer>
+<script>
+// Download links from the old Shopify shop (hookedbyceleste.com/a/downloads/...) stopped working when the
+// site moved here. Explain that instead of showing "page not found".
+if (/\/a\/downloads\//.test(location.pathname)) {
+  const m = document.querySelector("main");
+  m.querySelector("h1").textContent = "Your pattern download moved 💌";
+  m.querySelector("p.muted").innerHTML = "This download link is from my old shop, which has moved to this new website, so the link doesn't work anymore. Sorry about that!<br><br><b>You still get your pattern.</b> Send me a quick message with the name or email you ordered with, and I'll email your PDF to you.";
+  m.querySelector("p:not(.muted)").innerHTML = '<a class="btn" href="contact.html">Message me for my pattern</a> <a class="btn secondary" href="patterns.html">See patterns</a>';
+}
+</script>
 <script type="module">
 import { getSettings, renderChrome } from "./assets/common.js?v=20261207185110";
 renderChrome(await getSettings(), "");
