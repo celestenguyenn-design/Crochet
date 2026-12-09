@@ -746,6 +746,44 @@ async def send_to_phone(pid: str, req: Request):
     return phone.share(p["name"], files)
 
 
+@app.post("/api/phone/inbox")
+def phone_inbox():
+    """QR code to send clips from the phone to this computer."""
+    from . import phone
+    return phone.open_inbox(DATA / "_inbox")
+
+
+@app.get("/api/phone/inbox/{token}")
+def phone_inbox_files(token: str):
+    from . import phone
+    files = phone.inbox(token)
+    if files is None:
+        raise HTTPException(404, "That phone link expired: make a new QR code.")
+    return dict(files=files)
+
+
+@app.post("/api/projects/{pid}/import-inbox")
+async def import_inbox(pid: str, req: Request):
+    """Move the clips the phone sent into this reel (in the order they were picked)."""
+    from . import phone
+    body = await req.json()
+    b = phone.INBOXES.get(body.get("token", ""))
+    if not b:
+        raise HTTPException(404, "That phone link expired: make a new QR code.")
+    d = pdir(pid)
+    (d / "media").mkdir(exist_ok=True)
+    moved = []
+    want = set(body.get("names") or b["files"])
+    for n in sorted(x for x in b["files"] if x in want):
+        src = b["dir"] / n
+        if src.exists() and engine.kind_of(src):
+            dst = d / "media" / n
+            shutil.move(str(src), dst)
+            moved.append(dst)
+    b["files"] = [n for n in b["files"] if (b["dir"] / n).exists()]
+    return import_job(pid, moved)
+
+
 @app.delete("/api/phone")
 def stop_phone():
     from . import phone

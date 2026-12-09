@@ -1,7 +1,7 @@
 /* Reel Studio for beginners: "Make a reel for me" (clips in → finished, one-of-a-kind reel out)
    and "Ideas & how to film" (what's trending + a shot-by-shot filming plan). */
 "use strict";
-const MG = { files: [], pid: null, vibe: "surprise", coach: null, busy: false, last: null, opts: {} };
+const MG = { files: [], inbox: null, poll: null, pid: null, vibe: "surprise", coach: null, busy: false, last: null, opts: {} };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 async function coachData(force) {
@@ -16,7 +16,7 @@ function mgPage(n) {
 }
 async function openMagic(pre = {}) {
   if (MG.busy) { $("#magicModal").classList.remove("hidden"); return; }
-  MG.files = []; MG.pid = null; MG.last = null; $("#mgFiles").value = ""; renderMgFiles();
+  MG.files = []; MG.pid = null; MG.last = null; MG.inbox = null; MG.removed = new Set(); clearInterval(MG.poll); $("#mgPhoneBox").classList.add("hidden"); $("#mgFiles").value = ""; renderMgFiles();
   $("#magicModal").classList.remove("hidden"); mgPage(1);
   const c = await coachData();
   $("#mgTopic").value = pre.topic || "";
@@ -32,7 +32,7 @@ async function openMagic(pre = {}) {
   const vs = $("#mgVoice"); if (!vs.length) for (const [k, v] of Object.entries(c.voices)) vs.add(new Option(v[0], k));
 }
 function closeMagic() {
-  $("#magicModal").classList.add("hidden");
+  $("#magicModal").classList.add("hidden"); clearInterval(MG.poll);
   if (!MG.busy && !$("#home").classList.contains("hidden")) showHome();
 }
 function addMgFiles(list) {
@@ -46,12 +46,37 @@ function renderMgFiles() {
   const el = $("#mgList"); el.innerHTML = "";
   MG.files.forEach((f, i) => {
     const d = document.createElement("div"); d.className = "mg-file" + (i === MG.files.length - 1 && MG.files.length > 1 ? " last" : "");
-    d.innerHTML = `<span>${/^image|\.(jpe?g|png|webp|heic)$/i.test(f.type || f.name) ? "🖼" : "🎞"}</span><b></b><span class="muted small">${(f.size / 1048576).toFixed(1)} MB${i === MG.files.length - 1 && MG.files.length > 1 ? " · finished piece (hook + reveal)" : ""}</span><button class="icon-btn small" title="Remove">✕</button>`;
+    d.innerHTML = `<span>${f.remote ? "📱" : /^image|\.(jpe?g|png|webp|heic)$/i.test(f.type || f.name) ? "🖼" : "🎞"}</span><b></b><span class="muted small">${(f.size / 1048576).toFixed(1)} MB${i === MG.files.length - 1 && MG.files.length > 1 ? " · finished piece (hook + reveal)" : ""}</span><button class="icon-btn small" title="Remove">✕</button>`;
     $("b", d).textContent = f.name;
-    $("button", d).onclick = () => { MG.files.splice(i, 1); renderMgFiles(); };
+    $("button", d).onclick = () => { if (f.remote) (MG.removed = MG.removed || new Set()).add(f.name); MG.files.splice(i, 1); renderMgFiles(); };
     el.append(d);
   });
   $("#mgNext").disabled = !MG.files.length;
+}
+// clips sent from the phone (QR code → upload page on the phone → this computer)
+async function mgPhone() {
+  const box = $("#mgPhoneBox"); box.classList.remove("hidden"); box.innerHTML = `<p class="muted">Making your QR code…</p>`;
+  try {
+    const r = await api("/api/phone/inbox", { method: "POST" });
+    MG.inbox = r.token;
+    box.innerHTML = `<div class="qr">${r.qr}</div><div><b>Scan this with your phone's camera</b>
+      <ol class="small"><li>Your phone must be on the <b>same Wi-Fi</b> as this computer.</li>
+      <li>Tap <b>Choose videos &amp; photos</b>, pick your clips (in the order you filmed them), and keep that page open.</li>
+      <li>They show up below as they arrive.</li>
+      <li>If Windows asks whether Python can use networks, tick <b>Private networks</b> and Allow.</li></ol>
+      <p class="muted small mg-wait">Waiting for clips…</p></div>`;
+    clearInterval(MG.poll);
+    MG.poll = setInterval(async () => {
+      if ($("#magicModal").classList.contains("hidden")) return clearInterval(MG.poll);
+      try {
+        const got = (await api(`/api/phone/inbox/${MG.inbox}`)).files;
+        const have = new Set(MG.files.map(f => f.name));
+        const add = got.filter(f => !have.has(f.name) && !(MG.removed || new Set()).has(f.name)).map(f => ({ name: f.name, size: f.size, remote: true }));
+        if (add.length) { MG.files = MG.files.concat(add).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); renderMgFiles(); }
+        const w = $(".mg-wait", box); if (w) w.textContent = got.length ? `${got.length} clip${got.length > 1 ? "s" : ""} received ✓` : "Waiting for clips…";
+      } catch (e) { clearInterval(MG.poll); box.innerHTML = `<p>${esc(e.message)}</p>`; }
+    }, 1500);
+  } catch (e) { box.innerHTML = `<p>Couldn't make the code: ${esc(e.message)}</p>`; }
 }
 function uploadWithProgress(pid, files, onp) {
   return new Promise((res, rej) => {
@@ -76,8 +101,16 @@ async function mgMake(again) {
       setBar($("#mgBar"), 0.01, "Starting…");
       const p = await api("/api/projects", { method: "POST", body: JSON.stringify({ name: topic || "My reel" }) });
       MG.pid = p.id;
-      const up = await uploadWithProgress(MG.pid, MG.files, f => setBar($("#mgBar"), 0.02 + 0.16 * f, `Copying your clips… ${Math.round(f * 100)}%`));
-      await watchJob(up.id, stageBar(0.18, 0.34));
+      clearInterval(MG.poll);
+      const local = MG.files.filter(f => !f.remote), remote = MG.files.filter(f => f.remote).map(f => f.name);
+      if (local.length) {
+        const up = await uploadWithProgress(MG.pid, local, f => setBar($("#mgBar"), 0.02 + 0.16 * f, `Copying your clips… ${Math.round(f * 100)}%`));
+        await watchJob(up.id, stageBar(0.18, remote.length ? 0.26 : 0.34));
+      }
+      if (remote.length) {
+        const im = await api(`/api/projects/${MG.pid}/import-inbox`, { method: "POST", body: JSON.stringify({ token: MG.inbox, names: remote }) });
+        await watchJob(im.id, stageBar(local.length ? 0.26 : 0.05, 0.34));
+      }
     }
     const j = await api(`/api/projects/${MG.pid}/magic`, { method: "POST", body: JSON.stringify(Object.assign({ seed: Math.floor(Math.random() * 1e9) }, opts)) });
     const r = await watchJob(j.id, stageBar(0.34, 0.52));
@@ -224,6 +257,7 @@ function hideIdeas() { $("#ideas").classList.add("hidden"); showHome(); }
   dz.ondragover = e => { e.preventDefault(); dz.classList.add("over"); };
   dz.ondragleave = () => dz.classList.remove("over");
   dz.ondrop = e => { e.preventDefault(); dz.classList.remove("over"); addMgFiles(e.dataTransfer.files); };
+  $("#mgPhoneBtn").onclick = mgPhone;
   $("#mgNext").onclick = () => { mgPage(2); $("#mgTopic").focus(); };
   $("#mgBack").onclick = () => mgPage(1);
   $("#mgGo").onclick = () => mgMake(false);

@@ -29,7 +29,12 @@ from flavor import FLAVORS, GRADES, Look  # noqa: E402
 from . import layouts, overlays  # noqa: E402
 
 W, H, FPS = 1080, 1920, 30
-VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
+VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".3gp"}
+try:  # iPhone photos (.heic)
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+except ImportError:
+    pass
 PHOTO_EXT = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
 HLG_TO_SDR = ("zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=203,"
               "format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0:peak=4,"
