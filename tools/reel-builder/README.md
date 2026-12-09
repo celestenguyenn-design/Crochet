@@ -56,3 +56,14 @@ at 35.5 s), Turtwig (`--no-tonemap`: it was edited already, only the HDR tag was
 Chikorita and Leafeon reels (sent to her for posting; she does NOT want them on the website,
 so assets/videos was left unchanged). Package Panda and the kissing bears were left alone: their
 bright pink scenes washed out with the grade.
+
+## Flavors: every reel gets its own look
+
+Set `FLAVOR` in the reel config (flavor.py): `classic` (Ivysaur/Cubone look), `marshmallow`
+(Fredoka like Captions AI, pop-in text, flashes, hearts), `sticker` (white pill labels, words pop
+in, zoom punches, confetti), `journal` (handwritten typewriter text, whip pans, petals, film grain,
+yarn progress bar), `bubbly` (puffy bouncing text, dips, bubbles), `airy` (light text sliding up,
+crossfades, clean grade). Override any part with `STYLE = {...}` (font, size, fill, stroke,
+anim, box, transition, reveal, grade, progress). Fonts are in fonts/ (see fonts/README.md).
+Also vary the music (BEAT/BPM, instruments), the SFX theme and the intro hook per reel, and log
+each reel in flavors-used.md so the next one is different.
