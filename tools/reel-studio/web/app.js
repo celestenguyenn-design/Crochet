@@ -105,7 +105,7 @@ async function showHome() {
 async function newProject() { const name = prompt("Name your reel", "New reel"); if (name === null) return; const p = await api("/api/projects", { method: "POST", body: JSON.stringify({ name }) }); openProject(p.id); }
 
 async function openProject(id) {
-  S.pid = id; S.p = await api(`/api/projects/${id}`); S.hist = []; S.fut = []; S.t = 0; S.sel = null; S.chat = [];
+  S.pid = id; S.p = await api(`/api/projects/${id}`); S.songs = await api(`/api/projects/${id}/songs`); S.hist = []; S.fut = []; S.t = 0; S.sel = null; S.chat = [];
   $("#home").classList.add("hidden"); $("#editor").classList.remove("hidden");
   history.replaceState(null, "", `/?p=${id}`);
   $("#chatLog").innerHTML = "";
@@ -122,6 +122,7 @@ function renderAll() {
   $("#snapBeat").checked = S.p.snap !== false;
   $("#bpmLabel").textContent = `${(+S.p.bpm).toFixed(0)} BPM`;
   renderMedia(); renderMusic(); renderStyle(); renderSounds(); renderTimeline(); renderInspector(); syncLayers(true); drawFrame();
+  if (window.renderExtras) window.renderExtras();
 }
 
 function renderMedia() {
@@ -232,7 +233,7 @@ function renderTimeline() {
   // captions
   const ct = $("#captionTrack"); ct.innerHTML = "";
   S.p.captions.forEach((c, k) => {
-    const d = document.createElement("div"); d.className = "cap" + (c.text ? "" : " empty") + (S.sel?.type === "cap" && S.sel.id === c.id ? " sel" : "");
+    const d = document.createElement("div"); d.className = "cap" + (c.text ? "" : " empty") + (c.auto ? " auto" : "") + (S.sel?.type === "cap" && S.sel.id === c.id ? " sel" : "");
     const lane = c.pos === "bottom2" ? 0.5 : 0; d.style.left = c.start * px + "px"; d.style.width = Math.max(10, (c.end - c.start) * px - 2) + "px";
     if (lane) { d.style.height = "50%"; d.style.top = "50%"; d.style.lineHeight = "13px"; d.style.fontSize = "10px"; }
     d.textContent = c.text || "+ add text";
@@ -334,7 +335,7 @@ function renderCapInspector(el) {
   el.innerHTML = `<h3>Caption</h3>
     <textarea id="cText" rows="3" style="width:100%;max-width:none"></textarea>
     <p class="muted small">Press Enter for a new line. Keep it short: 2-5 words reads best.</p>
-    <div class="field"><span>Position</span><select id="cPos"><option value="top">Top</option><option value="bottom">Bottom</option><option value="bottom2">Small, bottom</option></select></div>
+    <div class="field"><span>Position</span><select id="cPos"><option value="top">Top</option><option value="middle">Middle (speech)</option><option value="bottom">Bottom</option><option value="bottom2">Small, bottom</option></select></div>
     <div class="field"><span>Starts</span><input type="number" id="cStart" step="0.1"></div>
     <div class="field"><span>Ends</span><input type="number" id="cEnd" step="0.1"></div>
     <div class="insp-actions"><button class="btn" id="cDel">Delete caption</button></div>`;
@@ -446,7 +447,7 @@ function drawCaption(L, c, T) {
   else if (anim === "words") { const words = c.text.replace(/\n/g, " \n ").split(" "); text = words.slice(0, Math.floor(k / 0.12) + 1).join(" ").replace(/ \n /g, "\n"); alpha = 1; }
   if (c.end < T - 0.01) alpha *= Math.min(1, (c.end - S.t) / 0.1);
   if (alpha <= 0) return;
-  const Y = { top: H * 0.115, bottom: H * 0.77, bottom2: H * 0.835 }[pos];
+  const Y = { top: H * 0.115, middle: H * 0.6, bottom: H * 0.77, bottom2: H * 0.835 }[pos];
   const full = c.text.split("\n"), shown = text.split("\n"), lh = size * 1.18 + 8;
   ctx.save(); ctx.globalAlpha = alpha;
   ctx.font = `${size}px '${L.font}'`; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.lineJoin = "round";
@@ -510,9 +511,16 @@ function play() {
     if (!music || music.dataset.file !== S.p.music.file) { music = new Audio(`/api/projects/${S.pid}/music/${encodeURIComponent(S.p.music.file)}`); music.dataset.file = S.p.music.file; }
     music.volume = clamp(S.p.music.volume ?? 0.85, 0, 1); music.currentTime = musicOffset() + S.t; music.play().catch(() => {});
   }
+  if (S.p.voiceover && S.p.voiceover.file) {
+    const vf = S.p.voiceover.file;
+    if (!S.vo || S.vo.dataset.file !== vf) { S.vo = new Audio(`/api/projects/${S.pid}/voiceover/${encodeURIComponent(vf)}`); S.vo.dataset.file = vf; }
+    const vt = S.t - (S.p.voiceover.start || 0);
+    if (vt >= 0) { S.vo.currentTime = vt; S.vo.play().catch(() => {}); }
+    if (music) music.volume = clamp((S.p.music.volume ?? 0.85) * 0.45, 0, 1);
+  }
   clock0 = performance.now(); t0 = S.t; requestAnimationFrame(tick);
 }
-function stop() { S.playing = false; $("#playBtn").textContent = "▶"; if (music) music.pause(); for (const e of Object.values(layers)) if (e.tagName === "VIDEO") e.pause(); }
+function stop() { S.playing = false; $("#playBtn").textContent = "▶"; if (music) music.pause(); if (S.vo) S.vo.pause(); for (const e of Object.values(layers)) if (e.tagName === "VIDEO") e.pause(); }
 function tick() {
   if (!S.playing) return;
   S.t = music && S.p.music.file && !music.paused && music.currentTime > 0 ? music.currentTime - musicOffset() : t0 + (performance.now() - clock0) / 1000;
@@ -581,7 +589,7 @@ async function watchJob(id, onp) {
     await new Promise(r => setTimeout(r, 700));
   }
 }
-async function reloadProject() { const p = await api(`/api/projects/${S.pid}`); commit(p, { saved: true }); S.songs = null; }
+async function reloadProject() { S.songs = await api(`/api/projects/${S.pid}/songs`); const p = await api(`/api/projects/${S.pid}`); commit(p, { saved: true }); }
 
 async function doExport() {
   stop();
@@ -646,7 +654,7 @@ function bind() {
   $("#musicInput").onchange = async e => {
     const f = e.target.files[0]; if (!f) return; const fd = new FormData(); fd.append("file", f);
     const r = await api(`/api/projects/${S.pid}/music`, { method: "POST", body: fd });
-    S.songs = (await (await fetch(`/api/meta`)).json()).songs.concat([{ file: r.file, name: r.file, source: "yours" }]);
+    S.songs = await api(`/api/projects/${S.pid}/songs`);
     await serverOps([{ op: "set_music", file: r.file }]); toast(r.bpm ? `Song added (${r.bpm} BPM). Tap “Sync cuts” to match it.` : "Song added");
   };
   $("#beatSync").onclick = async () => { toast("Listening for the beat…", 6000); try { const p = await api(`/api/projects/${S.pid}/beat-sync`, { method: "POST" }); commit(p, { saved: true }); toast(`Synced to ${(+p.bpm).toFixed(0)} BPM ♪`); } catch (e) { toast(e.message); } };

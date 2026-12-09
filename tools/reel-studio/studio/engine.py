@@ -341,6 +341,12 @@ def song_bpm(path):
         return None
 
 
+def voiceover_path(project, project_dir):
+    v = project.get("voiceover") or {}
+    f = Path(project_dir or ".") / "voiceover" / v.get("file", "") if v.get("file") else None
+    return f if f and f.is_file() else None
+
+
 def ensure_sfx(theme):
     pop, rev, cmd = SFX_THEMES.get(theme, SFX_THEMES["squish"])
     if not (SOUNDS / pop).exists() or not (SOUNDS / rev).exists():
@@ -379,11 +385,22 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
             if off is None:
                 off = auto_offset(music, project.get("bpm", 88), total, m.get("near", 0))
                 m["resolved"] = off
+        duck = 0.45 if voiceover_path(project, project_dir) else 1.0   # keep your voice on top
         inputs += ["-i", str(music)]
         chains.append(f"[{k}]atrim={off:.3f}:{off + total:.3f},asetpts=PTS-STARTPTS,"
                       f"afade=t=in:d=0.05,afade=t=out:st={max(0, total - 1.2):.3f}:d=1.2,"
-                      f"volume={m.get('volume', 0.85):.3f}[m]")
+                      f"volume={m.get('volume', 0.85) * duck:.3f}[m]")
         labels.append("[m]")
+        k += 1
+    vo = voiceover_path(project, project_dir)
+    if vo:
+        v = project["voiceover"]
+        ms = int(float(v.get("start", 0)) * 1000)
+        inputs += ["-i", str(vo)]
+        chains.append(f"[{k}]aformat=channel_layouts=stereo,highpass=f=80,"
+                      f"acompressor=threshold=0.1:ratio=3:attack=5:release=120,"
+                      f"volume={float(v.get('volume', 1.0)) * 1.4:.3f},adelay={ms}|{ms}[vo]")
+        labels.append("[vo]")
         k += 1
     # the clips' own sound (clay squishes, brush taps), only where it isn't sped up into mush
     clay = float(project.get("clay_audio", 0) or 0)

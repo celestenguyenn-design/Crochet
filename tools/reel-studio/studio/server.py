@@ -13,7 +13,7 @@ from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import analyze, assistant, engine
+from . import analyze, assistant, engine, music_gen, speech, trends
 from .project import PACES, apply_ops, auto_edit, new_project
 
 ROOT = engine.ROOT
@@ -84,7 +84,8 @@ def job(kind, fn):
 def meta():
     flavors = {k: {kk: vv for kk, vv in v.items()} for k, v in engine.FLAVORS.items()}
     return dict(flavors=flavors, ramps=engine.RAMP_LABELS, sfx=list(engine.SFX_THEMES), paces=list(PACES),
-                fonts=assistant.FONTS, songs=songs(), ai=assistant.ollama_status())
+                fonts=assistant.FONTS, songs=songs(), ai=assistant.ollama_status(), speech=speech.available(),
+                music_ai=music_gen.status())
 
 
 @app.get("/fonts/{name}")
@@ -320,6 +321,211 @@ def job_status(jid: str):
     if jid not in JOBS:
         raise HTTPException(404)
     return JOBS[jid]
+
+
+# ---------------------------------------------------------------- favorite looks
+
+LOOK_KEYS = ("flavor", "style", "sfx", "clay_audio", "pace", "handle")
+
+
+def looks_file():
+    return DATA / "_looks.json"
+
+
+def all_looks():
+    f = looks_file()
+    return json.loads(f.read_text()) if f.exists() else []
+
+
+@app.get("/api/looks")
+def get_looks():
+    return all_looks()
+
+
+@app.post("/api/projects/{pid}/looks")
+async def save_look(pid: str, req: Request):
+    body = await req.json()
+    p = load(pid)
+    look = dict(id=uuid.uuid4().hex[:8], name=body.get("name") or "My look", saved=time.time(),
+                **{k: p.get(k) for k in LOOK_KEYS})
+    if body.get("with_music"):
+        look["music"] = {k: p["music"].get(k) for k in ("file", "volume")}
+    looks = [l for l in all_looks() if l["name"] != look["name"]] + [look]
+    looks_file().write_text(json.dumps(looks, indent=1))
+    return looks
+
+
+@app.delete("/api/looks/{lid}")
+def delete_look(lid: str):
+    looks = [l for l in all_looks() if l["id"] != lid]
+    looks_file().write_text(json.dumps(looks, indent=1))
+    return looks
+
+
+@app.post("/api/projects/{pid}/looks/{lid}/apply")
+def apply_look(pid: str, lid: str):
+    look = next((l for l in all_looks() if l["id"] == lid), None)
+    if not look:
+        raise HTTPException(404, "No such look")
+    p = load(pid)
+    for k in LOOK_KEYS:
+        if look.get(k) is not None:
+            p[k] = json.loads(json.dumps(look[k]))
+    if look.get("music"):
+        p["music"].update(look["music"])
+        p["music"]["resolved"] = None
+    for c in p["captions"]:
+        if c.get("pos") == "bottom2" and look.get("handle"):
+            c["text"] = look["handle"]
+    p["version"] = p.get("version", 0) + 1
+    return save(p)
+
+
+# ---------------------------------------------------------------- voiceover + auto captions
+
+
+@app.post("/api/projects/{pid}/voiceover")
+async def voiceover(pid: str, file: UploadFile = File(...)):
+    d = pdir(pid) / "voiceover"
+    d.mkdir(exist_ok=True)
+    raw = d / ("raw-" + Path(file.filename or "voice.webm").name)
+    raw.write_bytes(await file.read())
+    out = d / f"voice-{int(time.time())}.wav"
+    import subprocess
+    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(raw), "-ac", "1", "-ar", "48000",
+                    "-af", "highpass=f=70,afftdn=nf=-25", str(out)], check=True)
+    raw.unlink(missing_ok=True)
+    p = load(pid)
+    p["voiceover"] = dict(file=out.name, start=0.0, volume=1.0)
+    p["version"] = p.get("version", 0) + 1
+    return save(p)
+
+
+@app.delete("/api/projects/{pid}/voiceover")
+def remove_voiceover(pid: str):
+    p = load(pid)
+    p["voiceover"] = None
+    return save(p)
+
+
+@app.get("/api/projects/{pid}/voiceover/{name}")
+def get_voiceover(pid: str, name: str):
+    f = pdir(pid) / "voiceover" / Path(name).name
+    if not f.exists():
+        raise HTTPException(404)
+    return FileResponse(f)
+
+
+@app.post("/api/projects/{pid}/captions/auto")
+def auto_captions(pid: str):
+    if not speech.available():
+        raise HTTPException(400, "Speech-to-text isn't installed: restart Reel Studio with the start file to finish setup.")
+
+    def work(prog):
+        with LOCKS.setdefault(pid, threading.Lock()):
+            p = load(pid)
+            d = DATA / pid
+            n = speech.auto_captions(p, d / "media", d / "transcripts", engine.voiceover_path(p, d), prog)
+            p["version"] = p.get("version", 0) + 1
+            save(p)
+        return dict(count=n)
+    return job("captions", work)
+
+
+# ---------------------------------------------------------------- AI music
+
+
+@app.get("/api/music-ai")
+def music_ai_status():
+    return music_gen.status()
+
+
+@app.post("/api/music-ai/setup")
+def music_ai_setup():
+    return job("music-setup", music_gen.setup)
+
+
+@app.post("/api/projects/{pid}/music-ai")
+async def music_ai_make(pid: str, req: Request):
+    body = await req.json()
+    p = load(pid)
+    total = sum(s["dur"] for s in p["shots"]) or 30
+
+    def work(prog):
+        f = music_gen.generate(DATA / pid / "music", body.get("mood", "cute"), int(body.get("duration") or total + 8),
+                               body.get("bpm"), None, body.get("extra", ""), prog)
+        with LOCKS.setdefault(pid, threading.Lock()):
+            q = load(pid)
+            q["music"].update(file=f.name, offset="auto", near=2.0, resolved=None)
+            bpm = engine.song_bpm(f)
+            if bpm:
+                q, _ = apply_ops(q, [dict(op="set_bpm", bpm=bpm)])
+            t = sum(s["dur"] for s in q["shots"])
+            q["music"]["resolved"] = engine.auto_offset(f, q["bpm"], t, 2.0)
+            save(q)
+        return dict(file=f.name)
+    return job("music", work)
+
+
+@app.get("/api/projects/{pid}/songs")
+def project_songs(pid: str):
+    return songs(pid)
+
+
+# ---------------------------------------------------------------- trends
+
+
+@app.get("/api/trends")
+def get_trends(refresh: int = 0):
+    try:
+        yt = trends.youtube_trending(DATA, bool(refresh))
+    except Exception as e:
+        yt = dict(items=[], error=str(e))
+    return dict(youtube=yt, links=trends.LINKS, ig_tip=trends.IG_TIP,
+                formats={k: dict(name=v["name"], why=v["why"]) for k, v in trends.FORMATS.items()},
+                keywords=trends.load_settings(DATA)["keywords"],
+                has_key=bool(trends.load_settings(DATA).get("youtube_key")))
+
+
+@app.post("/api/settings")
+async def set_settings(req: Request):
+    body = await req.json()
+    s = trends.load_settings(DATA)
+    if body.get("youtube_key") is not None:
+        s["youtube_key"] = body["youtube_key"].strip()
+    if body.get("keywords"):
+        s["keywords"] = [k.strip() for k in body["keywords"] if k.strip()][:6]
+    trends.save_settings(DATA, s)
+    return dict(ok=True)
+
+
+@app.post("/api/projects/{pid}/format/{key}")
+def apply_format(pid: str, key: str):
+    if key not in trends.FORMATS:
+        raise HTTPException(404, "No such format")
+    q, notes = apply_ops(load(pid), trends.FORMATS[key]["ops"])
+    save(q)
+    return dict(project=q, notes=notes)
+
+
+@app.post("/api/projects/{pid}/reference")
+async def reference(pid: str, file: UploadFile = File(...)):
+    d = pdir(pid) / "reference"
+    d.mkdir(exist_ok=True)
+    f = d / Path(file.filename or "reference.mp4").name
+    with open(f, "wb") as out:
+        while chunk := await file.read(1 << 22):
+            out.write(chunk)
+    return job("reference", lambda prog: trends.analyze_reference(f, DATA / pid / "transcripts", prog))
+
+
+@app.post("/api/projects/{pid}/reference/apply")
+async def reference_apply(pid: str, req: Request):
+    ref = await req.json()
+    p = load(pid)
+    q, notes = apply_ops(p, trends.format_ops(p, ref))
+    save(q)
+    return dict(project=q, notes=notes)
 
 
 @app.exception_handler(ValueError)

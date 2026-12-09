@@ -39,10 +39,14 @@ def transcribe(path, cache_dir):
     cache = cache_dir / (path.name + ".json")
     if cache.exists() and cache.stat().st_mtime >= path.stat().st_mtime:
         return json.loads(cache.read_text())
-    wav = cache_dir / (path.stem + ".16k.wav")
-    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(path), "-vn", "-ac", "1", "-ar", "16000",
-                    str(wav)], check=True)
-    segments, _ = _whisper().transcribe(str(wav), word_timestamps=True, vad_filter=True)
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", str(path), "-vn", "-ac", "1", "-ar", "16000",
+                          "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    audio = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
+    if audio.size < 1600:
+        cache.write_text("[]")
+        return []
+    segments, _ = _whisper().transcribe(audio, word_timestamps=True, vad_filter=True)
     words = []
     for seg in segments:
         if seg.no_speech_prob > 0.75:
@@ -51,7 +55,6 @@ def transcribe(path, cache_dir):
             t = w.word.strip()
             if t:
                 words.append(dict(w=t, a=round(w.start, 3), b=round(w.end, 3)))
-    wav.unlink(missing_ok=True)
     cache.write_text(json.dumps(words))
     return words
 
@@ -67,8 +70,7 @@ def chunk(words, max_words=3, max_gap=0.6, max_len=1.6):
         cur.append(w)
     if cur:
         out.append(cur)
-    return [dict(text=" ".join(x["w"] for x in c).strip(" ,").lower() if False else " ".join(x["w"] for x in c).strip(" ,"),
-                 a=c[0]["a"], b=c[-1]["b"]) for c in out]
+    return [dict(text=" ".join(x["w"] for x in c).strip(" ,"), a=c[0]["a"], b=c[-1]["b"]) for c in out]
 
 
 def _source_to_output(s, start, src_t):

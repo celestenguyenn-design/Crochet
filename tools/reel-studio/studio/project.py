@@ -14,7 +14,7 @@ PACES = {  # beats per step, source speed, ramp
     "snappy": dict(beats=4, speed=3.0, ramp="slow-end", hook=3, reveal=8),
     "asmr": dict(beats=8, speed=1.0, ramp="none", hook=4, reveal=10),
 }
-POSITIONS = ("top", "bottom", "bottom2")
+POSITIONS = ("top", "middle", "bottom", "bottom2")
 
 
 def new_project(name):
@@ -23,7 +23,7 @@ def new_project(name):
         bpm=88, snap=True, pace="calm", flavor="marshmallow", style={},
         music=dict(file=None, offset="auto", near=2.0, volume=0.85, resolved=None),
         sfx=dict(theme="squish", volume=0.55, cuts=True, reveal=True),
-        clay_audio=0.5, reveal=True, media=[], shots=[], captions=[],
+        clay_audio=0.5, reveal=True, voiceover=None, media=[], shots=[], captions=[],
         handle="made by hookedbyceleste",
     )
 

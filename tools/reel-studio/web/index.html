@@ -40,6 +40,7 @@
         <button data-tab="music">Music</button>
         <button data-tab="style">Style</button>
         <button data-tab="sounds">Sounds</button>
+        <button data-tab="trends">Trends</button>
       </nav>
       <div class="tab-body" data-body="media">
         <label class="drop" id="dropZone">
@@ -63,6 +64,21 @@
         <p class="muted small">Rebuilds the timeline from your clips' best moments. You can undo it.</p>
       </div>
       <div class="tab-body hidden" data-body="music">
+        <div class="ai-card">
+          <div class="ai-card-head">✨ Make an AI song <span class="muted small" id="aiMusicState"></span></div>
+          <div id="aiMusicSetup" class="hidden">
+            <p class="muted small">Free and private: the song AI runs on your computer. One-time setup downloads about 6 GB.</p>
+            <button class="btn wide" id="aiMusicSetupBtn">Set up AI music</button>
+          </div>
+          <div id="aiMusicMake" class="hidden">
+            <div class="pace-row wrap" id="moodRow"></div>
+            <input id="aiMusicExtra" class="wide-input" placeholder="optional: describe it (e.g. “with a little whistle”)">
+            <button class="btn primary wide" id="aiMusicGo">Make a song for this reel</button>
+            <p class="muted small">Takes a few minutes. It's made to your reel's length and synced to its beat automatically.</p>
+          </div>
+          <div id="aiMusicProgress" class="progress hidden"><div></div><span></span></div>
+        </div>
+        <div class="section-title">Songs</div>
         <div id="songList" class="song-list"></div>
         <label class="btn wide"><input type="file" id="musicInput" accept="audio/*" hidden>Upload a song</label>
         <div class="field"><span>Music volume</span><input type="range" id="musicVol" min="0" max="1" step="0.05"></div>
@@ -70,6 +86,9 @@
         <p class="muted small">Finds the tempo and starts the reel on a downbeat, so every cut lands on the music.</p>
       </div>
       <div class="tab-body hidden" data-body="style">
+        <div class="section-title">★ Favorite looks</div>
+        <div id="lookList" class="look-list"></div>
+        <button class="btn wide" id="saveLook">★ Save this look</button>
         <div class="section-title">Flavor</div>
         <div id="flavorGrid" class="flavor-grid"></div>
         <div class="section-title">Fine-tune</div>
@@ -98,6 +117,23 @@
         <div class="field"><span>Effects volume</span><input type="range" id="sfxVol" min="0" max="1" step="0.05"></div>
         <label class="check"><input type="checkbox" id="sfxCuts"> Pop on each new step</label>
         <label class="check"><input type="checkbox" id="sfxReveal"> Ta-da on the reveal</label>
+      </div>
+      <div class="tab-body hidden" data-body="trends">
+        <div class="section-title">Trending formats</div>
+        <div id="formatList" class="format-list"></div>
+        <div class="section-title">Copy a reel</div>
+        <label class="drop small-drop" id="refDrop">
+          <input type="file" id="refInput" accept="video/*" hidden>
+          <b>Drop a screen recording of a reel you love</b>
+          <span class="muted small">I'll copy its rhythm: number of cuts, timing, length and tempo.</span>
+        </label>
+        <div id="refProgress" class="progress hidden"><div></div><span></span></div>
+        <div id="refResult"></div>
+        <div class="section-title">Trending Shorts in your niche <button class="icon-btn small" id="trendRefresh" title="Refresh">↻</button></div>
+        <div id="trendKey"></div>
+        <div id="trendGrid" class="trend-grid"></div>
+        <div class="section-title">Trending sounds & hashtags</div>
+        <div id="trendLinks" class="trend-links"></div>
       </div>
     </aside>
 
@@ -143,6 +179,8 @@
     <div class="tl-tools">
       <span class="muted small">Timeline</span>
       <div class="spacer"></div>
+      <button class="btn small-btn" id="autoCaps" title="Captions from what's said in your clips or voiceover">CC Auto captions</button>
+      <button class="btn small-btn" id="recordVo" title="Record a voiceover while the reel plays">🎙 Voiceover</button>
       <button class="icon-btn small" id="addCaption" title="Add a caption at the playhead">T+</button>
       <button class="icon-btn small" id="splitBtn" title="Split the selected step at the playhead (S)">✂</button>
       <input type="range" id="tlZoom" min="20" max="160" value="44" title="Zoom timeline">
@@ -181,7 +219,37 @@
     <div class="modal-actions"><button class="btn" id="closeAi">Got it</button></div>
   </div>
 </div>
+<!-- voiceover -->
+<div class="modal hidden" id="voModal">
+  <div class="modal-card">
+    <h2>🎙 Record a voiceover</h2>
+    <p>Press record: the reel plays from the start and you talk over it. Press stop when you're done.</p>
+    <div class="vo-row"><button class="btn primary" id="voRec">● Record</button><button class="btn hidden" id="voStop">■ Stop</button><span id="voTime" class="mono"></span></div>
+    <label class="check"><input type="checkbox" id="voCaps" checked> Make captions from my voice</label>
+    <div id="voCurrent" class="muted small"></div>
+    <div class="modal-actions"><button class="btn" id="voRemove">Remove voiceover</button><button class="btn" id="voClose">Close</button></div>
+  </div>
+</div>
+<!-- trend video -->
+<div class="modal hidden" id="trendModal">
+  <div class="modal-card trend-card">
+    <div class="trend-player" id="trendPlayer"></div>
+    <div class="trend-info">
+      <h3 id="trendTitle"></h3>
+      <div class="muted small" id="trendMeta"></div>
+      <div class="section-title">Copy this one</div>
+      <ol class="small">
+        <li>Screen-record it on your phone (or PC) while it plays.</li>
+        <li>Drop the recording in <b>Trends → Copy a reel</b>. I'll match its cuts, timing and tempo.</li>
+        <li>Or tell the ✨ AI what you liked (“big text hook like this one”).</li>
+      </ol>
+      <a class="btn" id="trendOpen" target="_blank" rel="noopener">Open on YouTube ↗</a>
+      <div class="modal-actions"><button class="btn" id="trendClose">Close</button></div>
+    </div>
+  </div>
+</div>
 <div id="toast" class="toast hidden"></div>
 <script src="/web/app.js"></script>
+<script src="/web/features.js"></script>
 </body>
 </html>
