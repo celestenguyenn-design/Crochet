@@ -328,7 +328,7 @@ def mix_audio(path_audio, with_music):
     chains.append(f"[{k}]adelay={ms}|{ms},volume=0.8[sp]")
     labels.append("[sp]")
     chains.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0:duration=longest,"
-                  f"atrim=0:{TOTAL},alimiter=limit=0.8:level=0,apad=whole_dur={TOTAL}[out]")
+                  f"atrim=0:{TOTAL},alimiter=limit=0.8:attack=1:release=50:level=0,apad=whole_dur={TOTAL}[out]")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(chains),
                     "-map", "[out]", "-c:a", "pcm_s16le", str(path_audio)], check=True)
 

@@ -4,7 +4,7 @@ FLAVOR = "sticker"          # white pill labels, words pop in, zoom punches, con
 BEAT = 60 / 96              # bouncier than the 80 BPM cozy reels
 MUSIC_FILE = str(HERE / "sounds" / "panda-ai-song.mp3")  # ukulele + marimba + claps, 96 BPM
 MUSIC_OFFSET = "auto"
-MUSIC_OFFSET_NEAR = 6.0     # skip the song's stop-start intro
+MUSIC_OFFSET_NEAR = 7.3     # skip the stop-start intro (and the dropout at 5 s)
 POP_SFX = "squish-pop.wav"  # clay "boop"
 REVEAL_SFX = "squish-reveal.wav"  # glockenspiel ta-da
 
@@ -22,7 +22,7 @@ SHOTS = [
     Clip("IMG_5208", 3, 0.0, 25.0, N, zoom=(1.5, 1.5), focus=(0.38, 0.55)),
     Clip("IMG_5210", 4, 15.0, 140.0, N, zoom=(1.5, 1.5), focus=(0.32, 0.6)),
     Clip("IMG_5210", 2, 395.0, 440.0, N, zoom=(1.2, 1.2), focus=(0.4, 0.5)),
-    Clip("IMG_5211", 0, 30.5, 37.0, N, zoom=(1.6, 1.95), focus=(0.5, 0.47)),  # reveal
+    Clip("IMG_5211", 0, 33.0, 39.5, N, zoom=(1.6, 1.9), focus=(0.5, 0.5)),  # reveal
 ]
 TOTAL = 38 * BEAT + 10 * BEAT  # 30 s
 
