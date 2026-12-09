@@ -1,7 +1,7 @@
 @echo off
 title Reel Studio
 cd /d "%~dp0"
-where python >nul 2>nul
+python -c "import sys" >nul 2>nul
 if errorlevel 1 (
   echo Python isn't installed yet. Opening the download page: install it and tick "Add python.exe to PATH".
   start https://www.python.org/downloads/
