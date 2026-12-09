@@ -98,7 +98,7 @@ def open_inbox(folder):
     INBOXES[token] = dict(dir=d, made=time.time(), files=[])
     url = f"http://{ip}:{PORT}/u/{token}"
     import segno
-    svg = segno.make(url, error="m").svg_inline(scale=7, border=2, dark="#2a1020", light="#ffffff")
+    svg = segno.make(url, error="m").svg_inline(scale=7, border=3, dark="#2a1020", light="#ffffff", omitsize=True)
     return dict(token=token, url=url, qr=svg, ip=ip)
 
 
@@ -286,7 +286,7 @@ def share(title, files):
     SHARES[token] = dict(title=title, files=files, made=time.time())
     url = f"http://{ip}:{PORT}/r/{token}"
     import segno
-    svg = segno.make(url, error="m").svg_inline(scale=7, border=2, dark="#2a1020", light="#ffffff")
+    svg = segno.make(url, error="m").svg_inline(scale=7, border=3, dark="#2a1020", light="#ffffff", omitsize=True)
     return dict(url=url, qr=svg, ip=ip, port=PORT, files=[f.name for f in files], expires_hours=TTL // 3600)
 
 
