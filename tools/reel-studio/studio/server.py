@@ -197,6 +197,44 @@ async def put_project(pid: str, req: Request):
     return save(p)
 
 
+@app.get("/api/library")
+def library():
+    """Every finished reel (the newest export of each project), newest first: the 'My reels' shelf."""
+    out = []
+    for d in DATA.iterdir():
+        f = d / "project.json"
+        rd = d / "renders"
+        if not f.exists() or not rd.exists():
+            continue
+        done = lambda s: [v.name for v in s.glob("*.mp4") if not v.name.startswith("_")]   # "_video.mp4" = still exporting
+        try:
+            stamps = sorted([s for s in rd.iterdir() if s.is_dir() and done(s)], key=lambda s: s.stat().st_mtime)
+        except OSError:
+            continue
+        if not stamps:
+            continue
+        last = stamps[-1]
+        vids = sorted(done(last))
+        main = next((v for v in vids if v.endswith("-music.mp4")), None) or next((v for v in vids if "sfx-only" not in v), vids[0])
+        plain = next((v for v in vids if v.endswith("-sfx-only.mp4")), None)
+        try:
+            p = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        cover = (p.get("cover") or {}).get("file")
+        thumb = next((m.get("thumb") for m in reversed(p.get("media") or []) if m.get("thumb")), None)
+        try:
+            size = (last / main).stat().st_size
+        except OSError:
+            continue
+        out.append(dict(pid=d.name, name=p.get("name") or "My reel", stamp=last.name, made=last.stat().st_mtime,
+                        main=f"{last.name}/{main}", plain=f"{last.name}/{plain}" if plain else None,
+                        cover=cover, thumb=thumb, length=round(sum(s.get("dur", 0) for s in p.get("shots", [])), 1),
+                        older=len(stamps) - 1, copy=p.get("copy"), size=size))
+    out.sort(key=lambda x: -x["made"])
+    return out
+
+
 @app.delete("/api/projects/{pid}")
 def delete_project(pid: str):
     shutil.rmtree(pdir(pid))
@@ -950,7 +988,9 @@ async def make_it_for_me(pid: str, req: Request):
             r = magic.recipe(p0, DATA, body.get("vibe") or "surprise", body.get("idea") or None, seed, topic,
                              body.get("format"))
             if body.get("label"):
-                p0["name"] = f"{topic or p0['name']} · {body['label']}"[:70]
+                label = r["format_name"] if body.get("format") and body["format"] != r["format"] else body["label"]
+                p0["name"] = f"{writer.thing_of(p0, topic)} · {label}"[:70]
+                r["label"] = label
             prog(0.2, "Finding the best moments and writing an original song…")
             q, extra = magic.build(p0, r, seed, DATA / pid / "music")
             prog(0.6, "Writing your hook, captions and hashtags…")
@@ -986,9 +1026,10 @@ async def make_it_for_me(pid: str, req: Request):
 
 
 @app.get("/api/magic/week")
-def magic_week(n: int = 4):
+def magic_week(n: int = 4, pid: str = ""):
     from . import magic
-    return magic.week_plan(DATA, max(2, min(7, n)))
+    photos = bool(pid) and magic.photos_only(load(pid))
+    return magic.week_plan(DATA, max(2, min(7, n)), photos=photos)
 
 
 @app.post("/api/projects/{pid}/clone")
@@ -1101,4 +1142,12 @@ def index():
     return FileResponse(WEB / "index.html", headers={"Cache-Control": "no-cache"})
 
 
-app.mount("/web", StaticFiles(directory=WEB), name="web")
+class FreshFiles(StaticFiles):
+    """The app's own code: the browser must check for a newer copy every time (updates arrive from the branch)."""
+    async def get_response(self, path, scope):
+        r = await super().get_response(path, scope)
+        r.headers["Cache-Control"] = "no-cache"
+        return r
+
+
+app.mount("/web", FreshFiles(directory=WEB), name="web")

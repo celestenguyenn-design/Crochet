@@ -43,16 +43,48 @@ TAGS = {
 HANDLE = "hookedbyceleste"
 
 
+CLAY_WORDS = r"\b(clay|polymer|resin|sculpt\w*|fimo|sculpey|air[ -]?dry|oven|baked?|baking)\b"
+CROCHET_WORDS = r"crochet|yarn|amigurumi|knit|plush|pattern|stitch|hook|granny|beanie|chunky|chenille"
+
+
 def material(p, topic=""):
+    """Crochet is the default (it's the main craft here); clay only when the words say clay."""
     text = " ".join([topic, p.get("name", ""), " ".join(m["name"] for m in p.get("media", []))]).lower()
-    return "crochet" if re.search(r"crochet|yarn|amigurumi|knit|plush", text) else "clay"
+    if re.search(CROCHET_WORDS, text):
+        return "crochet"
+    return "clay" if re.search(CLAY_WORDS, text) else "crochet"
+
+
+def is_name(thing):
+    """'chunny the panda' is a character's name: no "a"/"this" in front of it."""
+    return bool(re.match(r"^[a-z]+ the [a-z]+", thing or ""))
+
+
+def fit_name(text, thing):
+    if not is_name(thing):
+        return text
+    text = re.sub(r"\b(a|an|this|that|your|my)\s+(" + re.escape(thing) + r")", r"\2", text, flags=re.I)
+    return re.sub(r"\bmy most requested\b", "everyone's favorite:", text)
+
+
+def has_pattern(topic):
+    """'free pattern by me' in the description: the reel should point people to it."""
+    t = (topic or "").lower()
+    return "free" if re.search(r"free\s+pattern", t) else "yes" if "pattern" in t else ""
 
 
 def thing_of(p, topic=""):
     t = (topic or p.get("name") or "").strip()
+    t = re.split(r"[.!?|,;\n]| - | · ", t)[0]            # first part only: "chunny the panda with a hat. free pattern" -> name
+    t = re.sub(r"\b(free\s+)?pattern\b.*$", "", t, flags=re.I)
+    t = re.sub(r"\b(by me|made by me|i made|my)\b", "", t, flags=re.I)
     t = re.sub(r"\b(reel|video|test|new|final|v\d+|copy|untitled)\b", "", t, flags=re.I)
     t = re.sub(r"[_\-]+", " ", t)
     t = re.sub(r"\s+", " ", t).strip(" ·-").lower()
+    words = t.split()
+    if len(words) > 7:                       # "chunny the panda with a hat and bamboo" is fine; longer gets trimmed
+        cut = next((i for i, w in enumerate(words) if w in ("with", "and", "for", "in") and i >= 2), 7)
+        t = " ".join(words[:min(cut, 7)])
     return t or ("crochet plushie" if material(p) == "crochet" else "clay charm")
 
 
@@ -106,16 +138,28 @@ def _fill(tpl, p, topic, rng):
                       hours=rng.choice([2, 3, 4, 5]), n=rng.choice([2, 3, 4]))
 
 
+def photos_only(p):
+    """(Nearly) all photos: nothing shows the making, so no process/ASMR/speedrun lines."""
+    media = p.get("media") or []
+    return bool(media) and sum(m.get("kind") == "photo" for m in media) >= 0.75 * len(media)
+
+
+PROCESS_WORDS = r"squish|start to finish|speedrun|seconds|hours in|sound on|asmr|satisfying|guess what|tinier|first try|trick"
+
+
 def template_hooks(p, n=5, topic="", seed=None, avoid=()):
     """n hooks of different styles from the built-in templates."""
     rng = random.Random(seed)
     styles = list(HOOKS)
+    if photos_only(p):
+        styles = [s for s in styles if s not in ("asmr", "speed", "speedrun", "challenge")] or styles
     rng.shuffle(styles)
     out, avoid = [], {" ".join(a.split()).lower() for a in avoid if a}
     for st in styles * 3:
         if len(out) >= n:
             break
-        options = [h for h in (_fill(t, p, topic, rng) for t in HOOKS[st]) if h.lower() not in avoid]
+        options = [h for h in (_fill(t, p, topic, rng) for t in HOOKS[st]) if h.lower() not in avoid
+                   and not (photos_only(p) and re.search(PROCESS_WORDS, h.lower()))]
         if not options or any(o["style"] == st for o in out) and len(out) < len(HOOKS):
             continue
         h = rng.choice(options)
@@ -172,10 +216,13 @@ def write(p, topic="", seed=None, use_ai=True):
         ask = rng.choice([a for a in ["would you keep it or gift it? 🤍", "which color should i make next? 👇",
                                       "what should i name this one?", "rate it 1-10 👇"] if a.split("?")[0][:12] not in used])
         cozy = rng.choice([f"every little {thing} is made by hand, one tiny detail at a time.",
-                           f"this {thing} took me way longer than this video, but look at that face 🥹",
+                           f"this {thing} took me a while, but look at that face 🥹",
                            f"made with love (and a lot of {STUFF[mat]}) in my tiny studio."])
+        pat = has_pattern(topic)
+        if pat:          # the pattern is what people will come back for
+            ask = "want the free pattern? comment PATTERN and i'll send it 🧶" if pat == "free" else "want the pattern? comment PATTERN 🧶"
         out = dict(hooks=hooks,
-                   instagram=f"{hooks[0]['text']} ✨\n\n{cozy}\n\n{ask}\n\nshop is linked in my bio 🛍️",
+                   instagram=f"{hooks[0]['text']} ✨\n\n{cozy}\n\n{ask}\n\n" + ("pattern + shop linked in my bio 🛍️" if pat else "shop is linked in my bio 🛍️"),
                    tiktok=f"{hooks[1]['text']} ✨ {ask}",
                    youtube_title=f"Making a {thing.title()} | Satisfying {'Crochet' if mat == 'crochet' else 'Polymer Clay'} Process"[:95],
                    engine="builtin")
@@ -184,5 +231,9 @@ def write(p, topic="", seed=None, use_ai=True):
     out["youtube_title"] = out["youtube_title"].rstrip() + (" #shorts" if "#shorts" not in out["youtube_title"] else "")
     out["youtube_description"] = (out["instagram"].replace("shop is linked in my bio", "shop link on my channel page")
                                   + "\n\nhandmade by @" + HANDLE + "\n\n" + " ".join(tags[:6]) + " #shorts")
+    for k in ("instagram", "tiktok", "youtube_title"):
+        out[k] = fit_name(out[k], thing)
+    for h in out["hooks"]:
+        h["text"] = fit_name(h["text"], thing)
     out["material"], out["thing"] = mat, thing
     return out

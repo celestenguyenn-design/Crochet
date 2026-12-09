@@ -13,7 +13,7 @@ from pathlib import Path
 from . import tunes
 from .engine import FLAVORS, SFX_THEMES
 from .project import apply_ops, auto_edit, total
-from .writer import material, no_emoji, thing_of, wrap2
+from .writer import fit_name, has_pattern, material, no_emoji, thing_of, wrap2
 
 ANIMS = ["fade", "pop", "words", "type", "bounce", "slide"]
 TRANSITIONS = ["cut", "flash", "zoom", "whip", "dip", "crossfade"]
@@ -57,7 +57,14 @@ FORMATS = {
     "tutorial": dict(name="Quick tip", hook_styles=["challenge", "question"], pace="calm"),
     "question": dict(name="Guess / rate it", hook_styles=["question"]),
     "pov": dict(name="POV", hook_styles=["pov"]),
+    "showcase": dict(name="Photo showcase", hook_styles=["show", "wait", "question"]),
 }
+# these tell the story of making it: they need clips of you making it, not only photos of the finished piece
+PROCESS_FORMATS = {"asmr", "speedrun", "before-after", "tutorial", "small-biz"}
+PHOTO_FORMATS = ["showcase", "end-first", "question", "pov"]
+
+
+from .writer import photos_only  # noqa: E402  (shared with the caption writer)
 
 HOOKS = {
     "wait": ["wait till you see the end", "the ending is too cute 🥹", "don't skip the reveal", "it gets cuter, i promise",
@@ -69,6 +76,9 @@ HOOKS = {
     "asmr": ["sound on 🔊", "the squish at the end 🤭", "satisfying {material} asmr", "turn your sound up for this"],
     "speed": ["{hours} hours in {secs} seconds", "making a {thing} in {secs} seconds", "start to finish: {thing} ⏱",
               "{thing} speedrun ⏱"],
+    "show": ["meet {thing} 🥹", "i made this and i'm obsessed", "my newest make ✨", "had to show you this",
+             "look at the details 🥹"],
+    "pattern": ["free pattern 👇", "new free pattern ✨", "make your own {thing} (free pattern)", "my new pattern is here 🥹"],
     "pov": ["pov: you ordered a {thing}", "pov: your {thing} is made just for you", "pov: you found a tiny {material} shop",
             "packing your order 📦"],
     "challenge": ["can i make it even tinier?", "first try making a {thing}", "the trick that changed my {material}",
@@ -89,6 +99,9 @@ STEPS = {
         ["start with a ball", "pressing it flat", "building the shape", "teeny tiny details", "baked!", "finishing touch"],
     ],
 }
+# for photos of the finished piece: true for any photo, no claims about how it was made
+SHOWCASE_LINES = ["look at the details", "up close 🥹", "every angle ✨", "made with love 🤍", "my new favorite",
+                  "can't stop looking at it", "so tiny 🥹", "the little details"]
 REVEAL_LINES = ["ta-da! 🎉", "meet the {thing} 🥹", "all done ✨", "say hi! 👋", "finished 🤍", "the final look",
                 "the {thing} is ready ✨", "here it is!"]
 QUESTIONS = ["keep it or gift it?", "rate it 1-10 👇", "what should i name it?", "which color next? 👇",
@@ -149,8 +162,11 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=Non
     if not idea:
         idea = coach.suggest_idea(thing) if vibe == "surprise" and rng.random() < 0.5 else None
     fmt_key = fmt if fmt in FORMATS else (coach.IDEAS.get(idea) or {}).get("format") if idea else None
+    photos = photos_only(p)
+    if photos and fmt_key in PROCESS_FORMATS:     # photos can't show the making: pick a format that fits photos
+        fmt_key = None
     if not fmt_key:
-        fmt_key = _pick(rng, ["end-first", "question", "pov", "speedrun", "asmr"], "format", recent,
+        fmt_key = _pick(rng, PHOTO_FORMATS if photos else ["end-first", "question", "pov", "speedrun", "asmr"], "format", recent,
                         {"asmr": ["asmr"], "upbeat": ["speedrun", "pov", "question"], "calm": ["end-first", "asmr"],
                          "cozy": ["end-first", "pov"], "cute": ["end-first", "question", "pov"]}.get(vibe))
     fmt = FORMATS[fmt_key]
@@ -172,7 +188,10 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=Non
             genres = [g for g in (genres or ["musicbox", "lofi", "acoustic"]) if g in ("musicbox", "lofi", "acoustic")] or ["musicbox"]
         r["genre"] = _pick(rng, list(tunes.GENRES), "genre", recent, genres)
         r["sfx"] = _pick(rng, list(SFX_THEMES), "sfx", recent)
-        r["hook_style"] = _pick(rng, fmt["hook_styles"], "hook_style", recent)
+        styles = fmt["hook_styles"]
+        if has_pattern(topic) and rng.random() < 0.5:
+            styles = ["pattern"]
+        r["hook_style"] = _pick(rng, styles, "hook_style", recent)
         r["sticker_style"] = _pick(rng, STICKER_STYLES, "sticker_style", recent)
         r["sticker_anim"] = _pick(rng, STICKER_ANIMS, "sticker_anim", recent)
         r["step_set"] = rng.randrange(100)
@@ -181,6 +200,7 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=Non
             break
     r["thing"] = thing
     r["material"] = material(p, topic)
+    r["pattern"] = has_pattern(topic)
     r["fingerprint"] = fingerprint(r)
     return r
 
@@ -189,18 +209,19 @@ WEEK_FORMATS = ["asmr", "speedrun", "small-biz", "question", "end-first", "tutor
 DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 
-def week_plan(data_dir, n=4, today=None, seed=None):
+def week_plan(data_dir, n=4, today=None, seed=None, photos=False):
     """n different kinds of reel from one filming session, spread over the week (fresh ones first)."""
     from datetime import date, timedelta
     rng = random.Random(seed)
     recent = recent_recipes(data_dir, n=20)
-    use = {f: 0.0 for f in WEEK_FORMATS}
+    pool = PHOTO_FORMATS if photos else WEEK_FORMATS
+    use = {f: 0.0 for f in pool}
     for rank, r in enumerate(recent):
         if r.get("format") in use:
             use[r["format"]] += 1 / (1 + rank * 0.5)
-    fmts = sorted(WEEK_FORMATS, key=lambda f: (use[f], rng.random()))[:n]
+    fmts = sorted(pool, key=lambda f: (use[f], rng.random()))[:n]
     # mix it up: a calm one, a fast one, a shop one, a comment one… in an order that alternates
-    order = {"asmr": 0, "speedrun": 1, "small-biz": 2, "question": 3, "end-first": 4, "tutorial": 5, "before-after": 6, "pov": 7}
+    order = {"asmr": 0, "speedrun": 1, "small-biz": 2, "question": 3, "end-first": 4, "tutorial": 5, "before-after": 6, "pov": 7, "showcase": 8}
     fmts.sort(key=lambda f: order[f])
     today = today or date.today()
     gap = 6 / max(1, n - 1)          # spread from tomorrow to a week from now
@@ -211,13 +232,15 @@ def week_plan(data_dir, n=4, today=None, seed=None):
 
 def _fill(t, thing, mat, secs, rng):
     stuff = "yarn" if mat == "crochet" else "clay"
-    return t.format(thing=thing, material=mat, stuff=stuff, secs=int(round(secs)), hours=rng.choice([2, 3, 4, 5]))
+    return fit_name(t.format(thing=thing, material=mat, stuff=stuff, secs=int(round(secs)), hours=rng.choice([2, 3, 4, 5])), thing)
 
 
 def hook_for(r, p, rng, avoid=()):
     secs = total(p) or 20
     opts = [_fill(h, r["thing"], r["material"], secs, rng) for h in HOOKS[r["hook_style"]]]
     opts = [o for o in opts if o.lower() not in {a.lower() for a in avoid}] or opts
+    if photos_only(p):        # the first picture already shows the finished piece
+        opts = [o for o in opts if "guess what" not in o.lower()] or opts
     return rng.choice(opts)
 
 
@@ -268,6 +291,11 @@ def build(p, r, seed=None, music_dir=None):
         else:
             idx = sorted(rng.sample(range(len(lines)), min(len(lines), mids))) if mids else []
             picked = [lines[i] for i in idx]
+            # a photo of the finished piece gets a showcase line, never a "baking time" it doesn't show
+            show = rng.sample(SHOWCASE_LINES, len(SHOWCASE_LINES))
+            for k in range(min(mids, len(picked))):
+                if q["shots"][k + 1].get("kind") == "photo":
+                    picked[k] = show[k % len(show)]
             if mids > 3:                       # leave one step without text so it breathes
                 picked[rng.randrange(1, mids - 1)] = ""
         for i, text in enumerate(picked[:mids]):
@@ -297,6 +325,8 @@ def build(p, r, seed=None, music_dir=None):
 
     # stickers for the editor to draw (it has the fonts and emoji): one by the hook, one on the reveal
     question = rng.choice(QUESTIONS)
+    if r.get("pattern"):          # they offer a pattern: that's the comment magnet
+        question = "want the free pattern? 👇" if r["pattern"] == "free" else "want the pattern? 👇"
     emo = emoji_for(r["thing"], rng)
     color = rng.choice(STICKER_COLORS)
     font = rng.choice(FONTS)

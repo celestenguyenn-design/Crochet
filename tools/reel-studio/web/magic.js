@@ -151,7 +151,7 @@ async function mgMake(again) {
       await showMgResult();
     } else {
       $("#mgStage").textContent = `Making ${count} different reels from your clips: about ${count}-${count * 2} minutes. You can leave this open.`;
-      const plan = MG.mode === "week" ? await api(`/api/magic/week?n=${count}`) : Array.from({ length: count }, (_, i) => ({ name: `version ${i + 1}` }));
+      const plan = MG.mode === "week" ? await api(`/api/magic/week?n=${count}&pid=${MG.pid}`) : Array.from({ length: count }, (_, i) => ({ name: `version ${i + 1}` }));
       const pids = [MG.pid];
       for (let i = 1; i < count; i++) pids.push((await api(`/api/projects/${MG.pid}/clone`, { method: "POST", body: JSON.stringify({}) })).id);
       const res = [];
@@ -159,7 +159,9 @@ async function mgMake(again) {
         const o = Object.assign({}, opts, { label: plan[i].name }, plan[i].format ? { format: plan[i].format, idea: "" } : {});
         MG.optsBy[pids[i]] = o;
         const a = 0.34 + 0.66 * i / count, b = 0.34 + 0.66 * (i + 1) / count;
-        res.push(Object.assign(await mgBuildOne(pids[i], o, a, b, `Reel ${i + 1} of ${count}`), { plan: plan[i] }));
+        const built = await mgBuildOne(pids[i], o, a, b, `Reel ${i + 1} of ${count}`);
+        if (built.recipe && built.recipe.label) plan[i].name = built.recipe.label;
+        res.push(Object.assign(built, { plan: plan[i] }));
       }
       MG.multi = res;
       await showMgMulti();
@@ -548,3 +550,46 @@ document.addEventListener("keydown", e => {
   if ($("#stepModal").classList.contains("hidden")) return;
   if (e.key === "ArrowRight") $("#sbNext").click(); else if (e.key === "ArrowLeft") $("#sbBack").click(); else if (e.key === "Escape") closeSteps();
 });
+
+// ---------------------------------------------------------------- my finished reels
+async function loadLibrary() {
+  let list = [];
+  try { list = await api("/api/library"); } catch (e) { return; }
+  $("#libWrap").classList.toggle("hidden", !list.length);
+  const g = $("#libGrid"); g.innerHTML = "";
+  for (const r of list) {
+    const img = r.cover ? `/api/projects/${r.pid}/covers/${encodeURIComponent(r.cover)}` : r.thumb ? `/api/projects/${r.pid}/thumb/${encodeURIComponent(r.thumb)}` : "";
+    const c = document.createElement("button"); c.className = "lib-item";
+    c.innerHTML = `<div class="lib-poster" ${img ? `style="background-image:url('${img}')"` : ""}><span class="lib-play">▶</span><span class="lib-len">${Math.round(r.length)}s</span></div>
+      <b></b><small class="muted">${new Date(r.made * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</small>`;
+    $("b", c).textContent = r.name;
+    c.onclick = () => openLib(r);
+    g.append(c);
+  }
+}
+function openLib(r) {
+  const url = f => `/api/projects/${r.pid}/renders/${f}`;
+  $("#libModal").classList.remove("hidden");
+  const v = $("#libVideo"); v.src = url(r.main);       // plays only when you press play
+  $("#libTitle").textContent = r.name;
+  $("#libMeta").textContent = `${Math.round(r.length)} seconds · made ${new Date(r.made * 1000).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} · ${(r.size / 1e6).toFixed(1)} MB`;
+  $("#libDl").href = url(r.main) + "?download=1";
+  $("#libPlain").classList.toggle("hidden", !r.plain); if (r.plain) $("#libPlain").href = url(r.plain) + "?download=1";
+  $("#libPhone").onclick = () => { S.pid = r.pid; sendToPhone([r.main].concat(r.plain ? [r.plain] : [])); };
+  $("#libEdit").onclick = () => { closeLib(); openProject(r.pid); };
+  $("#libDel").onclick = async () => {
+    if (!confirm(`Delete “${r.name}”? The video, its clips and its edit are removed from this computer. This can't be undone.`)) return;
+    await api(`/api/projects/${r.pid}`, { method: "DELETE" });
+    closeLib(); showHome(); toast("Deleted");
+  };
+  const cp = $("#libCopy"); cp.innerHTML = "";
+  if (r.copy) { const t = document.createElement("div"); t.className = "section-title"; t.textContent = "Captions to paste when you post"; cp.append(t, ...copyBoxes(r.copy)); }
+}
+function closeLib() { const v = $("#libVideo"); v.pause(); v.removeAttribute("src"); v.load(); $("#libModal").classList.add("hidden"); }
+$("#libClose").onclick = closeLib;
+$("#libModal").onclick = e => { if (e.target.id === "libModal") closeLib(); };
+(function () {        // the shelf refreshes whenever the home screen does
+  const base = showHome;
+  showHome = async function () { await base.apply(this, arguments); loadLibrary(); };
+})();
+loadLibrary();

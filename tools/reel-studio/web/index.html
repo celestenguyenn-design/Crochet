@@ -32,7 +32,11 @@
       <button class="start-card" id="ideasBtn"><span class="big">🎬</span><b>Ideas &amp; how to film</b><span id="seasonLine">What's trending, and a shot-by-shot plan for filming it.</span></button>
     </div>
   </div>
-  <div class="section-title home-sub">Your reels <span class="muted small">(click one to fine-tune it in the editor)</span></div>
+  <div id="libWrap" class="hidden">
+    <div class="section-title home-sub">🎞 My finished reels <span class="muted small">(saved on this computer: watch, download, send to your phone, or delete)</span></div>
+    <div id="libGrid" class="lib-grid"></div>
+  </div>
+  <div class="section-title home-sub">✏️ Projects <span class="muted small">(click one to fine-tune it in the editor)</span></div>
   <div id="projectGrid" class="project-grid"></div>
 </section>
 
@@ -419,6 +423,27 @@ clay charm"></textarea>
   </div>
 </div>
 <div id="toast" class="toast hidden"></div>
+<div class="modal hidden" id="libModal">
+  <div class="modal-card lib-card">
+    <div class="lib-body">
+      <video id="libVideo" controls playsinline loop></video>
+      <div class="lib-side">
+        <h2 id="libTitle"></h2>
+        <p class="muted small" id="libMeta"></p>
+        <div class="lib-btns">
+          <a class="btn primary" id="libDl">⬇ Download</a>
+          <a class="btn" id="libPlain">⬇ No-music version <small>(for a trending sound)</small></a>
+          <button class="btn" id="libPhone">📱 Send to my phone</button>
+          <button class="btn" id="libEdit">✏️ Fine-tune it</button>
+          <button class="btn danger" id="libDel">🗑 Delete this reel</button>
+        </div>
+        <div id="libCopy"></div>
+      </div>
+    </div>
+    <div class="modal-actions"><button class="btn" id="libClose">Close</button></div>
+  </div>
+</div>
+
 <div class="modal hidden" id="stepModal">
   <div class="modal-card step-card">
     <div class="sb-top"><span id="sbCount" class="muted"></span><div id="sbDots" class="sb-dots"></div><button class="btn small-btn" id="sbClose">✕</button></div>
