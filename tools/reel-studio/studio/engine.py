@@ -26,6 +26,8 @@ SOUNDS = BUILDER / "sounds"
 sys.path.insert(0, str(BUILDER))
 from flavor import FLAVORS, GRADES, Look  # noqa: E402
 
+from . import overlays  # noqa: E402
+
 W, H, FPS = 1080, 1920, 30
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
 PHOTO_EXT = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
@@ -279,6 +281,8 @@ def render_video(project, media_dir, path, progress=None):
             for c in project.get("captions", []):
                 if c["start"] <= t < c["end"] and c.get("text", "").strip():
                     look.draw_caption(img, c["text"], c.get("pos", "top"), t, c["start"], c["end"], total)
+            if project.get("overlays"):
+                overlays.draw(img, project["overlays"], t, Path(media_dir).parent / "stickers")
             look.extras(img, t, total)
             ff.stdin.write(img.convert("RGB").tobytes())
             if progress and f % 15 == 0:

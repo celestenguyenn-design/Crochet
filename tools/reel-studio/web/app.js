@@ -243,6 +243,7 @@ function renderTimeline() {
   });
   const at = $("#audioTrack"); at.innerHTML = "";
   if (S.p.music.file) { const d = document.createElement("div"); d.className = "aud"; d.style.left = 0; d.style.width = T * px + "px"; d.textContent = "♪ " + S.p.music.file; at.append(d); }
+  if (window.timelineExtras) window.timelineExtras();
   placePlayhead();
 }
 function dragLength(e, s, i, el) {
@@ -273,6 +274,7 @@ function select(type, id) {
 function renderInspector() {
   const el = $("#inspector");
   if (!S.sel) { el.innerHTML = `<div class="insp-empty">Click a step or caption on the timeline to edit it.<br><br>Tip: drag steps to reorder, drag a step's right edge to make it longer.</div>`; return; }
+  if (S.sel.type !== "shot" && S.sel.type !== "cap" && window.extraInspector) return window.extraInspector(el);
   if (S.sel.type === "cap") return renderCapInspector(el);
   const i = S.p.shots.findIndex(s => s.id === S.sel.id); const s = S.p.shots[i];
   if (!s) { S.sel = null; return renderInspector(); }
@@ -429,6 +431,7 @@ function drawFrame() {
   }
   if (S.p.shots.length > 1 && S.p.reveal !== false) drawReveal(L, S.t - st[st.length - 1]);
   for (const c of S.p.captions) if (S.t >= c.start && S.t < c.end && c.text && c.text.trim()) drawCaption(L, c, T);
+  if (window.drawOverlays) window.drawOverlays(ctx);
   if (L.progress) {
     const c = L.progress, y = H - 46, x1 = 60 + (W - 120) * Math.min(1, S.t / T);
     ctx.fillStyle = "rgba(255,255,255,.27)"; rr(60, y, W - 120, 10, 5); ctx.fill();

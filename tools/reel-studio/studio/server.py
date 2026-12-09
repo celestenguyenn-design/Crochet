@@ -630,6 +630,38 @@ async def narrate(pid: str, req: Request):
     return job("narrate", work)
 
 
+# ---------------------------------------------------------------- stickers & text effects
+
+
+@app.post("/api/projects/{pid}/stickers")
+async def upload_sticker(pid: str, file: UploadFile = File(...)):
+    """A sticker PNG: an emoji or styled text drawn by the editor, or your own picture."""
+    from PIL import Image, ImageOps
+    import io
+    d = pdir(pid) / "stickers"
+    d.mkdir(exist_ok=True)
+    try:
+        im = ImageOps.exif_transpose(Image.open(io.BytesIO(await file.read()))).convert("RGBA")
+    except Exception:
+        raise HTTPException(400, "That file isn't a picture I can use (try a PNG).")
+    bbox = im.getchannel("A").getbbox()          # trim empty margins so it sits where you put it
+    if bbox:
+        im = im.crop(bbox)
+    if max(im.size) > 1400:
+        im.thumbnail((1400, 1400), Image.LANCZOS)
+    name = f"st-{uuid.uuid4().hex[:8]}.png"
+    im.save(d / name)
+    return dict(file=name, w=im.width, h=im.height)
+
+
+@app.get("/api/projects/{pid}/stickers/{name}")
+def get_sticker(pid: str, name: str):
+    f = pdir(pid) / "stickers" / Path(name).name
+    if not f.exists():
+        raise HTTPException(404)
+    return FileResponse(f, headers={"Cache-Control": "max-age=86400"})
+
+
 @app.exception_handler(ValueError)
 def value_error(_, e):
     return JSONResponse(dict(detail=str(e)), status_code=400)

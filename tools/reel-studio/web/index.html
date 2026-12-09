@@ -48,6 +48,7 @@
         <button data-tab="music">Music</button>
         <button data-tab="style">Style</button>
         <button data-tab="sounds">Sounds</button>
+        <button data-tab="stickers">Stickers</button>
         <button data-tab="trends">Trends</button>
       </nav>
       <div class="tab-body" data-body="media">
@@ -126,6 +127,21 @@
         <label class="check"><input type="checkbox" id="sfxCuts"> Pop on each new step</label>
         <label class="check"><input type="checkbox" id="sfxReveal"> Ta-da on the reveal</label>
       </div>
+      <div class="tab-body hidden" data-body="stickers">
+        <div class="section-title">Animated text</div>
+        <textarea id="txText" rows="2" class="wide-input" placeholder="type your text… (Enter = new line)">so squishy!!</textarea>
+        <div id="txStyles" class="tx-styles"></div>
+        <div class="field"><span>Font</span><select id="txFont"></select></div>
+        <div class="field two"><span>Color</span><input type="color" id="txColor" value="#ff7eb6"></div>
+        <div class="field"><span>Animation</span><select id="txAnim"></select></div>
+        <button class="btn primary wide" id="txAdd">+ Add text at the playhead</button>
+        <div class="section-title">Quick badges</div>
+        <div id="badgeRow" class="pace-row wrap"></div>
+        <div class="section-title">Emoji & stickers</div>
+        <div id="emojiGrid" class="emoji-grid"></div>
+        <label class="btn wide"><input type="file" id="stickerInput" accept="image/*" hidden>Upload your own sticker (PNG)</label>
+        <p class="muted small">Added at the playhead for 3 seconds. Drag it on the preview to move it, drag its corner (or scroll) to resize. Its timing is on the timeline (orange lane).</p>
+      </div>
       <div class="tab-body hidden" data-body="trends">
         <div class="section-title">Trending formats</div>
         <div id="formatList" class="format-list"></div>
@@ -199,6 +215,7 @@
         <div class="ruler" id="ruler"></div>
         <div class="track video-track" id="videoTrack"></div>
         <div class="track caption-track" id="captionTrack"></div>
+        <div class="track ov-track" id="ovTrack"></div>
         <div class="track audio-track" id="audioTrack"></div>
         <div class="playhead" id="playhead"><span></span></div>
       </div>

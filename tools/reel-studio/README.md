@@ -67,6 +67,11 @@ Keys: Space play/pause · ←/→ one frame (Shift: one beat) · Ctrl+Z / Ctrl+S
   AI voice reads it as your voiceover, with captions timed to it. It fits itself to the reel's length
   (speeds up to 1.3x if needed). The one-time **Set up AI voice** downloads Kokoro (~330 MB, runs on your
   PC); until then Windows' built-in voice is used. Click the purple 🗣 bar on the timeline to change it.
+- **Stickers tab**: animated text in 6 styles (bubble, label, neon, rainbow, outline, 3D pop), quick badges
+  ("NEW ✨", "sold out!", "link in bio"…), 36 emoji, or upload your own PNG. Each one is added at the
+  playhead for 3 s: drag it on the preview to move it, drag the yellow corner (or scroll) to resize, set
+  tilt and animation (pop, bounce, spin, slide, type-on, float, wiggle, pulse, shake) in the Edit panel,
+  and drag its orange bar on the timeline to change when it shows. They're in the export exactly as previewed.
 
 ## The free AI
 

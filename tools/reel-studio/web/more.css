@@ -12,3 +12,20 @@
 .audio-track { height: 42px; }
 .audio-track .aud { height: 19px; line-height: 17px; }
 .audio-track .aud.vo-lane { top: 22px; background: #b48cff33; border-color: #b48cff88; cursor: pointer; }
+#editor { grid-template-rows: 52px minmax(0, 1fr) 288px; }
+.video-track { height: 72px; }
+.ov-track { height: 24px; }
+.ovbar { position: absolute; top: 0; height: 22px; border-radius: 7px; background: #ffb37e2e; border: 1px solid #ffb37e99; font-size: 12px; padding: 0 6px; line-height: 20px; white-space: nowrap; overflow: hidden; cursor: grab; user-select: none; }
+.ovbar.sel { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+.ovbar .handle { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; cursor: ew-resize; background: #ffffff22; }
+.ovbar img { height: 16px; vertical-align: -3px; margin-right: 4px; }
+.emoji-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.emoji-grid button { font-size: 24px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 4px 0; cursor: pointer; }
+.emoji-grid button:hover { border-color: var(--accent); transform: scale(1.08); }
+.tx-styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+.tx-style { border: 1px solid var(--line); border-radius: 10px; background: #2b2333; cursor: pointer; padding: 4px; height: 46px; display: flex; align-items: center; justify-content: center; }
+.tx-style img { max-width: 100%; max-height: 38px; }
+.tx-style.active, .tx-style:hover { border-color: var(--accent); }
+.wide-input { width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.pace-row.wrap { flex-wrap: wrap; }
+.stage.ov-drag { cursor: grabbing; }
