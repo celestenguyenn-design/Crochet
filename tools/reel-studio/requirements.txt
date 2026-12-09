@@ -6,3 +6,4 @@ pillow
 scipy
 librosa
 faster-whisper>=1.0
+kokoro-onnx>=0.4

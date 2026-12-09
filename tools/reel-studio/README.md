@@ -61,6 +61,13 @@ Keys: Space play/pause · ←/→ one frame (Shift: one beat) · Ctrl+Z / Ctrl+S
   - Links to TikTok's trending sounds/hashtags/videos pages. Instagram and TikTok don't offer a way for
     apps to list trending reels, so those open in your browser.
 
+## New: more tools
+
+- **🗣 AI narrator** (timeline toolbar): type a script, pick one of 6 voices (▶ to hear each), and a free
+  AI voice reads it as your voiceover, with captions timed to it. It fits itself to the reel's length
+  (speeds up to 1.3x if needed). The one-time **Set up AI voice** downloads Kokoro (~330 MB, runs on your
+  PC); until then Windows' built-in voice is used. Click the purple 🗣 bar on the timeline to change it.
+
 ## The free AI
 
 The ✨ box understands common requests out of the box. For anything in your own words, install

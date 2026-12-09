@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reel Studio</title>
 <link rel="stylesheet" href="/web/app.css">
+<link rel="stylesheet" href="/web/more.css">
 </head>
 <body>
 <div id="updateBar" class="update-bar hidden">
@@ -187,6 +188,7 @@
       <span class="muted small">Timeline</span>
       <div class="spacer"></div>
       <button class="btn small-btn" id="autoCaps" title="Captions from what's said in your clips or voiceover">CC Auto captions</button>
+      <button class="btn small-btn" id="narrateBtn" title="Type a script and a free AI voice reads it">🗣 AI narrator</button>
       <button class="btn small-btn" id="recordVo" title="Record a voiceover while the reel plays">🎙 Voiceover</button>
       <button class="icon-btn small" id="addCaption" title="Add a caption at the playhead">T+</button>
       <button class="icon-btn small" id="splitBtn" title="Split the selected step at the playhead (S)">✂</button>
@@ -255,8 +257,30 @@
     </div>
   </div>
 </div>
+<!-- AI narrator -->
+<div class="modal hidden" id="narrModal">
+  <div class="modal-card">
+    <h2>🗣 AI narrator</h2>
+    <p class="muted small">Type what to say. A free AI voice on your computer reads it as the voiceover, and captions are made from it.</p>
+    <div id="narrSetup" class="ref-card small hidden">
+      <b>Set up the natural AI voice</b> (one-time ~330 MB download, free and private).<br>
+      <span class="muted">Until then the Windows voice is used.</span>
+      <button class="btn wide" id="narrSetupBtn">Set up AI voice</button>
+    </div>
+    <textarea id="narrScript" rows="6" style="width:100%;max-width:none" placeholder="Meet the tiniest clay panda.&#10;First I roll the body, then the teeny ears.&#10;Would you keep it or gift it?"></textarea>
+    <div class="row" style="justify-content:space-between"><span class="muted small" id="narrCount"></span><button class="small-btn btn" id="narrIdea">✨ Write one for me</button></div>
+    <div class="section-title">Voice</div>
+    <div id="narrVoices" class="voice-list"></div>
+    <div class="field"><span>Speed</span><input type="range" id="narrSpeed" min="0.8" max="1.25" step="0.05" value="1"><span class="val" id="narrSpeedVal">1.0x</span></div>
+    <label class="check"><input type="checkbox" id="narrFit" checked> Fit it to the reel's length</label>
+    <label class="check"><input type="checkbox" id="narrCaps" checked> Make captions from it</label>
+    <div id="narrProgress" class="progress hidden"><div></div><span></span></div>
+    <div class="modal-actions"><button class="btn" id="narrClose">Close</button><button class="btn primary" id="narrGo">Make the voiceover</button></div>
+  </div>
+</div>
 <div id="toast" class="toast hidden"></div>
 <script src="/web/app.js"></script>
 <script src="/web/features.js"></script>
+<script src="/web/more.js"></script>
 </body>
 </html>

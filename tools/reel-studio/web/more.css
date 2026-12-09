@@ -1,0 +1,14 @@
+/* Reel Studio: narrator, stickers, split screen, cover, phone, variations, writer, report */
+.tabs { flex-wrap: wrap; }
+.tabs button { flex: 1 1 auto; min-width: 0; padding: 9px 6px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.voice-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.voice { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 12.5px; background: var(--panel2); }
+.voice:hover, .voice.active { border-color: var(--accent); }
+.voice.active { color: var(--accent); }
+.voice .play-mini { width: 24px; height: 24px; border-radius: 50%; border: none; background: #ffffff14; cursor: pointer; color: inherit; flex: none; }
+.modal-card textarea, .modal-card input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=file]), .modal-card select { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; }
+.modal-card textarea { resize: vertical; line-height: 1.45; }
+.audio-track { height: 42px; }
+.audio-track .aud { height: 19px; line-height: 17px; }
+.audio-track .aud.vo-lane { top: 22px; background: #b48cff33; border-color: #b48cff88; cursor: pointer; }

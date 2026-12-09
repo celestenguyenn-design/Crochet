@@ -14,7 +14,7 @@ from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import analyze, assistant, engine, music_gen, speech, trends, update
+from . import analyze, assistant, engine, music_gen, narrator, speech, trends, update
 from .project import PACES, apply_ops, auto_edit, new_project
 
 ROOT = engine.ROOT
@@ -444,7 +444,7 @@ async def voiceover(pid: str, file: UploadFile = File(...)):
                     "-af", "highpass=f=70,afftdn=nf=-25", str(out)], check=True)
     raw.unlink(missing_ok=True)
     p = load(pid)
-    p["voiceover"] = dict(file=out.name, start=0.0, volume=1.0)
+    p["voiceover"] = dict(file=out.name, start=0.0, volume=1.0, seconds=round(engine.probe(out)["duration"], 2))
     p["version"] = p.get("version", 0) + 1
     return save(p)
 
@@ -574,6 +574,60 @@ async def reference_apply(pid: str, req: Request):
     q, notes = apply_ops(p, trends.format_ops(p, ref))
     save(q)
     return dict(project=q, notes=notes)
+
+
+# ---------------------------------------------------------------- AI voice narrator
+
+
+@app.get("/api/narrator")
+def narrator_status():
+    return narrator.status()
+
+
+@app.post("/api/narrator/setup")
+def narrator_setup():
+    return job("voice-setup", narrator.setup)
+
+
+@app.get("/api/narrator/sample/{voice}")
+def narrator_sample(voice: str):
+    if voice not in narrator.VOICES:
+        raise HTTPException(404)
+    d = narrator.DIR / "samples"
+    tag = "kokoro" if narrator.status()["ready"] else "windows"
+    f = d / f"{voice}-{tag}.wav"
+    if not f.exists():
+        w, _, _, _ = narrator.narrate("Hi! I made this tiny clay friend just for you.", voice, 1.0, None, d)
+        w.replace(f)
+        Path(str(w) + ".json").unlink(missing_ok=True)
+    return FileResponse(f)
+
+
+@app.post("/api/projects/{pid}/narrate")
+async def narrate(pid: str, req: Request):
+    body = await req.json()
+    p = load(pid)
+    fit = sum(s["dur"] for s in p["shots"]) - 0.6 if body.get("fit", True) and p["shots"] else None
+
+    def work(prog):
+        wav, caps, secs, speed = narrator.narrate(body.get("script", ""), body.get("voice", "heart"),
+                                                  float(body.get("speed", 1.0)), fit, DATA / pid / "voiceover", prog)
+        with LOCKS.setdefault(pid, threading.Lock()):
+            q = load(pid)
+            q["voiceover"] = dict(file=wav.name, start=0.0, volume=1.0, narrator=True, seconds=round(secs, 2),
+                                  script=body.get("script", ""), voice=body.get("voice", "heart"))
+            if body.get("captions", True):
+                q["captions"] = [c for c in q["captions"] if not c.get("auto")]
+                end = sum(s["dur"] for s in q["shots"]) or secs
+                for a, b, text in caps:
+                    if a < end:
+                        q["captions"].append(dict(id=uuid.uuid4().hex[:8], start=a, end=round(min(b, end), 3),
+                                                  text=text, pos="middle", auto=True))
+            q["version"] = q.get("version", 0) + 1
+            save(q)
+        return dict(seconds=round(secs, 1), speed=round(speed, 2), captions=len(caps),
+                    reel=round(sum(s["dur"] for s in p["shots"]), 1))
+    return job("narrate", work)
 
 
 @app.exception_handler(ValueError)

@@ -21,7 +21,7 @@ BRANCH = os.environ.get("REEL_STUDIO_BRANCH", "claude/ecstatic-johnson-w5a3qe")
 STUDIO = Path(__file__).resolve().parents[1]          # tools/reel-studio
 ROOT = STUDIO.parents[1]                               # the downloaded folder
 SYNC = ("tools/reel-studio/", "tools/reel-builder/")
-SKIP_PARTS = {"projects", ".venv", "ai-music", "__pycache__"}
+SKIP_PARTS = {"projects", ".venv", "ai-music", "ai-voice", "__pycache__"}
 STATE = STUDIO / "projects" / "_update.json"
 MAX_FILE = 40 * 1024 * 1024
 
