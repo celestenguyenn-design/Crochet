@@ -72,6 +72,11 @@ The second button on the home screen helps you decide what to film and how:
 - **📱 Shot list to my phone** opens a tick-box checklist on your phone to follow while you film; **🖨 Print** too.
 - **✨ I filmed it: make my reel** goes straight into Make a reel for me with that idea.
 
+**▶ Step by step, with real videos:** one step at a time, in big letters (what to film, the angle, how long, the
+tip), next to a real Short of someone filming that kind of shot. Videos start muted and loop; **🔁 Show me another
+one** swaps it, and videos that can't play inside the app are skipped. **✓ Got it, next step** ticks it off; the last
+step opens Make a reel for me. With the key, the phone shot list also gets a "Watch a real example" link per step.
+
 **👀 Real examples:** every filming plan has **See real reels like this**, and every shot has a **👀 Example**
 button, so you can see how other creators film that exact step. With a free YouTube key (the same one Hot right
 now uses) you get the most-viewed Shorts for it and can watch them right in the app; without one, the buttons

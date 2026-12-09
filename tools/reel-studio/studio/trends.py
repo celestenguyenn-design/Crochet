@@ -237,12 +237,13 @@ def examples(data, q, n=8):
         return out
     cache_f = Path(data) / "_examples_cache.json"
     cache = json.loads(cache_f.read_text()) if cache_f.exists() else {}
-    hit = cache.get(q.lower())
+    hit = cache.get("v4:" + q.lower())
     if hit and time.time() - hit["at"] < 7 * 86400:
         out["items"] = hit["items"][:n]
         return out
-    s = urllib.parse.urlencode(dict(part="snippet", type="video", videoDuration="short", order="viewCount",
-                                    q=f"{q} #shorts", maxResults=20, key=key))
+    # YouTube's "relevance" keeps it on topic; then the most-viewed of those come first
+    s = urllib.parse.urlencode(dict(part="snippet", type="video", videoDuration="short", order="relevance",
+                                    videoEmbeddable="true", q=f"{q} #shorts", maxResults=25, key=key))
     ids = [it["id"]["videoId"] for it in _get(f"https://www.googleapis.com/youtube/v3/search?{s}").get("items", [])]
     items = []
     if ids:
@@ -254,10 +255,26 @@ def examples(data, q, n=8):
             th = it["snippet"].get("thumbnails", {})
             items.append(dict(id=it["id"], title=it["snippet"]["title"], channel=it["snippet"]["channelTitle"],
                               views=int(it["statistics"].get("viewCount", 0)), duration=dur,
+                              _desc=it["snippet"].get("description", "")[:300],
                               thumb=(th.get("high") or th.get("medium") or th.get("default") or {}).get("url"),
                               url=f"https://www.youtube.com/shorts/{it['id']}"))
-    items.sort(key=lambda x: -x["views"])
-    cache[q.lower()] = dict(at=time.time(), items=items)
+    # on topic first (how many of the step's words are in the title/description), then most views
+    import math, re as _re
+    generic = {"crochet", "polymer", "clay", "the", "a", "an", "for", "with", "your", "you", "i", "my", "of", "to",
+               "and", "small", "business", "shorts", "close", "up"}
+    words = [w for w in _re.findall(r"[a-z']+", q.lower()) if w not in generic]
+    craft = (["crochet", "yarn", "amigurumi", "knit", "plush"] if _re.search(r"crochet|yarn|amigurumi|plush", q.lower())
+             else ["clay", "sculpt", "charm"] if "clay" in q.lower() else [])
+    def fit(x):
+        text = (x["title"] + " " + x.pop("_desc", "")).lower()
+        hits = sum(1 for w in words if w[:5] in text)
+        on_craft = not craft or any(c in text for c in craft)
+        return hits / max(1, len(words)) - (0 if on_craft else 2)
+    for x in items:
+        x["fit"] = round(fit(x), 2)
+    items.sort(key=lambda x: -(x["fit"] * 3 + math.log10(x["views"] + 10)))
+    cache = {k: v for k, v in cache.items() if k.startswith("v4:")}
+    cache["v4:" + q.lower()] = dict(at=time.time(), items=items)
     cache_f.write_text(json.dumps(cache))
     out["items"] = items[:n]
     return out

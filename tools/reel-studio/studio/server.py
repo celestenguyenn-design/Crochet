@@ -1073,6 +1073,16 @@ async def coach_phone(req: Request):
     from . import coach, phone
     body = await req.json()
     pl = coach.plan(body.get("idea") or coach.suggest_idea(body.get("thing", "")), body.get("thing", ""))
+    if trends.load_settings(DATA).get("youtube_key"):      # one real example per step, tap to watch in the YouTube app
+        used = set()
+        for s in pl["shots"]:
+            try:
+                items = trends.examples(DATA, s["example"], 6)["items"]
+            except Exception:
+                break
+            pick = next((v for v in items if v["id"] not in used), None)
+            if pick:
+                used.add(pick["id"]); s["video"] = pick
     d = DATA / "_shotlists"
     d.mkdir(exist_ok=True)
     safe = "".join(ch if ch.isalnum() else "-" for ch in (pl["thing"] or pl["name"]).lower()).strip("-")[:40] or "reel"

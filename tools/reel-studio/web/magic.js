@@ -280,7 +280,8 @@ async function getPlan(idea) {
   el.innerHTML = `<div class="plan-head"><span class="big">${pl.emoji}</span><div><h2>${esc(pl.name)}${pl.thing ? ` <span class="muted">· ${esc(pl.thing)}</span>` : ""}</h2>
       <div><span class="badge">${esc(pl.length)} reel</span> <span class="badge">~${pl.film_minutes} min filming</span> <span class="badge">${esc(pl.level)}</span></div></div></div>
     <p>${esc(pl.why)}</p>
-    <button class="btn ex-btn ex-whole" data-q="${esc(pl.example)}" data-t="${esc(pl.name)}: real reels">👀 See real reels like this</button>
+    <div class="plan-actions" style="margin:0 0 8px"><button class="btn primary" id="ifSteps">▶ Step by step, with real videos</button>
+    <button class="btn ex-btn ex-whole" data-q="${esc(pl.example)}" data-t="${esc(pl.name)}: real reels">👀 See real reels like this</button></div>
     <div class="section-title">🎬 Shots to film <span class="muted small">(tick them off as you go)</span></div>
     <ol class="shot-list">${pl.shots.map((s, i) => `<li><label><input type="checkbox"><span class="num">${i + 1}</span><span><b>${esc(s.what)}</b><small>📐 ${esc(s.angle)}${s.seconds ? ` · ⏱ record about ${s.seconds}s` : ""}</small><small>💡 ${esc(s.tip)}</small></span></label><button class="btn small-btn ex-btn" data-q="${esc(s.example)}" data-t="Step ${i + 1}: ${esc(s.what)}">👀 Example</button></li>`).join("")}</ol>
     <div class="section-title">🧶 Tips for this piece</div><ul class="tips">${pl.piece_tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
@@ -291,6 +292,7 @@ async function getPlan(idea) {
   $$(".hook-chip", el).forEach(b => b.onclick = () => { navigator.clipboard.writeText(b.textContent); toast("Hook copied"); });
   $$(".ex-btn", el).forEach(b => b.onclick = e => { e.preventDefault(); showExamples(b.dataset.q, b.dataset.t); });
   $("#ifPhone").onclick = planToPhone;
+  $("#ifSteps").onclick = () => openSteps(pl);
   $("#ifPrint").onclick = () => window.open(`/api/coach/print?idea=${encodeURIComponent(IF.idea)}&thing=${encodeURIComponent(IF.thing)}`);
   $("#ifMake").onclick = () => openMagic({ topic: IF.thing, idea: IF.idea, vibe: pl.vibe });
   el.scrollTop = 0;
@@ -465,3 +467,84 @@ function fmtViews(n) { return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "
 function closeExamples() { $("#exPlayer") && ($("#exPlayer").innerHTML = ""); $("#exModal").classList.add("hidden"); }   // stops the video
 $("#exClose").onclick = closeExamples;
 $("#exModal").onclick = e => { if (e.target.id === "exModal") closeExamples(); };
+
+// ---------------------------------------------------------------- step by step, with a real video for each step
+const SB = { pl: null, i: 0, used: new Set(), cache: {}, pick: {} };
+function openSteps(pl) {
+  Object.assign(SB, { pl, i: 0, used: new Set(), cache: {}, pick: {} });
+  $("#stepModal").classList.remove("hidden");
+  showStep();
+}
+function closeSteps() { try { SB.player && SB.player.destroy(); } catch (e) {} $("#sbVideo").innerHTML = ""; $("#stepModal").classList.add("hidden"); }   // stops the video
+async function stepVideos(i) {
+  const q = SB.pl.shots[i].example;
+  if (!SB.cache[q]) SB.cache[q] = api(`/api/coach/examples?q=${encodeURIComponent(q)}&n=8`).catch(e => ({ q, items: [], links: [], error: e.message }));
+  return SB.cache[q];
+}
+let ytReady = null;
+function loadYT() {   // YouTube's own player API: it tells us when a video won't play here, so we skip to the next one
+  if (!ytReady) ytReady = new Promise(res => {
+    if (window.YT && YT.Player) return res();
+    window.onYouTubeIframeAPIReady = res;
+    const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.head.append(sc);
+  });
+  return ytReady;
+}
+async function playStepVideo(v, onFail) {
+  // starts muted and loops, like a GIF of the step; tap the speaker in the player for sound
+  await loadYT();
+  const box = $("#sbVideo"); box.innerHTML = `<div id="sbPlayer"></div>`;
+  let ok = false;
+  SB.player = new YT.Player("sbPlayer", {
+    videoId: v.id, host: "https://www.youtube-nocookie.com",
+    playerVars: { autoplay: 1, mute: 1, loop: 1, playlist: v.id, playsinline: 1, rel: 0, modestbranding: 1 },
+    events: {
+      onReady: e => { e.target.mute(); e.target.playVideo(); },
+      onStateChange: e => { if (e.data === 1) ok = true; },
+      onError: () => { if (!ok) onFail(); },
+    },
+  });
+}
+async function showStep(another) {
+  const pl = SB.pl, i = SB.i, s = pl.shots[i], n = pl.shots.length;
+  $("#sbDots").innerHTML = pl.shots.map((_, k) => `<span class="${k < i ? "done" : k === i ? "on" : ""}"></span>`).join("");
+  $("#sbCount").textContent = `Step ${i + 1} of ${n}`;
+  $("#sbWhat").textContent = s.what;
+  $("#sbHow").innerHTML = `<span class="badge">📐 ${esc(s.angle)}</span>${s.seconds ? `<span class="badge">⏱ record about ${s.seconds}s</span>` : ""}`;
+  $("#sbTip").textContent = "💡 " + s.tip;
+  $("#sbBack").disabled = i === 0;
+  const last = i === n - 1;
+  $("#sbNext").textContent = last ? "🎉 Done! Make my reel" : "✓ Got it, next step";
+  const box = $("#sbVideo"), info = $("#sbInfo");
+  if (!another) { box.innerHTML = `<div class="sb-wait">Finding a real example…</div>`; info.innerHTML = ""; }
+  const d = await stepVideos(i);
+  if (SB.i !== i) return;                       // they already moved on
+  if (d.items.length) {
+    SB.bad = SB.bad || new Set();
+    const cur = SB.pick[i];
+    if (another && cur) SB.used.add(cur.id);
+    const good = d.items.filter(x => !SB.bad.has(x.id));
+    if (!good.length) { box.innerHTML = `<div class="sb-wait">None of the top videos for this step can play inside the app (their owners blocked it). Use the buttons below to watch them on YouTube.</div>`; }
+    let v = (!another && cur && !SB.bad.has(cur.id) && cur) || good.find(x => !SB.used.has(x.id) && (!cur || x.id !== cur.id)) || good[0] || d.items[0];
+    SB.pick[i] = v; SB.used.add(v.id);
+    if (good.length) playStepVideo(v, () => { SB.bad.add(v.id); if (SB.i === i) { SB.pick[i] = null; showStep(true); } });
+    info.innerHTML = `<b>${esc(v.title)}</b><span class="muted small">${fmtViews(v.views)} views · ${v.duration}s · ${esc(v.channel)} · plays muted, tap 🔊 in the video for sound</span>
+      <div class="sb-vbtns">${d.items.length > 1 ? `<button class="btn small-btn" id="sbAnother">🔁 Show me another one</button>` : ""}<a class="btn small-btn" href="${esc(v.url)}" target="_blank" rel="noopener">Open on YouTube ↗</a></div>`;
+    const an = $("#sbAnother"); if (an) an.onclick = () => showStep(true);
+  } else {
+    box.innerHTML = `<div class="sb-wait">${d.need_key ? "Add your free YouTube key (🔥 Hot right now, on the Ideas screen) to see a real video for each step right here." : "Couldn't load a video for this step."}</div>`;
+    info.innerHTML = `<span class="muted small">Or see examples on:</span><div class="hot-links">${d.links.map(([nm, u]) => `<a class="chip" href="${esc(u)}" target="_blank" rel="noopener">${esc(nm)} ↗</a>`).join("")}</div>`;
+  }
+  if (!last) stepVideos(i + 1);                 // get the next step ready
+}
+$("#sbBack").onclick = () => { if (SB.i > 0) { SB.i--; showStep(); } };
+$("#sbNext").onclick = () => {
+  const cb = $$("#ifPlan .shot-list input[type=checkbox]")[SB.i]; if (cb) cb.checked = true;
+  if (SB.i < SB.pl.shots.length - 1) { SB.i++; showStep(); }
+  else { closeSteps(); openMagic({ topic: IF.thing, idea: IF.idea, vibe: SB.pl.vibe }); }
+};
+$("#sbClose").onclick = closeSteps;
+document.addEventListener("keydown", e => {
+  if ($("#stepModal").classList.contains("hidden")) return;
+  if (e.key === "ArrowRight") $("#sbNext").click(); else if (e.key === "ArrowLeft") $("#sbBack").click(); else if (e.key === "Escape") closeSteps();
+});

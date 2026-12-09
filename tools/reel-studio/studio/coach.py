@@ -258,18 +258,18 @@ def plan(idea_id, thing=""):
 # what to search to see real reels of each idea, and of each of its shots
 EXAMPLES = {
     "reveal-first": ("{m} amigurumi reveal", ["{m} finished plushie reveal", "{m} flat lay supplies", "{m} magic ring close up",
-                     "{m} amigurumi rounds", "{m} stuffing amigurumi", "{m} sewing eyes amigurumi", "{m} plushie reveal"]),
+                     "{m} amigurumi process", "{m} stuffing amigurumi", "{m} sewing eyes amigurumi", "{m} plushie reveal"]),
     "asmr": ("{m} asmr", ["yarn asmr", "{m} asmr close up", "stuffing amigurumi asmr", "cutting yarn asmr",
              "{m} brushing fuzzy yarn", "squishy plushie asmr"]),
     "speedrun": ("{m} timelapse", ["{m} timelapse start", "{m} amigurumi timelapse", "{m} finished piece with leftover yarn",
                  "{m} finished plushie close up"]),
-    "pov-order": ("pov packing {m} order", ["pov you ordered {m}", "picking yarn colors order", "making your order {m}",
-                  "packing small business order {m}", "packing orders asmr small business", "{m} order packing reveal"]),
+    "pov-order": ("pov packing {m} order", ["pov you ordered {m} small business", "{m} picking yarn colors for an order", "{m} small business making an order process",
+                  "packing {m} order small business", "packing orders asmr small business", "{m} order packing reveal"]),
     "before-after": ("yarn to plushie transition", ["yarn to plushie transition", "{m} hand transition before after",
                      "{m} plushie spin"]),
     "tutorial": ("{m} tip", ["{m} mistake fix", "{m} tutorial slow", "{m} tutorial step by step", "{m} hack",
                  "{m} before after tip"]),
-    "day-in-life": ("day in the life {m} small business", ["morning {m} coffee", "{m} desk setup", "{m} small business day",
+    "day-in-life": ("day in the life {m} small business", ["morning {m} coffee", "{m} work space setup", "{m} small business day",
                     "{m} work in progress close up", "{m} market prep pieces", "cozy {m} night"]),
     "rate-it": ("guess what i'm making {m}", ["guess what i'm making {m}", "{m} progress", "{m} reveal rate it"]),
 }
@@ -281,10 +281,11 @@ def example_queries(idea_id, thing=""):
     m = "polymer clay" if kind == "clay" or re.search(r"clay|polymer|resin", (thing or "").lower()) else "crochet"
     whole, shots = EXAMPLES.get(idea_id) or EXAMPLES["reveal-first"]
     if m != "crochet":
-        shots = [s.replace("brushing fuzzy yarn", "smoothing").replace("yarn", "clay").replace("amigurumi", "clay").replace("plushie", "charm").replace("stuffing", "sculpting")
+        shots = [s.replace("magic ring", "conditioning").replace("sewing eyes amigurumi", "adding face details").replace("brushing fuzzy yarn", "smoothing").replace("yarn", "clay").replace("amigurumi", "clay").replace("plushie", "charm").replace("stuffing", "sculpting")
                  for s in shots]
         whole = whole.replace("amigurumi", "charm").replace("yarn to plushie", "clay to charm")
-    return whole.format(m=m), [s.format(m=m) for s in shots]
+    tidy = lambda t: " ".join(w for k, w in enumerate(t.format(m=m).split()) if k == 0 or w != t.format(m=m).split()[k - 1])  # no "clay clay"
+    return tidy(whole), [tidy(s) for s in shots]
 
 
 def suggest_idea(thing):
@@ -299,9 +300,17 @@ def shotlist_html(pl):
     """A phone-friendly page with tick boxes, for filming."""
     import html
     e = html.escape
-    rows = "".join(f"<li><label><input type=checkbox><span><b>{e(s['what'])}</b><br><small>📐 {e(s['angle'])}"
-                   f"{' · ⏱ ' + str(s['seconds']) + ' s' if s['seconds'] else ''}<br>💡 {e(s['tip'])}</small></span></label></li>"
-                   for s in pl["shots"])
+    def ex(s):
+        v = s.get("video")
+        if not v:
+            return ""
+        views = f"{v['views'] / 1e6:.1f}M" if v["views"] >= 1e6 else f"{round(v['views'] / 1e3)}K" if v["views"] >= 1e3 else str(v["views"])
+        img = f"<img src='{e(v['thumb'])}' alt=''>" if v.get("thumb") else ""
+        return (f"<a class=ex href='{e(v['url'])}'>{img}"
+                f"<span>▶ Watch a real example<br><small>{views} views · {v['duration']}s</small></span></a>")
+    rows = "".join(f"<li><label><input type=checkbox><span><b>Step {i + 1}: {e(s['what'])}</b><br><small>📐 {e(s['angle'])}"
+                   f"{' · ⏱ ' + str(s['seconds']) + ' s' if s['seconds'] else ''}<br>💡 {e(s['tip'])}</small></span></label>{ex(s)}</li>"
+                   for i, s in enumerate(pl["shots"]))
     tips = "".join(f"<li>{e(t)}</li>" for t in pl["piece_tips"])
     setup = "".join(f"<li><b>{e(s['title'])}:</b> {e(s['text'])}</li>" for s in pl["setup"])
     hooks = "".join(f"<li>{e(h)}</li>" for h in pl["hooks"])
@@ -310,7 +319,8 @@ def shotlist_html(pl):
 <style>body{{font:16px system-ui;margin:0;padding:18px;background:#fff7f9;color:#3a2230}}h1{{font-size:22px;margin:0 0 4px}}
 h2{{font-size:17px;margin:22px 0 8px}}ol,ul{{padding-left:20px}}li{{margin:10px 0}}label{{display:flex;gap:10px;align-items:flex-start}}
 input{{width:22px;height:22px;margin-top:2px;accent-color:#e05a9a}}input:checked+span{{opacity:.45;text-decoration:line-through}}
-small{{color:#6d5260}}.pill{{display:inline-block;background:#ffe1ee;border-radius:99px;padding:3px 10px;font-size:13px;margin:2px}}</style>
+small{{color:#6d5260}}a.ex{{display:flex;gap:10px;align-items:center;margin:8px 0 0 32px;padding:6px;background:#ffe1ee;border-radius:12px;color:#3a2230;text-decoration:none;font-weight:600}}
+a.ex img{{width:72px;height:72px;object-fit:cover;border-radius:8px}}.pill{{display:inline-block;background:#ffe1ee;border-radius:99px;padding:3px 10px;font-size:13px;margin:2px}}</style>
 <h1>{e(pl['emoji'])} {e(pl['name'])}{(' · ' + e(pl['thing'])) if pl['thing'] else ''}</h1>
 <span class=pill>{e(pl['length'])} reel</span><span class=pill>~{pl['film_minutes']} min filming</span><span class=pill>{e(pl['level'])}</span>
 <p>{e(pl['why'])}</p><h2>🎬 Shots (tick as you go)</h2><ol style="list-style:none;padding:0">{rows}</ol>
