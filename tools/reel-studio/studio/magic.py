@@ -291,6 +291,7 @@ def build(p, r, seed=None, music_dir=None):
     q["overlays"] = [o for o in (q.get("overlays") or []) if not o.get("magic")]
     q["recipe"] = r
     q["question"] = question
+    q["loop"] = True        # the end eases back into the start: people rewatch without noticing
     return q, dict(hook=hook, stickers=stickers, song=song, question=question)
 
 

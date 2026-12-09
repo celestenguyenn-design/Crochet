@@ -265,3 +265,22 @@ function hideIdeas() { $("#ideas").classList.add("hidden"); showHome(); }
   $("#mgEdit").onclick = mgEdit;
   coachData().then(c => { $("#seasonLine").textContent = `${c.season.month}: ${c.season.title.toLowerCase()} season. What's trending, and a shot-by-shot plan for filming it.`; }).catch(() => {});
 })();
+
+// ---------------------------------------------------------------- loop ending (preview)
+// The export eases the last half second into the first frame so the replay looks seamless; show it here too.
+const loopFrame = { key: null, img: null };
+const drawBeforeLoop = window.drawOverlays;
+window.drawOverlays = c => {
+  drawBeforeLoop(c);
+  if (!S.p || !S.p.loop || !S.p.shots.length) return;
+  const T = total(), L = 0.5;
+  if (T <= 3 || S.t <= T - L) return;
+  const key = S.pid + ":" + S.p.shots[0].id + ":" + S.p.shots[0].in + ":" + JSON.stringify(S.p.shots[0].zoom);
+  if (loopFrame.key !== key) {
+    loopFrame.key = key; loopFrame.img = new Image(); loopFrame.img.onload = () => drawFrame();
+    loopFrame.img.src = `/api/projects/${S.pid}/frame?t=0&w=540&stickers=1`;
+  }
+  if (!loopFrame.img.complete || !loopFrame.img.naturalWidth) return;
+  const w = (S.t - (T - L)) / L;
+  c.save(); c.globalAlpha = 0.5 - 0.5 * Math.cos(Math.PI * w); c.drawImage(loopFrame.img, 0, 0, W, H); c.restore();
+};

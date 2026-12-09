@@ -50,6 +50,7 @@ SFX_THEMES = {
 }
 CLAY_AUDIO_MAX_SPEED = 3.0   # faster than this the real sound turns to mush, so it's muted
 FINAL_CROSSFADE = 0.35
+LOOP_BLEND = 0.5    # seconds the end eases back into the first frame, so the replay looks seamless
 
 # ---------------------------------------------------------------- media info
 
@@ -286,6 +287,8 @@ def render_video(project, media_dir, path, progress=None):
                            "-color_trc", "bt709", "-colorspace", "bt709", str(path)], stdin=subprocess.PIPE)
     n = int(round(total * FPS))
     idx = 0
+    loop_len = LOOP_BLEND if project.get("loop") and total > 3 else 0
+    first = None
     try:
         for f in range(n):
             t = f / FPS
@@ -311,7 +314,13 @@ def render_video(project, media_dir, path, progress=None):
             if project.get("overlays"):
                 overlays.draw(img, project["overlays"], t, Path(media_dir).parent / "stickers")
             look.extras(img, t, total)
-            ff.stdin.write(img.convert("RGB").tobytes())
+            out = img.convert("RGB")
+            if f == 0 and loop_len:
+                first = out.copy()
+            if loop_len and first is not None and t > total - loop_len:   # seamless loop: ease into frame 1
+                w = (t - (total - loop_len)) / loop_len
+                out = Image.blend(out, first, 0.5 - 0.5 * math.cos(math.pi * w))
+            ff.stdin.write(out.tobytes())
             if progress and f % 15 == 0:
                 progress(0.05 + 0.85 * f / n, f"Rendering frame {f}/{n}")
     finally:
@@ -459,6 +468,7 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
         return len(inputs) // 2 - 1 if not extra else None
 
     k = 0
+    fade_out = 0.4 if project.get("loop") else 1.2   # a looping reel shouldn't dip to silence before it replays
     music = music_path(project, project_dir) if with_music else None
     if music:
         m = project["music"]
@@ -471,7 +481,7 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
         duck = 0.45 if voiceover_path(project, project_dir) else 1.0   # keep your voice on top
         inputs += ["-i", str(music)]
         chains.append(f"[{k}]atrim={off:.3f}:{off + total:.3f},asetpts=PTS-STARTPTS,"
-                      f"afade=t=in:d=0.05,afade=t=out:st={max(0, total - 1.2):.3f}:d=1.2,"
+                      f"afade=t=in:d=0.05,afade=t=out:st={max(0, total - fade_out):.3f}:d={fade_out:.2f},"
                       f"volume={m.get('volume', 0.85) * duck:.3f}[m]")
         labels.append("[m]")
         k += 1
