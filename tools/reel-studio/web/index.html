@@ -19,6 +19,8 @@
 <section id="home" class="screen">
   <header class="home-head">
     <div class="brand"><span class="logo">✦</span> Reel Studio</div>
+    <div class="spacer"></div>
+    <button class="btn" id="reportBtn">📈 What's working</button>
     <button class="btn primary" id="newProject">+ New reel</button>
   </header>
   <div class="home-hero">
@@ -26,6 +28,37 @@
     <p>Drop in your clips. Reel Studio picks the best moments, syncs them to the beat, and you tell it what to change in plain words.</p>
   </div>
   <div id="projectGrid" class="project-grid"></div>
+</section>
+
+<!-- ============ what's working report ============ -->
+<section id="report" class="screen hidden">
+  <header class="home-head">
+    <button class="icon-btn" id="reportBack" title="All reels">‹</button>
+    <div class="brand">📈 What's working</div>
+    <div class="spacer"></div>
+    <button class="btn" id="ytRefresh">↻ Refresh YouTube stats</button>
+  </header>
+  <div class="report-grid">
+    <div class="report-col">
+      <div class="ref-card">
+        <div class="section-title" style="margin-top:0">Log a post</div>
+        <div class="field"><span>Reel</span><select id="rpReel"></select></div>
+        <div class="field"><span>Platform</span><select id="rpPlat"><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="youtube">YouTube</option></select></div>
+        <div class="field"><span>Link</span><input id="rpUrl" placeholder="paste the post's link"></div>
+        <div class="field"><span>Posted</span><input type="datetime-local" id="rpWhen"></div>
+        <div id="rpNums" class="rp-nums"></div>
+        <p class="muted small" id="rpHint"></p>
+        <button class="btn primary wide" id="rpAdd">+ Add post</button>
+        <div id="rpKey"></div>
+      </div>
+      <div class="section-title">Your posts</div>
+      <div id="rpList" class="rp-list"></div>
+    </div>
+    <div class="report-col wide">
+      <div id="rpTips"></div>
+      <div id="rpDims" class="rp-dims"></div>
+    </div>
+  </div>
 </section>
 
 <!-- ============ editor ============ -->

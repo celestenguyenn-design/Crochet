@@ -93,6 +93,12 @@ Keys: Space play/pause · ←/→ one frame (Shift: one beat) · Ctrl+Z / Ctrl+S
   the first step), an Instagram caption, a TikTok caption, hashtags for each, and a YouTube Shorts title and
   description, each with a Copy button and a character count. Uses the free local AI when it's on, built-in
   templates when it isn't. The publish kit after an export uses it too. Nothing is ever posted for you.
+- **📈 What's working** (home screen): log each post (reel, platform, link, when, views, likes, comments,
+  shares, saves). YouTube numbers and posting time fill in from the link and refresh with ↻ (needs the same
+  free YouTube API key as Trends); Instagram and TikTok numbers you type from their Insights and can update
+  any time. Each post remembers the reel's style, and the report compares flavor, kind of hook, pace, sound
+  effects, length, voice, day and time posted, as "× your usual views" on each platform (so all three can be
+  mixed fairly), plus engagement and your best posts. Styles with fewer than 2 posts are marked as unsure.
 
 ## The free AI
 

@@ -7,6 +7,7 @@ import shutil
 import threading
 import time
 import traceback
+import urllib.error
 import uuid
 from pathlib import Path
 
@@ -833,6 +834,58 @@ async def use_hook(pid: str, req: Request):
     q["hook_style"] = body.get("style") or writer.style_of(text)
     save(q)
     return dict(project=q, notes=notes)
+
+
+# ---------------------------------------------------------------- what's working report
+
+
+def _yt_key():
+    return trends.load_settings(DATA).get("youtube_key")
+
+
+@app.get("/api/posts")
+def list_posts():
+    from . import report
+    reels = [dict(id=p["id"], name=p["name"]) for p in projects()]
+    return dict(posts=sorted(report.load(DATA), key=lambda p: p.get("posted", ""), reverse=True),
+                reels=reels, has_key=bool(_yt_key()), platforms=report.PLATFORMS)
+
+
+@app.post("/api/posts")
+async def add_post(req: Request):
+    from . import report
+    body = await req.json()
+    proj = load(body["pid"]) if body.get("pid") and (DATA / body["pid"] / "project.json").exists() else None
+    try:
+        return report.add(DATA, body, proj, _yt_key())
+    except urllib.error.HTTPError as e:
+        raise HTTPException(400, f"YouTube didn't answer ({e.code}). Check the API key in the Trends tab.")
+
+
+@app.put("/api/posts/{post_id}")
+async def edit_post(post_id: str, req: Request):
+    from . import report
+    return report.update(DATA, post_id, await req.json())
+
+
+@app.delete("/api/posts/{post_id}")
+def delete_post(post_id: str):
+    from . import report
+    return report.remove(DATA, post_id)
+
+
+@app.post("/api/posts/refresh")
+def refresh_posts():
+    from . import report
+    if not _yt_key():
+        raise HTTPException(400, "Add your free YouTube API key first (Trends tab or the box on this page).")
+    return dict(updated=report.refresh_youtube(DATA, _yt_key()))
+
+
+@app.get("/api/report")
+def get_report():
+    from . import report
+    return report.compute(DATA)
 
 
 @app.exception_handler(ValueError)

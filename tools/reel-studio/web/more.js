@@ -624,8 +624,90 @@ window.publishKit = async function (el) {
   } catch (e) { el.innerHTML = `<p class="muted small">Captions: open the ✍ Writer tab.</p>`; }
 };
 
+// ---------------------------------------------------------------- what's working report
+const RP = { data: null };
+const NUMS = [["views", "Views"], ["likes", "Likes"], ["comments", "Comments"], ["shares", "Shares"], ["saves", "Saves"]];
+const localNow = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+async function showReport() {
+  stop(); $("#home").classList.add("hidden"); $("#editor").classList.add("hidden"); $("#report").classList.remove("hidden");
+  history.replaceState(null, "", "/?report=1");
+  if (!$("#rpNums").children.length) $("#rpNums").innerHTML = NUMS.map(([k, l]) => `<label>${l}<input type="number" min="0" id="rpN_${k}"></label>`).join("");
+  $("#rpWhen").value = localNow();
+  await loadReport();
+}
+function hideReport() { $("#report").classList.add("hidden"); showHome(); }
+async function loadReport() {
+  const [d, r] = await Promise.all([api("/api/posts"), api("/api/report")]);
+  RP.data = d; RP.report = r;
+  const sel = $("#rpReel"), keep = sel.value; sel.innerHTML = "";
+  for (const x of d.reels) sel.add(new Option(x.name, x.id)); sel.add(new Option("(not made in Reel Studio)", ""));
+  if (keep !== "" && [...sel.options].some(o => o.value === keep)) sel.value = keep;
+  rpHint(); renderPosts(); renderInsights();
+  $("#rpKey").innerHTML = d.has_key ? "" : `<p class="muted small">For YouTube numbers to fill in by themselves, add your free YouTube API key (the Trends tab shows how to get one in 3 steps):</p><div class="row"><input id="rpKeyIn" placeholder="paste key"><button class="btn" id="rpKeySave">Save</button></div>`;
+  if (!d.has_key) $("#rpKeySave").onclick = async () => { await api("/api/settings", { method: "POST", body: JSON.stringify({ youtube_key: $("#rpKeyIn").value }) }); toast("Key saved"); loadReport(); };
+}
+function rpHint() {
+  const yt = $("#rpPlat").value === "youtube";
+  $("#rpHint").textContent = yt ? (RP.data?.has_key ? "Paste the Short's link: views, likes, comments and the posting time fill in by themselves (and refresh with ↻)." : "Paste the Short's link. With a YouTube API key (below), the numbers fill in by themselves.")
+    : "Instagram and TikTok don't share stats with apps for free: type them from the app's Insights. Update them any time below.";
+  $("#rpNums").style.opacity = yt && RP.data?.has_key ? 0.5 : 1;
+}
+async function addPost() {
+  const body = { pid: $("#rpReel").value, platform: $("#rpPlat").value, url: $("#rpUrl").value.trim(), posted: $("#rpWhen").value };
+  for (const [k] of NUMS) body[k] = +$("#rpN_" + k).value || 0;
+  if (body.platform === "youtube" && !body.url && !body.views) return toast("Paste the YouTube link (or type the views)");
+  if (body.platform !== "youtube" && !body.views) return toast("Type how many views it has (you can update it later)");
+  const btn = $("#rpAdd"); btn.disabled = true;
+  try { await api("/api/posts", { method: "POST", body: JSON.stringify(body) }); $("#rpUrl").value = ""; for (const [k] of NUMS) $("#rpN_" + k).value = ""; toast("Post logged 📈"); await loadReport(); }
+  catch (e) { toast(e.message, 5000); }
+  btn.disabled = false;
+}
+function renderPosts() {
+  const l = $("#rpList"); l.innerHTML = "";
+  if (!RP.data.posts.length) { l.innerHTML = `<div class="muted small">After you post a reel, log it here. Update the views a day or two later, then again after a week.</div>`; return; }
+  for (const p of RP.data.posts) {
+    const d = document.createElement("div"); d.className = "rp-row"; const st = p.style || {};
+    const when = p.posted ? new Date(p.posted).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+    d.innerHTML = `<div class="top"><b></b><span><span class="plat ${p.platform}">${RP.data.platforms[p.platform]}</span> <button class="x" title="Delete">✕</button></span></div>
+      <div class="meta">${when}${st.flavor ? ` · ${st.flavor} · ${st.pace || ""} · ${HOOK_STYLE[st.hook_style] || ""} hook` : ""}${p.url ? ` · <a href="" target="_blank" rel="noopener">open ↗</a>` : ""}</div>
+      <div class="nums">${NUMS.map(([k, l]) => `<label>${l}<input type="number" min="0" data-k="${k}" value="${p[k] || 0}"></label>`).join("")}</div>`;
+    $("b", d).textContent = p.title; if (p.url) $("a", d).href = p.url;
+    $$("input", d).forEach(inp => inp.onchange = async () => { await api(`/api/posts/${p.id}`, { method: "PUT", body: JSON.stringify({ [inp.dataset.k]: +inp.value || 0 }) }); RP.report = await api("/api/report"); renderInsights(); toast("Updated"); });
+    $(".x", d).onclick = async () => { if (confirm(`Remove “${p.title}” (${RP.data.platforms[p.platform]}) from the report?`)) { await api(`/api/posts/${p.id}`, { method: "DELETE" }); loadReport(); } };
+    l.append(d);
+  }
+}
+function renderInsights() {
+  const r = RP.report, tips = $("#rpTips"), dims = $("#rpDims");
+  const fmtV = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : n >= 1e3 ? (n / 1e3).toFixed(1) + "K" : String(n);
+  const bold = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  if (r.count < 2) { tips.innerHTML = `<div class="tips"><h3>Log a few posts to see what works</h3>Each post remembers its reel's flavor, pace, hook, sound effects and length. With 2+ posts per style, this page shows which ones get you the most views and the best day and time to post. Make <b>✨ 3 variations</b> of a reel and post them on different days to learn fastest.</div>`; dims.innerHTML = ""; if (!r.count) return; }
+  else tips.innerHTML = `<div class="tips"><h3>✦ What's working (${r.count} posts)</h3>${r.tips.length ? r.tips.map(t => "• " + bold(t)).join("<br>") : "No clear winner yet: keep logging posts (2+ per style) and mixing styles."}
+    <div class="muted small" style="margin-top:6px">“1.5×” = 1.5 times your usual views on that platform (your usual: ${Object.entries(r.medians).filter(([, v]) => v).map(([k, v]) => `${RP.data.platforms[k]} ${fmtV(Math.round(v))}`).join(", ")}).</div></div>`;
+  dims.innerHTML = "";
+  for (const d of r.dims) {
+    if (!d.rows.length) continue;
+    const plat = d.key === "platform", max = Math.max(...d.rows.map(x => plat ? x.views : x.index), 0.01);
+    const box = document.createElement("div"); box.className = "dim";
+    box.innerHTML = `<h3>${d.title}</h3>` + d.rows.map(x => `<div class="bar-row"><span class="lab" title="${x.label}">${x.label}</span>
+      <div class="track2"><div class="fill ${x.n < 2 ? "weak" : ""}" style="width:${Math.max(3, (plat ? x.views : x.index) / max * 100)}%"></div></div>
+      <span class="num">${plat ? fmtV(x.views) : x.index.toFixed(1) + "×"}</span>
+      <span class="sub">${x.n} post${x.n === 1 ? "" : "s"} · median ${fmtV(x.views)} views · ${(x.engagement * 100).toFixed(1)}% engagement${x.n < 2 ? " · too few to be sure" : ""}</span></div>`).join("");
+    dims.append(box);
+  }
+  if (r.top.length) {
+    const box = document.createElement("div"); box.className = "dim";
+    box.innerHTML = `<h3>Your best posts</h3>` + r.top.map(t => `<div class="bar-row"><span class="lab"></span><span class="muted small"></span><span class="num">${t.index.toFixed(1)}×</span></div>`).join("");
+    $$(".bar-row", box).forEach((row, i) => { $(".lab", row).textContent = r.top[i].title; $(".muted", row).textContent = `${RP.data.platforms[r.top[i].platform]} · ${fmtV(r.top[i].views)} · “${r.top[i].hook || ""}”`; });
+    dims.append(box);
+  }
+}
+
 // ---------------------------------------------------------------- wire up
 (function bindMore() {
+  $("#reportBtn").onclick = showReport; $("#reportBack").onclick = hideReport; $("#rpAdd").onclick = addPost; $("#rpPlat").onchange = rpHint;
+  $("#ytRefresh").onclick = async () => { try { const r = await api("/api/posts/refresh", { method: "POST" }); toast(`Refreshed ${r.updated} YouTube post${r.updated === 1 ? "" : "s"}`); loadReport(); } catch (e) { toast(e.message, 5000); } };
+  if (new URLSearchParams(location.search).get("report")) setTimeout(showReport, 400);
   $("#wrGo").onclick = writeCopy; $("#wrTopic").onkeydown = e => { if (e.key === "Enter") writeCopy(); };
   $("#wrTopic").onchange = e => { S.p.topic = e.target.value.trim(); scheduleSave(); };
   document.querySelector('.tabs[data-group=right]').addEventListener("click", e => { if (e.target.dataset.tab === "writer") renderWriter(); });
