@@ -2,6 +2,7 @@
 http://127.0.0.1:8765 in your browser. It only listens on this computer unless you start it with
 --lan (then your phone on the same Wi-Fi can open it too)."""
 import json
+import os
 import shutil
 import threading
 import time
@@ -13,7 +14,7 @@ from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import analyze, assistant, engine, music_gen, speech, trends
+from . import analyze, assistant, engine, music_gen, speech, trends, update
 from .project import PACES, apply_ops, auto_edit, new_project
 
 ROOT = engine.ROOT
@@ -86,6 +87,53 @@ def meta():
     return dict(flavors=flavors, ramps=engine.RAMP_LABELS, sfx=list(engine.SFX_THEMES), paces=list(PACES),
                 fonts=assistant.FONTS, songs=songs(), ai=assistant.ollama_status(), speech=speech.available(),
                 music_ai=music_gen.status())
+
+
+# ---------------------------------------------------------------- self-update
+
+UPD = {"t": 0, "r": None}
+
+
+def _updates_off():
+    return bool(os.environ.get("REEL_STUDIO_NO_UPDATE")) or (update.ROOT / ".git").exists()
+
+
+@app.get("/api/update")
+def update_status(refresh: bool = False):
+    st = update.load_state()
+    out = dict(disabled=_updates_off(), current=st.get("current"), news=[], available=False,
+               just_updated=None, can_restart=bool(os.environ.get("REEL_STUDIO_LAUNCHER")))
+    if st.get("news") and not st.get("news_shown"):
+        out["just_updated"] = st["news"]
+        st["news_shown"] = True
+        update._save_state(st)
+    if out["disabled"]:
+        return out
+    if refresh or time.time() - UPD["t"] > 3600 or UPD["r"] is None:
+        try:
+            UPD["r"] = update.check()
+        except Exception as e:
+            UPD["r"] = dict(available=False, error=type(e).__name__)
+        UPD["t"] = time.time()
+    out.update({k: v for k, v in UPD["r"].items() if k != "current"})
+    return out
+
+
+@app.post("/api/update")
+def update_now():
+    if _updates_off():
+        raise HTTPException(400, "Updates are off for this copy")
+
+    def run(prog):
+        prog(0.2, "Downloading the new version…")
+        r = update.apply(log=lambda m: None)
+        UPD["r"] = None
+        if r["updated"] and os.environ.get("REEL_STUDIO_LAUNCHER"):
+            prog(0.95, "Restarting…")
+            threading.Timer(1.5, lambda: os._exit(3)).start()   # the launcher starts the new version
+            r["restarting"] = True
+        return r
+    return job("update", run)
 
 
 @app.get("/fonts/{name}")

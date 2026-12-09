@@ -11,6 +11,10 @@ It runs on your computer and opens in your browser. Your clips never leave your 
    (Python, if missing, opens its download page: tick "Add python.exe to PATH"; ffmpeg installs itself).
 3. Your browser opens at http://127.0.0.1:8765. Keep the black window open while you edit.
 
+**Updates install themselves:** every time you start it, Reel Studio downloads only the files
+that changed (your reels, songs and settings are never touched), and while it's open a banner
+offers **Update now** when something new is ready. You never need to download the ZIP again.
+
 Mac/Linux: `./start.sh`. To edit from your phone on the same Wi-Fi: `Start Reel Studio.bat --lan`
 and open the address it prints.
 

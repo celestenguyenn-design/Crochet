@@ -183,3 +183,49 @@ function renderRef() {
   document.querySelector('.tabs[data-group=left]').addEventListener("click", e => { if (e.target.dataset.tab === "trends" && !X.trends) loadTrends(false); });
   loadLooks();
 })();
+
+// ---------------------------------------------------------------- self-update
+// The app checks GitHub every hour; "Update now" downloads only the changed files, then the
+// launcher restarts it and this page reloads by itself. Your reels are never touched.
+async function checkUpdate(refresh) {
+  let u; try { u = await api("/api/update" + (refresh ? "?refresh=1" : "")); } catch (e) { return; }
+  const bar = $("#updateBar"), list = bar.querySelector(".update-list");
+  if (u.just_updated && u.just_updated.length) {
+    showUpdateBar("✦ Reel Studio just updated", u.just_updated, false);
+    return;
+  }
+  if (u.disabled || !u.available || sessionStorage.updateHidden === u.latest?.commit) return;
+  showUpdateBar(`✦ A new version of Reel Studio is ready (${u.files} file${u.files === 1 ? "" : "s"})`, u.news, true, u);
+}
+function showUpdateBar(text, news, offer, u) {
+  const bar = $("#updateBar"), list = bar.querySelector(".update-list");
+  bar.querySelector(".update-text").textContent = text;
+  list.innerHTML = ""; for (const n of news || []) { const li = document.createElement("li"); li.textContent = n; list.append(li); }
+  list.classList.toggle("hidden", offer || !(news || []).length);
+  $("#updateNews").classList.toggle("hidden", !offer || !(news || []).length);
+  $("#updateGo").classList.toggle("hidden", !offer);
+  $("#updateNews").onclick = () => list.classList.toggle("hidden");
+  $("#updateHide").onclick = () => { bar.classList.add("hidden"); if (u) sessionStorage.updateHidden = u.latest?.commit; };
+  $("#updateGo").onclick = () => runUpdate(u);
+  bar.classList.remove("hidden");
+}
+async function runUpdate(u) {
+  const t = $("#updateBar .update-text"); $("#updateGo").disabled = true;
+  try {
+    const j = await api("/api/update", { method: "POST" });
+    const r = await watchJob(j.id, (f, m) => { t.textContent = m; });
+    if (!r || !r.restarting) {
+      t.textContent = u && !u.can_restart ? "Updated ✦ Close Reel Studio and start it again to finish." : "Updated ✦ Reloading…";
+      if (u && u.can_restart) setTimeout(() => location.reload(), 1500);
+      return;
+    }
+    t.textContent = "Restarting with the new version…";
+    await new Promise(r => setTimeout(r, 3000));
+    for (let i = 0; i < 120; i++) {
+      try { await fetch("/api/meta", { cache: "no-store" }).then(r => { if (!r.ok) throw 0; }); location.reload(); return; }
+      catch (e) { await new Promise(r => setTimeout(r, 1500)); }
+    }
+    t.textContent = "Close this tab and double-click Start Reel Studio to finish the update.";
+  } catch (e) { t.textContent = "Update didn't work: " + e.message; $("#updateGo").disabled = false; }
+}
+checkUpdate(); setInterval(() => checkUpdate(), 3600 * 1000);

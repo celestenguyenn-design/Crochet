@@ -35,6 +35,19 @@ if not exist ".venv\Scripts\python.exe" (
   echo First run: setting things up, this takes a few minutes...
   %PY% -m venv .venv
 )
-".venv\Scripts\python.exe" -m pip install -q --disable-pip-version-check -r requirements.txt
-".venv\Scripts\python.exe" -m studio %*
-pause
+set "REEL_STUDIO_LAUNCHER=1"
+set "NB="
+rem --- everything below sits in one ( ) block: Windows reads it in one go, so the updater
+rem --- can safely replace this file while it runs. Exit code 3 = "updated, start me again".
+:run
+(
+  ".venv\Scripts\python.exe" -m studio.update
+  ".venv\Scripts\python.exe" -m pip install -q --disable-pip-version-check -r requirements.txt
+  ".venv\Scripts\python.exe" -m studio %* %NB%
+  if errorlevel 3 if not errorlevel 4 (
+    set "NB=--no-browser"
+    goto run
+  )
+  pause
+  exit /b
+)
