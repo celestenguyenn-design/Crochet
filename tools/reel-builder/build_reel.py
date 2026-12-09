@@ -67,8 +67,10 @@ class Clip:
     gains: (r, g, b) white-balance multipliers, "auto" (gray-world, clamped), or None.
     """
 
-    def __init__(self, name, beats, src_in=0.0, src_out=None, gains="auto"):
+    def __init__(self, name, beats, src_in=0.0, src_out=None, gains="auto", zoom=(1.0, 1.0), focus=(0.5, 0.5)):
         self.name, self.beats, self.src_in, self.src_out, self.gains = name, beats, src_in, src_out, gains
+        self.zoom = zoom if isinstance(zoom, tuple) else (zoom, zoom)  # (start, end) push-in
+        self.focus = focus  # zoom center, fractions of the frame
 
 
 # warm, lifted "cozy lamp" grade applied to every clip after white balance
@@ -223,7 +225,16 @@ def frame_for(shot, t):
         key = id(shot)
         if key not in _readers:
             _readers[key] = ClipReader(clip, end - start)
-        return _readers[key].frame(max(0, round((t - start) * FPS)))
+        im = _readers[key].frame(max(0, round((t - start) * FPS)))
+        z0, z1 = clip.zoom
+        if z0 == z1 == 1:
+            return im
+        p = min(max((t - start) / max(end - start, 1e-6), 0), 1)
+        z = z0 + (z1 - z0) * (0.5 - 0.5 * math.cos(math.pi * p))
+        cw, ch = W / z, H / z
+        cx = min(max(clip.focus[0] * W, cw / 2), W - cw / 2)
+        cy = min(max(clip.focus[1] * H, ch / 2), H - ch / 2)
+        return im.resize((W, H), Image.BICUBIC, box=(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2))
     start, end, name, fx, fy, z0, z1 = shot
     p = (t - start) / max(end - start, 1e-6)
     p = 0.5 - 0.5 * math.cos(math.pi * min(max(p, 0), 1))  # ease in-out
