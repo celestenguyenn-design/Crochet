@@ -53,5 +53,6 @@ makes `sounds/THEME-pop.wav` and `sounds/THEME-reveal.wav` in the song's key (RO
 finished video the same warm lighting fix (iPhone HDR tonemap, gentle white balance, cozy grade)
 and can cut an app end screen (`--end`). Used 2026-12-08 on the site's Mudkip (CapCut outro cut
 at 35.5 s), Turtwig (`--no-tonemap`: it was edited already, only the HDR tag was wrong),
-Chikorita and Leafeon videos. Package Panda and the kissing bears were left alone: their
+Chikorita and Leafeon reels (sent to her for posting; she does NOT want them on the website,
+so assets/videos was left unchanged). Package Panda and the kissing bears were left alone: their
 bright pink scenes washed out with the grade.
