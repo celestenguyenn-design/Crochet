@@ -432,8 +432,85 @@ window.shotInspectorExtras = function (el, i, s) {
   } else strip.remove();
 };
 
+// ---------------------------------------------------------------- cover / thumbnail maker
+const CV = { style: "bubble", x: 0.5, y: 0.24, blob: null, url: null, ar: 3 };
+function openCover() {
+  if (!S.p.shots.length) return toast("Add clips first");
+  stop();
+  const c = S.p.cover || {}, T = total(), st = starts();
+  $("#coverModal").classList.remove("hidden");
+  const fs = $("#cvFont"); if (!fs.options.length) for (const f of S.meta.fonts) fs.add(new Option(f.split("-")[0], f));
+  fs.value = c.font || look().font; $("#cvColor").value = c.color || "#ff7eb6"; $("#cvSize").value = c.scale || 0.8;
+  CV.style = c.style || "bubble"; CV.x = c.x ?? 0.5; CV.y = c.y ?? 0.24;
+  $("#cvTitle").value = c.title ?? (S.p.captions.find(x => x.pos === "top" && x.text && !x.auto)?.text || S.p.name);
+  $("#cvStickers").checked = c.stickers !== false;
+  const slider = $("#cvT"); slider.max = (T - 0.05).toFixed(2);
+  const reveal = st[st.length - 1], fin = S.p.shots[S.p.shots.length - 1];
+  slider.value = c.t ?? Math.min(T - 0.05, reveal + fin.dur * 0.6);
+  const jumps = [["Hook", 0.3], ["Reveal", reveal + fin.dur * 0.6], ["Now (playhead)", S.t]];
+  const m = media(fin.media); if (m?.highlights?.length) jumps.splice(1, 0, ["★ Best moment", reveal + fin.dur * clamp(((m.highlights[0][0] + m.highlights[0][1]) / 2 - fin.in) / Math.max(0.1, fin.out - fin.in), 0, 0.98)]);
+  const jr = $("#cvJump"); jr.innerHTML = "";
+  for (const [label, t] of jumps) { const b = document.createElement("button"); b.className = "chip"; b.textContent = label; b.onclick = () => { slider.value = clamp(t, 0, T - 0.05); coverBg(); }; jr.append(b); }
+  $("#cvResult").innerHTML = "";
+  coverStyles(); coverBg(); coverTitle();
+}
+function coverBg() {
+  clearTimeout(CV.bgT);
+  CV.bgT = setTimeout(() => {
+    $("#coverLoading").classList.remove("hidden");
+    const im = $("#coverBg"); im.onload = () => $("#coverLoading").classList.add("hidden");
+    im.src = `/api/projects/${S.pid}/frame?t=${(+$("#cvT").value).toFixed(2)}&stickers=${$("#cvStickers").checked ? 1 : 0}&w=720&v=${S.p.version || 0}`;
+  }, 120);
+}
+async function coverTitle() {
+  const text = $("#cvTitle").value.trim(), im = $("#coverTitle");
+  if (!text) { im.classList.add("hidden"); CV.blob = null; return; }
+  const blob = await textPng(text, CV.style, $("#cvFont").value, $("#cvColor").value);
+  CV.blob = blob; if (CV.url) URL.revokeObjectURL(CV.url); CV.url = URL.createObjectURL(blob);
+  im.onload = placeCoverTitle; im.src = CV.url; im.classList.remove("hidden");
+}
+function placeCoverTitle() {
+  const im = $("#coverTitle"), w = +$("#cvSize").value * 100;
+  im.style.width = w + "%"; im.style.left = CV.x * 100 + "%"; im.style.top = CV.y * 100 + "%";
+}
+async function coverStyles() {
+  const g = $("#cvStyles"), key = $("#cvFont").value + $("#cvColor").value; if (g.dataset.key === key) return; g.dataset.key = key; g.innerHTML = "";
+  for (const [k, label] of Object.entries(TX_STYLES)) {
+    const d = document.createElement("div"); d.className = "tx-style" + (CV.style === k ? " active" : ""); d.title = label;
+    d.onclick = () => { CV.style = k; $$("#cvStyles .tx-style").forEach(x => x.classList.toggle("active", x === d)); coverTitle(); };
+    g.append(d); textPng("Aa", k, $("#cvFont").value, $("#cvColor").value).then(b => { const im = new Image(); im.src = URL.createObjectURL(b); d.append(im); });
+  }
+}
+function coverDrag(e) {
+  e.preventDefault(); const r = $("#coverStage").getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, a = CV.x, b = CV.y;
+  const mv = ev => { CV.x = clamp(a + (ev.clientX - x0) / r.width, 0.05, 0.95); CV.y = clamp(b + (ev.clientY - y0) / r.height, 0.04, 0.96); placeCoverTitle(); };
+  const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); };
+  addEventListener("pointermove", mv); addEventListener("pointerup", up);
+}
+async function saveCover() {
+  const btn = $("#cvSave"); btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    let title_file = null;
+    if (CV.blob) title_file = (await uploadSticker(CV.blob, "cover-title.png")).file;
+    const body = { t: +$("#cvT").value, title: $("#cvTitle").value, style: CV.style, font: $("#cvFont").value, color: $("#cvColor").value,
+      x: CV.x, y: CV.y, scale: +$("#cvSize").value, stickers: $("#cvStickers").checked, grid: $("#cvGrid").checked, title_file };
+    const r = await api(`/api/projects/${S.pid}/cover`, { method: "POST", body: JSON.stringify(body) });
+    S.p.cover = Object.assign({}, body, { file: r.files[0] });
+    const url = f => `/api/projects/${S.pid}/covers/${encodeURIComponent(f)}`;
+    $("#cvResult").innerHTML = `<div class="cover-result">${r.files.map(f => `<a class="btn ${f.includes("4x5") ? "" : "primary"}" href="${url(f)}?download=1">⬇ ${f.includes("4x5") ? "4:5 grid crop" : "Cover 1080×1920"}</a>`).join("")}</div>
+      <p class="muted small">Saved in your reel's covers folder too. In Instagram: Edit cover → Add from camera roll. TikTok: Select cover → upload. YouTube Shorts: pick the frame in the app or upload it in YouTube Studio.</p>`;
+    toast("Cover saved 🖼");
+  } catch (e) { toast("Cover didn't save: " + e.message, 5000); }
+  btn.disabled = false; btn.textContent = "Save JPG";
+}
+
 // ---------------------------------------------------------------- wire up
 (function bindMore() {
+  $("#coverBtn").onclick = openCover; $("#cvClose").onclick = () => $("#coverModal").classList.add("hidden");
+  $("#cvT").oninput = coverBg; $("#cvStickers").onchange = coverBg;
+  $("#cvTitle").oninput = () => { clearTimeout(CV.tt); CV.tt = setTimeout(coverTitle, 250); };
+  $("#cvFont").onchange = () => { coverStyles(); coverTitle(); }; $("#cvColor").onchange = () => { coverStyles(); coverTitle(); };
+  $("#cvSize").oninput = placeCoverTitle; $("#coverTitle").onpointerdown = coverDrag; $("#cvSave").onclick = saveCover;
   $("#narrateBtn").onclick = openNarrator;
   $("#narrClose").onclick = () => { $("#narrModal").classList.add("hidden"); if (M.sample) M.sample.pause(); };
   $("#narrSetupBtn").onclick = narrSetup; $("#narrGo").onclick = narrGo; $("#narrIdea").onclick = narrIdea;

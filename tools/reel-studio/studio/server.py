@@ -662,6 +662,60 @@ def get_sticker(pid: str, name: str):
     return FileResponse(f, headers={"Cache-Control": "max-age=86400"})
 
 
+# ---------------------------------------------------------------- cover / thumbnail maker
+
+
+@app.get("/api/projects/{pid}/frame")
+def frame(pid: str, t: float = 0.0, stickers: int = 1, w: int = 540):
+    """A picture of the reel at time t (no captions), for picking a cover."""
+    import io
+    from starlette.responses import Response
+    p = load(pid)
+    im = engine.still(p, DATA / pid / "media", t, bool(stickers)).convert("RGB")
+    if w < engine.W:
+        im = im.resize((w, round(w * engine.H / engine.W)))
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=85)
+    return Response(buf.getvalue(), media_type="image/jpeg")
+
+
+@app.post("/api/projects/{pid}/cover")
+async def make_cover(pid: str, req: Request):
+    """Frame + title (a PNG the editor drew) → a 1080×1920 JPG in the project's covers folder."""
+    from PIL import Image
+    body = await req.json()
+    p = load(pid)
+    d = DATA / pid
+    img = engine.still(p, d / "media", float(body.get("t", 0)), bool(body.get("stickers", True)))
+    if body.get("title_file"):
+        o = dict(file=body["title_file"], x=float(body.get("x", 0.5)), y=float(body.get("y", 0.2)),
+                 scale=float(body.get("scale", 0.8)), rot=float(body.get("rot", 0)), start=-5, end=5, anim="none")
+        from . import overlays
+        overlays.draw(img, [o], 0, d / "stickers")
+    out = d / "covers"
+    out.mkdir(exist_ok=True)
+    safe = "".join(ch if ch.isalnum() else "-" for ch in p["name"].lower()).strip("-") or "reel"
+    f = out / f"{safe}-cover-{time.strftime('%Y%m%d-%H%M%S')}.jpg"
+    img.convert("RGB").save(f, "JPEG", quality=93)
+    if body.get("grid"):  # also the 4:5 crop the profile grid shows
+        img.convert("RGB").crop((0, 285, engine.W, 285 + 1350)).save(f.with_name(f.stem + "-4x5.jpg"), "JPEG", quality=93)
+    with LOCKS.setdefault(pid, threading.Lock()):
+        q = load(pid)
+        q["cover"] = {k: body.get(k) for k in ("t", "title", "style", "font", "color", "x", "y", "scale", "stickers")}
+        q["cover"]["file"] = f.name
+        save(q)
+    files = [f.name] + ([f.stem + "-4x5.jpg"] if body.get("grid") else [])
+    return dict(files=files)
+
+
+@app.get("/api/projects/{pid}/covers/{name}")
+def get_cover(pid: str, name: str, download: int = 0):
+    f = pdir(pid) / "covers" / Path(name).name
+    if not f.exists():
+        raise HTTPException(404)
+    return FileResponse(f, filename=f.name if download else None)
+
+
 @app.exception_handler(ValueError)
 def value_error(_, e):
     return JSONResponse(dict(detail=str(e)), status_code=400)

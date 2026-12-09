@@ -31,3 +31,12 @@
 .stage.ov-drag { cursor: grabbing; }
 .layers .second { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; opacity: 1; }
 .field input + input { margin-left: 4px; }
+.cover-card { width: min(880px, 96vw); display: flex; gap: 22px; }
+.cover-stage { position: relative; height: min(76vh, 700px); aspect-ratio: 9/16; border-radius: 14px; overflow: hidden; background: #000; flex: none; user-select: none; }
+.cover-stage #coverBg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover-stage #coverTitle { position: absolute; transform: translate(-50%, -50%); cursor: grab; max-width: none; }
+.cover-grid { position: absolute; left: 0; right: 0; top: 14.84%; height: 70.31%; border: 2px dashed #ffffffaa; pointer-events: none; box-shadow: 0 0 0 999px #0000004d; }
+.cover-loading { position: absolute; right: 10px; top: 8px; background: #000a; border-radius: 8px; padding: 2px 8px; }
+.cover-side { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; max-height: min(76vh, 700px); }
+.cover-side h2 { margin: 0 0 6px; }
+.cover-result { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }

@@ -75,6 +75,9 @@ Keys: Space play/pause · ←/→ one frame (Shift: one beat) · Ctrl+Z / Ctrl+S
 - **Split screen / picture-in-picture** (Edit panel of any step → *Split screen*): before/after top &
   bottom, side by side, a before → after wipe, or a small clip in a corner. Pick the second clip, click
   its strip to choose which part plays, and edit the before/after labels.
+- **🖼 Cover** (top bar): slide to any frame (or jump to the hook, best moment or reveal), type a title in
+  one of the 6 text styles, drag it into place, and **Save JPG** (1080×1920, plus the 4:5 crop your profile
+  grid shows). Covers are kept in the reel's `covers` folder.
 
 ## The free AI
 

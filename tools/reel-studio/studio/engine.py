@@ -317,6 +317,58 @@ def render_video(project, media_dir, path, progress=None):
     return total
 
 
+def grab_frame(path, src_t, grade, gains=None):
+    """One graded W×H frame of a video at src_t seconds (same look as the export)."""
+    info = probe(path)
+    vf = [f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=bicubic,crop={W}:{H}"]
+    tm = tonemap_filter(info)
+    if tm:
+        vf.append(tm)
+    if gains == "auto":
+        gains = auto_gains(path, max(0, src_t - 0.5), src_t + 0.5, tm)
+    if gains:
+        r, g, b = (min(max(x, 0.94), 1.06) for x in gains)
+        vf.append(f"colorchannelmixer=rr={r:.3f}:gg={g:.3f}:bb={b:.3f}")
+    vf += [grade, "format=rgb24"]
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-ss", f"{max(0, src_t):.3f}", "-i", str(path),
+                          "-vf", ",".join(vf), "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True).stdout
+    if len(raw) < W * H * 3:
+        return Image.new("RGB", (W, H), (240, 220, 215))
+    return Image.frombytes("RGB", (W, H), raw[:W * H * 3])
+
+
+def still(project, media_dir, t, stickers=True):
+    """The reel's picture at time t, without captions (for covers and thumbnails). RGBA."""
+    look = Look(project.get("flavor", "classic"), BUILDER, project.get("style") or {})
+    grade = GRADES[look.s["grade"]]
+    tl, total = timeline(project)
+    if not tl:
+        raise ValueError("The timeline is empty: add some clips first.")
+    t = min(max(0.0, t), total - 1e-3)
+    idx = max(i for i, (a, _, _) in enumerate(tl) if a <= t + 1e-9)
+    a, b, s = tl[idx]
+    u = (t - a) / max(b - a, 1e-6)
+
+    def pic(shot, path):
+        if shot["kind"] == "video":
+            return grab_frame(path, shot["in"] + (shot["out"] - shot["in"]) * ramp_pos(shot.get("ramp", "none"), u),
+                              grade, shot.get("gains"))
+        return PhotoShot(path, shot).frame(0)
+    img = apply_zoom(pic(s, Path(media_dir) / s["media"]), s, u)
+    lay = s.get("layout") or {}
+    p2 = Path(media_dir) / str(lay.get("media2") or "")
+    if lay.get("mode") in layouts.MODES and lay.get("media2") and p2.is_file():
+        k = kind_of(p2)
+        img = layouts.compose(img, pic(layouts.second_shot(s, p2.name, probe(p2) if k == "video" else None), p2),
+                              lay, u, look.font(46))
+    img = img.convert("RGBA")
+    if stickers and project.get("overlays"):
+        held = [dict(o, start=t - 5, end=t + 5) for o in project["overlays"] if o.get("start", 0) <= t < o.get("end", 0)]
+        overlays.draw(img, held, t, Path(media_dir).parent / "stickers")  # fully shown, not mid-animation
+    return img
+
+
 # ---------------------------------------------------------------- audio
 
 
