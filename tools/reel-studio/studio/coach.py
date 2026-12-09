@@ -245,11 +245,46 @@ def plan(idea_id, thing=""):
                     .replace("yarn", "clay"))
             tip = tip.replace("yarn", "clay").replace("Yarn", "Clay")
         shots.append(dict(what=fill(what, thing), angle=angle, seconds=secs, tip=fill(tip, thing)))
-    return dict(id=idea_id if idea_id in IDEAS else "reveal-first", name=idea["name"], emoji=idea["emoji"],
+    ex_whole, ex_shots = example_queries(idea_id, thing)
+    for s, q in zip(shots, ex_shots + [ex_whole] * len(shots)):
+        s["example"] = q
+    return dict(id=idea_id if idea_id in IDEAS else "reveal-first", name=idea["name"], emoji=idea["emoji"], example=ex_whole,
                 why=idea["why"], length=idea["length"], level=idea["level"], film_minutes=idea["film_minutes"],
                 vibe=idea["vibe"], format=idea["format"], thing=thing, kind=kind, shots=shots, piece_tips=tips,
                 hooks=[fill(h, thing or ("clay charm" if clay else "plushie")) for h in idea["hooks"]],
                 setup=[dict(title=a, text=b) for a, b in SETUP])
+
+
+# what to search to see real reels of each idea, and of each of its shots
+EXAMPLES = {
+    "reveal-first": ("{m} amigurumi reveal", ["{m} finished plushie reveal", "{m} flat lay supplies", "{m} magic ring close up",
+                     "{m} amigurumi rounds", "{m} stuffing amigurumi", "{m} sewing eyes amigurumi", "{m} plushie reveal"]),
+    "asmr": ("{m} asmr", ["yarn asmr", "{m} asmr close up", "stuffing amigurumi asmr", "cutting yarn asmr",
+             "{m} brushing fuzzy yarn", "squishy plushie asmr"]),
+    "speedrun": ("{m} timelapse", ["{m} timelapse start", "{m} amigurumi timelapse", "{m} finished piece with leftover yarn",
+                 "{m} finished plushie close up"]),
+    "pov-order": ("pov packing {m} order", ["pov you ordered {m}", "picking yarn colors order", "making your order {m}",
+                  "packing small business order {m}", "packing orders asmr small business", "{m} order packing reveal"]),
+    "before-after": ("yarn to plushie transition", ["yarn to plushie transition", "{m} hand transition before after",
+                     "{m} plushie spin"]),
+    "tutorial": ("{m} tip", ["{m} mistake fix", "{m} tutorial slow", "{m} tutorial step by step", "{m} hack",
+                 "{m} before after tip"]),
+    "day-in-life": ("day in the life {m} small business", ["morning {m} coffee", "{m} desk setup", "{m} small business day",
+                    "{m} work in progress close up", "{m} market prep pieces", "cozy {m} night"]),
+    "rate-it": ("guess what i'm making {m}", ["guess what i'm making {m}", "{m} progress", "{m} reveal rate it"]),
+}
+
+
+def example_queries(idea_id, thing=""):
+    """(search for the whole reel idea, [search per shot]) adapted to crochet or clay."""
+    kind, _ = item_tips(thing)
+    m = "polymer clay" if kind == "clay" or re.search(r"clay|polymer|resin", (thing or "").lower()) else "crochet"
+    whole, shots = EXAMPLES.get(idea_id) or EXAMPLES["reveal-first"]
+    if m != "crochet":
+        shots = [s.replace("brushing fuzzy yarn", "smoothing").replace("yarn", "clay").replace("amigurumi", "clay").replace("plushie", "charm").replace("stuffing", "sculpting")
+                 for s in shots]
+        whole = whole.replace("amigurumi", "charm").replace("yarn to plushie", "clay to charm")
+    return whole.format(m=m), [s.format(m=m) for s in shots]
 
 
 def suggest_idea(thing):

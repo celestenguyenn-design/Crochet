@@ -1045,6 +1045,14 @@ def coach_home():
                 vibes={k: v["label"] for k, v in magic.VIBES.items()}, voices=narrator.VOICES)
 
 
+@app.get("/api/coach/examples")
+def coach_examples(q: str, n: int = 8):
+    try:
+        return trends.examples(DATA, q, max(1, min(12, n)))
+    except Exception as e:      # bad key, no internet, quota: still give the search links
+        return dict(q=q, items=[], links=trends.example_links(q), error=str(e)[:200])
+
+
 @app.get("/api/coach/print")
 def coach_print(idea: str = "", thing: str = ""):
     from starlette.responses import HTMLResponse

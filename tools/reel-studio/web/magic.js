@@ -280,14 +280,16 @@ async function getPlan(idea) {
   el.innerHTML = `<div class="plan-head"><span class="big">${pl.emoji}</span><div><h2>${esc(pl.name)}${pl.thing ? ` <span class="muted">· ${esc(pl.thing)}</span>` : ""}</h2>
       <div><span class="badge">${esc(pl.length)} reel</span> <span class="badge">~${pl.film_minutes} min filming</span> <span class="badge">${esc(pl.level)}</span></div></div></div>
     <p>${esc(pl.why)}</p>
+    <button class="btn ex-btn ex-whole" data-q="${esc(pl.example)}" data-t="${esc(pl.name)}: real reels">👀 See real reels like this</button>
     <div class="section-title">🎬 Shots to film <span class="muted small">(tick them off as you go)</span></div>
-    <ol class="shot-list">${pl.shots.map((s, i) => `<li><label><input type="checkbox"><span class="num">${i + 1}</span><span><b>${esc(s.what)}</b><small>📐 ${esc(s.angle)}${s.seconds ? ` · ⏱ record about ${s.seconds}s` : ""}</small><small>💡 ${esc(s.tip)}</small></span></label></li>`).join("")}</ol>
+    <ol class="shot-list">${pl.shots.map((s, i) => `<li><label><input type="checkbox"><span class="num">${i + 1}</span><span><b>${esc(s.what)}</b><small>📐 ${esc(s.angle)}${s.seconds ? ` · ⏱ record about ${s.seconds}s` : ""}</small><small>💡 ${esc(s.tip)}</small></span></label><button class="btn small-btn ex-btn" data-q="${esc(s.example)}" data-t="Step ${i + 1}: ${esc(s.what)}">👀 Example</button></li>`).join("")}</ol>
     <div class="section-title">🧶 Tips for this piece</div><ul class="tips">${pl.piece_tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
     <div class="section-title">💬 Hooks for the first second <span class="muted small">(click to copy)</span></div>
     <div class="chips">${pl.hooks.map(h => `<button class="chip hook-chip">${esc(h)}</button>`).join("")}</div>
     <details class="setup"><summary>📱 Setup: light, phone, sound</summary><ul class="tips">${pl.setup.map(s => `<li><b>${esc(s.title)}:</b> ${esc(s.text)}</li>`).join("")}</ul></details>
     <div class="plan-actions"><button class="btn" id="ifPhone">📱 Shot list to my phone</button><button class="btn" id="ifPrint">🖨 Print</button><button class="btn primary" id="ifMake">✨ I filmed it: make my reel</button></div>`;
   $$(".hook-chip", el).forEach(b => b.onclick = () => { navigator.clipboard.writeText(b.textContent); toast("Hook copied"); });
+  $$(".ex-btn", el).forEach(b => b.onclick = e => { e.preventDefault(); showExamples(b.dataset.q, b.dataset.t); });
   $("#ifPhone").onclick = planToPhone;
   $("#ifPrint").onclick = () => window.open(`/api/coach/print?idea=${encodeURIComponent(IF.idea)}&thing=${encodeURIComponent(IF.thing)}`);
   $("#ifMake").onclick = () => openMagic({ topic: IF.thing, idea: IF.idea, vibe: pl.vibe });
@@ -432,3 +434,34 @@ async function mgRerender() {
 }
 $("#checkBtn").onclick = openCheck;
 $("#checkClose").onclick = () => $("#checkModal").classList.add("hidden");
+
+// ---------------------------------------------------------------- real examples (most-viewed Shorts)
+async function showExamples(q, title) {
+  const m = $("#exModal"); m.classList.remove("hidden");
+  $("#exTitle").textContent = title || q;
+  const body = $("#exBody"); body.innerHTML = `<p class="muted">Finding the most-viewed reels…</p>`;
+  const d = await api(`/api/coach/examples?q=${encodeURIComponent(q)}`).catch(e => ({ q, items: [], links: [], error: e.message }));
+  const links = `<div class="hot-links">${d.links.map(([n, u]) => `<a class="chip" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div>`;
+  const search = `<p class="muted small">Searching for: <b>${esc(d.q)}</b></p>`;
+  if (d.items.length) {
+    body.innerHTML = `${search}<p class="muted small">The most-viewed Shorts for this, most views first. Click one to watch it here (sound only plays when you press play). Look at: what's on screen in the first second, how close the camera is, how long each shot lasts.</p>
+      <div id="exPlayer"></div><div class="hot-vids ex-vids">${d.items.map(v => `<button class="hot-vid" data-id="${esc(v.id)}">${v.thumb ? `<img src="${esc(v.thumb)}" alt="">` : ""}<span>${esc(v.title)}</span><small class="muted">${fmtViews(v.views)} views · ${v.duration}s · ${esc(v.channel)}</small></button>`).join("")}</div>
+      <p class="muted small">Same search on other apps:</p>${links}`;
+    $$(".ex-vids .hot-vid", body).forEach(b => b.onclick = () => {
+      $("#exPlayer").innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(b.dataset.id)}?rel=0&playsinline=1" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        <a class="small muted" href="https://www.youtube.com/shorts/${encodeURIComponent(b.dataset.id)}" target="_blank" rel="noopener">Open on YouTube ↗</a>`;
+      $("#exPlayer").scrollIntoView({ block: "nearest" });
+    });
+  } else {
+    body.innerHTML = `${search}${d.error ? `<p class="small">YouTube didn't answer (${esc(d.error)}), but these searches still work:</p>` : ""}
+      <p class="small">Open a search sorted by the most-viewed videos (opens in your browser):</p>${links}
+      ${d.need_key ? `<details class="setup"><summary>Want to watch them right here, ranked by views?</summary><p class="muted small">Paste a free YouTube API key (one-time): go to <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud ↗</a>, click <b>Enable</b>, then <b>Credentials → Create credentials → API key</b>. It's free and stays on this computer.</p>
+      <div class="ask-row"><input id="exKey" placeholder="paste your YouTube API key"><button class="btn" id="exSave">Save</button></div></details>` : ""}`;
+    const sv = $("#exSave");
+    if (sv) sv.onclick = async () => { const k = $("#exKey").value.trim(); if (!k) return; await api("/api/settings", { method: "POST", body: JSON.stringify({ youtube_key: k }) }); showExamples(q, title); };
+  }
+}
+function fmtViews(n) { return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n); }
+function closeExamples() { $("#exPlayer") && ($("#exPlayer").innerHTML = ""); $("#exModal").classList.add("hidden"); }   // stops the video
+$("#exClose").onclick = closeExamples;
+$("#exModal").onclick = e => { if (e.target.id === "exModal") closeExamples(); };

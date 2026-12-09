@@ -72,6 +72,12 @@ The second button on the home screen helps you decide what to film and how:
 - **📱 Shot list to my phone** opens a tick-box checklist on your phone to follow while you film; **🖨 Print** too.
 - **✨ I filmed it: make my reel** goes straight into Make a reel for me with that idea.
 
+**👀 Real examples:** every filming plan has **See real reels like this**, and every shot has a **👀 Example**
+button, so you can see how other creators film that exact step. With a free YouTube key (the same one Hot right
+now uses) you get the most-viewed Shorts for it and can watch them right in the app; without one, the buttons
+open YouTube (sorted by most viewed), TikTok and Pinterest searches. Instagram doesn't let apps search its reels,
+so YouTube Shorts stands in; many creators post the same reels on both.
+
 ## Making a reel yourself
 
 1. **✏️ Edit it myself** (or the + card) → drop in your clips/photos (iPhone HDR is fixed automatically).

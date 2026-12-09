@@ -217,3 +217,47 @@ def format_ops(p, ref):
         else:
             ops.append({"op": "set_shot", "index": 0, "seconds": ref["duration"]})
     return ops
+
+
+def example_links(q):
+    """Searches that work without any key, sorted by views where the site allows it."""
+    e = urllib.parse.quote_plus
+    return [("YouTube Shorts (most viewed)", f"https://www.youtube.com/results?search_query={e(q + ' #shorts')}&sp=CAM%253D"),
+            ("TikTok", f"https://www.tiktok.com/search/video?q={e(q)}"),
+            ("Pinterest", f"https://www.pinterest.com/search/videos/?q={e(q)}")]
+
+
+def examples(data, q, n=8):
+    """The most-viewed short videos for a search: real reels to learn a format or a shot from."""
+    q = " ".join((q or "").split())[:80]
+    out = dict(q=q, links=example_links(q), items=[])
+    key = load_settings(data).get("youtube_key")
+    if not key or not q:
+        out["need_key"] = not key
+        return out
+    cache_f = Path(data) / "_examples_cache.json"
+    cache = json.loads(cache_f.read_text()) if cache_f.exists() else {}
+    hit = cache.get(q.lower())
+    if hit and time.time() - hit["at"] < 7 * 86400:
+        out["items"] = hit["items"][:n]
+        return out
+    s = urllib.parse.urlencode(dict(part="snippet", type="video", videoDuration="short", order="viewCount",
+                                    q=f"{q} #shorts", maxResults=20, key=key))
+    ids = [it["id"]["videoId"] for it in _get(f"https://www.googleapis.com/youtube/v3/search?{s}").get("items", [])]
+    items = []
+    if ids:
+        v = urllib.parse.urlencode(dict(part="snippet,statistics,contentDetails", id=",".join(ids), key=key))
+        for it in _get(f"https://www.googleapis.com/youtube/v3/videos?{v}").get("items", []):
+            dur = _iso_dur(it["contentDetails"].get("duration"))
+            if not dur or dur > 180:
+                continue
+            th = it["snippet"].get("thumbnails", {})
+            items.append(dict(id=it["id"], title=it["snippet"]["title"], channel=it["snippet"]["channelTitle"],
+                              views=int(it["statistics"].get("viewCount", 0)), duration=dur,
+                              thumb=(th.get("high") or th.get("medium") or th.get("default") or {}).get("url"),
+                              url=f"https://www.youtube.com/shorts/{it['id']}"))
+    items.sort(key=lambda x: -x["views"])
+    cache[q.lower()] = dict(at=time.time(), items=items)
+    cache_f.write_text(json.dumps(cache))
+    out["items"] = items[:n]
+    return out
