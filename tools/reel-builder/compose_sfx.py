@@ -8,6 +8,7 @@ Themes:
   wood    - soft marimba "tok" + harp sweep up a major chord, with a warm low swell (Cubone)
   bubble  - round water-drop blip + glassy wind chimes (water / ocean plushies)
   pluck   - kalimba pluck + music-box twinkle melody (sweet / pastel plushies)
+  squish  - soft rubbery clay "boop" + glockenspiel ta-da (clay figures, Package Panda)
 The reveal follows the song's key: KEY_ROOT_MIDI 62 = D (default), 60 = C, 67 = G ...
 (The original Ivysaur set is compose_sounds.py: leaf-pop.wav + sparkle-reveal.wav.)
 """
@@ -112,10 +113,32 @@ def theme_pluck(root):
     return pop, rev
 
 
+def glock(m, dur=1.2, vel=1.0):
+    t = tt(dur)
+    f = hz(m)
+    tone = np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 6)
+    return vel * tone * np.exp(-t * 3.2) * np.minimum(t / 0.001, 1)
+
+
+def theme_squish(root):
+    t = tt(0.2)
+    freq = 520 * np.exp(-t * 9) + 180  # soft rubbery "boop" bending down
+    body = np.sin(2 * np.pi * np.cumsum(freq) / SR) + 0.3 * np.sin(4 * np.pi * np.cumsum(freq) / SR)
+    pop = body * np.sin(np.pi * np.minimum(t / 0.2, 1)) ** 0.6 * np.exp(-t * 10)
+    rev = np.zeros(int(2.2 * SR))
+    for i, (iv, at) in enumerate(((0, 0), (4, 0.09), (7, 0.18), (12, 0.32))):  # ta-da!
+        add(rev, 0.4 * glock(root + 24 + iv, vel=1 if i == 3 else 0.7), at)
+    add(rev, 0.25 * glock(root + 31, 1.5), 0.32)
+    t2 = tt(0.6)
+    swish = filt(rng.standard_normal(len(t2)), 3000, "high") * np.sin(np.pi * t2 / 0.6) ** 2 * 0.08
+    add(rev, swish, 0.0)
+    return pop, rev
+
+
 if __name__ == "__main__":
     theme = sys.argv[1] if len(sys.argv) > 1 else "wood"
     root = int(sys.argv[2]) if len(sys.argv) > 2 else 62
-    pop, rev = {"wood": theme_wood, "bubble": theme_bubble, "pluck": theme_pluck}[theme](root)
+    pop, rev = {"wood": theme_wood, "bubble": theme_bubble, "pluck": theme_pluck, "squish": theme_squish}[theme](root)
     fade = int(0.3 * SR)
     rev[-fade:] *= np.linspace(1, 0, fade)
     save(f"{theme}-pop.wav", pop)
