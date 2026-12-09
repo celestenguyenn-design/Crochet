@@ -210,6 +210,8 @@ async function showMgResult() {
   const url = f => `/api/projects/${pid}/renders/${f}`;
   const v = $("#mgVideo"); v.src = url(main); v.play().catch(() => {});
   $("#mgDownload").href = url(main) + "?download=1";
+  const plain = r.files.find(f => f.endsWith("-sfx-only.mp4"));
+  $("#mgTrend").classList.toggle("hidden", !plain); if (plain) $("#mgNoMusic").href = url(plain) + "?download=1";
   $("#mgTitle").textContent = (S.p.topic || S.p.name || "Your reel") + " ✨";
   $("#mgAbout").innerHTML = r.about.map(a => `<span class="about"><small>${esc(a.k)}</small>${esc(a.v)}</span>`).join("");
   const cp = $("#mgCopy"); cp.innerHTML = "";

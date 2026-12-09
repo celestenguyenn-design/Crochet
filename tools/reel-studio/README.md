@@ -22,12 +22,31 @@ and open the address it prints.
 
 On the home screen, click **✨ Make a reel for me**:
 
-1. Drop in your clips (3-8 short clips; the last one should show the finished piece).
-2. Type what you made ("tiny crochet bee"), pick a vibe (Surprise me, Cute, Cozy, Satisfying ASMR,
-   Upbeat, Calm) and, if you like, a reel idea and an AI voice telling the story.
-3. A couple of minutes later you get the finished reel: download it, send it to your phone with a QR code,
-   copy the ready-made Instagram/TikTok/YouTube captions and hashtags, **🔀 Make a different one**, or
-   **✏️ Fine-tune it** in the editor.
+1. Drop in your clips, or click **📱 Send them from my phone**: scan the QR code, pick the clips on your
+   phone and they arrive over your Wi-Fi (no cables). 3-8 short clips, or one long recording, both work.
+2. Type what you made ("tiny crochet bee"), choose **how many** (1 reel · 3 to pick from · 📅 a week of
+   reels), pick a vibe (Surprise me, Cute, Cozy, Satisfying ASMR, Upbeat, Calm) and, if you like, a reel idea
+   and an AI voice telling the story.
+3. A couple of minutes later (about one to two minutes per reel) you get the finished reel: download it, send
+   it to your phone with a QR code, copy the ready-made Instagram/TikTok/YouTube captions and hashtags,
+   **🔀 Make a different one**, or **✏️ Fine-tune it** in the editor.
+
+- **3 to pick from**: three different takes on the same clips. Keep your favorite (the others are deleted)
+  or keep all three.
+- **📅 A week of reels**: film one piece once and get 4 *different kinds* of reel (ASMR, speedrun, order
+  packing, quick tip, POV, guess-it…), each with its own look, song and hook, plus the day to post each one,
+  so your feed never repeats itself. Also on the Ideas screen: **📅 Film once, get a week of reels**.
+  Versions share your clips (hard links), so they take no extra disk space.
+- **Smart clip picking**: it skips dark, blurry and shaky moments, turns one long recording into several
+  steps (ending on the finished piece), and spots the finished-piece clip even when it isn't the last file.
+- **Loop ending**: the last half second flows back into the first frame, so people rewatch without noticing.
+- **✅ Engagement check** (on the results and as **✅ Check** in the editor): a quick opening, a short readable
+  hook, captions that fit, the right length, quick cuts, a question at the end, the loop, text clear of the
+  apps' buttons, and sound, each explained in plain words with a one-tap fix (or **Fix everything**). Make
+  a reel for me already fixes what it can. Nobody can promise a reel goes viral; these are the parts an edit
+  controls.
+- **🎵 Trending sounds**: the results page explains how to post the **no-music version** and add a trending
+  sound inside Instagram/TikTok, which usually helps reach there.
 
 Every reel comes out one of a kind. Reel Studio picks the reel idea, pace, look, font, caption animation,
 transition, reveal effect, color look, text colors, sound-effect set, hook, step captions, ending question and
@@ -156,5 +175,6 @@ Meta Business Suite (Instagram + Facebook), TikTok's desktop scheduler, YouTube 
 - `studio/assistant.py`: Ollama prompt + built-in phrase matcher.
 - `studio/server.py`: local web server. `web/`: the editor (plain HTML/CSS/JS, no build step).
 - `studio/magic.py`: Make a reel for me (the one-of-a-kind recipe). `studio/tunes.py`: original songs.
+  `studio/checkup.py`: the engagement check. `studio/phone.py`: QR sharing both ways.
   `studio/coach.py`: ideas, seasons, trending words and shot lists. `web/magic.js`: those screens.
 - Projects (copied clips, previews, exports) live in `projects/`, which is not uploaded to GitHub.
