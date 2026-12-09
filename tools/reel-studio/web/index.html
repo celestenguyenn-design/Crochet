@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Studio</title>
+<link rel="stylesheet" href="/web/app.css">
+</head>
+<body>
+<!-- ============ home: your reels ============ -->
+<section id="home" class="screen">
+  <header class="home-head">
+    <div class="brand"><span class="logo">✦</span> Reel Studio</div>
+    <button class="btn primary" id="newProject">+ New reel</button>
+  </header>
+  <div class="home-hero">
+    <h1>Make something people stop scrolling for.</h1>
+    <p>Drop in your clips. Reel Studio picks the best moments, syncs them to the beat, and you tell it what to change in plain words.</p>
+  </div>
+  <div id="projectGrid" class="project-grid"></div>
+</section>
+
+<!-- ============ editor ============ -->
+<section id="editor" class="screen hidden">
+  <header class="topbar">
+    <button class="icon-btn" id="backHome" title="All reels">‹</button>
+    <input id="projectName" class="name-input" spellcheck="false">
+    <span id="saveState" class="muted small"></span>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="undo" title="Undo (Ctrl+Z)">↶</button>
+    <button class="icon-btn" id="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+    <button class="btn primary" id="exportBtn">Export</button>
+  </header>
+
+  <div class="workspace">
+    <!-- left: library panels -->
+    <aside class="panel left">
+      <nav class="tabs" data-group="left">
+        <button data-tab="media" class="active">Media</button>
+        <button data-tab="music">Music</button>
+        <button data-tab="style">Style</button>
+        <button data-tab="sounds">Sounds</button>
+      </nav>
+      <div class="tab-body" data-body="media">
+        <label class="drop" id="dropZone">
+          <input type="file" id="fileInput" multiple accept="video/*,image/*" hidden>
+          <span class="drop-icon">⇪</span>
+          <b>Add clips or photos</b>
+          <span class="muted small">Drop files here or click. iPhone HDR is fixed automatically.</span>
+        </label>
+        <details class="folder-import">
+          <summary class="muted small">…or use a folder on this computer</summary>
+          <div class="row"><input id="folderPath" placeholder="C:\Users\you\Videos\panda"><button class="btn" id="folderBtn">Use</button></div>
+        </details>
+        <div id="importProgress" class="progress hidden"><div></div><span></span></div>
+        <div id="mediaGrid" class="media-grid"></div>
+        <div class="section-title">Auto edit</div>
+        <div class="pace-row">
+          <button class="chip" data-pace="calm">Calm</button>
+          <button class="chip" data-pace="snappy">Snappy</button>
+          <button class="chip" data-pace="asmr">ASMR</button>
+        </div>
+        <p class="muted small">Rebuilds the timeline from your clips' best moments. You can undo it.</p>
+      </div>
+      <div class="tab-body hidden" data-body="music">
+        <div id="songList" class="song-list"></div>
+        <label class="btn wide"><input type="file" id="musicInput" accept="audio/*" hidden>Upload a song</label>
+        <div class="field"><span>Music volume</span><input type="range" id="musicVol" min="0" max="1" step="0.05"></div>
+        <button class="btn wide" id="beatSync">♪ Sync cuts to this song's beat</button>
+        <p class="muted small">Finds the tempo and starts the reel on a downbeat, so every cut lands on the music.</p>
+      </div>
+      <div class="tab-body hidden" data-body="style">
+        <div class="section-title">Flavor</div>
+        <div id="flavorGrid" class="flavor-grid"></div>
+        <div class="section-title">Fine-tune</div>
+        <div class="field"><span>Font</span><select id="stFont"></select></div>
+        <div class="field"><span>Text size</span><input type="range" id="stSize" min="38" max="90" step="1"></div>
+        <div class="field"><span>Text entrance</span><select id="stAnim">
+          <option value="fade">Fade</option><option value="pop">Pop</option><option value="bounce">Bounce</option>
+          <option value="slide">Slide up</option><option value="type">Typewriter</option><option value="words">Word by word</option></select></div>
+        <div class="field"><span>Transition</span><select id="stTransition">
+          <option value="cut">Cut</option><option value="flash">Flash</option><option value="dip">Dip</option>
+          <option value="zoom">Zoom punch</option><option value="whip">Whip pan</option><option value="crossfade">Crossfade</option></select></div>
+        <div class="field"><span>Reveal effect</span><select id="stReveal">
+          <option value="sparkles">Sparkles</option><option value="hearts">Hearts</option><option value="confetti">Confetti</option>
+          <option value="bubbles">Bubbles</option><option value="petals">Petals</option><option value="none">None</option></select></div>
+        <div class="field"><span>Color look</span><select id="stGrade">
+          <option value="cozy">Cozy lamp</option><option value="soft">Soft pastel</option><option value="clean">Clean bright</option><option value="film">Film</option></select></div>
+        <div class="field two"><span>Text colors</span><input type="color" id="stFill"><input type="color" id="stStroke"></div>
+        <div class="field"><span>Sign-off</span><input id="stHandle" placeholder="made by hookedbyceleste"></div>
+      </div>
+      <div class="tab-body hidden" data-body="sounds">
+        <div class="section-title">Real clip sound</div>
+        <div class="field"><span>Clay / ASMR sound</span><input type="range" id="clayVol" min="0" max="1" step="0.05"></div>
+        <p class="muted small">Your clips' own sound (squishes, taps, brushing) under the music. It plays on steps at 3x speed or slower.</p>
+        <div class="section-title">Sound effects</div>
+        <div id="sfxGrid" class="sfx-grid"></div>
+        <div class="field"><span>Effects volume</span><input type="range" id="sfxVol" min="0" max="1" step="0.05"></div>
+        <label class="check"><input type="checkbox" id="sfxCuts"> Pop on each new step</label>
+        <label class="check"><input type="checkbox" id="sfxReveal"> Ta-da on the reveal</label>
+      </div>
+    </aside>
+
+    <!-- center: preview -->
+    <main class="stage-wrap">
+      <div class="stage" id="stage">
+        <div class="layers" id="layers"></div>
+        <canvas id="overlay" width="540" height="960"></canvas>
+        <div class="empty-stage" id="emptyStage">Add clips to start ✦</div>
+        <div class="focus-hint hidden" id="focusHint">Click the spot to zoom into</div>
+      </div>
+      <div class="transport">
+        <button class="icon-btn" id="toStart" title="Back to start">⏮</button>
+        <button class="play" id="playBtn" title="Play (Space)">▶</button>
+        <span id="timeLabel" class="mono">0:00.0 / 0:00.0</span>
+        <div class="spacer"></div>
+        <label class="check small"><input type="checkbox" id="snapBeat"> Snap to beat</label>
+        <span class="mono muted small" id="bpmLabel"></span>
+      </div>
+    </main>
+
+    <!-- right: AI + inspector -->
+    <aside class="panel right">
+      <nav class="tabs" data-group="right">
+        <button data-tab="ai" class="active">✨ Ask AI</button>
+        <button data-tab="inspect">Edit</button>
+      </nav>
+      <div class="tab-body chat" data-body="ai">
+        <div class="ai-status" id="aiStatus"></div>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="suggestions" id="suggestions"></div>
+        <form class="chat-input" id="chatForm">
+          <textarea id="chatText" rows="2" placeholder="Tell me what you want… e.g. “slow down the painting part and make the font cuter”"></textarea>
+          <button class="btn primary" type="submit">Send</button>
+        </form>
+      </div>
+      <div class="tab-body hidden" data-body="inspect" id="inspector"></div>
+    </aside>
+  </div>
+
+  <!-- bottom: timeline -->
+  <footer class="timeline-wrap">
+    <div class="tl-tools">
+      <span class="muted small">Timeline</span>
+      <div class="spacer"></div>
+      <button class="icon-btn small" id="addCaption" title="Add a caption at the playhead">T+</button>
+      <button class="icon-btn small" id="splitBtn" title="Split the selected step at the playhead (S)">✂</button>
+      <input type="range" id="tlZoom" min="20" max="160" value="44" title="Zoom timeline">
+    </div>
+    <div class="timeline" id="timeline">
+      <div class="tl-inner" id="tlInner">
+        <div class="ruler" id="ruler"></div>
+        <div class="track video-track" id="videoTrack"></div>
+        <div class="track caption-track" id="captionTrack"></div>
+        <div class="track audio-track" id="audioTrack"></div>
+        <div class="playhead" id="playhead"><span></span></div>
+      </div>
+    </div>
+  </footer>
+</section>
+
+<!-- export -->
+<div class="modal hidden" id="exportModal">
+  <div class="modal-card">
+    <h2>Export</h2>
+    <div id="exportBody"></div>
+    <div class="modal-actions"><button class="btn" id="closeExport">Close</button></div>
+  </div>
+</div>
+<!-- free AI setup -->
+<div class="modal hidden" id="aiModal">
+  <div class="modal-card">
+    <h2>Turn on the free AI</h2>
+    <p>Reel Studio's AI runs on your own computer with <b>Ollama</b>: free, private, no subscription.</p>
+    <ol>
+      <li>Install Ollama from <b>ollama.com</b> and open it.</li>
+      <li>Open a terminal (Windows: PowerShell) and run:<pre>ollama pull qwen2.5:7b</pre>(a one-time ~4.7 GB download)</li>
+      <li>Come back here. The ✨ badge turns green.</li>
+    </ol>
+    <p class="muted small">Without it, the box still understands common requests like “slower”, “bubbly flavor”, “caption 2: tiny ears”, “louder clay sounds”, “hearts”.</p>
+    <div class="modal-actions"><button class="btn" id="closeAi">Got it</button></div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="/web/app.js"></script>
+</body>
+</html>
