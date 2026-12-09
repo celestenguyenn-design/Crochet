@@ -5,3 +5,4 @@ numpy
 pillow
 scipy
 librosa
+faster-whisper>=1.0

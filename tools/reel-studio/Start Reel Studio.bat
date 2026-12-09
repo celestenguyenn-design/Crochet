@@ -1,9 +1,23 @@
 @echo off
 title Reel Studio
 cd /d "%~dp0"
-python -c "import sys" >nul 2>nul
-if errorlevel 1 (
-  echo Python isn't installed yet. Opening the download page: install it and tick "Add python.exe to PATH".
+rem --- find Python 3.12 (the version every add-on supports); install it with Python's install manager if needed
+set "PY="
+py -3.12 -c "import sys" >nul 2>nul && set "PY=py -3.12"
+if not defined PY (
+  where py >nul 2>nul
+  if not errorlevel 1 (
+    echo Installing Python 3.12 for Reel Studio...
+    py install 3.12
+    py -3.12 -c "import sys" >nul 2>nul && set "PY=py -3.12"
+  )
+)
+if not defined PY (
+  python -c "import sys; assert sys.version_info >= (3, 10)" >nul 2>nul && set "PY=python"
+)
+if not defined PY (
+  echo Python isn't installed yet. Opening the download page: install it, answer y to its questions,
+  echo then double-click Start Reel Studio again.
   start https://www.python.org/downloads/
   pause
   exit /b
@@ -19,7 +33,7 @@ if errorlevel 1 (
 )
 if not exist ".venv\Scripts\python.exe" (
   echo First run: setting things up, this takes a few minutes...
-  python -m venv .venv
+  %PY% -m venv .venv
 )
 ".venv\Scripts\python.exe" -m pip install -q --disable-pip-version-check -r requirements.txt
 ".venv\Scripts\python.exe" -m studio %*
