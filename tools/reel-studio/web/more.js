@@ -326,6 +326,112 @@ inspectors.ov = function (el) {
   }
 };
 
+// ---------------------------------------------------------------- split screen & picture-in-picture
+// A step's "layout" shows a second clip with it (mirrors studio/layouts.py; the export is exact).
+const LAYOUTS = { "": "Off", "split-v": "Before / after (top & bottom)", "split-h": "Side by side", pip: "Picture-in-picture", wipe: "Before → after wipe" };
+const layers2 = {};
+function layer2(name) {
+  if (layers2[name]) return layers2[name];
+  const m = media(name); if (!m) return null;
+  const el = document.createElement(m.kind === "video" ? "video" : "img"); el.src = proxyUrl(m); el.className = "second";
+  if (m.kind === "video") { el.preload = "auto"; el.muted = true; el.playsInline = true; }
+  $("#layers").append(el); return (layers2[name] = el);
+}
+const wipePos = u => { const x = clamp((u - 0.15) / 0.7, 0, 1); return 0.5 - 0.5 * Math.cos(Math.PI * x); };
+window.layoutFrame = function (s, el, k, u) {
+  const lay = s.layout && LAYOUTS[s.layout.mode] && s.layout.mode ? s.layout : null;
+  const two = lay && lay.media2 ? layer2(lay.media2) : null;
+  for (const e of Object.values(layers2)) if (e !== two) { e.style.display = "none"; if (e.tagName === "VIDEO" && !e.paused) e.pause(); }
+  el.style.clipPath = "";
+  if (!lay || !two) return;
+  const z = el.style.transform; two.style.display = "block"; two.style.zIndex = 3;
+  two.style.clipPath = ""; two.style.transformOrigin = "50% 50%"; two.style.borderRadius = ""; two.style.outline = "";
+  if (lay.mode === "split-v") { el.style.clipPath = "inset(25% 0 25% 0)"; el.style.transform = `translateY(-25%) ${z}`; two.style.clipPath = "inset(25% 0 25% 0)"; two.style.transform = "translateY(25%)"; }
+  else if (lay.mode === "split-h") { el.style.clipPath = "inset(0 25% 0 25%)"; el.style.transform = `translateX(-25%) ${z}`; two.style.clipPath = "inset(0 25% 0 25%)"; two.style.transform = "translateX(25%)"; }
+  else if (lay.mode === "wipe") { two.style.transform = "none"; two.style.clipPath = `inset(0 ${(1 - wipePos(u)) * 100}% 0 0)`; }
+  else { // pip
+    const size = clamp(+lay.size || 0.36, 0.2, 0.6), c = lay.corner || "tr", r = c.includes("r"), t = c.includes("t");
+    two.style.transformOrigin = `${r ? 100 : 0}% ${t ? 0 : 100}%`;
+    two.style.transform = `translate(${r ? -44 / 10.8 : 44 / 10.8}%, ${t ? 164 / 19.2 : -244 / 19.2}%) scale(${size})`;
+    two.style.borderRadius = 36 / size / 2 + "px"; two.style.outline = `${8 / size / 2}px solid #fff`;
+  }
+  if (two.tagName === "VIDEO") {
+    const len = s.kind === "video" ? Math.max(0.3, s.out - s.in) : s.dur, D = (media(lay.media2) || {}).duration || len;
+    const a = clamp(+lay.in2 || 0, 0, Math.max(0, D - Math.min(len, D))), want = a + Math.min(len, D) * rampPos(s.ramp || "none", u);
+    if (S.playing) { two.playbackRate = clamp(Math.min(len, D) / s.dur, 0.0625, 16); if (two.paused) two.play().catch(() => {}); if (Math.abs(two.currentTime - want) > 0.3) two.currentTime = want; }
+    else { if (!two.paused) two.pause(); if (Math.abs(two.currentTime - want) > 1 / 30) two.currentTime = want; }
+  }
+};
+function drawLayoutMarks(c) {
+  if (!S.p.shots.length) return;
+  const st = starts(), i = shotAt(S.t), s = S.p.shots[i], lay = s.layout;
+  if (!lay || !lay.mode || !lay.media2) return;
+  const u = (S.t - st[i]) / s.dur, L = look(), on = lay.labels !== false && (lay.mode !== "pip" || lay.labels);
+  const l1 = on ? lay.label1 ?? "before" : "", l2 = on ? lay.label2 ?? "after" : "";
+  const label = (t, x, y, right) => {
+    if (!t) return; c.save(); c.font = `46px '${L.font}'`; c.textBaseline = "top"; const w = c.measureText(t).width + 44;
+    if (right) x -= w; c.fillStyle = "rgba(255,255,255,.92)"; c.beginPath(); c.roundRect(x, y, w, 76, 38); c.fill();
+    c.fillStyle = "rgb(70,50,45)"; c.fillText(t, x + 22, y + 14); c.restore();
+  };
+  c.fillStyle = "#fff";
+  if (lay.mode === "split-v") { c.fillRect(0, H / 2 - 4, W, 8); label(l1, 40, H / 2 - 130); label(l2, 40, H / 2 + 40); }
+  else if (lay.mode === "split-h") { c.fillRect(W / 2 - 4, 0, 8, H); label(l1, 30, H * 0.62); label(l2, W / 2 + 30, H * 0.62); }
+  else if (lay.mode === "wipe") {
+    const x = W * wipePos(u);
+    if (x > 0 && x < W) { c.fillRect(x - 4, 0, 8, H); c.beginPath(); c.arc(x, H / 2, 30, 0, 7); c.fill(); }
+    if (x < W - 200) label(l1, W - 40, H * 0.62, true); if (x > 200) label(l2, 40, H * 0.62);
+  } else if (on) {
+    const size = clamp(+lay.size || 0.36, 0.2, 0.6), pw = W * size, ph = H * size, cr = lay.corner || "tr";
+    const x = cr.includes("r") ? W - pw - 44 : 44, y = cr.includes("t") ? 164 : H - ph - 244; label(l2, x + 16, y + ph - 90);
+  }
+}
+const baseDrawOverlays = window.drawOverlays;
+window.drawOverlays = c => { drawLayoutMarks(c); baseDrawOverlays(c); };
+window.shotInspectorExtras = function (el, i, s) {
+  const lay = s.layout || {}, box = document.createElement("div");
+  box.innerHTML = `<div class="section-title">Split screen / picture-in-picture</div>
+    <div class="field"><span>Layout</span><select id="lyMode">${Object.entries(LAYOUTS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
+    <div id="lyMore" class="${lay.mode ? "" : "hidden"}">
+      <div class="field"><span>${lay.mode === "pip" ? "Small clip" : "After clip"}</span><select id="lyMedia">${S.p.media.map(m => `<option></option>`).join("")}</select></div>
+      <div class="source-strip" id="lyStrip" title="Click to pick the part of the clip to use"></div>
+      <div class="field"><span>Labels</span><input id="lyL1" placeholder="before"><input id="lyL2" placeholder="after"></div>
+      <label class="check"><input type="checkbox" id="lyLabels"> Show labels</label>
+      <div class="field ${lay.mode === "pip" ? "" : "hidden"}"><span>Corner</span><select id="lyCorner"><option value="tr">Top right</option><option value="tl">Top left</option><option value="br">Bottom right</option><option value="bl">Bottom left</option></select></div>
+      <div class="field ${lay.mode === "pip" ? "" : "hidden"}"><span>Size</span><input type="range" id="lySize" min="0.2" max="0.6" step="0.02"></div>
+    </div>`;
+  el.append(box);
+  const setLay = fn => mutate(q => { const sh = q.shots[i]; sh.layout = Object.assign({}, sh.layout || {}); fn(sh.layout); if (!sh.layout.mode) delete sh.layout; });
+  $("#lyMode").value = lay.mode || "";
+  $("#lyMode").onchange = e => {
+    const mode = e.target.value;
+    setLay(l => {
+      l.mode = mode;
+      if (mode && !l.media2) { // default: the finished piece (or another clip) as the "after"
+        const others = S.p.media.filter(m => m.name !== s.media), fin = [...S.p.media].sort((a, b) => a.name.localeCompare(b.name)).pop();
+        const pick = fin && fin.name !== s.media ? fin : others[0] || media(s.media);
+        l.media2 = pick.name; l.in2 = pick.highlights?.length ? Math.max(0, (pick.highlights[0][0] + pick.highlights[0][1]) / 2 - (s.out - s.in) / 2) : 0;
+      }
+      if (l.labels === undefined) l.labels = mode !== "pip";
+    });
+    seek(starts()[i] + s.dur * 0.5);
+  };
+  if (!lay.mode) return;
+  const ms = $("#lyMedia"); S.p.media.forEach((m, k) => { ms.options[k].value = m.name; ms.options[k].textContent = m.name; }); ms.value = lay.media2 || "";
+  ms.onchange = e => setLay(l => { l.media2 = e.target.value; l.in2 = 0; });
+  $("#lyL1").value = lay.label1 ?? "before"; $("#lyL2").value = lay.label2 ?? "after";
+  $("#lyL1").onchange = e => setLay(l => { l.label1 = e.target.value; }); $("#lyL2").onchange = e => setLay(l => { l.label2 = e.target.value; });
+  $("#lyLabels").checked = lay.labels !== false && (lay.mode !== "pip" || !!lay.labels); $("#lyLabels").onchange = e => setLay(l => { l.labels = e.target.checked; });
+  $("#lyCorner").value = lay.corner || "tr"; $("#lyCorner").onchange = e => setLay(l => { l.corner = e.target.value; });
+  $("#lySize").value = lay.size || 0.36; $("#lySize").onchange = e => setLay(l => { l.size = +e.target.value; });
+  const m2 = media(lay.media2), strip = $("#lyStrip");
+  if (m2 && m2.kind === "video") {
+    const D = m2.duration || 1, len = s.kind === "video" ? s.out - s.in : s.dur;
+    strip.style.backgroundImage = `url('${thumbUrl(m2)}')`; strip.style.backgroundSize = "auto 100%";
+    const win = document.createElement("div"); win.className = "win"; win.style.left = ((lay.in2 || 0) / D * 100) + "%"; win.style.width = Math.max(1, len / D * 100) + "%"; strip.append(win);
+    strip.onclick = e => { const r = strip.getBoundingClientRect(), c = (e.clientX - r.left) / r.width * D; setLay(l => { l.in2 = +clamp(c - len / 2, 0, Math.max(0, D - len)).toFixed(3); }); seek(starts()[i] + 0.01); };
+  } else strip.remove();
+};
+
 // ---------------------------------------------------------------- wire up
 (function bindMore() {
   $("#narrateBtn").onclick = openNarrator;

@@ -308,6 +308,7 @@ function renderInspector() {
   $("#iFocus").onclick = () => { S.focusMode = i; $("#stage").classList.add("focus-mode"); $("#focusHint").classList.remove("hidden"); seek(starts()[i] + s.dur / 2); };
   $("#iDup").onclick = () => mutate(q => { const c = JSON.parse(JSON.stringify(s)); c.id = Math.random().toString(16).slice(2, 10); q.shots.splice(i + 1, 0, c); });
   $("#iDel").onclick = () => { serverOps([{ op: "remove_shot", index: i }]); S.sel = null; };
+  if (window.shotInspectorExtras) window.shotInspectorExtras(el, i, s);
   if (s.kind === "video") {
     $("#iSpeed").value = Math.log2(sp);
     $("#iSpeed").oninput = e => { $("#iSpeed").nextElementSibling.textContent = (2 ** +e.target.value).toFixed(1) + "x"; };
@@ -404,6 +405,7 @@ function showFrame() {
       if (Math.abs(el.currentTime - want) > 1 / 30 && !el.seeking) el.currentTime = want;
     }
   }
+  if (window.layoutFrame) window.layoutFrame(s, el, k, u);
   if (S.playing && i !== lastIdx && lastIdx !== -1) {
     if (i === S.p.shots.length - 1 && S.p.sfx.reveal !== false) playSfx(S.p.sfx.theme, "reveal");
     else if (i > 0 && S.p.sfx.cuts !== false) playSfx(S.p.sfx.theme, "pop");

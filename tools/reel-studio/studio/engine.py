@@ -26,7 +26,7 @@ SOUNDS = BUILDER / "sounds"
 sys.path.insert(0, str(BUILDER))
 from flavor import FLAVORS, GRADES, Look  # noqa: E402
 
-from . import overlays  # noqa: E402
+from . import layouts, overlays  # noqa: E402
 
 W, H, FPS = 1080, 1920, 30
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
@@ -238,7 +238,8 @@ def render_video(project, media_dir, path, progress=None):
     tl, total = timeline(project)
     if not tl:
         raise ValueError("The timeline is empty: add some clips first.")
-    sources = {}
+    sources, seconds = {}, {}
+    label_font = look.font(46)
 
     def src(idx):
         if idx not in sources:
@@ -247,10 +248,29 @@ def render_video(project, media_dir, path, progress=None):
             sources[idx] = VideoShot(p, s, grade) if s["kind"] == "video" else PhotoShot(p, s)
         return sources[idx]
 
+    def src2(idx):
+        """The second clip of a split-screen / picture-in-picture step (or None)."""
+        if idx not in seconds:
+            s = tl[idx][2]
+            lay = s.get("layout") or {}
+            p2 = Path(media_dir) / str(lay.get("media2") or "")
+            if lay.get("mode") in layouts.MODES and lay.get("media2") and p2.is_file():
+                k = kind_of(p2)
+                sh = layouts.second_shot(s, p2.name, probe(p2) if k == "video" else None)
+                seconds[idx] = VideoShot(p2, sh, grade) if k == "video" else PhotoShot(p2, sh)
+            else:
+                seconds[idx] = None
+        return seconds[idx]
+
     def frame_at(idx, t):
         start, end, s = tl[idx]
         i = max(0, round((t - start) * FPS))
-        return apply_zoom(src(idx).frame(i), s, (t - start) / max(end - start, 1e-6))
+        u = (t - start) / max(end - start, 1e-6)
+        img = apply_zoom(src(idx).frame(i), s, u)
+        two = src2(idx)
+        if two is not None:
+            img = layouts.compose(img, two.frame(i), s["layout"], u, label_font)
+        return img
 
     reveal_at = tl[-1][0] if project.get("reveal", True) and len(tl) > 1 else None
     spots = [(0.30, 0.30), (0.72, 0.27), (0.80, 0.45), (0.25, 0.52), (0.62, 0.20),
@@ -267,6 +287,8 @@ def render_video(project, media_dir, path, progress=None):
             while idx + 1 < len(tl) and tl[idx + 1][0] <= t + 1e-9:
                 if idx - 1 in sources:          # free shots we're done with
                     sources.pop(idx - 1).close()
+                if seconds.get(idx - 1) is not None:
+                    seconds.pop(idx - 1).close()
                 idx += 1
             img = frame_at(idx, t).copy()
             k = t - tl[idx][0]
@@ -290,7 +312,7 @@ def render_video(project, media_dir, path, progress=None):
     finally:
         ff.stdin.close()
         ff.wait()
-        for s in sources.values():
+        for s in list(sources.values()) + [x for x in seconds.values() if x]:
             s.close()
     return total
 

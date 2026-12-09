@@ -72,6 +72,9 @@ Keys: Space play/pause · ←/→ one frame (Shift: one beat) · Ctrl+Z / Ctrl+S
   playhead for 3 s: drag it on the preview to move it, drag the yellow corner (or scroll) to resize, set
   tilt and animation (pop, bounce, spin, slide, type-on, float, wiggle, pulse, shake) in the Edit panel,
   and drag its orange bar on the timeline to change when it shows. They're in the export exactly as previewed.
+- **Split screen / picture-in-picture** (Edit panel of any step → *Split screen*): before/after top &
+  bottom, side by side, a before → after wipe, or a small clip in a corner. Pick the second clip, click
+  its strip to choose which part plays, and edit the before/after labels.
 
 ## The free AI
 
