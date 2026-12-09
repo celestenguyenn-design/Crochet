@@ -125,7 +125,10 @@ class Look:
                 x = (lw - fw) / 2
                 d.text((x, org[1] + bb[1] + i * lh1 - bb[1]), line, font=font, fill=s["fill"] + (255,),
                        stroke_width=sw, stroke_fill=(s["stroke"] or (0, 0, 0)) + (255,))
-        y = {"top": int(H * 0.115), "middle": int(H * 0.6), "bottom": int(H * 0.77), "bottom2": int(H * 0.835)}[pos] - pad
+        ys = {"top": 0.115, "middle": 0.6, "bottom": 0.77, "bottom2": 0.835}
+        if self.s.get("safe"):   # keep clear of Instagram/TikTok's caption and buttons
+            ys.update(middle=0.56, bottom=0.66, bottom2=0.735)
+        y = int(H * ys[pos]) - pad
         out = (layer, ((W - lw) // 2, y))
         self._cache[key] = out
         return out

@@ -453,7 +453,7 @@ function drawCaption(L, c, T) {
   else if (anim === "words") { const words = c.text.replace(/\n/g, " \n ").split(" "); text = words.slice(0, Math.floor(k / 0.12) + 1).join(" ").replace(/ \n /g, "\n"); alpha = 1; }
   if (c.end < T - 0.01) alpha *= Math.min(1, (c.end - S.t) / 0.1);
   if (alpha <= 0) return;
-  const Y = { top: H * 0.115, middle: H * 0.6, bottom: H * 0.77, bottom2: H * 0.835 }[pos];
+  const Y = (L.safe ? { top: H * 0.115, middle: H * 0.56, bottom: H * 0.66, bottom2: H * 0.735 } : { top: H * 0.115, middle: H * 0.6, bottom: H * 0.77, bottom2: H * 0.835 })[pos];
   const full = c.text.split("\n"), shown = text.split("\n"), lh = size * 1.18 + 8;
   ctx.save(); ctx.globalAlpha = alpha;
   ctx.font = `${size}px '${L.font}'`; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.lineJoin = "round";

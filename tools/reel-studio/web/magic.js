@@ -157,6 +157,7 @@ async function showMgResult() {
   const cp = $("#mgCopy"); cp.innerHTML = "";
   if (S.p.copy) cp.append(...copyBoxes(S.p.copy));
   $("#mgPhone").onclick = () => sendToPhone(r.files);
+  mgCheck().catch(() => {});
 }
 function mgEdit() { const id = MG.pid; $("#magicModal").classList.add("hidden"); $("#mgVideo").pause(); $("#ideas").classList.add("hidden"); openProject(id); }
 
@@ -284,3 +285,84 @@ window.drawOverlays = c => {
   const w = (S.t - (T - L)) / L;
   c.save(); c.globalAlpha = 0.5 - 0.5 * Math.cos(Math.PI * w); c.drawImage(loopFrame.img, 0, 0, W, H); c.restore();
 };
+
+// ---------------------------------------------------------------- engagement check
+const CK = { data: null };
+function checkList(d, onFix) {
+  const box = document.createElement("div");
+  box.innerHTML = `<div class="ck-score"><b>${d.score}/${d.of}</b><span>${d.score === d.of ? "Everything the edit controls looks great ✨" : d.score >= d.of - 2 ? "Nearly there: a fix or two will help" : "A few quick fixes will help this one"}</span></div>`;
+  for (const c of d.checks) {
+    const r = document.createElement("div"); r.className = "ck-row" + (c.ok ? " ok" : "");
+    r.innerHTML = `<span class="ck-ic">${c.ok ? "✓" : "!"}</span><div><b></b><p class="muted small"></p></div>${c.fix ? `<button class="btn small-btn"></button>` : ""}`;
+    $("b", r).textContent = c.title; $("p", r).textContent = c.detail;
+    if (c.fix) { const b = $("button", r); b.textContent = c.fix; b.onclick = () => onFix([c]); }
+    box.append(r);
+  }
+  return box;
+}
+async function addQuestionSticker() {
+  // drawn here like any text sticker, near the end, clear of the buttons
+  const qs = ["keep it or gift it?", "rate it 1-10 👇", "what should i name it?", "would you want one?"];
+  const text = S.p.question || qs[Math.floor(Math.random() * qs.length)];
+  const T = total(), start = +Math.max(0, T - Math.min(4, T * 0.35)).toFixed(2);
+  const blob = await textPng(text, "pill", "Sniglet-ExtraBold", "#ff7eb6");
+  const up = await uploadSticker(blob);
+  const o = { id: Math.random().toString(16).slice(2, 10), kind: "text", file: up.file, text, style: "pill", font: "Sniglet-ExtraBold", color: "#ff7eb6", x: 0.5, y: 0.58, scale: Math.min(0.68, 0.2 + 0.03 * text.length), rot: 0, start, end: +T.toFixed(2), anim: "pop" };
+  S.p.overlays = (S.p.overlays || []).concat([o]);
+  await api(`/api/projects/${S.pid}`, { method: "PUT", body: JSON.stringify(S.p) });
+}
+async function runFixes(items) {
+  const server = items.filter(c => c.how === "server").map(c => c.id);
+  let r = null;
+  if (server.length) {
+    r = await api(`/api/projects/${S.pid}/check/fix`, { method: "POST", body: JSON.stringify({ ids: server }) });
+    S.p = r.project;
+  }
+  if (items.some(c => c.id === "question")) await addQuestionSticker();
+  if (r && r.notes.length) toast(r.notes.join(" "), 4000);
+}
+async function openCheck() {
+  $("#checkModal").classList.remove("hidden");
+  const body = $("#checkBody"); body.innerHTML = `<p class="muted">Checking…</p>`;
+  await api(`/api/projects/${S.pid}`, { method: "PUT", body: JSON.stringify(S.p) });     // check what's on screen now
+  CK.data = await api(`/api/projects/${S.pid}/check`);
+  const fix = async items => {
+    const before = JSON.stringify(S.p);
+    try { await runFixes(items); } catch (e) { toast("Couldn't fix: " + e.message, 5000); }
+    const p = await api(`/api/projects/${S.pid}`); S.songs = await api(`/api/projects/${S.pid}/songs`);
+    S.p = JSON.parse(before); commit(p, { saved: true }); openCheck();   // undoable like any edit
+  };
+  body.innerHTML = ""; body.append(checkList(CK.data, fix));
+  $("#checkFixAll").classList.toggle("hidden", CK.data.score === CK.data.of);
+  $("#checkFixAll").onclick = () => fix(CK.data.checks.filter(c => !c.ok && c.fix));
+}
+async function mgCheck() {
+  const el = $("#mgCheck"); el.innerHTML = "";
+  const d = await api(`/api/projects/${MG.pid}/check`);
+  const det = document.createElement("details"); det.className = "mg-ck";
+  det.innerHTML = `<summary>✅ Engagement check: <b>${d.score}/${d.of}</b> ${d.score === d.of ? "· looks great" : "· tap to see the fixes"}</summary>`;
+  det.append(checkList(d, async items => {
+    S.pid = MG.pid; S.p = await api(`/api/projects/${MG.pid}`);
+    await runFixes(items);
+    mgRerender();
+  }));
+  const bad = d.checks.filter(c => !c.ok && c.fix);
+  if (bad.length) {
+    const b = document.createElement("button"); b.className = "btn primary small-btn"; b.textContent = "Fix everything & remake the video";
+    b.onclick = async () => { S.pid = MG.pid; S.p = await api(`/api/projects/${MG.pid}`); await runFixes(bad); mgRerender(); };
+    det.append(b);
+  }
+  el.append(det);
+}
+async function mgRerender() {
+  MG.busy = true; mgPage(3); $("#mgVideo").pause();
+  try {
+    const rj = await api(`/api/projects/${MG.pid}/render`, { method: "POST" });
+    const out = await watchJob(rj.id, stageBar(0.05, 1));
+    MG.last.files = out.files;
+    await showMgResult();
+  } catch (e) { $("#mgStage").textContent = "Something went wrong: " + e.message; }
+  finally { MG.busy = false; }
+}
+$("#checkBtn").onclick = openCheck;
+$("#checkClose").onclick = () => $("#checkModal").classList.add("hidden");

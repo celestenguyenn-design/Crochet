@@ -77,3 +77,16 @@
 .mg-phone { display: grid; grid-template-columns: 190px 1fr; gap: 16px; align-items: center; background: var(--panel2); border-radius: 14px; padding: 12px; margin-top: 12px; }
 .mg-phone .qr { width: 190px; overflow: hidden; } .mg-phone .qr svg { width: 190px; height: 190px; display: block; border-radius: 10px; }
 .mg-phone ol { padding-left: 18px; line-height: 1.55; margin: 6px 0; }
+
+/* engagement check */
+.check-card { width: min(640px, 94vw); }
+.ck-score { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; }
+.ck-score b { font-size: 26px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ck-row { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: start; background: var(--panel2); border-radius: 12px; padding: 10px 12px; margin: 6px 0; }
+.ck-row p { margin: 3px 0 0; line-height: 1.4; }
+.ck-ic { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; background: #ffb37e33; color: var(--accent2); }
+.ck-row.ok .ck-ic { background: #7ee0a833; color: var(--good); }
+.ck-row.ok { opacity: .8; }
+.mg-ck { background: var(--panel2); border-radius: 12px; padding: 8px 12px; margin: 10px 0; }
+.mg-ck summary { cursor: pointer; }
+.mg-ck .ck-row { background: var(--panel); }

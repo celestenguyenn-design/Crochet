@@ -958,6 +958,11 @@ async def make_it_for_me(pid: str, req: Request):
             except Exception:
                 traceback.print_exc()
             q["topic"] = topic
+            from . import checkup     # run the engagement fixes it can do on its own
+            bad = [c["id"] for c in checkup.checks(q, DATA / pid / "stickers") if not c["ok"] and c["how"] == "server"
+                   and c["id"] != "sound"]
+            if bad:
+                q, _ = checkup.fix(q, bad, DATA, pid)
             save(q)
         if body.get("narrate"):
             prog(0.7, "Recording the AI voiceover…")
@@ -975,6 +980,28 @@ async def make_it_for_me(pid: str, req: Request):
         return dict(recipe=r, about=magic.describe(r, extra["song"]), stickers=extra["stickers"], hook=extra["hook"],
                     question=extra["question"])
     return job("magic", work)
+
+
+# ---------------------------------------------------------------- engagement check
+
+
+@app.get("/api/projects/{pid}/check")
+def engagement_check(pid: str):
+    from . import checkup
+    cs = checkup.checks(load(pid), DATA / pid / "stickers")
+    return dict(checks=cs, score=sum(c["ok"] for c in cs), of=len(cs))
+
+
+@app.post("/api/projects/{pid}/check/fix")
+async def engagement_fix(pid: str, req: Request):
+    from . import checkup
+    body = await req.json()
+    with LOCKS.setdefault(pid, threading.Lock()):
+        q, notes = checkup.fix(load(pid), body.get("ids") or [], DATA, pid)
+        q["version"] = q.get("version", 0) + 1
+        save(q)
+    cs = checkup.checks(q, DATA / pid / "stickers")
+    return dict(project=q, notes=notes, checks=cs, score=sum(c["ok"] for c in cs), of=len(cs))
 
 
 # ---------------------------------------------------------------- ideas & how to film

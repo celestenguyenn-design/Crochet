@@ -101,6 +101,7 @@
     <button class="icon-btn" id="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
     <button class="btn" id="varBtn" title="Make 3 versions with a different flavor, pace, hook and sound effects">✨ 3 variations</button>
     <button class="btn" id="phoneBtn" title="Open your newest export on your phone (same Wi-Fi)">📱 Phone</button>
+    <button class="btn" id="checkBtn" title="Engagement check: what keeps people watching, with one-tap fixes">✅ Check</button>
     <button class="btn" id="coverBtn" title="Make a cover / thumbnail picture">🖼 Cover</button>
     <button class="btn primary" id="exportBtn">Export</button>
   </header>
@@ -417,6 +418,15 @@ clay charm"></textarea>
   </div>
 </div>
 <div id="toast" class="toast hidden"></div>
+<div class="modal hidden" id="checkModal">
+  <div class="modal-card check-card">
+    <h2>✅ Engagement check</h2>
+    <p class="muted small">Nobody can promise a reel goes viral, but the apps push reels people watch to the end, rewatch and comment on. This checks the parts your edit controls.</p>
+    <div id="checkBody"></div>
+    <div class="modal-actions"><button class="btn" id="checkClose">Close</button><button class="btn primary" id="checkFixAll">Fix everything</button></div>
+  </div>
+</div>
+
 <div class="modal hidden" id="magicModal">
   <div class="modal-card magic-card">
     <div class="mg-steps"><span data-s="1">1 Clips</span><span data-s="2">2 About it</span><span data-s="3">3 Making</span><span data-s="4">4 Your reel</span></div>
@@ -460,6 +470,7 @@ clay charm"></textarea>
             <button class="btn" id="mgAgain">🔀 Make a different one</button>
             <button class="btn" id="mgEdit">✏️ Fine-tune it</button>
           </div>
+          <div id="mgCheck" class="mg-check-box"></div>
           <div class="section-title">Captions to paste when you post</div>
           <div id="mgCopy"></div>
           <p class="muted small">Nothing is posted for you: download it or send it to your phone, then post it from the app.</p>

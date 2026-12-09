@@ -247,9 +247,9 @@ def build(p, r, seed=None, music_dir=None):
             if mids > 3:                       # leave one step without text so it breathes
                 picked[rng.randrange(1, mids - 1)] = ""
         for i, text in enumerate(picked[:mids]):
-            cap_ops.append({"op": "caption_for_shot", "index": i + 1, "text": no_emoji(text)})
+            cap_ops.append({"op": "caption_for_shot", "index": i + 1, "text": wrap2(text)})
         reveal = _fill(rng.choice(REVEAL_LINES), r["thing"], mat, 0, rng)
-        cap_ops.append({"op": "caption_for_shot", "index": -1, "pos": "bottom", "text": no_emoji(reveal)})
+        cap_ops.append({"op": "caption_for_shot", "index": -1, "pos": "bottom", "text": wrap2(reveal)})
     q, _ = apply_ops(q, cap_ops)
     q["hook_style"] = r["hook_style"]
 
@@ -277,20 +277,21 @@ def build(p, r, seed=None, music_dir=None):
     color = rng.choice(STICKER_COLORS)
     font = rng.choice(FONTS)
     hook_end = q["shots"][0]["dur"]
-    stickers = [dict(kind="emoji", text=emo, start=0.15, end=round(hook_end, 2), x=rng.choice([0.2, 0.8]), y=0.33,
+    stickers = [dict(kind="emoji", text=emo, start=0.15, end=round(hook_end, 2), x=rng.choice([0.2, 0.76]), y=0.33,
                      scale=0.18, anim=r["sticker_anim"], rot=rng.choice([-12, -6, 6, 12]))]
     if r["format"] == "asmr":
         stickers.append(dict(kind="text", text="sound on 🔊", style="pill", font=font, color=color,
-                             start=round(hook_end, 2), end=round(hook_end + 2.5, 2), x=0.5, y=0.8, scale=0.4, anim="pop", rot=0))
+                             start=round(hook_end, 2), end=round(hook_end + 2.5, 2), x=0.5, y=0.7, scale=0.4, anim="pop", rot=0))
     stickers.append(dict(kind="text", text=question, style=r["sticker_style"], font=font, color=color,
                          start=round(reveal_at + 1.2, 2), end=round(T, 2), x=0.5, y=0.6,
-                         scale=min(0.8, 0.2 + 0.03 * len(question)), anim=r["sticker_anim"], rot=rng.choice([-4, 0, 4])))
+                         scale=min(0.68, 0.2 + 0.03 * len(question)), anim=r["sticker_anim"], rot=rng.choice([-4, 0, 4])))
     stickers.append(dict(kind="emoji", text=rng.choice([e for e in CUTE_EMOJI if e != emo]), start=round(reveal_at + 0.4, 2),
-                         end=round(T, 2), x=rng.choice([0.18, 0.82]), y=0.72, scale=0.14, anim="float",
+                         end=round(T, 2), x=rng.choice([0.18, 0.76]), y=0.7, scale=0.14, anim="float",
                          rot=rng.choice([-10, 10])))
     q["overlays"] = [o for o in (q.get("overlays") or []) if not o.get("magic")]
     q["recipe"] = r
     q["question"] = question
+    q.setdefault("style", {})["safe"] = True     # text clear of the app's buttons and caption
     q["loop"] = True        # the end eases back into the start: people rewatch without noticing
     return q, dict(hook=hook, stickers=stickers, song=song, question=question)
 

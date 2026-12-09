@@ -238,7 +238,7 @@ def apply_op(p, op):
         return f"Flavor is now {name}."
     if kind == "set_style":
         key, val = op.get("key"), op.get("value")
-        allowed = {"font", "size", "anim", "transition", "reveal", "grade", "fill", "stroke", "stroke_w"}
+        allowed = {"font", "size", "anim", "transition", "reveal", "grade", "fill", "stroke", "stroke_w", "safe"}
         if key not in allowed:
             raise OpError(f"Can't change {key!r}.")
         if key in ("fill", "stroke") and isinstance(val, str) and val.startswith("#"):
