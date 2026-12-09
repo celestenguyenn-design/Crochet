@@ -43,11 +43,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pcard.new { display: flex; align-items: center; justify-content: center; aspect-ratio: 9/16.9; border-style: dashed; color: var(--muted); font-size: 15px; flex-direction: column; gap: 6px; }
 
 /* editor layout */
-#editor { display: grid; grid-template-rows: 52px 1fr 240px; }
+#editor { display: grid; grid-template-rows: 52px minmax(0, 1fr) 250px; grid-template-columns: minmax(0, 1fr); }
 .topbar { display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
 .name-input { background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 6px 8px; font-weight: 700; font-size: 15px; width: 260px; }
 .name-input:hover, .name-input:focus { border-color: var(--line); outline: none; }
-.workspace { display: grid; grid-template-columns: 300px 1fr 340px; min-height: 0; }
+.workspace { display: grid; grid-template-columns: 300px minmax(0, 1fr) 340px; min-height: 0; min-width: 0; }
 .panel { background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
 .panel.left { border-right: 1px solid var(--line); }
 .panel.right { border-left: 1px solid var(--line); }
@@ -140,7 +140,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .val { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--text); min-width: 42px; text-align: right; }
 
 /* timeline */
-.timeline-wrap { border-top: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+.timeline-wrap { border-top: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
 .tl-tools { display: flex; align-items: center; gap: 6px; padding: 4px 12px; height: 34px; }
 .tl-tools input[type=range] { width: 120px; accent-color: var(--accent); }
 .timeline { flex: 1; overflow-x: auto; overflow-y: hidden; position: relative; padding: 0 12px 6px; }
@@ -150,7 +150,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .ruler .beat { position: absolute; bottom: 0; height: 5px; border-left: 1px solid #3a3346; }
 .track { position: relative; margin-top: 6px; }
 .video-track { height: 82px; }
-.caption-track { height: 30px; }
+.caption-track { height: 42px; }
 .audio-track { height: 30px; }
 .clip { position: absolute; top: 0; height: 100%; border-radius: 9px; overflow: hidden; background: #2b2333 left/auto 100% repeat-x; border: 2px solid #00000066; cursor: pointer; user-select: none; }
 .clip.sel { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
@@ -160,7 +160,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .clip .spd.fast { color: #ffb37e; }
 .clip .handle { position: absolute; right: 0; top: 0; bottom: 0; width: 9px; cursor: ew-resize; background: #ffffff22; }
 .clip .handle:hover { background: var(--sel); }
-.cap { position: absolute; top: 0; height: 100%; border-radius: 7px; background: #7e6bff33; border: 1px solid #7e6bff88; font-size: 11px; padding: 0 7px; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.cap { position: absolute; top: 0; height: 20px; border-radius: 7px; background: #7e6bff33; border: 1px solid #7e6bff88; font-size: 11px; padding: 0 7px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .cap.empty { background: transparent; border-style: dashed; color: var(--muted); }
 .cap.sel { border-color: var(--sel); }
 .aud { position: absolute; top: 0; height: 100%; border-radius: 7px; background: #4cc2a033; border: 1px solid #4cc2a088; font-size: 11px; padding: 0 8px; line-height: 26px; overflow: hidden; white-space: nowrap; }

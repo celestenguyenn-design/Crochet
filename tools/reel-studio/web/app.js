@@ -234,8 +234,9 @@ function renderTimeline() {
   const ct = $("#captionTrack"); ct.innerHTML = "";
   S.p.captions.forEach((c, k) => {
     const d = document.createElement("div"); d.className = "cap" + (c.text ? "" : " empty") + (c.auto ? " auto" : "") + (S.sel?.type === "cap" && S.sel.id === c.id ? " sel" : "");
-    const lane = c.pos === "bottom2" ? 0.5 : 0; d.style.left = c.start * px + "px"; d.style.width = Math.max(10, (c.end - c.start) * px - 2) + "px";
-    if (lane) { d.style.height = "50%"; d.style.top = "50%"; d.style.lineHeight = "13px"; d.style.fontSize = "10px"; }
+    d.style.left = c.start * px + "px"; d.style.width = Math.max(10, (c.end - c.start) * px - 2) + "px";
+    if (c.pos === "middle") d.style.top = "22px";
+    if (c.pos === "bottom2") { d.style.height = "10px"; d.style.top = "10px"; d.style.lineHeight = "9px"; d.style.fontSize = "8px"; }
     d.textContent = c.text || "+ add text";
     d.onclick = () => { select("cap", c.id); seek(c.start + 0.3); };
     ct.append(d);

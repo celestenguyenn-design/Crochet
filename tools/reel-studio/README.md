@@ -34,6 +34,29 @@ and open the address it prints.
 
 Keys: Space play/pause · ←/→ one frame (Shift: one beat) · Ctrl+Z / Ctrl+Shift+Z · Delete.
 
+## New: captions, voiceover, AI songs, looks, trends
+
+- **CC Auto captions** (timeline toolbar): turns what's said in your clips (at normal speed) or your
+  voiceover into short word-by-word captions in the middle of the screen. Free speech-to-text that runs
+  on your PC; the first use downloads a ~250 MB model. Auto captions are green on the timeline;
+  running it again replaces them.
+- **🎙 Voiceover**: press record, the reel plays and you talk over it. The music ducks under your voice.
+- **Music → ✨ Make an AI song**: pick a mood (cozy, cute, calm ASMR, upbeat, dreamy), optionally
+  describe it, and get an original song made to your reel's length, beat-synced automatically.
+  The one-time **Set up AI music** downloads the free ACE-Step program and models (~6 GB). If the
+  automatic download of the program fails on Windows, it tells you where to get it and where to unzip it.
+  About 3-5 minutes per song on a laptop, much faster with a graphics card.
+- **Style → ★ Favorite looks**: save a flavor + fonts + colors + sounds and reuse it on any reel.
+- **Trends tab**:
+  - *Trending formats*: one-click structures that work (finished piece first, satisfying ASMR,
+    speedrun, POV, ask a question, packing an order, before → after).
+  - *Copy a reel*: drop in a screen recording of any reel; it measures the cuts, timing, length and
+    tempo (and what was said) and gives your reel the same rhythm.
+  - *Trending Shorts in your niche*: the most-watched recent Shorts for your topics, refreshed every
+    6 hours. Needs a free YouTube API key (the tab shows how to get one in 3 steps).
+  - Links to TikTok's trending sounds/hashtags/videos pages. Instagram and TikTok don't offer a way for
+    apps to list trending reels, so those open in your browser.
+
 ## The free AI
 
 The ✨ box understands common requests out of the box. For anything in your own words, install
