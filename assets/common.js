@@ -189,7 +189,7 @@ export function renderChrome(s, active, pages = null) {
   paint(pages);
   if (!pages) sb.from("pages").select("slug,title").eq("published", true).eq("show_in_footer", true).order("sort_order").then(({ data }) => paint(data || []));
   const base = document.documentElement.dataset.baseTitle ??= document.title;
-  document.title = base ? `${base} · ${s.shop_name}` : s.shop_name;
+  document.title = base ? (base.includes(s.shop_name) ? base : `${base} · ${s.shop_name}`) : s.shop_name;
   animateTabIcon();
   paintCategoryMenu(active);
   trackView();

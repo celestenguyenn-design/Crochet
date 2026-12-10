@@ -26,7 +26,7 @@ const defaultImage = abs("assets/share-cover.jpg") || abs(
   sections.find((s) => s.type === "image_banner" && s.enabled)?.settings?.image ||
   sections.find((s) => s.type === "hero" && s.enabled)?.settings?.image || settings.logo_url || "assets/photos/orange-dragon-plush.jpg");
 const shop = settings.shop_name || "My Shop";
-const tagline = "Handmade crochet plushies, pipe cleaner flower bouquets & polymer clay. Custom orders welcome!";
+const tagline = "Handmade crochet plushies, pipe cleaner flower bouquets and polymer clay. Custom orders welcome!";
 
 const [products, categories, patterns, pages] = await Promise.all([
   get("products?active=eq.true&select=id,name,description,price_cents,image_url,images,stock,drop_at"),
@@ -103,7 +103,22 @@ const main = {
 for (const [file, [title, desc]] of Object.entries(main)) {
   const f = path.join(ROOT, file);
   let html = fs.readFileSync(f, "utf8");
-  const block = og({ title, desc, image: defaultImage, url: site + (file === "index.html" ? "" : file) });
+  let block = og({ title, desc, image: defaultImage, url: site + (file === "index.html" ? "" : file) });
+  if (file === "index.html") {
+    // Tells Google the shop's name (also as "Hooked by Celeste", with spaces) and its social accounts,
+    // so a search for the business name finds this site.
+    const ld = {
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "WebSite", "@id": site + "#website", url: site, name: shop, alternateName: ["Hooked by Celeste", "Hooked By Celeste Crochet"] },
+        { "@type": "Organization", "@id": site + "#org", url: site, name: shop, alternateName: "Hooked by Celeste",
+          logo: abs("assets/icon/apple-touch.png"), description: tagline,
+          sameAs: ["https://www.instagram.com/hookedbyceleste/", "https://www.tiktok.com/@hookedbyceleste"] },
+      ],
+    };
+    block = block.replace("<!--/og-->", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n<!--/og-->`);
+    html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(shop)} (Hooked by Celeste) | Handmade crochet plushies, flowers and polymer clay</title>`);
+  }
   html = /<!--og-->[\s\S]*?<!--\/og-->/.test(html) ? html.replace(/<!--og-->[\s\S]*?<!--\/og-->/, block) : html.replace("</head>", block + "\n</head>");
   fs.writeFileSync(f, html);
 }
