@@ -35,9 +35,9 @@ const [products, categories, patterns, pages] = await Promise.all([
   get("pages?published=eq.true&select=slug,title,body,updated_at"),
 ]);
 
-const og = ({ title, desc, image, url, type = "website", price }) => `<!--og-->
+const og = ({ title, desc, image, url, canonical = url, type = "website", price }) => `<!--og-->
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${esc(url)}">
+<link rel="canonical" href="${esc(canonical)}">
 <meta property="og:site_name" content="${esc(shop)}">
 <meta property="og:type" content="${type}">
 <meta property="og:title" content="${esc(title)}">
@@ -51,14 +51,15 @@ ${price ? `<meta property="product:price:amount" content="${(price / 100).toFixe
 <!--/og-->`;
 
 // A tiny page that shows a preview to link-preview bots and instantly sends people to the real page.
-const stub = (meta, target) => `<!DOCTYPE html>
+// Its canonical tag points Google at the real page, so only that one gets indexed.
+const stub = (meta, target) => { meta = { ...meta, canonical: site + target.replace(/^\.\.\//, "") }; return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(meta.title)}</title>
 ${og(meta)}
 <meta http-equiv="refresh" content="0; url=${esc(target)}">
 <script>location.replace(${JSON.stringify(target)})</script>
 </head><body><p><a href="${esc(target)}">${esc(meta.title)}</a></p></body></html>
-`;
+`; };
 
 const written = new Set();
 const write = (rel, content) => {

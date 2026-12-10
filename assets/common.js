@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261209005700";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261209005700";
+import { createClient } from "./vendor/supabase.js?v=20261210040745";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261210040745";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -9,6 +9,21 @@ addEventListener("error", (e) => {
 }, true);
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Google: pages built from a link like product.html?id=… get a canonical tag pointing at that
+// clean address (only the id/slug kept, tracking bits like ?owner=1 or ?ref= dropped), so Google
+// indexes this real page instead of treating it as a copy of something else.
+(() => {
+  if (document.querySelector('link[rel="canonical"]')) return;
+  const keep = { "/product.html": "id", "/pattern.html": "p", "/category.html": "c", "/page.html": "p" }[location.pathname];
+  if (!keep) return;
+  const v = new URLSearchParams(location.search).get(keep);
+  if (!v) return;
+  const l = document.createElement("link");
+  l.rel = "canonical";
+  l.href = `${location.origin}${location.pathname}?${keep}=${encodeURIComponent(v)}`;
+  document.head.appendChild(l);
+})();
 
 export const FONTS = {
   "Maven Pro": "sans-serif",
