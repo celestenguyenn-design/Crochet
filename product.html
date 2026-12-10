@@ -6,14 +6,14 @@
 <title></title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261210040745">
+<link rel="stylesheet" href="assets/style.css?v=20261210040825">
 </head>
 <body>
 <header id="site-header"></header>
 <main class="container"><div id="product"><p class="muted">Loading…</p></div></main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns, wireSignup , addedPopup, pickSuggestions} from "./assets/common.js?v=20261210040745";
-import { md, productCard, wireCarousels } from "./assets/sections.js?v=20261210040745";
+import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns, wireSignup , addedPopup, pickSuggestions} from "./assets/common.js?v=20261210040825";
+import { md, productCard, wireCarousels } from "./assets/sections.js?v=20261210040825";
 const s = await getSettings();
 const id = new URLSearchParams(location.search).get("id");
 const { data: p } = id ? await sb.from("products").select("*, categories(name, slug)").eq("id", id).maybeSingle() : { data: null };
@@ -28,6 +28,25 @@ function disclaimer(p) {
 if (!p) { el.innerHTML = `<h1>Item not found</h1><p><a href="index.html">← Back to shop</a></p>`; renderChrome(s, "shop"); }
 else {
   document.title = p.name; renderChrome(s, "shop");
+  // Google: a real description + product details (price, stock, photos) so the page can show up in search.
+  {
+    const plain = String(p.description || "").replace(/[#*_>`\[\]()!]/g, "").replace(/\s+/g, " ").trim();
+    const desc = (plain || `Handmade ${p.categories?.name || "item"} by ${s.shop_name || "hookedbyceleste"}`).slice(0, 160);
+    let m = document.querySelector('meta[name="description"]');
+    if (!m) { m = document.createElement("meta"); m.name = "description"; document.head.appendChild(m); }
+    m.content = desc;
+    const imgs = [p.image_url, ...(p.images || [])].filter(Boolean).map((u) => new URL(u, location.href).href);
+    const ld = document.createElement("script");
+    ld.type = "application/ld+json";
+    ld.textContent = JSON.stringify({
+      "@context": "https://schema.org", "@type": "Product", name: p.name, description: desc, image: imgs,
+      brand: { "@type": "Brand", name: s.shop_name || "hookedbyceleste" }, category: p.categories?.name || undefined,
+      offers: { "@type": "Offer", url: `${location.origin}/product.html?id=${p.id}`, priceCurrency: "USD",
+        price: ((p.price_cents || 0) / 100).toFixed(2), itemCondition: "https://schema.org/NewCondition",
+        availability: p.stock === 0 ? "https://schema.org/OutOfStock" : p.preorder ? "https://schema.org/PreOrder" : "https://schema.org/InStock" },
+    }).replace(/</g, "\\u003c");
+    document.head.appendChild(ld);
+  }
   const photos = [p.image_url, ...(p.images || [])].filter(safeUrl);
   const vid = safeUrl(p.video_url || ""), poster = safeUrl(p.video_poster || "");
   const opts = (p.options || []).filter((o) => o.type !== "text" && o.values?.length);
