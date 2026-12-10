@@ -117,7 +117,7 @@ for (const [file, [title, desc]] of Object.entries(main)) {
       ],
     };
     block = block.replace("<!--/og-->", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n<!--/og-->`);
-    html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(shop)} (Hooked by Celeste) | Handmade crochet plushies, flowers and polymer clay</title>`);
+    html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(shop)}</title>`);
   }
   html = /<!--og-->[\s\S]*?<!--\/og-->/.test(html) ? html.replace(/<!--og-->[\s\S]*?<!--\/og-->/, block) : html.replace("</head>", block + "\n</head>");
   fs.writeFileSync(f, html);
