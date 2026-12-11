@@ -21,7 +21,8 @@ def make_proxy(src, dst):
     cmd = ["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(src), "-vf", vf, "-r", "30",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-g", "8", "-keyint_min", "8",
            "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
-    cmd += ["-c:a", "aac", "-b:a", "96k"] if info["has_audio"] else ["-an"]
+    # iPhones add a spatial-audio track ffmpeg can't decode: keep the picture and the normal audio only
+    cmd += ["-map", "0:v:0", "-map", "0:a:0", "-c:a", "aac", "-b:a", "96k"] if info["has_audio"] else ["-an"]
     subprocess.run(cmd + [str(dst)], check=True)
 
 
