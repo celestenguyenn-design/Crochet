@@ -249,3 +249,10 @@
 .td-first3 > b { font-size: 16px; display: block; margin: 4px 0; }
 .td-tag { font-size: 12px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
 .start-card.today { background: linear-gradient(135deg, #ff7eb633, #ffd84d22); }
+
+/* fast & bold template cards: a punch on every beat */
+.tpl-card.fast .tpl-phone.cut .tpl-piece { animation: tplPunch .42s ease-out, tplBob 3.2s ease-in-out infinite; }
+.tpl-card.fast .tpl-hook { font-size: 26px; font-weight: 900; text-transform: uppercase; letter-spacing: .01em; text-shadow: 0 3px 0 #0004; }
+.tpl-card.fast .tpl-cc { font-size: 22px; }
+@keyframes tplPunch { 0% { transform: translate(-50%, -50%) scale(1.45); } 100% { transform: translate(-50%, -50%) scale(1); } }
+.tpl-card.fast .tpl-phone.cut .tpl-flash { animation: none; }

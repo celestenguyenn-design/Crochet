@@ -97,8 +97,8 @@ def apply(p, opts):
         if k in opts:
             o[k] = bool(opts[k])
     p["opener"] = o
-    for i, s in enumerate(p["shots"]):
-        s["punch"] = bool(o.get("punch")) and i == 0
+    if "punch" in opts and p["shots"]:
+        p["shots"][0]["punch"] = bool(o.get("punch"))
     if "hook" in opts or "behind" in opts:
         set_hook(p, opts.get("hook"), opts.get("behind"))
     if p.get("sfx") is not None and o.get("hit") and p["sfx"].get("theme") in (None, "none"):

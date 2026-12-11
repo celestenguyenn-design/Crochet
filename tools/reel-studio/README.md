@@ -97,6 +97,11 @@ Free pattern drop. A template fixes what makes the style recognizable (format, p
 caption style, song type, effects) and Make a reel for me fills in the rest, so two reels from the same
 template still never look identical. Each card says what to film for it.
 
+**Fast & bold** (5 more): Beat drop, Bold words, Big title, Flash recap and Hype pattern drop. The cuts land
+exactly on the song's beat (every beat or every two), every cut punches in, and big bold words pop on screen
+one per beat. Big title puts a giant title behind your piece; Hype pattern drop ends on FREE PATTERN /
+LINK ON MY PROFILE right on screen.
+
 ## 🪄 AI tools (in the editor, top bar)
 
 - **AI captions**, CapCut style: spoken words show in short chunks and the word being said lights up.

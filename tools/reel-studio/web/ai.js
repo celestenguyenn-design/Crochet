@@ -176,7 +176,7 @@ async function showTemplates() {
   AI.tplTimers.forEach(clearInterval); AI.tplTimers = [];
   for (const t of AI.tpls) {
     ensureFont(t.font);
-    const c = document.createElement("button"); c.className = "tpl-card";
+    const c = document.createElement("button"); c.className = "tpl-card" + (t.fast ? " fast" : "");
     const p = t.preview, words = p.sample.split(" ");
     c.innerHTML = `<div class="tpl-phone tr-${t.transition}" style="background:linear-gradient(160deg,${p.bg[0]},${p.bg[1]});--acc:${p.accent};--txt:${p.text}">
         <div class="tpl-hook" style="font-family:'${t.font}';color:${p.text}">${words.map(w => `<i>${esc(w)}</i>`).join(" ")}</div>
@@ -194,7 +194,7 @@ async function showTemplates() {
       hw.forEach((x, i) => x.classList.toggle("on", t.anim === "words" || t.anim === "type" ? i <= n % (hw.length + 2) : true));
       cw.forEach((x, i) => x.classList.toggle("on", i === n % 3));
       $(".tpl-cc", c).classList.toggle("built", t.cc === "build");
-      if (n % 5 === 0) { const ph = $(".tpl-phone", c); ph.classList.remove("cut"); void ph.offsetWidth; ph.classList.add("cut"); }
+      if (n % (t.fast ? 1 : 5) === 0) { const ph = $(".tpl-phone", c); ph.classList.remove("cut"); void ph.offsetWidth; ph.classList.add("cut"); }
     }, 420));
   }
 }

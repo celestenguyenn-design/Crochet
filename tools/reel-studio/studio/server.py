@@ -1296,6 +1296,10 @@ async def make_it_for_me(pid: str, req: Request):
                    and c["id"] != "sound" and not (r.get("talking") and c["id"] in ("pace", "length", "hook_fast"))]
             if bad:
                 q, _ = checkup.fix(q, bad, DATA, pid)
+            from . import templates as _tp      # fast & bold templates: beat cuts, punches, big words
+            _tpl = _tp.BY_ID.get(r.get("template") or "")
+            if _tpl and _tpl.get("style") and not r.get("talking"):
+                _tp.apply_style(q, _tpl)
             save(q)
         # AI photo tools: photos come alive (and get a studio background if the template has one)
         want_alive = body.get("alive", r.get("alive", False))
