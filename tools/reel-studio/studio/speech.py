@@ -105,8 +105,9 @@ def auto_captions(p, media_dir, cache_dir, voiceover_path=None, progress=None):
             progress(0.05 + 0.9 * i / max(1, len(shots)), f"Listening to step {i + 1}…")
             path = Path(media_dir) / s["media"]
             if s["kind"] == "video" and not s.get("mute") and shot_speed(s) <= MAX_SPEECH_SPEED and probe(path)["has_audio"]:
-                for c in chunk(transcribe(path, cache_dir)):
-                    a = _source_to_output(s, t, c["a"])
+                inside = [w for w in transcribe(path, cache_dir) if s["in"] - 0.05 <= w["a"] < s["out"]]
+                for c in chunk(inside):
+                    a = _source_to_output(s, t, max(c["a"], s["in"]))
                     b = _source_to_output(s, t, min(c["b"], s["out"]))
                     if a is not None and b is not None and b - a > 0.15:
                         ws = []

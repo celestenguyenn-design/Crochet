@@ -29,6 +29,7 @@
     <p>Drop in your clips and Reel Studio makes the whole reel for you: edit, look, original song, captions and hashtags. Every one comes out different.</p>
     <div class="start-cards">
       <button class="start-card magic" id="magicBtn"><span class="big">✨</span><b>Make a reel for me</b><span>Drop in your clips, say what you made. Done in a couple of minutes.</span></button>
+      <button class="start-card today" id="todayBtn"><span class="big">📅</span><b>What should I film today?</b><span>One idea picked for today, with exactly what to film for the first 3 seconds.</span></button>
       <button class="start-card" id="tplBtn"><span class="big">📐</span><b>Templates</b><span>Pick a ready-made style, drop in your clips, done. 10 to choose from.</span></button>
       <button class="start-card" id="ideasBtn"><span class="big">🎬</span><b>Ideas &amp; how to film</b><span id="seasonLine">What's trending, and a shot-by-shot plan for filming it.</span></button>
     </div>
@@ -118,6 +119,7 @@
     <button class="btn" id="varBtn" title="Make 3 versions with a different flavor, pace, hook and sound effects">✨ 3 variations</button>
     <button class="btn" id="phoneBtn" title="Open your newest export on your phone (same Wi-Fi)">📱 Phone</button>
     <button class="btn" id="checkBtn" title="Engagement check: what keeps people watching, with one-tap fixes">✅ Check</button>
+    <button class="btn" id="hookBtn" title="The first 3 seconds decide if people keep watching">🎣 First 3 sec</button>
     <button class="btn" id="aiBtn" title="AI captions, photos that come alive, studio backgrounds, enhance">🪄 AI tools</button>
     <button class="btn" id="coverBtn" title="Make a cover / thumbnail picture">🖼 Cover</button>
     <button class="btn primary" id="exportBtn">Export</button>
@@ -444,6 +446,25 @@ clay charm"></textarea>
   </div>
 </div>
 
+<div class="modal hidden" id="hookModal">
+  <div class="modal-card ai-card">
+    <h2>🎣 The first 3 seconds</h2>
+    <p class="muted small">People decide in about a second whether to keep watching. Make those seconds count.</p>
+    <div id="hkBody"></div>
+    <div class="modal-actions"><button class="btn" id="hkClose">Done</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="todayModal">
+  <div class="modal-card ai-card">
+    <h2>📅 What should I film today?</h2>
+    <div class="td-opts"><input id="tdThing" placeholder="What are you making? (optional, e.g. a frog keychain)" maxlength="60">
+      <label class="check small"><input type="checkbox" id="tdFace"> I'm up for showing my face</label></div>
+    <div id="tdBody"></div>
+    <div class="modal-actions"><button class="btn" id="tdClose">Close</button></div>
+  </div>
+</div>
+
 <div class="modal hidden" id="tplModal">
   <div class="modal-card">
     <h2 id="tplTitle"></h2>
@@ -584,5 +605,8 @@ clay charm"></textarea>
 <script src="/web/more.js"></script>
 <script src="/web/magic.js"></script>
 <script src="/web/ai.js"></script>
+<script src="/web/hook.js"></script>
+<script src="/web/post.js"></script>
+<script src="/web/today.js"></script>
 </body>
 </html>

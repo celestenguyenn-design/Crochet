@@ -236,6 +236,19 @@ def write(p, topic="", seed=None, use_ai=True):
     out["youtube_title"] = out["youtube_title"].rstrip() + (" #shorts" if "#shorts" not in out["youtube_title"] else "")
     out["youtube_description"] = (out["instagram"].replace("shop is linked in my bio", "shop link on my channel page")
                                   + "\n\nhandmade by @" + HANDLE + "\n\n" + " ".join(tags[:6]) + " #shorts")
+    # Pinterest is a search engine: plain keywords, what it is, where to get it (no chatty hook)
+    kw = thing.split(" the ", 1)[-1].strip() if " the " in thing else thing
+    craft = "Crochet" if mat == "crochet" else "Polymer Clay"
+    kind = "Amigurumi" if mat == "crochet" else "Charm"
+    out["pinterest_title"] = f"{craft} {kw.title()} {kind} | Cute Handmade {('Plushie' if mat == 'crochet' else 'Clay')} Idea"[:100]
+    pat = has_pattern(topic)
+    out["pinterest_description"] = (
+        f"A cute handmade {craft.lower()} {kw}, made from start to finish. "
+        + (f"Free {craft.lower()} {kw} pattern: link in the pin. " if pat == "free" else f"{craft} {kw} pattern: link in the pin. " if pat else
+           f"Shop handmade {craft.lower()} gifts at the link. ")
+        + f"Easy {craft.lower()} project idea for beginners, cozy gift idea and {kind.lower()} inspiration. "
+        + " ".join(t for t in tags[:5]))[:500]
+    out["pinterest_board"] = f"{craft} {kind} Ideas"
     for k in ("instagram", "tiktok", "youtube_title"):
         out[k] = fit_name(out[k], thing)
     for h in out["hooks"]:

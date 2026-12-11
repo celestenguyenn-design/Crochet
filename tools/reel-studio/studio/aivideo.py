@@ -57,6 +57,11 @@ def setup(progress=None):
                 got += len(chunk)
                 progress(min(0.99, got / total), f"Downloading the AI cutout model… {got / 1e6:.0f} of {total / 1e6:.0f} MB")
         tmp.replace(dst)
+    try:                       # the small, fast model for text behind you (5 MB)
+        from . import depth
+        depth.setup()
+    except Exception:
+        pass
     progress(1.0, "AI cutout is ready")
     return status()
 

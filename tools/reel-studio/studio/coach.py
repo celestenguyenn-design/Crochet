@@ -89,6 +89,24 @@ IDEAS = {
                ("The day's finished pieces lined up", "Eye level", 5, "Line them up like a little family."),
                ("Lights off / cozy ending", "Wide", 3, "Optional: a wave or the pieces 'saying bye'.")],
         hooks=["a day in my tiny crochet shop", "come make cute things with me ☕", "slow day at the shop"]),
+    "voice-hands": dict(
+        name="Talk while you make (no face)", emoji="🎙", format="end-first", vibe="cozy", level="Easy",
+        why="Your voice makes people feel like they know you, and that's what turns viewers into followers. Only your hands are on camera.",
+        length="20-40 s", film_minutes=10,
+        shots=[("Hold the finished {thing} up to the camera and say your hook out loud", "Eye level, close", 5, "Say it like you're telling a friend: \"this tiny {thing} took me 3 hours, look\"."),
+               ("Your hands working while you talk about it", "Above or side, hands only", 20, "Talk about one thing: why you made it, a mistake you made, or who it's for. Pauses are fine: Reel Studio cuts them out."),
+               ("A close-up of the best detail while you say why you love it", "Very close", 6, "The face, a tiny stitch, the texture."),
+               ("The finished piece again, and a question to the viewer", "Eye level", 5, "\"would you keep it or gift it?\" gets people commenting.")],
+        hooks=["this tiny {thing} took me 3 hours", "the cutest mistake i've ever made", "i made this for someone special"]),
+    "face-story": dict(
+        name="Face to camera: one tiny story", emoji="🙋", format="end-first", vibe="cute", level="Brave",
+        why="Faces get stopped on. One short story about one piece is all it takes, and your tiny room doesn't matter: frame it close.",
+        length="15-30 s", film_minutes=10,
+        shots=[("You holding the {thing} next to your face, saying the hook", "Phone at eye level, arm's length", 4, "Sit facing a window. Hold the piece up by your cheek: it's in the shot from the first frame."),
+               ("Tell the story in 2-3 sentences", "Same spot, close: chest up", 15, "Framed close, nobody sees your room. Say it twice if you like: Reel Studio keeps the cleanest bits and cuts the pauses."),
+               ("A close-up of the piece (hands only)", "Close", 5, "Gives your face a break and shows the detail."),
+               ("Back to you: a quick question for the viewer", "Same spot", 4, "\"should i make one in every color?\" Smile, done.")],
+        hooks=["i almost gave up on this {thing}", "storytime: the {thing} nobody asked for", "you guys picked the color"]),
     "rate-it": dict(
         name="Guess / rate it (comment bait)", emoji="💬", format="question", vibe="cute", level="Easy",
         why="A question on screen gets comments, and comments make the app show it to more people.",
@@ -215,6 +233,8 @@ def item_tips(thing):
 
 
 def fill(text, thing):
+    if thing and " the " in thing:          # "chunny the panda" reads as "the panda" in sentences
+        thing = thing.split(" the ", 1)[1]
     return text.replace("{thing}", thing or "plushie").replace("{hours}", "3")
 
 
@@ -271,6 +291,10 @@ EXAMPLES = {
                  "{m} before after tip"]),
     "day-in-life": ("day in the life {m} small business", ["morning {m} coffee", "{m} work space setup", "{m} small business day",
                     "{m} work in progress close up", "{m} market prep pieces", "cozy {m} night"]),
+    "voice-hands": ("{m} talking while crocheting voiceover", ["{m} finished plushie reveal", "{m} voiceover process",
+                    "{m} close up detail", "{m} plushie reveal"]),
+    "face-story": ("{m} storytime talking to camera", ["{m} holding plushie talking", "{m} storytime", "{m} close up detail",
+                   "{m} plushie reveal"]),
     "rate-it": ("guess what i'm making {m}", ["guess what i'm making {m}", "{m} progress", "{m} reveal rate it"]),
 }
 

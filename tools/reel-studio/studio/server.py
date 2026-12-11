@@ -1,6 +1,7 @@
 """Reel Studio web server: run `python -m studio` (or the Start Reel Studio launcher) and open
 http://127.0.0.1:8765 in your browser. It only listens on this computer unless you start it with
 --lan (then your phone on the same Wi-Fi can open it too)."""
+import io
 import json
 import os
 import shutil
@@ -12,7 +13,7 @@ import uuid
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import aivideo, cc as wordcaps, analyze, assistant, engine, music_gen, narrator, speech, trends, update, variations, writer
@@ -198,6 +199,108 @@ async def put_project(pid: str, req: Request):
 
 
 # ---------------------------------------------------------------- AI tools (captions, photos to video, backgrounds)
+
+
+def _face_point(pid, m):
+    """Where to zoom on a talking clip: a bit below the top of the person (their face)."""
+    try:
+        from . import depth
+        from PIL import Image
+        im = Image.open(DATA / pid / "thumbs" / m["thumb"]) if m.get("thumb") else None
+        if im is None:
+            return None
+        st = depth.subject_top(depth.fast_mask(im))
+        if not st:
+            return None
+        top, bottom, cx = st
+        return (round(float(cx), 3), round(float(top + 0.2 * (bottom - top)), 3))
+    except Exception:
+        traceback.print_exc()
+        return None
+
+
+@app.get("/api/projects/{pid}/opener")
+def get_opener(pid: str):
+    from . import checkup, depth, opener
+    p = load(pid)
+    hooks = [h["text"] for h in ((p.get("copy") or {}).get("hooks") or [])]
+    if len(hooks) < 3:
+        hooks += [h["text"] for h in writer.template_hooks(p, 5, p.get("topic") or "", None)]
+    seen, uniq = set(), []
+    import re as _re
+    for h in hooks:
+        k = writer.no_emoji(h).lower().strip()
+        if p.get("talk") and _re.search(writer.PROCESS_WORDS + r"|\d", k):     # talking reels aren't speedruns
+            continue
+        if k and k not in seen:
+            seen.add(k)
+            uniq.append(h)
+    ck = [c for c in checkup.checks(p, DATA / pid / "stickers") if c["id"] in checkup.FIRST3]
+    return dict(state=opener.state(p), hooks=uniq[:6], depth=depth.ready(), checks=ck,
+                score=sum(c["ok"] for c in ck), out_of=len(ck))
+
+
+@app.post("/api/projects/{pid}/opener")
+async def set_opener(pid: str, req: Request):
+    from . import opener
+    body = await req.json()
+    with LOCKS.setdefault(pid, threading.Lock()):
+        p = load(pid)
+        opener.apply(p, body)
+        p["version"] = p.get("version", 0) + 1
+        save(p)
+    return p
+
+
+@app.get("/api/projects/{pid}/peek")
+def peek(pid: str, t: float = 0.8):
+    """One exported frame (with depth text and everything), for previews the browser can't draw itself."""
+    p = load(pid)
+    d = DATA / pid
+    img = engine.still(p, d / "media", t).convert("RGBA")
+    from . import depth
+    hook = next((c for c in p["captions"] if c.get("behind") and c["start"] <= t < c["end"]), None)
+    if hook:
+        dd = depth.Depth(engine.Look(p.get("flavor", "classic"), engine.BUILDER, p.get("style") or {}).fontpath,
+                         (p.get("style") or {}).get("fill") or "#ffffff")
+        base = img.copy()
+        dd.draw(img, base, depth.fast_mask(base), dict(hook, start=t - 1), t)
+    buf = io.BytesIO()
+    img.convert("RGB").resize((540, 960)).save(buf, "JPEG", quality=85)
+    return Response(buf.getvalue(), media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/projects/{pid}/talk")
+def talk_edit(pid: str):
+    """Edit the talking clips like a creator: pauses and ums cut, jump zooms, word captions."""
+    from . import talk
+    p = load(pid)
+    if not speech.available():
+        raise HTTPException(400, "Speech captions aren't installed.")
+
+    def work(prog):
+        d = DATA / pid
+        vids = [m for m in p["media"] if m.get("kind") == "video" and not writer.ai_made(m)]
+        talking = []
+        for n, m in enumerate(vids):
+            prog(0.05 + 0.6 * n / max(1, len(vids)), f"Listening to clip {n + 1} of {len(vids)}…")
+            ws = talk.words_of(d / "media", d / "transcripts", m)
+            if talk.is_talking(m, ws):
+                talking.append((m, ws))
+        if not talking:
+            raise ValueError("I couldn't hear anyone talking in these clips. Talking clips need clear speech.")
+        with LOCKS.setdefault(pid, threading.Lock()):
+            q = load(pid)
+            prog(0.7, "Cutting out the pauses…")
+            talk.edit(q, d / "media", d / "transcripts", talking, {m["name"]: _face_point(pid, m) for m, _ in talking})
+            prog(0.85, "Putting your words on screen…")
+            speech.auto_captions(q, d / "media", d / "transcripts")
+            q["cc"] = q.get("cc") or dict(wordcaps.DEFAULT)
+            q["version"] = q.get("version", 0) + 1
+            save(q)
+        prog(1.0, "Done")
+        return dict(project=load(pid), count=len(talking))
+    return job("talk", work)
 
 
 @app.get("/api/templates")
@@ -1141,6 +1244,16 @@ async def make_it_for_me(pid: str, req: Request):
     def work(prog):
         import random as _r
         seed = body.get("seed") or _r.randrange(1 << 30)
+        from . import depth, opener, talk
+        # talking clips (face to camera, or your voice over your hands) get the talking edit
+        talking = []
+        if body.get("talking", True) and speech.available():
+            vids = [m for m in load(pid)["media"] if m.get("kind") == "video" and not writer.ai_made(m)]
+            for n, m in enumerate(vids):
+                prog(0.02 + 0.03 * n / max(1, len(vids)), f"Listening to your clips ({n + 1}/{len(vids)})…")
+                ws = talk.words_of(DATA / pid / "media", DATA / pid / "transcripts", m)
+                if talk.is_talking(m, ws):
+                    talking.append((m, ws))
         prog(0.05, "Choosing a style your recent reels haven't used…")
         with LOCKS.setdefault(pid, threading.Lock()):
             p0 = load(pid)
@@ -1162,9 +1275,25 @@ async def make_it_for_me(pid: str, req: Request):
             except Exception:
                 traceback.print_exc()
             q["topic"] = topic
+            rng = _r.Random(seed)
+            if talking:
+                prog(0.62, "Cutting out the pauses and putting your words on screen…")
+                focus = {m["name"]: _face_point(pid, m) for m, _ in talking}
+                if talk.edit(q, DATA / pid / "media", DATA / pid / "transcripts", talking, focus):
+                    speech.auto_captions(q, DATA / pid / "media", DATA / pid / "transcripts")
+                    q["cc"] = dict(r.get("cc") or wordcaps.DEFAULT)
+                    r["talking"] = True
+                    # a talking reel isn't a speedrun: pick a hook that fits someone telling a story
+                    import re as _re
+                    fit = [h["text"] for h in (q.get("copy") or {}).get("hooks") or []
+                           if not _re.search(writer.PROCESS_WORDS + r"|\d", h["text"].lower())
+                           and 2 <= len(writer.no_emoji(h["text"]).split()) <= 7]
+                    if fit:
+                        opener.set_hook(q, fit[0])
+            opener.auto(q, "talk" if r.get("talking") else r["format"], rng, depth_ok=depth.ready())
             from . import checkup     # run the engagement fixes it can do on its own
             bad = [c["id"] for c in checkup.checks(q, DATA / pid / "stickers") if not c["ok"] and c["how"] == "server"
-                   and c["id"] != "sound"]
+                   and c["id"] != "sound" and not (r.get("talking") and c["id"] in ("pace", "length", "hook_fast"))]
             if bad:
                 q, _ = checkup.fix(q, bad, DATA, pid)
             save(q)
@@ -1223,7 +1352,7 @@ async def make_it_for_me(pid: str, req: Request):
                     save(cur)
             except Exception:
                 traceback.print_exc()
-        if body.get("narrate", r.get("narrate", False)):
+        if body.get("narrate", r.get("narrate", False)) and not r.get("talking"):     # your own voice wins
             prog(0.7, "Recording the AI voiceover…")
             script = magic.narration(r, q, extra["hook"])
             fit = sum(s["dur"] for s in q["shots"]) - 0.6
@@ -1334,6 +1463,12 @@ def coach_print(idea: str = "", thing: str = ""):
 def coach_plan(idea: str = "", thing: str = ""):
     from . import coach
     return coach.plan(idea or coach.suggest_idea(thing), thing)
+
+
+@app.get("/api/coach/today")
+def coach_today(thing: str = "", skip: str = "", face: bool = False, voice: bool = True):
+    from . import today
+    return today.pick(DATA, thing, [x for x in skip.split(",") if x], face, voice)
 
 
 @app.post("/api/coach/phone")

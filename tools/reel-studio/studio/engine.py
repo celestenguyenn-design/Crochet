@@ -18,7 +18,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]          # tools/reel-studio
 BUILDER = ROOT.parent / "reel-builder"              # tools/reel-builder
@@ -229,12 +229,21 @@ class PhotoShot:
         pass
 
 
+def punch_at(shot, u):
+    """The opening "zoom punch": starts zoomed in and snaps out in 0.4 s (a pattern interrupt that stops thumbs)."""
+    if not shot.get("punch"):
+        return 1.0
+    k = u * float(shot.get("dur", 1))
+    return 1.0 + 0.22 * (1 - min(1.0, k / 0.4)) ** 2
+
+
 def apply_zoom(img, shot, u):
     z0, z1 = shot.get("zoom") or (1.0, 1.0)
-    if z0 == z1 == 1:
+    pz = punch_at(shot, u)
+    if z0 == z1 == 1 and pz == 1:
         return img
     e = 0.5 - 0.5 * math.cos(math.pi * min(max(u, 0), 1))
-    z = max(1.0, z0 + (z1 - z0) * e)
+    z = max(1.0, z0 + (z1 - z0) * e) * pz
     fx, fy = shot.get("focus") or (0.5, 0.5)
     cw, ch = W / z, H / z
     cx = min(max(fx * W, cw / 2), W - cw / 2)
@@ -263,6 +272,12 @@ def render_video(project, media_dir, path, progress=None):
     enh = bool((project.get("style") or {}).get("enhance"))
     cc = dict(wordcaps.DEFAULT, **(project.get("cc") or {}))
     words = wordcaps.Drawer(look.fontpath, cc, look.s.get("safe")) if cc["style"] != "plain" else None
+    opener = project.get("opener") or {}
+    deep = None
+    if any(c.get("behind") for c in project.get("captions", [])):
+        from . import depth
+        deep = depth.Depth(look.fontpath, (project.get("style") or {}).get("fill") or "#ffffff")
+    mask_cache = {}
     label_font = look.font(46)
 
     def src(idx):
@@ -326,7 +341,20 @@ def render_video(project, media_dir, path, progress=None):
             img = img.convert("RGBA")
             if reveal_at is not None:
                 look.reveal(img, t - reveal_at, spots)
+            if deep is not None:            # depth text: the words go behind you / your piece
+                live = [c for c in project["captions"] if c.get("behind") and c["start"] <= t < c["end"] and c.get("text", "").strip()]
+                if live:
+                    from . import depth
+                    key = (idx, int((t - tl[idx][0]) * 15))
+                    if key not in mask_cache:
+                        mask_cache.clear()
+                        mask_cache[key] = depth.fast_mask(img)
+                    base = img.copy()
+                    for c in live:
+                        deep.draw(img, base, mask_cache[key], c, t)
             for c in project.get("captions", []):
+                if c.get("behind") and deep is not None:
+                    continue
                 if c["start"] <= t < c["end"] and c.get("text", "").strip():
                     if words is not None and c.get("words"):
                         words.draw(img, c, t)           # AI captions: the spoken word lights up
@@ -335,6 +363,10 @@ def render_video(project, media_dir, path, progress=None):
             if project.get("overlays"):
                 overlays.draw(img, project["overlays"], t, Path(media_dir).parent / "stickers")
             look.extras(img, t, total)
+            if opener.get("bar") and not look.s.get("progress"):          # a thin progress bar: people see it's short and stay to the end
+                bd = ImageDraw.Draw(img)
+                bd.rounded_rectangle((40, 26, W - 40, 36), radius=5, fill=(255, 255, 255, 70))
+                bd.rounded_rectangle((40, 26, 40 + max(10, (W - 80) * t / total), 36), radius=5, fill=(255, 255, 255, 235))
             out = img.convert("RGB")
             if f == 0 and loop_len:
                 first = out.copy()
@@ -500,6 +532,8 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
                 off = auto_offset(music, project.get("bpm", 88), total, m.get("near", 0))
                 m["resolved"] = off
         duck = 0.45 if voiceover_path(project, project_dir) else 1.0   # keep your voice on top
+        if project.get("talk"):
+            duck = min(duck, 0.28)
         inputs += ["-i", str(music)]
         chains.append(f"[{k}]atrim={off:.3f}:{off + total:.3f},asetpts=PTS-STARTPTS,"
                       f"afade=t=in:d=0.05,afade=t=out:st={max(0, total - fade_out):.3f}:d={fade_out:.2f},"
@@ -532,7 +566,9 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
             d = b - a
             chains.append(f"[{k}:a]aformat=channel_layouts=stereo,{_atempo(sp)},atrim=0:{d:.3f},"
                           f"afade=t=in:d=0.08,afade=t=out:st={max(0, d - 0.12):.3f}:d=0.12,"
-                          f"highpass=f=90,volume={clay * 1.6:.3f},adelay={ms}|{ms}[c{i}]")
+                          + ("highpass=f=80,acompressor=threshold=0.08:ratio=3:attack=5:release=150,volume=1.9,"
+                             if s.get("talk") else f"highpass=f=90,volume={clay * 1.6:.3f},")
+                          + f"adelay={ms}|{ms}[c{i}]")
             labels.append(f"[c{i}]")
             k += 1
     if sfx.get("theme") and sfx.get("theme") != "none":
@@ -546,6 +582,11 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
                 ms = int(t0 * 1000)
                 chains.append(f"[p{i}]adelay={ms}|{ms},volume={vol:.3f}[pd{i}]")
                 labels.append(f"[pd{i}]")
+            k += 1
+        if (project.get("opener") or {}).get("hit"):      # a sound right on the first frame
+            inputs += ["-i", str(rev)]
+            chains.append(f"[{k}]volume={min(1, vol * 1.2):.3f}[hit]")
+            labels.append("[hit]")
             k += 1
         if sfx.get("reveal", True) and len(tl) > 1:
             inputs += ["-i", str(rev)]

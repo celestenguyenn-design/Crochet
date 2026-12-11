@@ -216,3 +216,36 @@
 .bd:hover { outline: 2px solid var(--accent); }
 #templates .home-head { padding: 18px 28px; gap: 10px; justify-content: flex-start; }
 #templates { overflow: auto; }
+
+/* first 3 seconds */
+#hookModal { z-index: 71; }
+.hk-score { display: flex; gap: 16px; align-items: center; background: var(--panel2); border-radius: 14px; padding: 12px 16px; }
+.hk-num { font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1; }
+.hk-num small { font-size: 18px; color: var(--muted); }
+.hk-ck { font-size: 13px; color: var(--muted); } .hk-ck.ok { color: var(--text); }
+.hk-open { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hk-card { background: var(--panel2); border: 2px solid transparent; border-radius: 12px; padding: 10px 12px; text-align: left; color: var(--text); font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.hk-card small { color: var(--muted); font-size: 12px; } .hk-card.active { border-color: var(--accent); } .hk-card:disabled { opacity: .5; cursor: default; }
+.hk-hooks { display: flex; flex-wrap: wrap; gap: 6px; }
+.hk-hooks .hook { border-radius: 99px; padding: 6px 12px; }
+.hk-own { display: flex; gap: 8px; margin-top: 8px; } .hk-own input { flex: 1; }
+.hk-togs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hk-tog { display: flex; gap: 8px; align-items: flex-start; background: var(--panel2); border-radius: 12px; padding: 9px 11px; cursor: pointer; }
+.hk-tog span { display: flex; flex-direction: column; } .hk-tog small { color: var(--muted); font-size: 12px; } .hk-tog.dis { opacity: .55; }
+.hk-peek { display: block; width: 220px; border-radius: 14px; margin: 12px auto 0; }
+
+/* posting pack */
+.pk-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.pk-file { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+.pk-steps { margin: 6px 0 10px 18px; padding: 0; font-size: 13px; line-height: 1.5; }
+.pk-steps li { margin-bottom: 3px; }
+
+/* what should I film today */
+#todayModal { z-index: 70; }
+.td-opts { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.td-opts input[type=text], #tdThing { flex: 1; min-width: 240px; }
+.td-why { margin: 4px 0 10px 18px; padding: 0; font-size: 13px; color: var(--muted); }
+.td-first3 { background: linear-gradient(135deg, #ff7eb622, #ffd84d1c); border: 1px solid var(--accent); border-radius: 14px; padding: 12px 14px; margin: 8px 0; }
+.td-first3 > b { font-size: 16px; display: block; margin: 4px 0; }
+.td-tag { font-size: 12px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+.start-card.today { background: linear-gradient(135deg, #ff7eb633, #ffd84d22); }

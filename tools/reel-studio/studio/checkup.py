@@ -13,6 +13,7 @@ from .writer import no_emoji, template_hooks, wrap2
 
 LONG_OK = {"speedrun", "tutorial", "day-in-life"}
 # the parts of the screen Instagram / TikTok cover with buttons and the caption (fractions of the frame)
+FIRST3 = ["hook_fast", "hook_text", "open_piece", "punch", "sound0"]   # the first 3 seconds
 SAFE = dict(top=0.08, bottom=0.79, right=0.86, left=0.04)
 
 
@@ -67,6 +68,20 @@ def checks(p, sticker_dir):
         ("There's no hook text on the opening. " if hook is None else f"Your hook is {words} words. ")
         + "A 3-8 word line at the top (\"wait till you see the end\", \"pov: …\") tells people why to stay.",
         "Write a hook")
+    from . import opener
+    fmt = (p.get("recipe") or {}).get("format")
+    piece_first = (p["shots"][0].get("tease") or p["shots"][0]["media"] == p["shots"][-1]["media"]
+                   or fmt in ("before-after", "question") or not opener.can_tease(p))
+    add("open_piece", piece_first, "Shows the finished piece in the first second",
+        "The cute result is what stops the scroll. Even a process reel can flash the finished piece for a second "
+        "first, then jump back to the start: people stay to see how it was made.", "Open on the finished piece")
+    o = p.get("opener") or {}
+    add("punch", o.get("punch"), "The first frame moves",
+        "A quick zoom that snaps out on the very first frame catches the eye while people are scrolling.",
+        "Add a zoom punch")
+    add("sound0", o.get("hit") or p.get("talk"), "A sound right at the start",
+        "A little sound on the first frame (or your voice) tells people the reel has started and is worth the sound on.",
+        "Add an opening sound")
     wide = [c for c in p["captions"] if c.get("text") and not c.get("auto")
             and max(len(line) for line in c["text"].split("\n")) > 24]
     add("fit", not wide, "Captions fit on the screen",
@@ -130,6 +145,10 @@ def fix(p, ids, data_dir, pid):
         if good:
             q, _ = apply_ops(q, [{"op": "caption_for_shot", "index": 0, "text": wrap2(good[0])}])
             notes.append(f"New hook: {no_emoji(good[0])}")
+    if ids & {"open_piece", "punch", "sound0"}:
+        from . import opener
+        opener.apply(q, {k: True for k, i in (("tease", "open_piece"), ("punch", "punch"), ("hit", "sound0")) if i in ids})
+        notes.append("The first 3 seconds are punchier now.")
     lo, hi = _limits(q)
     T = total(q)
     if "length" in ids and q["shots"] and not lo <= T <= hi:

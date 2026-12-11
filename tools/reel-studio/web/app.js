@@ -605,7 +605,7 @@ async function doExport() {
     const j = await api(`/api/projects/${S.pid}/render`, { method: "POST" });
     const r = await watchJob(j.id, (f, msg) => setBar($("#expBar"), f, msg));
     const url = f => `/api/projects/${S.pid}/renders/${f}`;
-    body.innerHTML = `<div class="export-result"><video src="${url(r.files[0])}" controls autoplay loop playsinline></video>
+    body.innerHTML = `<div class="export-result"><video src="${url(r.files[0])}" controls autoplay muted loop playsinline></video>
       <div class="export-files">${r.files.map(f => `<a class="btn ${f.includes("music") ? "primary" : ""}" href="${url(f)}?download=1">⬇ ${f.includes("sfx-only") ? "Sound effects only (add a trending sound in the app)" : "With music"}</a>`).join("")}
       <div class="section-title">Publish kit</div><div id="kit"></div></div></div>`;
     publishKit($("#kit"));

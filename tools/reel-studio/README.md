@@ -56,6 +56,38 @@ acoustic or café bossa) written for that reel in a second or two on your PC: a 
 beat during the steps and a lift right on the reveal. The songs are 100% yours, so no copyright claims.
 It also makes a cover (plus the 4:5 grid crop). Nothing is ever posted for you.
 
+## 📅 What should I film today?
+
+The first card on the home screen. It picks one idea for today (the season, what's trending in crochet Shorts,
+what you haven't posted lately) and spells out **exactly what to film for the first 3 seconds** plus the hook
+line, then the other shots with timings, real example videos and tiny-room filming tips. "Another idea" if it
+doesn't click, "To my phone" for the shot list, "I filmed it" goes straight to Make a reel for me.
+Face on camera is optional: tick "I'm up for showing my face" to include those ideas. "Talk while you make"
+reels use your voice with only your hands on camera.
+
+## 🎣 The first 3 seconds
+
+Every reel Make a reel for me builds now opens with a **zoom punch** (the first frame snaps out from a
+close-up), a **sound on the first frame**, and for process reels a **1-second flash of the finished piece**
+before jumping back to the start. Sometimes a progress bar, and sometimes the hook in big letters
+**behind you or your piece** (depth text). The 🎣 First 3 sec button in the editor shows a 3-second score and
+lets you change all of it: how it opens, the hook line (or type your own), each scroll-stopper, "Play the
+first 3 seconds", and a preview of the text-behind effect. The engagement check scores the opening too.
+
+## 🗣 Talking videos (your face or your voice)
+
+Drop in clips where you talk and Make a reel for me notices: it cuts out the pauses and "um"s (jump cuts),
+zooms in a little on every other cut so the picture keeps changing, puts your words on screen word by word,
+keeps the music quiet under your voice, and closes on your finished piece. In the editor: 🪄 AI tools →
+🗣 Edit my talking clips. Your own voice always wins over the AI voice.
+
+## 📦 Posting pack (after you export)
+
+Tabs for Instagram, TikTok, YouTube Shorts and Pinterest: which file to upload (with music, or sound
+effects only so you can add a trending sound in the app), the caption, hashtags, title and description for
+that app (Pinterest gets a keyword title, description and board name), and what to tap. Nothing is ever
+posted for you.
+
 ## 📐 Templates
 
 Like CapCut's templates: pick a ready-made style on the home screen, drop in your clips, done. Each card
@@ -202,7 +234,7 @@ green. It runs on your PC: no subscription, nothing sent anywhere. A different m
 set `REEL_STUDIO_MODEL` (e.g. `llama3.1:8b`) before starting.
 
 The AI tools above need no Ollama. Captions use Whisper and the voice uses Kokoro, both on your PC. The
-photo tools use a free cutout model (IS-Net, about 180 MB, in `ai-cutout/`), downloaded once the first
+photo tools use a free cutout model (IS-Net, about 180 MB, plus U2-Net-p, 5 MB, for text behind you; both in `ai-cutout/`), downloaded once the first
 time you open 🪄 AI tools. Everything runs on your computer: nothing is uploaded, no account, no cost.
 
 ## Posting
@@ -221,6 +253,9 @@ Meta Business Suite (Instagram + Facebook), TikTok's desktop scheduler, YouTube 
 - `studio/magic.py`: Make a reel for me (the one-of-a-kind recipe). `studio/tunes.py`: original songs.
   `studio/checkup.py`: the engagement check. `studio/phone.py`: QR sharing both ways.
   `studio/coach.py`: ideas, seasons, trending words and shot lists. `web/magic.js`: those screens.
+- `studio/opener.py`: the first 3 seconds. `studio/depth.py`: text behind you (small fast cutout model).
+  `studio/talk.py`: the talking-video edit. `studio/today.py`: what to film today.
+  `web/hook.js`, `web/post.js`, `web/today.js`: those screens.
 - `studio/cc.py`: word-by-word AI captions (the preview's copy is `web/ai.js`).
   `studio/aivideo.py`: cutout, photos to video, studio backgrounds, smart framing.
   `studio/templates.py`: the templates. `web/ai.js`: the AI tools panel and the templates screen.
