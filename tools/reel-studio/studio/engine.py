@@ -26,7 +26,18 @@ SOUNDS = BUILDER / "sounds"
 sys.path.insert(0, str(BUILDER))
 from flavor import FLAVORS, GRADES, Look  # noqa: E402
 
-from . import layouts, overlays  # noqa: E402
+from . import cc as wordcaps, layouts, overlays  # noqa: E402
+
+ENHANCE_VF = "hqdn3d=1.2:1.2:4:4,eq=contrast=1.06:brightness=0.025:saturation=1.14,unsharp=5:5:0.55"
+
+
+def enhance_photo(im):
+    """The photo version of ENHANCE_VF: a touch brighter, richer and crisper."""
+    from PIL import ImageEnhance, ImageFilter
+    im = ImageEnhance.Contrast(im).enhance(1.06)
+    im = ImageEnhance.Brightness(im).enhance(1.035)
+    im = ImageEnhance.Color(im).enhance(1.14)
+    return im.filter(ImageFilter.UnsharpMask(radius=2, percent=55, threshold=2))
 
 W, H, FPS = 1080, 1920, 30
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".3gp"}
@@ -136,7 +147,7 @@ def shot_speed(shot):
 class VideoShot:
     """Streams graded frames of one video shot, following its speed ramp."""
 
-    def __init__(self, path, shot, grade, preview_scale=1.0):
+    def __init__(self, path, shot, grade, preview_scale=1.0, enhance=False):
         info = probe(path)
         self.shot, self.n = shot, max(1, round(shot["dur"] * FPS))
         src_len = max(0.05, shot["out"] - shot["in"])
@@ -154,6 +165,8 @@ class VideoShot:
             r, g, b = (min(max(x, 0.94), 1.06) for x in gains)
             vf.append(f"colorchannelmixer=rr={r:.3f}:gg={g:.3f}:bb={b:.3f}")
         vf.append(grade)
+        if enhance:
+            vf.append(ENHANCE_VF)
         vf.append("format=rgb24")
         self.proc = subprocess.Popen(
             ["ffmpeg", "-v", "error", "-nostdin", "-ss", f"{shot['in']:.3f}", "-t", f"{src_len + 0.2:.3f}",
@@ -194,7 +207,7 @@ def auto_gains(path, a, b, tm):
 
 
 class PhotoShot:
-    def __init__(self, path, shot):
+    def __init__(self, path, shot, enhance=False):
         im = Image.open(path)
         try:
             from PIL import ImageOps
@@ -202,6 +215,8 @@ class PhotoShot:
         except Exception:
             pass
         im = im.convert("RGB")
+        if enhance:
+            im = enhance_photo(im)
         scale = max(W / im.width, H / im.height)
         self.im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
         self.shot, self.n = shot, max(1, round(shot["dur"] * FPS))
@@ -245,13 +260,16 @@ def render_video(project, media_dir, path, progress=None):
     if not tl:
         raise ValueError("The timeline is empty: add some clips first.")
     sources, seconds = {}, {}
+    enh = bool((project.get("style") or {}).get("enhance"))
+    cc = dict(wordcaps.DEFAULT, **(project.get("cc") or {}))
+    words = wordcaps.Drawer(look.fontpath, cc, look.s.get("safe")) if cc["style"] != "plain" else None
     label_font = look.font(46)
 
     def src(idx):
         if idx not in sources:
             s = tl[idx][2]
             p = Path(media_dir) / s["media"]
-            sources[idx] = VideoShot(p, s, grade) if s["kind"] == "video" else PhotoShot(p, s)
+            sources[idx] = VideoShot(p, s, grade, enhance=enh) if s["kind"] == "video" else PhotoShot(p, s, enh)
         return sources[idx]
 
     def src2(idx):
@@ -310,7 +328,10 @@ def render_video(project, media_dir, path, progress=None):
                 look.reveal(img, t - reveal_at, spots)
             for c in project.get("captions", []):
                 if c["start"] <= t < c["end"] and c.get("text", "").strip():
-                    look.draw_caption(img, c["text"], c.get("pos", "top"), t, c["start"], c["end"], total)
+                    if words is not None and c.get("words"):
+                        words.draw(img, c, t)           # AI captions: the spoken word lights up
+                    else:
+                        look.draw_caption(img, c["text"], c.get("pos", "top"), t, c["start"], c["end"], total)
             if project.get("overlays"):
                 overlays.draw(img, project["overlays"], t, Path(media_dir).parent / "stickers")
             look.extras(img, t, total)

@@ -29,6 +29,7 @@
     <p>Drop in your clips and Reel Studio makes the whole reel for you: edit, look, original song, captions and hashtags. Every one comes out different.</p>
     <div class="start-cards">
       <button class="start-card magic" id="magicBtn"><span class="big">✨</span><b>Make a reel for me</b><span>Drop in your clips, say what you made. Done in a couple of minutes.</span></button>
+      <button class="start-card" id="tplBtn"><span class="big">📐</span><b>Templates</b><span>Pick a ready-made style, drop in your clips, done. 10 to choose from.</span></button>
       <button class="start-card" id="ideasBtn"><span class="big">🎬</span><b>Ideas &amp; how to film</b><span id="seasonLine">What's trending, and a shot-by-shot plan for filming it.</span></button>
     </div>
   </div>
@@ -72,6 +73,16 @@
 </section>
 
 <!-- ============ ideas & how to film ============ -->
+<section id="templates" class="screen hidden">
+  <header class="home-head">
+    <button class="icon-btn" id="tplBack" title="Home">‹</button>
+    <div class="brand">📐 Templates</div>
+  </header>
+  <p class="muted tpl-intro">Pick a style, drop in your clips, and Reel Studio makes the reel in that style: cuts, look, captions,
+  song and effects. Same template, different reel every time, so your feed never repeats.</p>
+  <div id="tplGrid" class="tpl-grid"></div>
+</section>
+
 <section id="ideas" class="screen hidden">
   <header class="home-head">
     <button class="icon-btn" id="ideasBack" title="Home">‹</button>
@@ -107,6 +118,7 @@
     <button class="btn" id="varBtn" title="Make 3 versions with a different flavor, pace, hook and sound effects">✨ 3 variations</button>
     <button class="btn" id="phoneBtn" title="Open your newest export on your phone (same Wi-Fi)">📱 Phone</button>
     <button class="btn" id="checkBtn" title="Engagement check: what keeps people watching, with one-tap fixes">✅ Check</button>
+    <button class="btn" id="aiBtn" title="AI captions, photos that come alive, studio backgrounds, enhance">🪄 AI tools</button>
     <button class="btn" id="coverBtn" title="Make a cover / thumbnail picture">🖼 Cover</button>
     <button class="btn primary" id="exportBtn">Export</button>
   </header>
@@ -423,6 +435,23 @@ clay charm"></textarea>
   </div>
 </div>
 <div id="toast" class="toast hidden"></div>
+<div class="modal hidden" id="aitoolsModal">
+  <div class="modal-card ai-card">
+    <h2>🪄 AI tools</h2>
+    <div class="progress hidden" id="aiBar"><div></div><span></span></div>
+    <div id="aiBody"><p class="muted">Loading…</p></div>
+    <div class="modal-actions"><button class="btn" id="aiClose">Done</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="tplModal">
+  <div class="modal-card">
+    <h2 id="tplTitle"></h2>
+    <div id="tplBody"></div>
+    <div class="modal-actions"><button class="btn" id="tplClose">Back</button><button class="btn primary" id="tplUse">Use this template</button></div>
+  </div>
+</div>
+
 <div class="modal hidden" id="libModal">
   <div class="modal-card lib-card">
     <div class="lib-body">
@@ -496,6 +525,7 @@ clay charm"></textarea>
     <div class="mg-page hidden" data-p="2">
       <h2>What did you make?</h2>
       <input id="mgTopic" class="mg-topic" placeholder="e.g. tiny crochet bee">
+      <div id="mgTpl" class="mg-tpl hidden">📐 Template: <b id="mgTplName"></b> <button class="btn small-btn" id="mgTplClear">✕ No template</button></div>
       <div class="section-title">How many?</div>
       <div id="mgHowMany" class="chips how-many">
         <button class="chip active" data-n="1" data-mode="one">1 reel <small>fastest</small></button>
@@ -506,7 +536,8 @@ clay charm"></textarea>
       <div id="mgVibes" class="chips"></div>
       <div class="section-title">Reel idea</div>
       <select id="mgIdea"><option value="">Pick for me</option></select>
-      <label class="mg-check"><input type="checkbox" id="mgNarrate"> 🗣 Add an AI voice telling the story <select id="mgVoice"></select></label>
+      <label class="mg-check"><input type="checkbox" id="mgNarrate"> 🗣 Add an AI voice telling the story, with word-by-word captions <select id="mgVoice"></select></label>
+      <label class="mg-check hidden" id="mgAliveRow"><input type="checkbox" id="mgAlive" checked> 🪄 If my clips are photos, bring them to life (AI 3D motion)</label>
       <div class="modal-actions"><button class="btn" id="mgBack">‹ Back</button><button class="btn primary" id="mgGo">✨ Make my reel</button></div>
     </div>
     <div class="mg-page hidden" data-p="3">
@@ -552,5 +583,6 @@ clay charm"></textarea>
 <script src="/web/features.js"></script>
 <script src="/web/more.js"></script>
 <script src="/web/magic.js"></script>
+<script src="/web/ai.js"></script>
 </body>
 </html>

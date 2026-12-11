@@ -56,6 +56,35 @@ acoustic or café bossa) written for that reel in a second or two on your PC: a 
 beat during the steps and a lift right on the reveal. The songs are 100% yours, so no copyright claims.
 It also makes a cover (plus the 4:5 grid crop). Nothing is ever posted for you.
 
+## 📐 Templates
+
+Like CapCut's templates: pick a ready-made style on the home screen, drop in your clips, done. Each card
+plays a little preview of its look. There are 10: Soft reveal, Satisfying ASMR, Speedrun, POV: your order,
+Guess what it is, Photo glow-up (photos only), Storytime voice, Before → after, Cozy little vlog and
+Free pattern drop. A template fixes what makes the style recognizable (format, pace, look, font, cuts,
+caption style, song type, effects) and Make a reel for me fills in the rest, so two reels from the same
+template still never look identical. Each card says what to film for it.
+
+## 🪄 AI tools (in the editor, top bar)
+
+- **AI captions**, CapCut style: spoken words show in short chunks and the word being said lights up.
+  Styles: Karaoke, Highlight box, One word at a time, Words appear as said, Plain. Pick a highlight
+  color, ALL CAPS and auto emoji (a matching emoji pops in next to some lines: 🐼 🧶 ✨ …).
+  They come from what's said in your clips (CC) or from the AI voice. "Give my middle captions this
+  style" applies it to captions you typed. Make a reel for me picks a caption style for every reel.
+- **Bring photos to life**: an AI finds your piece in each photo and makes a short video where it floats
+  toward you with 3D depth (the background is filled in behind it). Motions: Float, Rise up, Slow turn.
+  About 10 seconds a photo. Make a reel for me does this by itself when your clips are photos.
+- **Studio background**: the piece is cut out and put on a clean backdrop (blush, cream, baby blue, mint,
+  lilac, sunset, pastel checks, polka dots, or your own photo blurred). If the AI can't tell which part of
+  a photo is your piece (say it's small in a corner of a big blanket), that photo becomes a framed photo
+  card on the backdrop instead of a wrong cutout. "Back to my original photos" undoes it all.
+- **Enhance**: a touch brighter, richer color, crisper and less grainy, for every clip and photo.
+- **Smart framing**: photo push-ins zoom toward the piece instead of the middle.
+- **AI voice + captions** (Revid-style): tick "Add an AI voice" in Make a reel for me (or use the Storytime
+  template). It writes a short script from the reel, reads it with the free voice and turns it into
+  word-by-word captions.
+
 ## 🎬 Ideas & how to film
 
 The second button on the home screen helps you decide what to film and how:
@@ -172,6 +201,10 @@ The ✨ box understands common requests out of the box. For anything in your own
 green. It runs on your PC: no subscription, nothing sent anywhere. A different model:
 set `REEL_STUDIO_MODEL` (e.g. `llama3.1:8b`) before starting.
 
+The AI tools above need no Ollama. Captions use Whisper and the voice uses Kokoro, both on your PC. The
+photo tools use a free cutout model (IS-Net, about 180 MB, in `ai-cutout/`), downloaded once the first
+time you open 🪄 AI tools. Everything runs on your computer: nothing is uploaded, no account, no cost.
+
 ## Posting
 
 Exports come with a publish kit to paste into each app. Free ways to schedule:
@@ -188,4 +221,7 @@ Meta Business Suite (Instagram + Facebook), TikTok's desktop scheduler, YouTube 
 - `studio/magic.py`: Make a reel for me (the one-of-a-kind recipe). `studio/tunes.py`: original songs.
   `studio/checkup.py`: the engagement check. `studio/phone.py`: QR sharing both ways.
   `studio/coach.py`: ideas, seasons, trending words and shot lists. `web/magic.js`: those screens.
+- `studio/cc.py`: word-by-word AI captions (the preview's copy is `web/ai.js`).
+  `studio/aivideo.py`: cutout, photos to video, studio backgrounds, smart framing.
+  `studio/templates.py`: the templates. `web/ai.js`: the AI tools panel and the templates screen.
 - Projects (copied clips, previews, exports) live in `projects/`, which is not uploaded to GitHub.

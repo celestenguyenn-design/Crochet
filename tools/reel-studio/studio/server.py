@@ -15,7 +15,7 @@ from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import analyze, assistant, engine, music_gen, narrator, speech, trends, update, variations, writer
+from . import aivideo, cc as wordcaps, analyze, assistant, engine, music_gen, narrator, speech, trends, update, variations, writer
 from .project import PACES, apply_ops, auto_edit, new_project
 
 ROOT = engine.ROOT
@@ -35,7 +35,7 @@ def pdir(pid):
 
 
 def load(pid):
-    return json.loads((pdir(pid) / "project.json").read_text())
+    return json.loads((pdir(pid) / "project.json").read_text(encoding="utf-8"))
 
 
 def save(p):
@@ -195,6 +195,166 @@ async def put_project(pid: str, req: Request):
     p["id"] = pid
     pdir(pid)
     return save(p)
+
+
+# ---------------------------------------------------------------- AI tools (captions, photos to video, backgrounds)
+
+
+@app.get("/api/templates")
+def list_templates():
+    from . import templates
+    return templates.public()
+
+
+@app.get("/api/ai/status")
+def ai_status():
+    return dict(cutout=aivideo.status(), speech=speech.available(), voice=narrator.status(),
+                cc_styles=wordcaps.STYLES, cc_colors=wordcaps.COLORS, cc_default=wordcaps.DEFAULT)
+
+
+@app.post("/api/ai/setup")
+def ai_setup():
+    return job("ai-setup", lambda prog: aivideo.setup(prog))
+
+
+@app.put("/api/projects/{pid}/cc")
+async def set_cc(pid: str, req: Request):
+    body = await req.json()
+    with LOCKS.setdefault(pid, threading.Lock()):
+        p = load(pid)
+        cc = dict(wordcaps.DEFAULT, **(p.get("cc") or {}))
+        for k in ("style", "color", "upper", "emoji"):
+            if k in body:
+                cc[k] = body[k]
+        if cc["style"] not in wordcaps.STYLES:
+            cc["style"] = "karaoke"
+        p["cc"] = cc
+        if body.get("words_for_all"):        # give typed captions word timing too, so they get the style
+            for c in p["captions"]:
+                if c.get("text") and not c.get("words") and c.get("pos") in ("middle", None):
+                    c["words"] = wordcaps.words_for(c["start"], c["end"], c["text"])
+        wordcaps.tag_emoji([c for c in p["captions"] if c.get("words")])
+        p["version"] = p.get("version", 0) + 1
+        save(p)
+    return p
+
+
+def _photo_shots(p, indexes):
+    out = []
+    for i, s in enumerate(p["shots"]):
+        if indexes is not None and i not in indexes:
+            continue
+        orig = s.get("orig") or (s["media"] if s["kind"] == "photo" else None)
+        if orig:
+            out.append((i, orig))
+    return out
+
+
+def _swap_media(pid, i, entry, kind, extra):
+    with LOCKS.setdefault(pid, threading.Lock()):
+        p = load(pid)
+        if entry["name"] not in {m["name"] for m in p["media"]}:
+            p["media"].append(entry)
+        s = p["shots"][i]
+        s.setdefault("orig", s["media"] if s["kind"] == "photo" else s.get("orig"))
+        s.update(media=entry["name"], kind=kind, **extra)
+        p["version"] = p.get("version", 0) + 1
+        save(p)
+
+
+@app.post("/api/projects/{pid}/ai/alive")
+async def ai_alive(pid: str, req: Request):
+    """Photos become short moving clips: the piece floats forward over its own background."""
+    body = await req.json()
+    idx = body.get("indexes")
+    motion = body.get("motion") or "float"
+    p = load(pid)
+    todo = _photo_shots(p, set(idx) if idx is not None else None)
+    if not todo:
+        raise HTTPException(400, "There are no photo steps to bring to life.")
+
+    def work(prog):
+        d = DATA / pid
+        skipped = 0
+        for n, (i, orig) in enumerate(todo):
+            cur = load(pid)["shots"][i]
+            base = cur.get("base") or (cur["media"] if cur["kind"] == "photo" else orig)   # keeps a studio background
+            secs = max(4.0, float(cur["dur"]) + 0.6)
+            out = d / "media" / f"alive-{motion}-{Path(base).stem}.mp4"
+            if not out.exists():
+                try:
+                    aivideo.bring_to_life(d / "media" / base, out, secs, motion,
+                                          lambda f, m: prog((n + f * 0.9) / len(todo), f"Photo {n + 1} of {len(todo)}: {m}"))
+                except aivideo.NoSubject:
+                    skipped += 1
+                    continue
+            entry = analyze.import_media(out, d)
+            _swap_media(pid, i, entry, "video", dict(**{"in": 0.0, "out": round(min(entry["duration"] - 0.05, float(cur["dur"])), 3)},
+                                                    zoom=[1.0, 1.0], ramp="none", alive=motion, base=base))
+        prog(1.0, "Done")
+        return dict(project=load(pid), count=len(todo) - skipped, skipped=skipped)
+    return job("ai-alive", work)
+
+
+@app.post("/api/projects/{pid}/ai/backdrop")
+async def ai_backdrop(pid: str, req: Request):
+    """The piece cut out and put on a studio background (photos)."""
+    body = await req.json()
+    kind = body.get("kind") or "blush"
+    if kind not in aivideo.BACKDROPS:
+        raise HTTPException(400, "Unknown background")
+    idx = body.get("indexes")
+    p = load(pid)
+    todo = _photo_shots(p, set(idx) if idx is not None else None)
+    if not todo:
+        raise HTTPException(400, "Backgrounds work on photo steps: there are none here.")
+
+    def work(prog):
+        d = DATA / pid
+        for n, (i, orig) in enumerate(todo):
+            prog(n / len(todo), f"Photo {n + 1} of {len(todo)}: cutting out the piece…")
+            out = d / "media" / f"studio-{kind}-{Path(orig).stem}.jpg"
+            if not out.exists():
+                aivideo.studio_photo(d / "media" / orig, out, kind)
+            entry = analyze.import_media(out, d)
+            cur = load(pid)["shots"][i]
+            extra = dict(backdrop=kind)
+            if cur.get("alive"):          # it was moving: make the studio version move too
+                live = d / "media" / f"alive-{cur['alive']}-{out.stem}.mp4"
+                if not live.exists():
+                    try:
+                        aivideo.bring_to_life(out, live, max(4.0, float(cur["dur"]) + 0.6), cur["alive"],
+                                              lambda f, m: prog((n + 0.3 + 0.6 * f) / len(todo), f"Photo {n + 1}: {m}"))
+                    except aivideo.NoSubject:
+                        _swap_media(pid, i, entry, "photo", extra)
+                        continue
+                entry2 = analyze.import_media(live, d)
+                _swap_media(pid, i, entry, "photo", {})
+                _swap_media(pid, i, entry2, "video", dict(**{"in": 0.0, "out": round(min(entry2["duration"] - 0.05, float(cur["dur"])), 3)},
+                                                          zoom=[1.0, 1.0], base=out.name, **extra))
+            else:
+                _swap_media(pid, i, entry, "photo", extra)
+        prog(1.0, "Done")
+        return dict(project=load(pid), count=len(todo))
+    return job("ai-backdrop", work)
+
+
+@app.post("/api/projects/{pid}/ai/original")
+async def ai_original(pid: str, req: Request):
+    """Undo the AI photo tools on some steps: back to the original photo."""
+    body = await req.json()
+    idx = body.get("indexes")
+    with LOCKS.setdefault(pid, threading.Lock()):
+        p = load(pid)
+        for i, s in enumerate(p["shots"]):
+            if (idx is None or i in idx) and s.get("orig"):
+                s.update(media=s["orig"], kind="photo", zoom=[1.0, 1.08])
+                for k in ("alive", "backdrop", "base", "in", "out"):
+                    s.pop(k, None)
+                s["in"], s["out"] = 0, 0
+        p["version"] = p.get("version", 0) + 1
+        save(p)
+    return p
 
 
 @app.get("/api/library")
@@ -665,7 +825,8 @@ async def narrate(pid: str, req: Request):
                 for a, b, text in caps:
                     if a < end:
                         q["captions"].append(dict(id=uuid.uuid4().hex[:8], start=a, end=round(min(b, end), 3),
-                                                  text=text, pos="middle", auto=True))
+                                                  text=text, pos="middle", auto=True, words=wordcaps.words_for(a, b, text)))
+                wordcaps.tag_emoji([c for c in q["captions"] if c.get("auto")])
             q["version"] = q.get("version", 0) + 1
             save(q)
         return dict(seconds=round(secs, 1), speed=round(speed, 2), captions=len(caps),
@@ -986,7 +1147,7 @@ async def make_it_for_me(pid: str, req: Request):
             if topic:
                 p0["name"] = topic[:60]
             r = magic.recipe(p0, DATA, body.get("vibe") or "surprise", body.get("idea") or None, seed, topic,
-                             body.get("format"))
+                             body.get("format"), body.get("template"))
             if body.get("label"):
                 label = r["format_name"] if body.get("format") and body["format"] != r["format"] else body["label"]
                 p0["name"] = f"{writer.thing_of(p0, topic)} · {label}"[:70]
@@ -1007,7 +1168,62 @@ async def make_it_for_me(pid: str, req: Request):
             if bad:
                 q, _ = checkup.fix(q, bad, DATA, pid)
             save(q)
-        if body.get("narrate"):
+        # AI photo tools: photos come alive (and get a studio background if the template has one)
+        want_alive = body.get("alive", r.get("alive", False))
+        if want_alive and aivideo.status()["ready"] and magic.photos_only(load(pid)):
+            cur = load(pid)
+            idx = [i for i, s in enumerate(cur["shots"]) if s["kind"] == "photo"]
+            bd = body.get("backdrop", r.get("backdrop"))
+            d = DATA / pid
+            longest = {}
+            for i in idx:
+                m = cur["shots"][i]["media"]
+                longest[m] = max(longest.get(m, 0), float(cur["shots"][i]["dur"]))
+            made = {}
+            for n, i in enumerate(idx):
+                s = load(pid)["shots"][i]
+                prog(0.64 + 0.05 * n / len(idx), f"Bringing photo {n + 1} of {len(idx)} to life (AI)…")
+                base, orig = s["media"], s["media"]
+                if bd in aivideo.BACKDROPS:
+                    st = d / "media" / f"studio-{bd}-{Path(base).stem}.jpg"
+                    if not st.exists():
+                        aivideo.studio_photo(d / "media" / base, st, bd)
+                    _swap_media(pid, i, analyze.import_media(st, d), "photo", dict(backdrop=bd))
+                    base = st.name
+                if base not in made:
+                    out = d / "media" / f"alive-float-{Path(base).stem}.mp4"
+                    try:
+                        if not out.exists():
+                            aivideo.bring_to_life(d / "media" / base, out, max(2.5, longest[orig] + 0.5), "float")
+                        made[base] = analyze.import_media(out, d)
+                    except aivideo.NoSubject:
+                        made[base] = None
+                e2 = made[base]
+                if e2 is None:          # the AI couldn't tell what the piece is: keep the photo (gentle zoom)
+                    continue
+                _swap_media(pid, i, e2, "video", dict(**{"in": 0.0, "out": round(min(e2["duration"] - 0.05, float(s["dur"])), 3)},
+                                                     zoom=[1.0, 1.0], ramp="none", alive="float", base=base))
+        if aivideo.status()["ready"]:       # smart framing: photo push-ins aim at the piece
+            try:
+                prog(0.69, "Framing your photos on the piece (AI)…")
+                with LOCKS.setdefault(pid, threading.Lock()):
+                    cur = load(pid)
+                    seen = {}
+                    for s in cur["shots"]:
+                        if s["kind"] != "photo":
+                            continue
+                        if s["media"] not in seen:
+                            seen[s["media"]] = aivideo.subject_point(DATA / pid / "media" / s["media"])
+                        pt = seen[s["media"]]
+                        if pt:
+                            s["focus"] = [float(v) for v in pt]
+                            z = s.get("zoom") or [1.0, 1.0]
+                            if max(z) <= 1.0:
+                                s["zoom"] = [1.0, 1.1]
+                    save(cur)
+            except Exception:
+                traceback.print_exc()
+        if body.get("narrate", r.get("narrate", False)):
             prog(0.7, "Recording the AI voiceover…")
             script = magic.narration(r, q, extra["hook"])
             fit = sum(s["dur"] for s in q["shots"]) - 0.6
@@ -1018,6 +1234,18 @@ async def make_it_for_me(pid: str, req: Request):
                 q["voiceover"] = dict(file=wav.name, start=0.0, volume=1.0, narrator=True, seconds=round(secs, 2),
                                       script=script, voice=body.get("voice") or "heart")
                 q["music"]["volume"] = min(q["music"].get("volume", 0.8), 0.6)
+                # the voice tells the story: its words become the captions (CapCut style), so the step
+                # captions go (the hook stays at the top for the first second)
+                end = sum(s["dur"] for s in q["shots"])
+                hook_end = q["shots"][0]["dur"] if q["shots"] else 0
+                q["captions"] = [c for c in q["captions"] if c.get("auto") is not True and
+                                 (c.get("start", 0) < hook_end - 0.01 and c.get("pos") == "top")]
+                for a, b, text in caps:
+                    if a < end:
+                        q["captions"].append(dict(id=uuid.uuid4().hex[:8], start=max(a, 0.0), end=round(min(b, end), 3),
+                                                  text=text, pos="middle", auto=True, words=wordcaps.words_for(a, b, text)))
+                wordcaps.tag_emoji([c for c in q["captions"] if c.get("auto")])
+                q["cc"] = dict(wordcaps.DEFAULT, **(r.get("cc") or {}))
                 save(q)
         prog(1.0, "Done")
         return dict(recipe=r, about=magic.describe(r, extra["song"]), stickers=extra["stickers"], hook=extra["hook"],

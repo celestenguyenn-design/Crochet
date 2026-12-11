@@ -85,7 +85,8 @@ def auto_edit(p, pace=None, max_steps=7):
     pace = pace or p.get("pace", "calm")
     cfg = PACES.get(pace, PACES["calm"])
     p["pace"] = pace
-    media = sorted(p["media"], key=lambda m: m["name"])
+    # your own clips only (not the moving photos / studio backgrounds the AI tools made)
+    media = sorted((m for m in p["media"] if not str(m["name"]).startswith(("alive-", "studio-"))), key=lambda m: m["name"])
     if not media:
         raise ValueError("Import some clips or photos first.")
     finale = finale_of(media)
@@ -238,7 +239,7 @@ def apply_op(p, op):
         return f"Flavor is now {name}."
     if kind == "set_style":
         key, val = op.get("key"), op.get("value")
-        allowed = {"font", "size", "anim", "transition", "reveal", "grade", "fill", "stroke", "stroke_w", "safe"}
+        allowed = {"font", "size", "anim", "transition", "reveal", "grade", "fill", "stroke", "stroke_w", "safe", "enhance"}
         if key not in allowed:
             raise OpError(f"Can't change {key!r}.")
         if key in ("fill", "stroke") and isinstance(val, str) and val.startswith("#"):

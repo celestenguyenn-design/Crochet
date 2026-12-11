@@ -1,0 +1,81 @@
+"""Ready-made templates (like CapCut's): pick one, drop in your clips, get that exact style.
+
+A template fixes the creative choices that make it recognizable (format, pace, look, font, transitions,
+caption style, song genre…) and leaves the rest to Make a reel for me, so two reels from the same
+template still aren't identical (different hook, song, cuts and colors within the template).
+"""
+
+TEMPLATES = [
+    dict(id="soft-reveal", name="Soft reveal", emoji="🎁", tag="Most popular",
+         desc="Finished piece first, then how it was made, ending on a sparkly reveal. Works for anything.",
+         clips="3-8 clips or photos · last one = the finished piece",
+         fix=dict(format="end-first", pace="calm", flavor="airy", font="Quicksand-Bold", anim="fade", transition="crossfade",
+                  reveal="sparkles", grade="soft", palette="cream", genre="musicbox", sfx="leaf", hook_style="wait"),
+         cc="karaoke", preview=dict(bg=["#fff4e8", "#ffd9e4"], text="#5c3c24", accent="#ffb3c8", sample="the ending is too cute")),
+    dict(id="asmr-close", name="Satisfying ASMR", emoji="🎧", tag="Calm",
+         desc="Slow close-ups with the real sound of your yarn or clay. Soft song, gentle captions.",
+         clips="3-6 close-up clips with sound (phone 10 cm away)",
+         fix=dict(format="asmr", pace="asmr", flavor="journal", font="Gaegu-Bold", anim="type", transition="dip",
+                  reveal="petals", grade="film", palette="cocoa", genre="lofi", sfx="squish", hook_style="asmr"),
+         cc="build", preview=dict(bg=["#3a2a24", "#6b4f42"], text="#fff8f0", accent="#ffcf9e", sample="sound on")),
+    dict(id="speedrun", name="Speedrun", emoji="⏱", tag="Fast",
+         desc="Hours of work in 15 seconds: quick beat cuts, a timer-style hook and a confetti finish.",
+         clips="one long recording or 5-10 clips, same camera spot",
+         fix=dict(format="speedrun", pace="snappy", flavor="bubbly", font="Chewy-Regular", anim="pop", transition="whip",
+                  reveal="confetti", grade="clean", palette="sky", genre="pop", sfx="pluck", hook_style="speed"),
+         cc="pop", preview=dict(bg=["#e6f3ff", "#b9dcff"], text="#40608c", accent="#ffd84d", sample="5 hours in 15 seconds")),
+    dict(id="pov-order", name="POV: your order", emoji="📦", tag="Small shop",
+         desc="Made-for-you story: the order, making it, wrapping it. Great for showing your shop.",
+         clips="the order note, a few making clips, packing, the sealed package",
+         fix=dict(format="pov", pace="snappy", flavor="sticker", font="DynaPuff-Medium", anim="bounce", transition="zoom",
+                  reveal="hearts", grade="cozy", palette="peach", genre="bossa", sfx="wood", hook_style="pov"),
+         cc="box", preview=dict(bg=["#fff1e6", "#ffc9a8"], text="#c0603a", accent="#ff9e5e", sample="pov: you ordered a frog")),
+    dict(id="guess-it", name="Guess what it is", emoji="👀", tag="Comments",
+         desc="Starts with a mystery and ends with the reveal and a question, so people comment their guesses.",
+         clips="half-made piece first, progress clips, the finished piece last",
+         fix=dict(format="question", pace="snappy", flavor="marshmallow", font="Sniglet-ExtraBold", anim="pop", transition="flash",
+                  reveal="confetti", grade="clean", palette="berry", genre="bouncy", sfx="bubble", hook_style="question"),
+         cc="karaoke", preview=dict(bg=["#ffe3f0", "#ffb8d6"], text="#9c2758", accent="#ffd84d", sample="guess what i'm making")),
+    dict(id="photo-glow", name="Photo glow-up", emoji="🪄", tag="Photos only",
+         desc="Just photos? Each one comes alive with AI 3D motion on a soft studio background.",
+         clips="3-10 photos of the finished piece from different angles",
+         fix=dict(format="showcase", pace="calm", flavor="classic", font="Fredoka-SemiBold", anim="slide", transition="zoom",
+                  reveal="bubbles", grade="soft", palette="blush", genre="acoustic", sfx="leaf", hook_style="show"),
+         cc="karaoke", alive=True, backdrop="blush",
+         preview=dict(bg=["#ffe9f0", "#ffcde0"], text="#d0587e", accent="#ff7eb6", sample="meet my newest make")),
+    dict(id="storytime", name="Storytime voice", emoji="🗣", tag="Talking",
+         desc="An AI voice tells the story while big word-by-word captions light up, like a talking reel.",
+         clips="3-8 clips or photos",
+         fix=dict(format="end-first", pace="calm", flavor="classic", font="Baloo2-Bold", anim="fade", transition="crossfade",
+                  reveal="sparkles", grade="cozy", palette="lilac", genre="lofi", sfx="leaf", hook_style="story"),
+         cc="box", narrate=True,
+         preview=dict(bg=["#f4ecff", "#d9c8ff"], text="#7a4fa0", accent="#c9a7ff", sample="this started as a ball of yarn")),
+    dict(id="before-after", name="Before → after", emoji="✨", tag="Easy",
+         desc="A ball of yarn, then the finished piece in the same spot. Two clips, big wow.",
+         clips="2 clips: the yarn in your hand, then the piece in the same hand",
+         fix=dict(format="before-after", pace="snappy", flavor="bubbly", font="Nunito-ExtraBold", anim="pop", transition="flash",
+                  reveal="sparkles", grade="clean", palette="mint", genre="pop", sfx="bubble", hook_style="story"),
+         cc="pop", preview=dict(bg=["#e9fbf2", "#bdf0d6"], text="#2f7a5c", accent="#7cf0c8", sample="from yarn to this")),
+    dict(id="cozy-vlog", name="Cozy little vlog", emoji="☕", tag="Aesthetic",
+         desc="A slow day in your tiny studio: warm colors, film look, soft acoustic song.",
+         clips="4-8 clips: tea, setup, working, details, the finished pieces",
+         fix=dict(format="end-first", pace="calm", flavor="journal", font="Mali-SemiBold", anim="words", transition="dip",
+                  reveal="petals", grade="film", palette="cream", genre="acoustic", sfx="wood", hook_style="story"),
+         cc="build", preview=dict(bg=["#f6ead8", "#e2c9a6"], text="#5c3c24", accent="#ffcf9e", sample="a cozy day in my studio")),
+    dict(id="pattern-drop", name="Free pattern drop", emoji="📝", tag="Patterns",
+         desc="Shows off the piece and tells people to comment for your pattern. Built for saves and comments.",
+         clips="3-8 clips or photos of the piece",
+         fix=dict(format="showcase", pace="snappy", flavor="sticker", font="Sniglet-ExtraBold", anim="bounce", transition="zoom",
+                  reveal="hearts", grade="soft", palette="blush", genre="bouncy", sfx="pluck", hook_style="pattern"),
+         cc="karaoke", pattern=True,
+         preview=dict(bg=["#fff0f6", "#ffc2dc"], text="#d0587e", accent="#ffd84d", sample="free pattern")),
+]
+BY_ID = {t["id"]: t for t in TEMPLATES}
+
+
+def public():
+    return [{k: t[k] for k in ("id", "name", "emoji", "tag", "desc", "clips", "preview")}
+            | dict(cc=t.get("cc"), narrate=bool(t.get("narrate")), alive=bool(t.get("alive")), backdrop=t.get("backdrop"),
+                   font=t["fix"]["font"], anim=t["fix"]["anim"], transition=t["fix"]["transition"], reveal=t["fix"]["reveal"],
+                   genre=t["fix"]["genre"], pace=t["fix"]["pace"])
+            for t in TEMPLATES]

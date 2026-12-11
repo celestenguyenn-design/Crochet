@@ -126,7 +126,8 @@ async function mgMake(again) {
   if (MG.busy) return;
   MG.busy = true; mgPage(3); $("#mgStage").textContent = "This takes a minute or two. You can leave this open.";
   const topic = again ? MG.opts.topic : $("#mgTopic").value.trim();
-  const opts = again ? (MG.optsBy[MG.pid] || MG.opts) : { topic, vibe: MG.vibe, idea: $("#mgIdea").value, narrate: $("#mgNarrate").checked, voice: $("#mgVoice").value };
+  const opts = again ? (MG.optsBy[MG.pid] || MG.opts) : { topic, vibe: MG.vibe, idea: $("#mgIdea").value, narrate: $("#mgNarrate").checked, voice: $("#mgVoice").value,
+    template: MG.template || undefined, alive: !$("#mgAliveRow").classList.contains("hidden") && $("#mgAlive").checked };
   if (!again) { MG.opts = opts; MG.optsBy = {}; MG.multi = null; }
   const count = again ? 1 : MG.count;
   try {
@@ -221,7 +222,7 @@ async function showMgResult() {
   $("#mgPhone").onclick = () => sendToPhone(r.files);
   mgCheck().catch(() => {});
 }
-function mgEdit() { const id = MG.pid; $("#magicModal").classList.add("hidden"); $("#mgVideo").pause(); $("#ideas").classList.add("hidden"); openProject(id); }
+function mgEdit() { const id = MG.pid; $("#magicModal").classList.add("hidden"); $("#mgVideo").pause(); hideAllScreens(); openProject(id); }
 
 // ---------------------------------------------------------------- ideas & how to film
 const IF = { idea: "", thing: "" };
@@ -311,6 +312,7 @@ async function planToPhone() {
   } catch (e) { body.innerHTML = `<p>Couldn't share: ${esc(e.message)}</p>`; }
 }
 function hideIdeas() { $("#ideas").classList.add("hidden"); showHome(); }
+function hideAllScreens() { ["#ideas", "#templates"].forEach(s => { const e = $(s); if (e) e.classList.add("hidden"); }); }
 
 // ---------------------------------------------------------------- wiring
 (function initMagic() {

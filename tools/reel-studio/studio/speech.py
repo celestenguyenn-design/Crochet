@@ -70,7 +70,8 @@ def chunk(words, max_words=3, max_gap=0.6, max_len=1.6):
         cur.append(w)
     if cur:
         out.append(cur)
-    return [dict(text=" ".join(x["w"] for x in c).strip(" ,"), a=c[0]["a"], b=c[-1]["b"]) for c in out]
+    return [dict(text=" ".join(x["w"] for x in c).strip(" ,"), a=c[0]["a"], b=c[-1]["b"],
+                 words=[(x["w"].strip(" ,"), x["a"], x["b"]) for x in c]) for c in out]
 
 
 def _source_to_output(s, start, src_t):
@@ -94,8 +95,9 @@ def auto_captions(p, media_dir, cache_dir, voiceover_path=None, progress=None):
     caps = []
     if voiceover_path:
         progress(0.1, "Listening to your voiceover…")
+        off = float(p.get("voiceover", {}).get("start", 0))
         for c in chunk(transcribe(voiceover_path, cache_dir)):
-            caps.append((c["a"] + float(p.get("voiceover", {}).get("start", 0)), c["b"], c["text"]))
+            caps.append((c["a"] + off, c["b"] + off, c["text"], [[w, round(a + off, 3), round(b + off, 3)] for w, a, b in c["words"]]))
     else:
         t = 0.0
         shots = p["shots"]
@@ -107,12 +109,20 @@ def auto_captions(p, media_dir, cache_dir, voiceover_path=None, progress=None):
                     a = _source_to_output(s, t, c["a"])
                     b = _source_to_output(s, t, min(c["b"], s["out"]))
                     if a is not None and b is not None and b - a > 0.15:
-                        caps.append((a, b, c["text"]))
+                        ws = []
+                        for w, wa, wb in c["words"]:
+                            oa = _source_to_output(s, t, min(max(wa, s["in"]), s["out"]))
+                            ob = _source_to_output(s, t, min(max(wb, s["in"]), s["out"]))
+                            if oa is not None and ob is not None:
+                                ws.append([w, round(oa, 3), round(ob, 3)])
+                        caps.append((a, b, c["text"], ws))
             t += s["dur"]
     p["captions"] = [c for c in p["captions"] if not c.get("auto")]
-    for k, (a, b, text) in enumerate(caps):
+    for k, (a, b, text, ws) in enumerate(caps):
         nxt = caps[k + 1][0] if k + 1 < len(caps) else b + 0.4
         p["captions"].append(dict(id=uuid.uuid4().hex[:8], start=round(a, 3), end=round(min(nxt, b + 0.4), 3),
-                                  text=text, pos="middle", auto=True))
+                                  text=text, pos="middle", auto=True, words=ws))
+    from .cc import tag_emoji
+    tag_emoji([c for c in p["captions"] if c.get("auto")])
     progress(1.0, f"{len(caps)} captions")
     return len(caps)

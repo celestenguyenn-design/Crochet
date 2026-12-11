@@ -64,7 +64,7 @@ PROCESS_FORMATS = {"asmr", "speedrun", "before-after", "tutorial", "small-biz"}
 PHOTO_FORMATS = ["showcase", "end-first", "question", "pov"]
 
 
-from .writer import photos_only  # noqa: E402  (shared with the caption writer)
+from .writer import ai_made, photos_only  # noqa: E402  (shared with the caption writer)
 
 HOOKS = {
     "wait": ["wait till you see the end", "the ending is too cute 🥹", "don't skip the reveal", "it gets cuter, i promise",
@@ -151,7 +151,12 @@ def fingerprint(r):
     return "|".join(str(r.get(k)) for k in ("flavor", "font", "transition", "reveal", "genre", "sfx", "pace"))
 
 
-def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=None):
+CC_STYLES = ["karaoke", "box", "pop", "build"]
+CC_FOR_PALETTE = {"cream": "#ffcf9e", "blush": "#ff7eb6", "mint": "#7cf0c8", "sky": "#8fd3ff", "lilac": "#c9a7ff",
+                  "peach": "#ff9e5e", "cocoa": "#ffd84d", "berry": "#ffd84d"}
+
+
+def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=None, template=None):
     from . import coach
     rng = random.Random(seed)
     recent = recent_recipes(data_dir, p["id"])
@@ -161,6 +166,10 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=Non
     thing = thing_of(p, topic)
     if not idea:
         idea = coach.suggest_idea(thing) if vibe == "surprise" and rng.random() < 0.5 else None
+    from .templates import BY_ID
+    tpl = BY_ID.get(template or "")
+    if tpl:
+        fmt = tpl["fix"]["format"]
     fmt_key = fmt if fmt in FORMATS else (coach.IDEAS.get(idea) or {}).get("format") if idea else None
     photos = photos_only(p)
     if photos and fmt_key in PROCESS_FORMATS:     # photos can't show the making: pick a format that fits photos
@@ -198,9 +207,22 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=Non
         r["song_seed"] = rng.randrange(1, 10 ** 6)
         if fingerprint(r) not in seen:
             break
+    if tpl:      # the template's signature choices win; the rest stays fresh
+        fixed = {k: v for k, v in tpl["fix"].items() if k != "format"}
+        if fixed.get("hook_style") not in fmt["hook_styles"] + ["pattern"]:
+            fixed.pop("hook_style", None)
+        r.update(fixed)
+        r["template"], r["template_name"] = tpl["id"], tpl["name"]
+    cc_style = (tpl or {}).get("cc") or _pick(rng, CC_STYLES, "cc_style", recent)
+    r["cc_style"] = cc_style
+    r["cc"] = dict(style=cc_style, color=CC_FOR_PALETTE.get(r["palette"], "#ffd84d"), emoji=True,
+                   upper=cc_style == "pop" or rng.random() < 0.2)
+    for k in ("alive", "backdrop", "narrate"):
+        if tpl and tpl.get(k):
+            r[k] = tpl[k]
     r["thing"] = thing
     r["material"] = material(p, topic)
-    r["pattern"] = has_pattern(topic)
+    r["pattern"] = has_pattern(topic) or ("yes" if tpl and tpl.get("pattern") else "")
     r["fingerprint"] = fingerprint(r)
     return r
 
@@ -344,6 +366,7 @@ def build(p, r, seed=None, music_dir=None):
                          rot=rng.choice([-10, 10])))
     q["overlays"] = [o for o in (q.get("overlays") or []) if not o.get("magic")]
     q["recipe"] = r
+    q["cc"] = r.get("cc")
     q["question"] = question
     q.setdefault("style", {})["safe"] = True     # text clear of the app's buttons and caption
     q["loop"] = True        # the end eases back into the start: people rewatch without noticing
@@ -372,4 +395,10 @@ def narration(r, q, hook):
             lines.append(c[0].upper() + c[1:] + ("" if c.endswith((".", "!", "?")) else "."))
     lines.append(re.sub(r"[^\w\s,'!?.-]", "", q.get("question") or "would you keep it or gift it?").strip().capitalize()
                  .rstrip("?") + "?")
-    return "\n".join(lines)
+    out = []
+    for ln in lines:
+        ln = re.sub(r"\bi\b", "I", ln)
+        # a cliffhanger hook ("i made it and…") reads oddly out loud: end it cleanly
+        ln = re.sub(r"[\s,]+(and|but|so|then|or|because)\s*[.…!]*$", ".", ln, flags=re.I)
+        out.append(ln)
+    return "\n".join(out)

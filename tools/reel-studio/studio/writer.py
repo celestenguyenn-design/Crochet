@@ -138,9 +138,14 @@ def _fill(tpl, p, topic, rng):
                       hours=rng.choice([2, 3, 4, 5]), n=rng.choice([2, 3, 4]))
 
 
+def ai_made(m):
+    """Media the AI photo tools made (moving photos, studio backgrounds), not the user's own clips."""
+    return str(m.get("name", "")).startswith(("alive-", "studio-"))
+
+
 def photos_only(p):
     """(Nearly) all photos: nothing shows the making, so no process/ASMR/speedrun lines."""
-    media = p.get("media") or []
+    media = [m for m in (p.get("media") or []) if not ai_made(m)]
     return bool(media) and sum(m.get("kind") == "photo" for m in media) >= 0.75 * len(media)
 
 
