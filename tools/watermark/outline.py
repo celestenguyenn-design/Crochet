@@ -130,13 +130,13 @@ def heart(d, x, y, s, fill):
 
 
 def sparkle(d, x, y, r, fill):
+    """Soft 4-point sparkle with curved sides (a chubby astroid)."""
     pts = []
-    for k in range(8):
-        a = math.pi / 4 * k
-        rr = r if k % 2 == 0 else r * 0.25
-        pts.append((x + rr * math.sin(a), y - rr * math.cos(a)))
+    for k in range(80):
+        t = 2 * math.pi * k / 80
+        c, sn = math.cos(t), math.sin(t)
+        pts.append((x + r * math.copysign(abs(c) ** 3.4, c), y + r * math.copysign(abs(sn) ** 3.4, sn)))
     d.polygon(pts, fill=fill)
-
 
 def main():
     a = sys.argv[1:]
@@ -169,15 +169,29 @@ def main():
             put(layer, shadow, c, font, x, y, ang)
             s += w
 
+    # doodle lines: a pattern of star - dash - dot - dash - star ... along the outline
     for a0, a1 in spec.get("dashes", []):
         at, total = walker([tuple(p) for p in segment(near, centre, a0, a1)])
-        dash, gp, s = size * 0.42, size * 0.38, 0
-        while s < total:
-            x0, y0, _ = at(s)
-            x1, y1, _ = at(min(total, s + dash))
-            ds.line((x0 + 1, y0 + 1, x1 + 1, y1 + 1), fill=SHADOW, width=W)
-            d.line((x0, y0, x1, y1), fill=WHITE, width=W)
-            s += dash + gp
+        unit = ["dash", "dot", "dash", "star"]
+        step = size * 0.72                       # distance between pattern items
+        n = max(4, int(total // step))
+        n -= n % 4                               # always start AND end on a star
+        sp = total / n
+        for k in range(n + 1):
+            kind = "star" if k % 4 == 0 else unit[(k - 1) % 4]
+            x, y, ang = at(k * sp)
+            if kind == "star":
+                r = size * (0.36 if k in (0, n) else 0.3)
+                sparkle(ds, x + 1, y + 1, r, SHADOW); sparkle(d, x, y, r, WHITE)
+            elif kind == "dot":
+                r = W * 0.9
+                ds.ellipse((x - r + 1, y - r + 1, x + r + 1, y + r + 1), fill=SHADOW)
+                d.ellipse((x - r, y - r, x + r, y + r), fill=WHITE)
+            else:
+                h = size * 0.2
+                dx, dy = math.cos(ang) * h, math.sin(ang) * h
+                ds.line((x - dx + 1, y - dy + 1, x + dx + 1, y + dy + 1), fill=SHADOW, width=W)
+                d.line((x - dx, y - dy, x + dx, y + dy), fill=WHITE, width=W)
 
     for ang, sz in spec.get("hearts", []):
         x, y = point_at(deco, centre, ang)

@@ -1,1 +1,1 @@
-{"font": "gaegu-latin-700-normal.woff (npm @fontsource/gaegu)", "size": 19, "gap": 6, "text": [150, 95], "dashes": [[-118, -62], [-5, 25], [55, 80]], "hearts": [[-128, 14]], "sparkles": [[-136, 6], [35, 7]], "dots": [[42, 2.2], [47, 1.8]], "bridge": 61}
+{"font": "gaegu-latin-700-normal.woff (npm @fontsource/gaegu)", "size": 19, "gap": 6, "text": [150, 95], "dashes": [[-118, -62], [-5, 25]], "hearts": [[-128, 14]], "sparkles": [], "dots": [], "bridge": 61}
