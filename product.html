@@ -28,8 +28,11 @@ function disclaimer(p) {
 if (!p) { el.innerHTML = `<h1>Item not found</h1><p><a href="index.html">← Back to shop</a></p>`; renderChrome(s, "shop"); }
 else {
   document.title = p.name; renderChrome(s, "shop");
+  // Private pre-orders with no spots left are hidden from the shop: tell Google not to list them either.
+  const hidden = p.preorder && p.stock === 0;
+  if (hidden) { const r = document.createElement("meta"); r.name = "robots"; r.content = "noindex"; document.head.appendChild(r); }
   // Google: a real description + product details (price, stock, photos) so the page can show up in search.
-  {
+  if (!hidden) {
     const plain = String(p.description || "").replace(/[#*_>`\[\]()!]/g, "").replace(/\s+/g, " ").trim();
     const desc = (plain || `Handmade ${p.categories?.name || "item"} by ${s.shop_name || "hookedbyceleste"}`).slice(0, 160);
     let m = document.querySelector('meta[name="description"]');

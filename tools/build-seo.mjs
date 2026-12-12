@@ -28,12 +28,16 @@ const defaultImage = abs("assets/share-cover.jpg") || abs(
 const shop = settings.shop_name || "My Shop";
 const tagline = "Handmade crochet plushies, pipe cleaner flower bouquets and polymer clay. Custom orders welcome!";
 
-const [products, categories, patterns, pages] = await Promise.all([
-  get("products?active=eq.true&select=id,name,description,price_cents,image_url,images,stock,drop_at"),
+const [allProducts, categories, patterns, pages] = await Promise.all([
+  get("products?active=eq.true&select=id,name,description,price_cents,image_url,images,stock,drop_at,preorder"),
   get("categories?slug=not.is.null&select=name,slug,description,image_url,emoji"),
   get("patterns?published=eq.true&select=slug,title,summary,cover_image_url,body,updated_at"),
   get("pages?published=eq.true&select=slug,title,body,updated_at"),
 ]);
+
+// Private pre-orders with no spots left (friends' orders, often with their names) are hidden from the shop,
+// so keep them out of Google too: no preview page, not in the sitemap.
+const products = allProducts.filter((p) => !(p.preorder && p.stock === 0));
 
 const og = ({ title, desc, image, url, canonical = url, type = "website", price }) => `<!--og-->
 <meta name="description" content="${esc(desc)}">
