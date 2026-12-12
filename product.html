@@ -43,7 +43,16 @@ else {
       brand: { "@type": "Brand", name: s.shop_name || "hookedbyceleste" }, category: p.categories?.name || undefined,
       offers: { "@type": "Offer", url: `${location.origin}/product.html?id=${p.id}`, priceCurrency: "USD",
         price: ((p.price_cents || 0) / 100).toFixed(2), itemCondition: "https://schema.org/NewCondition",
-        availability: p.stock === 0 ? "https://schema.org/OutOfStock" : p.preorder ? "https://schema.org/PreOrder" : "https://schema.org/InStock" },
+        availability: p.stock === 0 ? "https://schema.org/OutOfStock" : p.preorder ? "https://schema.org/PreOrder" : "https://schema.org/InStock",
+        seller: { "@type": "Organization", name: s.shop_name || "hookedbyceleste" },
+        // Google Shopping free listings: returns (matches Shop Policies: all sales final) and free US shipping over the threshold.
+        hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "US",
+          returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted" },
+        ...(!p.digital && p.allow_shipping !== false && s.free_shipping_over_cents != null && (p.price_cents || 0) >= s.free_shipping_over_cents ? {
+          shippingDetails: { "@type": "OfferShippingDetails",
+            shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "USD" },
+            shippingDestination: { "@type": "DefinedRegion", addressCountry: "US" } } } : {}) },
+      sku: p.id.slice(0, 8), productID: p.id,
     }).replace(/</g, "\\u003c");
     document.head.appendChild(ld);
   }

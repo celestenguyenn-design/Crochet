@@ -113,7 +113,10 @@ for (const [file, [title, desc]] of Object.entries(main)) {
         { "@type": "WebSite", "@id": site + "#website", url: site, name: shop, alternateName: ["Hooked by Celeste", "Hooked By Celeste Crochet"] },
         { "@type": "Organization", "@id": site + "#org", url: site, name: shop, alternateName: "Hooked by Celeste",
           logo: abs("assets/icon/apple-touch.png"), description: tagline,
-          sameAs: ["https://www.instagram.com/hookedbyceleste/", "https://www.tiktok.com/@hookedbyceleste"] },
+          sameAs: ["https://www.instagram.com/hookedbyceleste/", "https://www.tiktok.com/@hookedbyceleste"],
+          // Store-wide return policy for Google Shopping (matches Shop Policies: handmade, all sales final).
+          hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "US",
+            returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted", merchantReturnLink: site + "page.html?p=shop-policies" } },
       ],
     };
     block = block.replace("<!--/og-->", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n<!--/og-->`);
