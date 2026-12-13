@@ -111,7 +111,7 @@ def update_status(refresh: bool = False):
         update._save_state(st)
     if out["disabled"]:
         return out
-    if refresh or time.time() - UPD["t"] > 3600 or UPD["r"] is None:
+    if refresh or time.time() - UPD["t"] > 600 or UPD["r"] is None:      # every 10 min (GitHub allows 60 checks an hour)
         try:
             UPD["r"] = update.check()
         except Exception as e:

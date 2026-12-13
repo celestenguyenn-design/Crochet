@@ -191,7 +191,7 @@ function renderRef() {
 })();
 
 // ---------------------------------------------------------------- self-update
-// The app checks GitHub every hour; "Update now" downloads only the changed files, then the
+// The app checks GitHub every 10 minutes; "Update now" downloads only the changed files, then the
 // launcher restarts it and this page reloads by itself. Your reels are never touched.
 async function checkUpdate(refresh) {
   let u; try { u = await api("/api/update" + (refresh ? "?refresh=1" : "")); } catch (e) { return; }
@@ -234,4 +234,4 @@ async function runUpdate(u) {
     t.textContent = "Close this tab and double-click Start Reel Studio to finish the update.";
   } catch (e) { t.textContent = "Update didn't work: " + e.message; $("#updateGo").disabled = false; }
 }
-checkUpdate(); setInterval(() => checkUpdate(), 3600 * 1000);
+checkUpdate(); setInterval(() => checkUpdate(), 600 * 1000);
