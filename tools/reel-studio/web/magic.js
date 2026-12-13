@@ -12,7 +12,8 @@ async function coachData(force) {
 // ---------------------------------------------------------------- make a reel for me
 function mgPage(n) {
   $$("#magicModal .mg-page").forEach(p => p.classList.toggle("hidden", +p.dataset.p !== n));
-  $$("#magicModal .mg-steps span").forEach(s => { s.classList.toggle("on", +s.dataset.s === n); s.classList.toggle("done", +s.dataset.s < n); });
+  const step = n === 5 ? 3 : n;        // trimming happens just before making
+  $$("#magicModal .mg-steps span").forEach(s => { s.classList.toggle("on", +s.dataset.s === step); s.classList.toggle("done", +s.dataset.s < step); });
 }
 async function openMagic(pre = {}) {
   if (MG.busy) { $("#magicModal").classList.remove("hidden"); return; }
@@ -145,6 +146,7 @@ async function mgMake(again) {
         const im = await api(`/api/projects/${MG.pid}/import-inbox`, { method: "POST", body: JSON.stringify({ token: MG.inbox, names: remote }) });
         await watchJob(im.id, stageBar(local.length ? 0.26 : 0.05, 0.34));
       }
+      if ($("#mgTrimFirst").checked) { await mgTrim(MG.pid); mgPage(3); }
     }
     if (count === 1) {
       MG.last = await mgBuildOne(MG.pid, opts, 0.34, 1);
@@ -171,6 +173,55 @@ async function mgMake(again) {
     $("#mgStage").textContent = "Something went wrong: " + e.message + (MG.pid ? " · Your clips are saved: open the reel from the home screen to fix it." : "");
     setBar($("#mgBar"), 1, "Stopped");
   } finally { MG.busy = false; }
+}
+// ---------------------------------------------------------------- trim clips before making the reel
+const fmtT = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+function mgTrim(pid) {
+  return new Promise(async done => {
+    const p = await api(`/api/projects/${pid}`);
+    mgPage(5);
+    const list = $("#mgTrimList"); list.innerHTML = "";
+    for (const m of p.media.filter(m => m.kind === "video" || m.kind === "photo")) {
+      const d = document.createElement("div"); d.className = "trim-item";
+      const src = `/api/projects/${pid}/proxy/${encodeURIComponent(m.proxy)}`;
+      d.innerHTML = (m.kind === "video" ? `<video src="${src}" controls muted playsinline preload="metadata"></video>` : `<img src="${src}" alt="">`) +
+        `<div class="trim-side"><b>${esc(m.name)}</b>
+          ${m.kind === "video" ? `<div class="trim-bar"><i></i></div><div class="muted small trim-range"></div>
+          <div class="trim-btns"><button class="btn small-btn" data-a="start">⟦ Start here</button><button class="btn small-btn" data-a="end">End here ⟧</button><button class="btn small-btn" data-a="reset">Use all</button></div>` : ""}
+          <label class="check small"><input type="checkbox" class="trim-skip"> Don't use this one</label></div>`;
+      const v = $("video", d), D = +m.duration || 0;
+      const show = () => {
+        if (!v) return;
+        const [a, b] = m.keep || [0, D];
+        $(".trim-bar i", d).style.cssText = `left:${a / D * 100}%;width:${(b - a) / D * 100}%`;
+        $(".trim-range", d).textContent = m.keep ? `Using ${fmtT(a)} to ${fmtT(b)} (${(b - a).toFixed(1)} s) of ${fmtT(D)}` : `Using the best part of all ${fmtT(D)}`;
+      };
+      $$("[data-a]", d).forEach(btn => btn.onclick = () => {
+        const t = +v.currentTime.toFixed(2), [a, b] = m.keep || [0, D];
+        if (btn.dataset.a === "reset") delete m.keep;
+        else if (btn.dataset.a === "start") m.keep = [t, t < b - 0.5 ? b : D];
+        else m.keep = [t > a + 0.5 ? a : 0, t];
+        if (m.keep && m.keep[1] - m.keep[0] < 1) { toast("Pick at least a second"); delete m.keep; }
+        if (m.keep && m.keep[0] <= 0.05 && m.keep[1] >= D - 0.05) delete m.keep;
+        show();
+      });
+      const sk = $(".trim-skip", d); sk.checked = !!m.skip;
+      sk.onchange = () => { m.skip = sk.checked; d.classList.toggle("skipped", sk.checked); };
+      d.classList.toggle("skipped", !!m.skip);
+      show(); list.append(d);
+    }
+    const finish = async save => {
+      $$("#mgTrimList video").forEach(v => v.pause());
+      if (save) {
+        const used = p.media.filter(m => !m.skip);
+        if (!used.length) return toast("Keep at least one clip");
+        await api(`/api/projects/${pid}`, { method: "PUT", body: JSON.stringify(p) });
+      }
+      done();
+    };
+    $("#mgTrimGo").onclick = () => finish(true);
+    $("#mgTrimSkip").onclick = () => finish(false);
+  });
 }
 async function showMgMulti() {
   mgPage(4); $("#mgVideo").pause();

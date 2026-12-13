@@ -560,8 +560,16 @@ clay charm"></textarea>
       <div class="section-title">Reel idea</div>
       <select id="mgIdea"><option value="">Pick for me</option></select>
       <label class="mg-check"><input type="checkbox" id="mgNarrate"> 🗣 Add an AI voice telling the story, with word-by-word captions <select id="mgVoice"></select></label>
+      <label class="mg-check"><input type="checkbox" id="mgTrimFirst"> ✂️ Let me trim my clips first (pick the parts to use, skip the ones I don't want)</label>
       <label class="mg-check hidden" id="mgAliveRow"><input type="checkbox" id="mgAlive" checked> 🪄 If my clips are photos, bring them to life (AI 3D motion)</label>
       <div class="modal-actions"><button class="btn" id="mgBack">‹ Back</button><button class="btn primary" id="mgGo">✨ Make my reel</button></div>
+    </div>
+    <div class="mg-page hidden" data-p="5">
+      <h2>✂️ Pick the parts to use</h2>
+      <p class="muted small">Play a clip, pause where the good part starts and tap <b>Start here</b>, then pause where it ends and tap
+        <b>End here</b>. The reel only uses what's inside. Untouched clips: Reel Studio picks the best part for you.</p>
+      <div id="mgTrimList" class="trim-list"></div>
+      <div class="modal-actions"><button class="btn" id="mgTrimSkip">Skip, pick for me</button><button class="btn primary" id="mgTrimGo">✨ Make my reel</button></div>
     </div>
     <div class="mg-page hidden" data-p="3">
       <h2>Making your reel…</h2>

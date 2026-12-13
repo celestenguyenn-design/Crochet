@@ -46,12 +46,36 @@ def make_shot(p, media, beats, speed=2.0, center=None, ramp="none", zoom=(1.0, 1
         return dict(id=_sid(), media=media["name"], kind="photo", **{"in": 0.0, "out": 0.0}, dur=round(dur, 4),
                     ramp="none", zoom=[1.0, 1.08], focus=list(focus), gains=None)
     d = media["duration"]
-    length = min(d, max(0.3, dur * speed))
+    lo, hi = keep_range(media)            # the part you picked when trimming (or the whole clip)
+    length = min(hi - lo, max(0.3, dur * speed))
     if center is None:
-        center = d / 2
-    a = min(max(0.0, center - length / 2), max(0.0, d - length))
+        center = (lo + hi) / 2
+    a = min(max(lo, center - length / 2), max(lo, hi - length))
     return dict(id=_sid(), media=media["name"], kind="video", **{"in": round(a, 3), "out": round(a + length, 3)},
                 dur=round(dur, 4), ramp=ramp, zoom=list(zoom), focus=list(focus), gains=None)
+
+
+def keep_range(m):
+    """(start, end) of the part of a clip to use: what you trimmed it to, else all of it."""
+    d = float(m.get("duration") or 0)
+    k = m.get("keep")
+    if k and len(k) == 2 and 0 <= k[0] < k[1] <= d + 0.05 and k[1] - k[0] >= 0.5:
+        return float(k[0]), min(float(k[1]), d)
+    return 0.0, d
+
+
+def kept_highlights(m, window=4.0):
+    """The clip's best moments inside the part you kept (made up evenly if none fall inside)."""
+    hl = list(m.get("highlights") or [])
+    if not m.get("keep") or m.get("kind") != "video":
+        return hl
+    lo, hi = keep_range(m)
+    inside = [w for w in hl if lo - 0.5 <= w[0] and w[1] <= hi + 0.5]
+    if inside:
+        return inside
+    n = max(1, int((hi - lo) // window))
+    step = (hi - lo) / n
+    return [[round(lo + i * step, 2), round(lo + (i + 1) * step, 2), 0.6] for i in range(n)]
 
 
 def finale_of(media):
@@ -86,7 +110,9 @@ def auto_edit(p, pace=None, max_steps=7):
     cfg = PACES.get(pace, PACES["calm"])
     p["pace"] = pace
     # your own clips only (not the moving photos / studio backgrounds the AI tools made)
-    media = sorted((m for m in p["media"] if not str(m["name"]).startswith(("alive-", "studio-"))), key=lambda m: m["name"])
+    media = sorted((m for m in p["media"] if not str(m["name"]).startswith(("alive-", "studio-")) and not m.get("skip")),
+                   key=lambda m: m["name"])
+    media = [dict(m, highlights=kept_highlights(m), all_highlights=m.get("highlights") or []) for m in media]     # only what you kept when trimming
     if not media:
         raise ValueError("Import some clips or photos first.")
     finale = finale_of(media)
@@ -103,7 +129,7 @@ def auto_edit(p, pace=None, max_steps=7):
 
     def framing(m, w, base):
         """Zoom in on the work when the clip is too wide (desk edges, the piece small in the middle)."""
-        boxes = {(round(h[0], 2), round(h[1], 2)): b for h, b in zip(m.get("highlights") or [], m.get("boxes") or [])}
+        boxes = {(round(h[0], 2), round(h[1], 2)): b for h, b in zip(m.get("all_highlights") or [], m.get("boxes") or [])}
         x, y, z = boxes.get((round(w[0], 2), round(w[1], 2)), (0.5, 0.5, 1.0)) if w else (0.5, 0.5, 1.0)
         z0 = min(1.65, max(base[0], z))
         return dict(zoom=(round(z0, 2), round(z0 + (base[1] - base[0]), 2)), focus=(x, y))
@@ -115,8 +141,9 @@ def auto_edit(p, pace=None, max_steps=7):
     reveal_c = center(reveal_w) if reveal_w else finale.get("duration", 0) / 2
     hook_c = center(hook_w) if hook_w else reveal_c
     if single:   # one long recording: it ends on the finished piece
-        dur = finale.get("duration", 0)
-        reveal_c, hook_c = max(dur / 2, dur - 2.8), max(dur / 2, dur - 5.5)
+        lo, dur = keep_range(finale)
+        mid = (lo + dur) / 2
+        reveal_c, hook_c = max(mid, dur - 2.8), max(mid, dur - 5.5)
         reveal_w = hook_w = None
 
     # steps: one per clip, and long clips (one long recording, a time-lapse) get several, in time order
@@ -140,7 +167,7 @@ def auto_edit(p, pace=None, max_steps=7):
         hl = list(m.get("highlights") or [])
         src_len = cfg["beats"] * beat(p) * cfg["speed"]
         if single:   # don't reuse the ending
-            hl = [w for w in hl if center(w) + src_len / 2 <= m.get("duration", 0) * 0.85] or hl[:1]
+            hl = [w for w in hl if center(w) + src_len / 2 <= keep_range(m)[1] * 0.85] or hl[:1]
         top = max((w[2] for w in hl), default=0)
         k, picks = alloc[m["name"]], []
         for w in hl:                       # best first, only good moments, never overlapping

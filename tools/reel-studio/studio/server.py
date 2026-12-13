@@ -1248,10 +1248,14 @@ async def make_it_for_me(pid: str, req: Request):
         # talking clips (face to camera, or your voice over your hands) get the talking edit
         talking = []
         if body.get("talking", True) and speech.available():
-            vids = [m for m in load(pid)["media"] if m.get("kind") == "video" and not writer.ai_made(m)]
+            vids = [m for m in load(pid)["media"] if m.get("kind") == "video" and not writer.ai_made(m) and not m.get("skip")]
             for n, m in enumerate(vids):
                 prog(0.02 + 0.03 * n / max(1, len(vids)), f"Listening to your clips ({n + 1}/{len(vids)})…")
                 ws = talk.words_of(DATA / pid / "media", DATA / pid / "transcripts", m)
+                if m.get("keep"):          # only the part you kept when trimming
+                    from .project import keep_range
+                    lo, hi = keep_range(m)
+                    ws = [w for w in ws if lo <= w["a"] and w["b"] <= hi]
                 if talk.is_talking(m, ws):
                     talking.append((m, ws))
         prog(0.05, "Choosing a style your recent reels haven't used…")
