@@ -95,9 +95,9 @@ async function showHome() {
   for (const p of list) {
     const c = document.createElement("div"); c.className = "pcard";
     c.innerHTML = `<div class="thumb" ${p.thumb ? `style="background-image:url('/api/projects/${p.id}/thumb/${encodeURIComponent(p.thumb)}')"` : ""}>${p.thumb ? "" : "✦"}</div>
-      <div class="meta"><b></b><span class="muted small">${p.shots} steps · ${p.length}s</span></div><button class="del" title="Delete">✕</button>`;
+      <div class="meta"><b></b><span class="muted small">${p.draft ? `✏️ draft · ${p.clips} clip${p.clips === 1 ? "" : "s"} · tap to keep going` : `${p.shots} steps · ${p.length}s`}</span></div><button class="del" title="Delete">✕</button>`;
     $("b", c).textContent = p.name;
-    c.onclick = () => openProject(p.id);
+    c.onclick = () => p.draft && typeof mgResume === "function" ? mgResume(p.id) : openProject(p.id);
     $(".del", c).onclick = async e => { e.stopPropagation(); if (confirm(`Delete “${p.name}”? Its copied clips and exports are deleted too.`)) { await api(`/api/projects/${p.id}`, { method: "DELETE" }); showHome(); } };
     g.append(c);
   }

@@ -49,7 +49,7 @@ function renderMgFiles() {
   const el = $("#mgList"); el.innerHTML = "";
   MG.files.forEach((f, i) => {
     const d = document.createElement("div"); d.className = "mg-file" + (i === MG.files.length - 1 && MG.files.length > 1 ? " last" : "");
-    d.innerHTML = `<span>${f.library ? "📚" : f.remote ? "📱" : /^image|\.(jpe?g|png|webp|heic)$/i.test(f.type || f.name) ? "🖼" : "🎞"}</span><b></b><span class="muted small">${(f.size / 1048576).toFixed(1)} MB${i === MG.files.length - 1 && MG.files.length > 1 ? " · finished piece (hook + reveal)" : ""}</span><button class="icon-btn small" title="Remove">✕</button>`;
+    d.innerHTML = `<span>${f.saved ? "✓" : f.library ? "📚" : f.remote ? "📱" : /^image|\.(jpe?g|png|webp|heic)$/i.test(f.type || f.name) ? "🖼" : "🎞"}</span><b></b><span class="muted small">${f.saved && !f.size ? "saved ✓" : (f.size / 1048576).toFixed(1) + " MB"}${i === MG.files.length - 1 && MG.files.length > 1 ? " · finished piece (hook + reveal)" : ""}</span><button class="icon-btn small" title="Remove">✕</button>`;
     $("b", d).textContent = `${i + 1}. ${f.name}`;      // the number you can use in your prompt ("use clip 2")
     $("button", d).onclick = () => { if (f.remote) (MG.removed = MG.removed || new Set()).add(f.name); MG.files.splice(i, 1); renderMgFiles(); };
     el.append(d);
@@ -124,6 +124,79 @@ async function mgBuildOne(pid, opts, a, b, label) {
   const out = await watchJob(rj.id, span(0.32, 1));
   return Object.assign(r, { pid, files: out.files });
 }
+// Copy the clips into the reel's folder: only ones not copied yet, and take out ones you removed.
+// Afterwards every clip in the list is "saved", so going back, saving a draft or remaking never uploads twice.
+async function mgSync() {
+  const topic = $("#mgTopic").value.trim();
+  if (!MG.pid) {
+    setBar($("#mgBar"), 0.01, "Starting…");
+    MG.pid = (await api("/api/projects", { method: "POST", body: JSON.stringify({ name: topic || "My reel" }) })).id;
+  }
+  const own = m => !/^(alive-|studio-)/.test(m.name);
+  const want = new Set(MG.files.map(f => f.name));
+  let p = await api(`/api/projects/${MG.pid}`);
+  if (p.media.some(m => own(m) && !want.has(m.name))) {
+    p.media = p.media.filter(m => !own(m) || want.has(m.name));
+    p.shots = p.shots.filter(s => p.media.some(m => m.name === s.media));
+    p = await api(`/api/projects/${MG.pid}`, { method: "PUT", body: JSON.stringify(p) });
+  }
+  const have = new Set(p.media.map(m => m.name));
+  const todo = MG.files.filter(f => !have.has(f.name));
+  const lib = todo.filter(f => f.library), remote = todo.filter(f => f.remote).map(f => f.name);
+  const local = todo.filter(f => !f.remote && !f.library && !f.saved);
+  if (lib.length) {
+    setBar($("#mgBar"), 0.03, "Getting your saved clips…");
+    await api(`/api/projects/${MG.pid}/import-library`, { method: "POST", body: JSON.stringify({ items: lib.map(f => ({ pid: f.pid, name: f.name })) }) });
+  }
+  if (local.length) {
+    const up = await uploadWithProgress(MG.pid, local, f => setBar($("#mgBar"), 0.02 + 0.16 * f, `Copying your clips… ${Math.round(f * 100)}%`));
+    await watchJob(up.id, stageBar(0.18, remote.length ? 0.26 : 0.34));
+  }
+  if (remote.length) {
+    clearInterval(MG.poll);
+    const im = await api(`/api/projects/${MG.pid}/import-inbox`, { method: "POST", body: JSON.stringify({ token: MG.inbox, names: remote }) });
+    await watchJob(im.id, stageBar(local.length ? 0.26 : 0.05, 0.34));
+  }
+  MG.files = MG.files.map(f => ({ saved: true, name: f.name, size: f.size || 0 }));
+  renderMgFiles();
+}
+function mgDraftInfo() {
+  return { topic: $("#mgTopic").value.trim(), prompt: $("#mgPrompt").value.trim(), vibe: MG.vibe, idea: $("#mgIdea").value,
+    trim: $("#mgTrimFirst").checked, mode: MG.mode, count: MG.count, template: MG.template || null };
+}
+// 💾 Save for later: clips copied, choices remembered; it waits under Projects as a draft
+async function mgSaveDraft() {
+  if (MG.busy) return;
+  if (!MG.files.length) return toast("Add a clip first");
+  const shown = $$("#magicModal .mg-page").find(p => !p.classList.contains("hidden"));
+  const back = +(shown ? shown.dataset.p : 1);
+  const info = mgDraftInfo();
+  MG.busy = true; mgPage(3); $("#mgStage").textContent = "Saving your clips so you can finish later…";
+  try {
+    await mgSync();
+    const p = await api(`/api/projects/${MG.pid}`);
+    p.draft = info;
+    if (info.topic) p.name = info.topic.slice(0, 60);
+    await api(`/api/projects/${MG.pid}`, { method: "PUT", body: JSON.stringify(p) });
+    MG.busy = false;
+    $("#magicModal").classList.add("hidden"); clearInterval(MG.poll);
+    toast("Saved ✓ It's under Projects on the home screen: tap it to keep going.", 5000);
+    hideAllScreens(); showHome();
+  } catch (e) { toast("Couldn't save: " + e.message, 5000); mgPage(back); }
+  finally { MG.busy = false; }
+}
+async function mgResume(pid) {
+  const p = await api(`/api/projects/${pid}`), d = p.draft || {};
+  await openMagic({ topic: d.topic, prompt: d.prompt, vibe: d.vibe, idea: d.idea, week: d.mode === "week" });
+  MG.pid = pid;
+  MG.files = p.media.filter(m => !/^(alive-|studio-)/.test(m.name)).map(m => ({ saved: true, name: m.name, size: 0 }))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  if (d.mode) { MG.mode = d.mode; MG.count = d.count || 1; $$("#mgHowMany .chip").forEach(x => x.classList.toggle("active", x.dataset.mode === MG.mode)); }
+  $("#mgTrimFirst").checked = !!d.trim;
+  if (d.template) MG.template = d.template;
+  renderMgFiles();
+  toast("Welcome back: add more clips or tap Next", 3500);
+}
 async function mgMake(again) {
   if (MG.busy) return;
   MG.busy = true; mgPage(3); $("#mgStage").textContent = "This takes a minute or two. You can leave this open.";
@@ -133,26 +206,12 @@ async function mgMake(again) {
   if (!again) { MG.opts = opts; MG.optsBy = {}; MG.multi = null; }
   const count = again ? 1 : MG.count;
   try {
-    if (!MG.pid) {
-      setBar($("#mgBar"), 0.01, "Starting…");
-      const p = await api("/api/projects", { method: "POST", body: JSON.stringify({ name: topic || "My reel" }) });
-      MG.pid = p.id;
-      clearInterval(MG.poll);
-      const lib = MG.files.filter(f => f.library);
-      if (lib.length) {
-        setBar($("#mgBar"), 0.03, "Getting your saved clips…");
-        await api(`/api/projects/${MG.pid}/import-library`, { method: "POST", body: JSON.stringify({ items: lib.map(f => ({ pid: f.pid, name: f.name })) }) });
+    if (!again) {
+      await mgSync();
+      if ($("#mgTrimFirst").checked) {
+        if (await mgTrim(MG.pid) === "back") { mgPage(1); return; }      // went back to add or take out clips
+        mgPage(3);
       }
-      const local = MG.files.filter(f => !f.remote && !f.library), remote = MG.files.filter(f => f.remote).map(f => f.name);
-      if (local.length) {
-        const up = await uploadWithProgress(MG.pid, local, f => setBar($("#mgBar"), 0.02 + 0.16 * f, `Copying your clips… ${Math.round(f * 100)}%`));
-        await watchJob(up.id, stageBar(0.18, remote.length ? 0.26 : 0.34));
-      }
-      if (remote.length) {
-        const im = await api(`/api/projects/${MG.pid}/import-inbox`, { method: "POST", body: JSON.stringify({ token: MG.inbox, names: remote }) });
-        await watchJob(im.id, stageBar(local.length ? 0.26 : 0.05, 0.34));
-      }
-      if ($("#mgTrimFirst").checked) { await mgTrim(MG.pid); mgPage(3); }
     }
     if (count === 1) {
       MG.last = await mgBuildOne(MG.pid, opts, 0.34, 1);
@@ -281,6 +340,11 @@ function mgTrim(pid) {
       done();
     };
     $("#mgTrimGo").onclick = () => finish(true);
+    $("#mgTrimBack").onclick = async () => {        // keep the trims done so far, then go back to the clip list
+      $$("#mgTrimList video").forEach(v => v.pause());
+      await api(`/api/projects/${pid}`, { method: "PUT", body: JSON.stringify(p) });
+      done("back");
+    };
     $("#mgTrimSkip").onclick = () => finish(false);
   });
 }
@@ -321,6 +385,7 @@ async function showMgResult() {
   S.pid = pid; S.p = await api(`/api/projects/${pid}`);
   mgPage(4); $("#mgMulti").classList.add("hidden"); $(".mg-result").classList.remove("hidden");
   $("#mgBackAll").classList.toggle("hidden", !MG.multi);
+  $("#mgChange").classList.toggle("hidden", !!MG.multi);
   const main = r.files.find(f => f.endsWith("-music.mp4")) || r.files[0];
   const url = f => `/api/projects/${pid}/renders/${f}`;
   const v = $("#mgVideo"); v.src = url(main); v.play().catch(() => {});
@@ -456,6 +521,8 @@ function hideAllScreens() { ["#ideas", "#templates"].forEach(s => { const e = $(
   });
   $("#mgNext").onclick = () => { mgPage(2); $("#mgTopic").focus(); };
   $("#mgBack").onclick = () => mgPage(1);
+  $$(".mg-save").forEach(b => b.onclick = mgSaveDraft);
+  $("#mgChange").onclick = () => { $("#mgVideo").pause(); mgPage(1); toast("Add or take out clips, then tap Next to make it again", 4000); };
   $("#mgGo").onclick = () => mgMake(false);
   $("#mgAgain").onclick = () => { $("#mgVideo").pause(); mgMake(true); };
   $("#mgEdit").onclick = mgEdit;

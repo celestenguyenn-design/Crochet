@@ -545,7 +545,7 @@ clay charm"></textarea>
       <ul class="mg-tips muted small"><li>Clips are used in name order, which on phones is the order you filmed them.</li>
         <li>The <b>last clip should show the finished piece</b>: it becomes the hook and the reveal.</li>
         <li>3 to 8 short clips work best. No idea what to film? Try 🎬 Ideas &amp; how to film.</li></ul>
-      <div class="modal-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="mgNext" disabled>Next ›</button></div>
+      <div class="modal-actions"><button class="btn" data-close>Cancel</button><button class="btn mg-save" title="Keep these clips and finish later">💾 Save for later</button><button class="btn primary" id="mgNext" disabled>Next ›</button></div>
     </div>
     <div class="mg-page hidden" data-p="2">
       <h2>What did you make?</h2>
@@ -569,14 +569,14 @@ clay charm"></textarea>
       <label class="mg-check"><input type="checkbox" id="mgNarrate"> 🗣 Add an AI voice telling the story, with word-by-word captions <select id="mgVoice"></select></label>
       <label class="mg-check"><input type="checkbox" id="mgTrimFirst"> ✂️ Let me trim my clips first (pick the parts to use, skip the ones I don't want)</label>
       <label class="mg-check hidden" id="mgAliveRow"><input type="checkbox" id="mgAlive" checked> 🪄 If my clips are photos, bring them to life (AI 3D motion)</label>
-      <div class="modal-actions"><button class="btn" id="mgBack">‹ Back</button><button class="btn primary" id="mgGo">✨ Make my reel</button></div>
+      <div class="modal-actions"><button class="btn" id="mgBack">‹ Back</button><button class="btn mg-save">💾 Save for later</button><button class="btn primary" id="mgGo">✨ Make my reel</button></div>
     </div>
     <div class="mg-page hidden" data-p="5">
       <h2>✂️ Pick the parts to use</h2>
       <p class="muted small">Drag the <b>Start</b> and <b>End</b> sliders (the video jumps there so you can see), or pause the video and tap
         <b>Start here</b> / <b>End here</b>. The reel only uses the pink part. Untouched clips: Reel Studio picks the best part for you.</p>
       <div id="mgTrimList" class="trim-list"></div>
-      <div class="modal-actions"><button class="btn" id="mgTrimSkip">Skip, pick for me</button><button class="btn primary" id="mgTrimGo">✨ Make my reel</button></div>
+      <div class="modal-actions"><button class="btn" id="mgTrimBack">‹ Back to my clips</button><button class="btn" id="mgTrimSkip">Skip, pick for me</button><button class="btn primary" id="mgTrimGo">✨ Make my reel</button></div>
     </div>
     <div class="mg-page hidden" data-p="3">
       <h2>Making your reel…</h2>
@@ -598,6 +598,7 @@ clay charm"></textarea>
             <button class="btn" id="mgAgain">🔀 Make a different one</button>
             <button class="btn" id="mgMyVoice" title="Talk over the reel, then post it with your voice">🎙 Add my voice</button>
             <button class="btn" id="mgEdit">✏️ Fine-tune it</button>
+            <button class="btn" id="mgChange" title="Add a clip you forgot, or take one out, then make it again">‹ Change clips</button>
             <button class="btn hidden" id="mgBackAll">‹ All of them</button>
           </div>
           <div id="mgCheck" class="mg-check-box"></div>

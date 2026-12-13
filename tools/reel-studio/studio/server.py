@@ -168,7 +168,8 @@ def projects():
         p = json.loads(f.read_text())
         thumb = p["media"][-1]["thumb"] if p["media"] else None
         out.append(dict(id=p["id"], name=p["name"], updated=f.stat().st_mtime, shots=len(p["shots"]),
-                        thumb=thumb, length=round(sum(s["dur"] for s in p["shots"]), 1)))
+                        thumb=thumb, length=round(sum(s["dur"] for s in p["shots"]), 1), draft=bool(p.get("draft")),
+                        clips=sum(1 for m in p["media"] if not writer.ai_made(m))))
     return out
 
 
@@ -1381,6 +1382,7 @@ async def make_it_for_me(pid: str, req: Request):
             except Exception:
                 traceback.print_exc()
             q["topic"] = topic
+            q.pop("draft", None)         # it's a finished reel now, not a draft
             rng = _r.Random(seed)
             if talking:
                 prog(0.62, "Cutting out the pauses and putting your words on screen…")
