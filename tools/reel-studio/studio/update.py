@@ -119,8 +119,11 @@ def apply(log=print):
 
 
 def main():
-    if os.environ.get("REEL_STUDIO_NO_UPDATE") or (STUDIO / ".git").exists() or (ROOT / ".git").exists():
-        return 0  # a git checkout updates with git, not this
+    # Only an explicit setting turns updates off. (It used to skip folders with a hidden .git folder,
+    # e.g. downloaded with GitHub Desktop, and said nothing, so those copies never updated.)
+    if os.environ.get("REEL_STUDIO_NO_UPDATE"):
+        print("  Updates are turned off (REEL_STUDIO_NO_UPDATE is set).")
+        return 0
     try:
         if "--check" in sys.argv:
             r = check()

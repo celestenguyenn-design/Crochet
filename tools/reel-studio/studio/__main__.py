@@ -19,7 +19,13 @@ def main():
     import uvicorn
     host = "0.0.0.0" if a.lan else "127.0.0.1"
     url = f"http://127.0.0.1:{a.port}"
-    print(f"\n  Reel Studio is running: {url}\n  (close this window to stop it)\n")
+    try:
+        from . import update
+        cur = update.load_state().get("current") or {}
+        ver = f"version {cur['commit'][:7]} ({cur['date'][:10]})" if cur.get("commit") else "version: not updated yet"
+    except Exception:
+        ver = ""
+    print(f"\n  Reel Studio is running: {url}\n  {ver}\n  (close this window to stop it)\n")
     if a.lan:
         import socket
         try:

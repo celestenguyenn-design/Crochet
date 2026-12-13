@@ -97,7 +97,7 @@ UPD = {"t": 0, "r": None}
 
 
 def _updates_off():
-    return bool(os.environ.get("REEL_STUDIO_NO_UPDATE")) or (update.ROOT / ".git").exists()
+    return bool(os.environ.get("REEL_STUDIO_NO_UPDATE"))
 
 
 @app.get("/api/update")
