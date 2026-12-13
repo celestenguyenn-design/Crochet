@@ -17,7 +17,7 @@ function mgPage(n) {
 }
 async function openMagic(pre = {}) {
   if (MG.busy) { $("#magicModal").classList.remove("hidden"); return; }
-  MG.files = []; MG.pid = null; MG.last = null; MG.inbox = null; MG.removed = new Set(); clearInterval(MG.poll); $("#mgPhoneBox").classList.add("hidden"); $("#mgFiles").value = ""; renderMgFiles();
+  MG.files = []; MG.pid = null; $("#mgLibBox").classList.add("hidden"); MG.last = null; MG.inbox = null; MG.removed = new Set(); clearInterval(MG.poll); $("#mgPhoneBox").classList.add("hidden"); $("#mgFiles").value = ""; renderMgFiles();
   $("#magicModal").classList.remove("hidden"); mgPage(1);
   const c = await coachData();
   $("#mgTopic").value = pre.topic || "";
@@ -49,12 +49,13 @@ function renderMgFiles() {
   const el = $("#mgList"); el.innerHTML = "";
   MG.files.forEach((f, i) => {
     const d = document.createElement("div"); d.className = "mg-file" + (i === MG.files.length - 1 && MG.files.length > 1 ? " last" : "");
-    d.innerHTML = `<span>${f.remote ? "📱" : /^image|\.(jpe?g|png|webp|heic)$/i.test(f.type || f.name) ? "🖼" : "🎞"}</span><b></b><span class="muted small">${(f.size / 1048576).toFixed(1)} MB${i === MG.files.length - 1 && MG.files.length > 1 ? " · finished piece (hook + reveal)" : ""}</span><button class="icon-btn small" title="Remove">✕</button>`;
+    d.innerHTML = `<span>${f.library ? "📚" : f.remote ? "📱" : /^image|\.(jpe?g|png|webp|heic)$/i.test(f.type || f.name) ? "🖼" : "🎞"}</span><b></b><span class="muted small">${(f.size / 1048576).toFixed(1)} MB${i === MG.files.length - 1 && MG.files.length > 1 ? " · finished piece (hook + reveal)" : ""}</span><button class="icon-btn small" title="Remove">✕</button>`;
     $("b", d).textContent = f.name;
     $("button", d).onclick = () => { if (f.remote) (MG.removed = MG.removed || new Set()).add(f.name); MG.files.splice(i, 1); renderMgFiles(); };
     el.append(d);
   });
   $("#mgNext").disabled = !MG.files.length;
+  $$("#mgLibBox .lib-clip").forEach(t => t.classList.toggle("on", MG.files.some(f => f.library && f.name === t.title)));
 }
 // clips sent from the phone (QR code → upload page on the phone → this computer)
 async function mgPhone() {
@@ -137,7 +138,12 @@ async function mgMake(again) {
       const p = await api("/api/projects", { method: "POST", body: JSON.stringify({ name: topic || "My reel" }) });
       MG.pid = p.id;
       clearInterval(MG.poll);
-      const local = MG.files.filter(f => !f.remote), remote = MG.files.filter(f => f.remote).map(f => f.name);
+      const lib = MG.files.filter(f => f.library);
+      if (lib.length) {
+        setBar($("#mgBar"), 0.03, "Getting your saved clips…");
+        await api(`/api/projects/${MG.pid}/import-library`, { method: "POST", body: JSON.stringify({ items: lib.map(f => ({ pid: f.pid, name: f.name })) }) });
+      }
+      const local = MG.files.filter(f => !f.remote && !f.library), remote = MG.files.filter(f => f.remote).map(f => f.name);
       if (local.length) {
         const up = await uploadWithProgress(MG.pid, local, f => setBar($("#mgBar"), 0.02 + 0.16 * f, `Copying your clips… ${Math.round(f * 100)}%`));
         await watchJob(up.id, stageBar(0.18, remote.length ? 0.26 : 0.34));
@@ -174,6 +180,37 @@ async function mgMake(again) {
     setBar($("#mgBar"), 1, "Stopped");
   } finally { MG.busy = false; }
 }
+// ---------------------------------------------------------------- my clips: reuse what you already sent
+async function mgLibrary() {
+  const box = $("#mgLibBox");
+  if (!box.classList.contains("hidden")) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden"); box.innerHTML = `<p class="muted small">Loading your clips…</p>`;
+  let clips;
+  try { clips = await api("/api/clips"); } catch (e) { box.innerHTML = `<p>${esc(e.message)}</p>`; return; }
+  if (!clips.length) { box.innerHTML = `<p class="muted small">No saved clips yet. Every clip you send or drop in is kept here for next time.</p>`; return; }
+  const day = t => new Date(t * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  box.innerHTML = `<div class="lib-head"><b>📚 My clips</b><span class="muted small">Tap to add or remove · newest first</span></div><div class="lib-grid"></div>`;
+  const g = $(".lib-grid", box);
+  for (const c of clips) {
+    const t = document.createElement("button"); t.className = "lib-clip";
+    const on = () => MG.files.some(f => f.library && f.name === c.name);
+    t.innerHTML = `<img loading="lazy" src="/api/projects/${c.pid}/thumb/${encodeURIComponent(c.thumb)}" alt="">
+      <span class="lib-meta">${c.kind === "video" ? `🎞 ${Math.round(c.duration)}s` : "🖼"} · ${day(c.added)}</span>
+      <span class="lib-reel"></span><span class="lib-tick">✓</span>`;
+    $(".lib-reel", t).textContent = c.reel;
+    t.title = c.name;
+    t.classList.toggle("on", on());
+    t.onclick = () => {
+      if (on()) MG.files = MG.files.filter(f => !(f.library && f.name === c.name));
+      else if (MG.files.some(f => f.name === c.name)) return toast("That clip is already in the list");
+      else MG.files = MG.files.concat([{ library: true, name: c.name, pid: c.pid, size: c.size }])
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      t.classList.toggle("on", on()); renderMgFiles();
+    };
+    g.append(t);
+  }
+}
+
 // ---------------------------------------------------------------- trim clips before making the reel
 const fmtT = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 function mgTrim(pid) {
@@ -383,6 +420,7 @@ function hideAllScreens() { ["#ideas", "#templates"].forEach(s => { const e = $(
   dz.ondragleave = () => dz.classList.remove("over");
   dz.ondrop = e => { e.preventDefault(); dz.classList.remove("over"); addMgFiles(e.dataTransfer.files); };
   $("#mgPhoneBtn").onclick = mgPhone;
+  $("#mgLibBtn").onclick = mgLibrary;
   $("#mgBackAll").onclick = () => { $("#mgVideo").pause(); showMgMulti(); };
   $$("#mgHowMany .chip").forEach(b => b.onclick = () => {
     MG.count = +b.dataset.n; MG.mode = b.dataset.mode;

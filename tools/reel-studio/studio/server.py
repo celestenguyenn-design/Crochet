@@ -567,6 +567,77 @@ def import_job(pid, paths):
     return job("import", work)
 
 
+# ---------------------------------------------------------------- my clips (reuse clips you already sent)
+
+
+def _own_clip(m):
+    return m.get("kind") in ("video", "photo") and not writer.ai_made(m) and m.get("proxy") and m.get("thumb")
+
+
+@app.get("/api/clips")
+def my_clips():
+    """Every clip and photo you've already brought in (from your phone or your computer), newest first.
+    One entry per file, even when several reels use it."""
+    seen, out = set(), []
+    for f in sorted(DATA.glob("*/project.json"), key=lambda f: -f.stat().st_mtime):
+        try:
+            p = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        for m in p.get("media", []):
+            src = f.parent / "media" / m["name"]
+            if not _own_clip(m) or not src.exists():
+                continue
+            st = src.stat()
+            key = (m["name"], st.st_size)
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(dict(pid=p["id"], name=m["name"], kind=m["kind"], duration=m.get("duration", 0), size=st.st_size,
+                            added=st.st_mtime, reel=p.get("name", ""), thumb=m["thumb"], proxy=m["proxy"]))
+    out.sort(key=lambda c: -c["added"])
+    return out
+
+
+def _link_or_copy(src, dst):
+    if dst.exists() or not src.exists():
+        return
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.link(src, dst)        # same file on disk: no extra space
+    except OSError:
+        shutil.copy2(src, dst)
+
+
+@app.post("/api/projects/{pid}/import-library")
+async def import_library(pid: str, req: Request):
+    """Bring clips you already sent into this reel, without uploading or processing them again."""
+    body = await req.json()
+    d = pdir(pid)
+    with LOCKS.setdefault(pid, threading.Lock()):
+        p = load(pid)
+        have = {m["name"] for m in p["media"]}
+        for it in body.get("items") or []:
+            name = Path(str(it.get("name", ""))).name
+            try:
+                sd = pdir(str(it.get("pid", "")))
+                sm = next(m for m in load(str(it["pid"]))["media"] if m["name"] == name)
+            except (HTTPException, StopIteration, KeyError):
+                continue
+            if name in have or not _own_clip(sm):
+                continue
+            _link_or_copy(sd / "media" / name, d / "media" / name)
+            _link_or_copy(sd / "proxies" / sm["proxy"], d / "proxies" / sm["proxy"])
+            _link_or_copy(sd / "thumbs" / sm["thumb"], d / "thumbs" / sm["thumb"])
+            p["media"].append({k: v for k, v in sm.items() if k not in ("keep", "skip")})
+            have.add(name)
+        p["media"].sort(key=lambda m: m["name"])
+        if not p["shots"] and p["media"]:
+            auto_edit(p)
+        p["version"] = p.get("version", 0) + 1
+        return save(p)
+
+
 @app.get("/api/projects/{pid}/proxy/{name}")
 def proxy(pid: str, name: str):
     f = pdir(pid) / "proxies" / Path(name).name
