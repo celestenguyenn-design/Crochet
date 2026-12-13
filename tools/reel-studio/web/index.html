@@ -343,7 +343,9 @@
 <div class="modal hidden" id="voModal">
   <div class="modal-card">
     <h2>🎙 Record a voiceover</h2>
-    <p>Press record: the reel plays from the start and you talk over it. Press stop when you're done.</p>
+    <p>Press record: after a 3-2-1 the reel plays from the start and you talk over it. Press stop when you're done.
+      The music goes quieter under your voice, and your voice goes into both exported files.</p>
+    <p class="muted small">Tip: headphones keep the music out of your mic.</p>
     <div class="vo-row"><button class="btn primary" id="voRec">● Record</button><button class="btn hidden" id="voStop">■ Stop</button><span id="voTime" class="mono"></span></div>
     <label class="check"><input type="checkbox" id="voCaps" checked> Make captions from my voice</label>
     <div id="voCurrent" class="muted small"></div>
@@ -578,6 +580,7 @@ clay charm"></textarea>
             <a class="btn primary" id="mgDownload">⬇ Download</a>
             <button class="btn" id="mgPhone">📱 Send to phone</button>
             <button class="btn" id="mgAgain">🔀 Make a different one</button>
+            <button class="btn" id="mgMyVoice" title="Talk over the reel, then post it with your voice">🎙 Add my voice</button>
             <button class="btn" id="mgEdit">✏️ Fine-tune it</button>
             <button class="btn hidden" id="mgBackAll">‹ All of them</button>
           </div>

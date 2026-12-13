@@ -222,6 +222,10 @@ async function showMgResult() {
   $("#mgPhone").onclick = () => sendToPhone(r.files);
   mgCheck().catch(() => {});
 }
+async function mgRecordVoice() {
+  const id = MG.pid; $("#magicModal").classList.add("hidden"); $("#mgVideo").pause(); hideAllScreens();
+  await openProject(id); openVo();
+}
 function mgEdit() { const id = MG.pid; $("#magicModal").classList.add("hidden"); $("#mgVideo").pause(); hideAllScreens(); openProject(id); }
 
 // ---------------------------------------------------------------- ideas & how to film
@@ -338,6 +342,7 @@ function hideAllScreens() { ["#ideas", "#templates"].forEach(s => { const e = $(
   $("#mgGo").onclick = () => mgMake(false);
   $("#mgAgain").onclick = () => { $("#mgVideo").pause(); mgMake(true); };
   $("#mgEdit").onclick = mgEdit;
+  $("#mgMyVoice").onclick = mgRecordVoice;
   coachData().then(c => { $("#seasonLine").textContent = `${c.season.month}: ${c.season.title.toLowerCase()} season. What's trending, and a shot-by-shot plan for filming it.`; }).catch(() => {});
 })();
 

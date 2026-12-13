@@ -49,6 +49,7 @@ function renderPack(el) {
   const c = S.p.copy || {}, pl = PLATFORMS[PK.tab];
   el.innerHTML = `<div class="pk-tabs">${Object.entries(PLATFORMS).map(([k, v]) => `<button class="chip${k === PK.tab ? " active" : ""}" data-k="${k}">${v.emoji} ${v.name}</button>`).join("")}</div>
     <div class="pk-file"><span class="muted small">Upload:</span> ${PK.files.length ? packFile(pl.file) : `<span class="muted small">the file above</span>`}</div>
+    ${S.p.voiceover && S.p.voiceover.file ? `<p class="pk-voice">🎙 Your voice is in both files. If you add a song in the app, keep it quiet (about 15-20%) so people can hear you, or skip the song.</p>` : ""}
     <ol class="pk-steps">${pl.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol><div class="pk-fields"></div>
     <p class="muted small">Copy, then paste in the app when you post. Reel Studio never posts anything for you.</p>`;
   $$(".pk-tabs .chip", el).forEach(b => b.onclick = () => { PK.tab = b.dataset.k; renderPack(el); });

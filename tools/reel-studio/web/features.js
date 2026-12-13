@@ -75,6 +75,7 @@ function openVo() {
   $("#voRemove").classList.toggle("hidden", !S.p.voiceover);
 }
 async function startRec() {
+  if (X.counting) return;
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
   catch (e) { return toast("I couldn't use the microphone: allow it in the browser's address bar and try again.", 5000); }
@@ -87,9 +88,14 @@ async function startRec() {
     const p = await api(`/api/projects/${S.pid}/voiceover`, { method: "POST", body: fd });
     commit(p, { saved: true }); $("#voModal").classList.add("hidden");
     if ($("#voCaps").checked) autoCaptions(); else toast("Voiceover added 🎙");
+    setTimeout(() => toast("Play it back to check it, then tap Export: the new files (and posting pack) will have your voice.", 7000), 2600);
   };
+  $("#voRec").classList.add("hidden");
+  X.counting = true;                       // 3-2-1, so the first words aren't cut off
+  for (const n of [3, 2, 1]) { $("#voTime").textContent = `${n}…`; await new Promise(r => setTimeout(r, 800)); }
+  X.counting = false;
   X.rec = rec; rec.start();
-  $("#voRec").classList.add("hidden"); $("#voStop").classList.remove("hidden");
+  $("#voStop").classList.remove("hidden");
   const muteMusic = S.p.music.volume; seek(0);
   if (S.p.voiceover) S.p.voiceover = null; // don't play the old take while recording
   play();
