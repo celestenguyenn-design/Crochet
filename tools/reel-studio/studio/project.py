@@ -101,13 +101,23 @@ def auto_edit(p, pace=None, max_steps=7):
     def center(w):
         return (w[0] + w[1]) / 2
 
+    def framing(m, w, base):
+        """Zoom in on the work when the clip is too wide (desk edges, the piece small in the middle)."""
+        boxes = {(round(h[0], 2), round(h[1], 2)): b for h, b in zip(m.get("highlights") or [], m.get("boxes") or [])}
+        x, y, z = boxes.get((round(w[0], 2), round(w[1], 2)), (0.5, 0.5, 1.0)) if w else (0.5, 0.5, 1.0)
+        z0 = min(1.65, max(base[0], z))
+        return dict(zoom=(round(z0, 2), round(z0 + (base[1] - base[0]), 2)), focus=(x, y))
+
     # the finished piece: the hook and the reveal (one long recording: look near its end)
     fin_hl = list(finale.get("highlights") or [])
-    reveal_c = center(fin_hl[0]) if fin_hl else finale.get("duration", 0) / 2
-    hook_c = center(fin_hl[1]) if len(fin_hl) > 1 else reveal_c
+    reveal_w = fin_hl[0] if fin_hl else None
+    hook_w = fin_hl[1] if len(fin_hl) > 1 else reveal_w
+    reveal_c = center(reveal_w) if reveal_w else finale.get("duration", 0) / 2
+    hook_c = center(hook_w) if hook_w else reveal_c
     if single:   # one long recording: it ends on the finished piece
         dur = finale.get("duration", 0)
         reveal_c, hook_c = max(dur / 2, dur - 2.8), max(dur / 2, dur - 5.5)
+        reveal_w = hook_w = None
 
     # steps: one per clip, and long clips (one long recording, a time-lapse) get several, in time order
     want = min(max_steps, max(len(middle), cfg.get("steps", 5)))
@@ -125,7 +135,7 @@ def auto_edit(p, pace=None, max_steps=7):
                 grew = True
         if not grew:
             break
-    shots = [make_shot(p, finale, cfg["hook"], speed=1.0, center=hook_c, zoom=(1.25, 1.35))]
+    shots = [make_shot(p, finale, cfg["hook"], speed=1.0, center=hook_c, **framing(finale, hook_w, (1.25, 1.35)))]
     for m in middle:
         hl = list(m.get("highlights") or [])
         src_len = cfg["beats"] * beat(p) * cfg["speed"]
@@ -141,13 +151,13 @@ def auto_edit(p, pace=None, max_steps=7):
         picks = sorted(picks, key=lambda w: w[0]) or [None]
         for w in picks:
             shots.append(make_shot(p, m, cfg["beats"], speed=cfg["speed"], center=center(w) if w else None,
-                                   ramp=cfg["ramp"], zoom=(1.0, 1.06)))
-    shots.append(make_shot(p, finale, cfg["reveal"], speed=1.0, center=reveal_c, zoom=(1.1, 1.3)))
+                                   ramp=cfg["ramp"], **framing(m, w, (1.0, 1.06))))
+    shots.append(make_shot(p, finale, cfg["reveal"], speed=1.0, center=reveal_c, **framing(finale, reveal_w, (1.1, 1.3))))
     p["shots"] = shots
     b = beat(p)
     hook_end = shots[0]["dur"]
     reveal_start = total(p) - shots[-1]["dur"]
-    caps = [dict(id=_sid(), start=0.05, end=round(hook_end, 3), text="wait for the end...", pos="top")]
+    caps = [dict(id=_sid(), start=0.05, end=round(hook_end, 3), text="it doesn't look like much yet", pos="top")]
     t = hook_end
     for i, s in enumerate(shots[1:-1]):
         caps.append(dict(id=_sid(), start=round(t, 3), end=round(t + s["dur"], 3), text="", pos="top"))

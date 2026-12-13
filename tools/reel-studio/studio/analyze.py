@@ -64,7 +64,36 @@ def sample_frames(src, fps=2.0, size=(72, 128)):
     return np.frombuffer(raw[: n * w * h], np.uint8).reshape(n, h, w).astype(np.float32)
 
 
-def highlights(src, window=4.0, top=8, fps=2.0, stats=None):
+HL_VERSION = 2     # bump when the picking changes, so older imports get re-scored
+
+
+def work_box(fr):
+    """Where the work is in these frames (hands moving + the detailed piece), and how far to zoom in so
+    it fills the picture instead of the desk around it. Returns (x, y, zoom) in the 9:16 frame."""
+    n, h, w = fr.shape
+    bs = 8
+    gh, gw = h // bs, w // bs
+    f = fr[:, : gh * bs, : gw * bs]
+    mot = np.abs(np.diff(f, axis=0)).mean(axis=0) if n > 1 else np.zeros(f.shape[1:], np.float32)
+    mot_b = mot.reshape(gh, bs, gw, bs).mean(axis=(1, 3))
+    det_b = f.mean(axis=0).reshape(gh, bs, gw, bs).std(axis=(1, 3))
+    m = 0.6 * mot_b / (mot_b.max() + 1e-3) + 0.4 * det_b / (det_b.max() + 1e-3)
+    wgt = np.clip(m - np.percentile(m, 55), 0, None)
+    if wgt.sum() <= 1e-6:
+        return 0.5, 0.5, 1.0
+    ys, xs = np.mgrid[0:gh, 0:gw]
+    xs, ys = (xs + 0.5) / gw, (ys + 0.5) / gh
+    cx, cy = float((wgt * xs).sum() / wgt.sum()), float((wgt * ys).sum() / wgt.sum())
+    sx = float(np.sqrt((wgt * (xs - cx) ** 2).sum() / wgt.sum()))
+    sy = float(np.sqrt((wgt * (ys - cy) ** 2).sum() / wgt.sum()))
+    bw, bh = min(1.0, max(0.4, 4.2 * sx)), min(1.0, max(0.4, 4.2 * sy))
+    z = min(1.65, 1 / bw, 1 / bh)
+    if z < 1.12:            # already fills the frame
+        z = 1.0
+    return round(cx, 3), round(cy, 3), round(z, 2)
+
+
+def highlights(src, window=4.0, top=8, fps=2.0, stats=None, boxes=None):
     """Best moments of a clip: steady, sharp, bright enough, with hands actively working (not frozen,
     not chaos, not blurry or dark). Returns [(start, end, score 0..1)], best first, non-overlapping.
     If `stats` is a dict, it's filled with numbers used to spot the finished-piece shot."""
@@ -88,6 +117,18 @@ def highlights(src, window=4.0, top=8, fps=2.0, stats=None):
     luma = fr.mean(axis=(1, 2))
     score *= np.clip((luma - 25) / 45, 0.15, 1.0)                  # too dark: lights off, hand over the lens
     score *= np.clip(0.35 + sharp / max(np.percentile(sharp, 75), 1e-3), 0.3, 1.0)   # blurry / out of focus
+    # the work happens in the middle: hands moving all over the frame is setting up, moving things
+    # around or reaching for the phone, not making
+    mot_map = np.concatenate([np.zeros_like(fr[:1]), np.abs(np.diff(fr, axis=0))])
+    centred = mot_map[:, 24:104, 12:60].mean(axis=(1, 2)) / (mot_map.mean(axis=(1, 2)) + 1e-3)
+    score *= np.clip(0.55 + 0.45 * (centred - 0.9) / 0.6, 0.55, 1.0)
+    # the first and last seconds of a clip are usually setup (sticking things down, hitting record)
+    n, dur = len(fr), len(fr) / fps
+    if dur > 6:
+        edge = int(min(2.5, dur * 0.12) * fps)
+        ramp = np.linspace(0.55, 1.0, max(1, edge))
+        score[:edge] *= ramp
+        score[n - edge:] *= ramp[::-1]
     if stats is not None:
         n = len(fr)
         tail = slice(int(n * 0.7), n)
@@ -97,16 +138,38 @@ def highlights(src, window=4.0, top=8, fps=2.0, stats=None):
                      dark=round(float((luma < 40).mean()), 3))
     k = max(1, int(window * fps))
     win = np.convolve(score, np.ones(k) / k, mode="valid")
+    # steady, repeating work (stitch after stitch) beats one big one-off movement (repositioning the piece)
+    if len(motion) >= k:
+        mw = np.lib.stride_tricks.sliding_window_view(motion, k)
+        cv = mw.std(axis=1) / (mw.mean(axis=1) + 1e-3)
+        win = win * np.clip(1.25 - 0.5 * cv, 0.6, 1.0)
     picks, used = [], np.zeros(len(win), bool)
     for i in np.argsort(-win):
         if used[i]:
             continue
         picks.append((round(i / fps, 2), round((i + k) / fps, 2), float(win[i])))
+        if boxes is not None:
+            boxes.append(work_box(fr[i: i + k]))
         used[max(0, i - k): i + k] = True
         if len(picks) >= top:
             break
     best = max(p[2] for p in picks) or 1
+    if boxes is not None:
+        boxes[:] = [list(b) for b in boxes]
     return [(a, b, round(s / best, 3)) for a, b, s in picks]
+
+
+def rescore(entry, project_dir):
+    """Re-pick an older import's best moments with the current rules (fast: small proxy frames)."""
+    if entry.get("kind") != "video" or entry.get("hl_v") == HL_VERSION:
+        return False
+    proxy = Path(project_dir) / "proxies" / str(entry.get("proxy") or "")
+    if not proxy.is_file():
+        return False
+    stats, boxes = {}, []
+    entry["highlights"] = highlights(proxy, stats=stats, boxes=boxes)
+    entry["stats"], entry["boxes"], entry["hl_v"] = stats, boxes, HL_VERSION
+    return True
 
 
 def import_media(src, project_dir):
@@ -127,9 +190,9 @@ def import_media(src, project_dir):
         strip = pdir / "thumbs" / (src.stem + ".jpg")
         if not strip.exists():
             filmstrip(proxy, strip)
-        stats = {}
-        entry["highlights"] = highlights(proxy, stats=stats)
-        entry["stats"] = stats
+        stats, boxes = {}, []
+        entry["highlights"] = highlights(proxy, stats=stats, boxes=boxes)
+        entry["stats"], entry["boxes"], entry["hl_v"] = stats, boxes, HL_VERSION
     elif kind == "photo":
         proxy = pdir / "proxies" / (src.stem + ".jpg")
         if not proxy.exists():

@@ -3,6 +3,7 @@
 The first use downloads a small model (~250 MB). Transcripts are cached per clip.
 """
 import json
+import re
 import os
 import subprocess
 import uuid
@@ -36,7 +37,7 @@ def transcribe(path, cache_dir):
     path = Path(path)
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    cache = cache_dir / (path.name + ".json")
+    cache = cache_dir / (path.name + ".v2.json")      # v2: stricter speech check (old caches had noise as words)
     if cache.exists() and cache.stat().st_mtime >= path.stat().st_mtime:
         return json.loads(cache.read_text())
     import numpy as np
@@ -46,17 +47,41 @@ def transcribe(path, cache_dir):
     if audio.size < 1600:
         cache.write_text("[]")
         return []
-    segments, _ = _whisper().transcribe(audio, word_timestamps=True, vad_filter=True)
+    segments, _ = _whisper().transcribe(audio, word_timestamps=True, vad_filter=True,
+                                        vad_parameters=dict(threshold=0.6, min_speech_duration_ms=300),
+                                        condition_on_previous_text=False)
     words = []
     for seg in segments:
-        if seg.no_speech_prob > 0.75:
+        # Whisper "hears" words in yarn rustle, clay tapping and music. Keep only segments it is sure are speech.
+        if seg.no_speech_prob > 0.45 or seg.avg_logprob < -0.9 or seg.compression_ratio > 2.4:
+            continue
+        if HALLUCINATION.match(seg.text or ""):
             continue
         for w in seg.words or []:
             t = w.word.strip()
-            if t:
+            if t and (w.probability or 0) >= 0.45 and re.search(r"[A-Za-z0-9]", t):
                 words.append(dict(w=t, a=round(w.start, 3), b=round(w.end, 3)))
+    if not real_speech(words, audio.size / 16000):
+        words = []
     cache.write_text(json.dumps(words))
     return words
+
+
+# what Whisper typically invents over background noise or music
+HALLUCINATION = re.compile(r"^\W*(thank(s| you)( so much)?( for watching)?|thanks for watching|you|bye|okay|oh|"
+                           r"(please )?subscribe.*|like and subscribe.*|music|applause|laughter|silence|"
+                           r"\[.*\]|\(.*\)|[\s♪♫.…]*)\W*$", re.I)
+
+
+def real_speech(words, dur):
+    """Someone is actually talking: enough words, spread over enough time, and not one word on repeat."""
+    if len(words) < 4:
+        return False
+    spoken = sum(w["b"] - w["a"] for w in words)
+    if dur > 0 and spoken / dur < 0.08 and len(words) < 10:
+        return False
+    uniq = {re.sub(r"\W", "", w["w"].lower()) for w in words}
+    return len(uniq) >= max(3, 0.35 * len(words))
 
 
 def chunk(words, max_words=3, max_gap=0.6, max_len=1.6):
@@ -106,6 +131,8 @@ def auto_captions(p, media_dir, cache_dir, voiceover_path=None, progress=None):
             path = Path(media_dir) / s["media"]
             if s["kind"] == "video" and not s.get("mute") and shot_speed(s) <= MAX_SPEECH_SPEED and probe(path)["has_audio"]:
                 inside = [w for w in transcribe(path, cache_dir) if s["in"] - 0.05 <= w["a"] < s["out"]]
+                if len(inside) < 3:        # a stray word or two in this step: not someone talking
+                    inside = []
                 for c in chunk(inside):
                     a = _source_to_output(s, t, max(c["a"], s["in"]))
                     b = _source_to_output(s, t, min(c["b"], s["out"]))

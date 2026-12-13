@@ -381,7 +381,7 @@ async function addQuestionSticker() {
   const T = total(), start = +Math.max(0, T - Math.min(4, T * 0.35)).toFixed(2);
   const blob = await textPng(text, "pill", "Sniglet-ExtraBold", "#ff7eb6");
   const up = await uploadSticker(blob);
-  const o = { id: Math.random().toString(16).slice(2, 10), kind: "text", file: up.file, text, style: "pill", font: "Sniglet-ExtraBold", color: "#ff7eb6", x: 0.5, y: 0.58, scale: Math.min(0.68, 0.2 + 0.03 * text.length), rot: 0, start, end: +T.toFixed(2), anim: "pop" };
+  const o = { id: Math.random().toString(16).slice(2, 10), kind: "text", file: up.file, text, style: "pill", font: "Sniglet-ExtraBold", color: "#ff7eb6", x: 0.5, y: 0.2, scale: Math.min(0.68, 0.2 + 0.03 * text.length), rot: 0, start, end: +T.toFixed(2), anim: "pop" };
   S.p.overlays = (S.p.overlays || []).concat([o]);
   await api(`/api/projects/${S.pid}`, { method: "PUT", body: JSON.stringify(S.p) });
 }

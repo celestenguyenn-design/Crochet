@@ -175,7 +175,7 @@ class Drawer:
         if cur:
             lines.append(cur)
         lh = int(size * 1.22)
-        cy = H * (0.56 if self.safe else 0.6) + size * 0.5
+        cy = H * (0.7 if self.safe else 0.75) + size * 0.5   # lower third: never over the work
         top = cy - lh * len(lines) / 2
         # whole chunk pops in; the active word gets a little bounce
         k0 = t - c["start"]

@@ -20,7 +20,7 @@ function drawWordCaption(L, c) {
   const lines = []; let cur = [], cw = 0;
   for (const it of items) { if (cur.length && cw + gap + it.ww > W * 0.86) { lines.push(cur); cur = []; cw = 0; } cur.push(it); cw += (cw ? gap : 0) + it.ww; }
   if (cur.length) lines.push(cur);
-  const lh = Math.round(size * 1.22), cy = H * (L.safe ? 0.56 : 0.6) + size * 0.5, top = cy - lh * lines.length / 2;
+  const lh = Math.round(size * 1.22), cy = H * (L.safe ? 0.7 : 0.75) + size * 0.5, top = cy - lh * lines.length / 2;
   const k0 = t - c.start, enter = 0.86 + 0.14 * (1 - (1 - Math.min(1, k0 / 0.14)) ** 3);
   const outA = c.end - t > 0.08 ? 1 : Math.max(0, (c.end - t) / 0.08);
   ctx.globalAlpha = outA;

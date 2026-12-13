@@ -353,9 +353,9 @@ def build(p, r, seed=None, music_dir=None):
     stickers = []
     if r["format"] == "asmr":
         stickers.append(dict(kind="text", text="sound on", style="pill", font=font, color=color,
-                             start=round(hook_end, 2), end=round(hook_end + 2.5, 2), x=0.5, y=0.7, scale=0.4, anim="pop", rot=0))
+                             start=round(hook_end, 2), end=round(hook_end + 2.5, 2), x=0.5, y=0.21, scale=0.4, anim="pop", rot=0))
     stickers.append(dict(kind="text", text=question, style=r["sticker_style"], font=font, color=color,
-                         start=round(reveal_at + 1.2, 2), end=round(T, 2), x=0.5, y=0.6,
+                         start=round(reveal_at + 1.2, 2), end=round(T, 2), x=0.5, y=0.2,
                          scale=min(0.68, 0.2 + 0.03 * len(question)), anim=r["sticker_anim"], rot=rng.choice([-4, 0, 4])))
     q["overlays"] = [o for o in (q.get("overlays") or []) if not o.get("magic")]
     q["recipe"] = r

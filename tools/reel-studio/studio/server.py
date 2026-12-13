@@ -1257,6 +1257,8 @@ async def make_it_for_me(pid: str, req: Request):
         prog(0.05, "Choosing a style your recent reels haven't used…")
         with LOCKS.setdefault(pid, threading.Lock()):
             p0 = load(pid)
+            if any([analyze.rescore(m, DATA / pid) for m in p0["media"]]):
+                save(p0)          # older imports: re-pick their best moments and framing with the current rules
             if topic:
                 p0["name"] = topic[:60]
             r = magic.recipe(p0, DATA, body.get("vibe") or "surprise", body.get("idea") or None, seed, topic,
