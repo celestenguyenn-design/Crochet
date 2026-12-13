@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import tunes
 from .engine import FLAVORS, SFX_THEMES
-from .project import apply_ops, auto_edit, total
+from .project import apply_ops, auto_edit, keep_range, link_captions, retime_captions, total
 from .writer import fit_name, has_pattern, material, no_emoji, thing_of, wrap2
 
 ANIMS = ["fade", "pop", "words", "type", "bounce", "slide"]
@@ -281,6 +281,23 @@ def build(p, r, seed=None, music_dir=None):
     bpm = rng.randint(lo, hi)
     q["bpm"] = bpm
     auto_edit(q, r["pace"], max_steps=fmt.get("max_steps", 7))
+    if r.get("length") and len(q["shots"]) > 2:      # "about 20 seconds": stretch/shrink the steps, keep hook + reveal
+        T0 = total(q)
+        ends = q["shots"][0]["dur"] + q["shots"][-1]["dur"]
+        mid = T0 - ends
+        want = max(len(q["shots"][1:-1]) * 1.2, float(r["length"]) - ends)
+        if mid > 0 and abs(want - mid) > 0.8:
+            f = want / mid
+            link_captions(q)
+            for s in q["shots"][1:-1]:
+                s["dur"] = round(s["dur"] * f, 4)
+                if s.get("kind") == "video":     # keep the speed the same: show more (or less) of the clip
+                    lo, hi = keep_range(next((m for m in q["media"] if m["name"] == s["media"]), {}))
+                    span = min(hi - lo, (s["out"] - s["in"]) * f)
+                    c = (s["in"] + s["out"]) / 2
+                    a = max(lo, min(c - span / 2, hi - span))
+                    s["in"], s["out"] = round(a, 3), round(a + span, 3)
+            retime_captions(q, None)
     fill, stroke = PALETTES[r["palette"]]
     if FLAVORS[r["flavor"]].get("box"):     # text sits on a white label: use the palette's dark color
         fill = stroke
@@ -295,7 +312,7 @@ def build(p, r, seed=None, music_dir=None):
     q["flavor"] = r["flavor"]
 
     # captions: hook, a line per step (not every step: some breathing room), reveal and a question
-    hook = hook_for(r, q, rng)
+    hook = r.get("hook_text") or hook_for(r, q, rng)      # your own hook from the prompt wins
     mat = r["material"]
     sets = STEPS["crochet" if mat == "crochet" else "clay"]
     lines = sets[r["step_set"] % len(sets)]
@@ -319,7 +336,7 @@ def build(p, r, seed=None, music_dir=None):
                 picked[rng.randrange(1, mids - 1)] = ""
         for i, text in enumerate(picked[:mids]):
             cap_ops.append({"op": "caption_for_shot", "index": i + 1, "text": wrap2(text)})
-        reveal = _fill(rng.choice(REVEAL_LINES), r["thing"], mat, 0, rng)
+        reveal = r.get("end_text") or _fill(rng.choice(REVEAL_LINES), r["thing"], mat, 0, rng)
         cap_ops.append({"op": "caption_for_shot", "index": -1, "pos": "bottom", "text": wrap2(reveal)})
     q, _ = apply_ops(q, cap_ops)
     q["hook_style"] = r["hook_style"]

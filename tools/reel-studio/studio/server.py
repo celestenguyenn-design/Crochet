@@ -1311,11 +1311,25 @@ async def make_it_for_me(pid: str, req: Request):
     if not p["media"]:
         raise HTTPException(400, "Add your clips first.")
     topic = str(body.get("topic") or "").strip()
+    prompt = str(body.get("prompt") or "").strip()[:1000]
 
     def work(prog):
+        nonlocal topic
         import random as _r
         seed = body.get("seed") or _r.randrange(1 << 30)
-        from . import depth, opener, talk
+        from . import brief, depth, opener, talk
+        # your prompt: what to make and which clips to use
+        b = {}
+        if prompt:
+            prog(0.01, "Reading what you asked for…")
+            clips = [str(c) for c in (body.get("clips") or [])] or sorted(m["name"] for m in load(pid)["media"] if not writer.ai_made(m))
+            b = brief.understand(prompt, clips)
+            with LOCKS.setdefault(pid, threading.Lock()):
+                p1 = load(pid)
+                brief.apply_to_media(p1, b, clips)
+                save(p1)
+            if not topic and b.get("thing"):
+                topic = b["thing"]
         # talking clips (face to camera, or your voice over your hands) get the talking edit
         talking = []
         if body.get("talking", True) and speech.available():
@@ -1336,14 +1350,29 @@ async def make_it_for_me(pid: str, req: Request):
                 save(p0)          # older imports: re-pick their best moments and framing with the current rules
             if topic:
                 p0["name"] = topic[:60]
-            r = magic.recipe(p0, DATA, body.get("vibe") or "surprise", body.get("idea") or None, seed, topic,
-                             body.get("format"), body.get("template"))
+            vibe = b.get("vibe") or body.get("vibe") or "surprise"
+            if vibe not in magic.VIBES:
+                vibe = "surprise"
+            r = magic.recipe(p0, DATA, vibe, None if b.get("format") else body.get("idea") or None, seed, topic,
+                             b.get("format") or body.get("format"), body.get("template"))
+            if b.get("pace"):
+                r["pace"] = b["pace"]
+            for k, rk in (("length", "length"), ("hook", "hook_text"), ("end_text", "end_text")):
+                if b.get(k):
+                    r[rk] = b[k]
+            if b.get("narrate"):
+                r["narrate"] = True
+            if b:
+                r["brief"] = dict(prompt=prompt, understood=brief.summary(b, []))
             if body.get("label"):
                 label = r["format_name"] if body.get("format") and body["format"] != r["format"] else body["label"]
                 p0["name"] = f"{writer.thing_of(p0, topic)} · {label}"[:70]
                 r["label"] = label
             prog(0.2, "Finding the best moments and writing an original song…")
             q, extra = magic.build(p0, r, seed, DATA / pid / "music")
+            if b.get("music") is False:          # "no music": just the clips' own sounds (and your voice)
+                q["music"]["file"] = None
+                q["clay_audio"] = max(float(q.get("clay_audio") or 0), 0.9)
             prog(0.6, "Writing your hook, captions and hashtags…")
             try:
                 q["copy"] = writer.write(q, topic, seed, use_ai=True)
@@ -1370,7 +1399,9 @@ async def make_it_for_me(pid: str, req: Request):
             opener.auto(q, "talk" if r.get("talking") else r["format"], rng, depth_ok=depth.ready())
             from . import checkup     # run the engagement fixes it can do on its own
             bad = [c["id"] for c in checkup.checks(q, DATA / pid / "stickers") if not c["ok"] and c["how"] == "server"
-                   and c["id"] != "sound" and not (r.get("talking") and c["id"] in ("pace", "length", "hook_fast"))]
+                   and c["id"] != "sound" and not (r.get("talking") and c["id"] in ("pace", "length", "hook_fast"))
+                   and not (b.get("length") and c["id"] in ("length", "pace"))       # you asked for this length
+                   and not (b.get("hook") and c["id"] == "hook_text")]               # and this hook
             if bad:
                 q, _ = checkup.fix(q, bad, DATA, pid)
             from . import templates as _tp      # fast & bold templates: beat cuts, punches, big words

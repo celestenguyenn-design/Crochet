@@ -20,7 +20,7 @@ async function openMagic(pre = {}) {
   MG.files = []; MG.pid = null; $("#mgLibBox").classList.add("hidden"); MG.last = null; MG.inbox = null; MG.removed = new Set(); clearInterval(MG.poll); $("#mgPhoneBox").classList.add("hidden"); $("#mgFiles").value = ""; renderMgFiles();
   $("#magicModal").classList.remove("hidden"); mgPage(1);
   const c = await coachData();
-  $("#mgTopic").value = pre.topic || "";
+  $("#mgTopic").value = pre.topic || ""; $("#mgPrompt").value = pre.prompt || "";
   MG.count = pre.week ? 4 : 1; MG.mode = pre.week ? "week" : "one"; MG.multi = null;
   $$("#mgHowMany .chip").forEach(x => x.classList.toggle("active", x.dataset.mode === MG.mode));
   const vb = $("#mgVibes"); vb.innerHTML = ""; MG.vibe = pre.vibe || "surprise";
@@ -50,7 +50,7 @@ function renderMgFiles() {
   MG.files.forEach((f, i) => {
     const d = document.createElement("div"); d.className = "mg-file" + (i === MG.files.length - 1 && MG.files.length > 1 ? " last" : "");
     d.innerHTML = `<span>${f.library ? "📚" : f.remote ? "📱" : /^image|\.(jpe?g|png|webp|heic)$/i.test(f.type || f.name) ? "🖼" : "🎞"}</span><b></b><span class="muted small">${(f.size / 1048576).toFixed(1)} MB${i === MG.files.length - 1 && MG.files.length > 1 ? " · finished piece (hook + reveal)" : ""}</span><button class="icon-btn small" title="Remove">✕</button>`;
-    $("b", d).textContent = f.name;
+    $("b", d).textContent = `${i + 1}. ${f.name}`;      // the number you can use in your prompt ("use clip 2")
     $("button", d).onclick = () => { if (f.remote) (MG.removed = MG.removed || new Set()).add(f.name); MG.files.splice(i, 1); renderMgFiles(); };
     el.append(d);
   });
@@ -128,7 +128,7 @@ async function mgMake(again) {
   if (MG.busy) return;
   MG.busy = true; mgPage(3); $("#mgStage").textContent = "This takes a minute or two. You can leave this open.";
   const topic = again ? MG.opts.topic : $("#mgTopic").value.trim();
-  const opts = again ? (MG.optsBy[MG.pid] || MG.opts) : { topic, vibe: MG.vibe, idea: $("#mgIdea").value, narrate: $("#mgNarrate").checked, voice: $("#mgVoice").value,
+  const opts = again ? (MG.optsBy[MG.pid] || MG.opts) : { topic, prompt: $("#mgPrompt").value.trim(), clips: MG.files.map(f => f.name), vibe: MG.vibe, idea: $("#mgIdea").value, narrate: $("#mgNarrate").checked, voice: $("#mgVoice").value,
     template: MG.template || undefined, alive: !$("#mgAliveRow").classList.contains("hidden") && $("#mgAlive").checked };
   if (!again) { MG.opts = opts; MG.optsBy = {}; MG.multi = null; }
   const count = again ? 1 : MG.count;
@@ -223,25 +223,49 @@ function mgTrim(pid) {
       const src = `/api/projects/${pid}/proxy/${encodeURIComponent(m.proxy)}`;
       d.innerHTML = (m.kind === "video" ? `<video src="${src}" controls muted playsinline preload="metadata"></video>` : `<img src="${src}" alt="">`) +
         `<div class="trim-side"><b>${esc(m.name)}</b>
-          ${m.kind === "video" ? `<div class="trim-bar"><i></i></div><div class="muted small trim-range"></div>
+          ${m.kind === "video" ? `<div class="trim-bar"><i></i></div><div class="trim-range"></div>
+          <label class="trim-slider"><span>Start</span><input type="range" class="ts-a" min="0" step="0.1"><b class="ts-at"></b></label>
+          <label class="trim-slider"><span>End</span><input type="range" class="ts-b" min="0" step="0.1"><b class="ts-bt"></b></label>
           <div class="trim-btns"><button class="btn small-btn" data-a="start">⟦ Start here</button><button class="btn small-btn" data-a="end">End here ⟧</button><button class="btn small-btn" data-a="reset">Use all</button></div>` : ""}
           <label class="check small"><input type="checkbox" class="trim-skip"> Don't use this one</label></div>`;
-      const v = $("video", d), D = +m.duration || 0;
+      const v = $("video", d);
+      let D = +m.duration || 0;
+      // start and end are kept separately, so setting one never undoes the other
+      let A = m.keep ? m.keep[0] : 0, B = m.keep ? m.keep[1] : D;
+      const save = () => {
+        if (A <= 0.05 && B >= D - 0.05) delete m.keep;      // the whole clip: let Reel Studio pick the best part
+        else m.keep = [+A.toFixed(2), +B.toFixed(2)];
+      };
       const show = () => {
         if (!v) return;
-        const [a, b] = m.keep || [0, D];
-        $(".trim-bar i", d).style.cssText = `left:${a / D * 100}%;width:${(b - a) / D * 100}%`;
-        $(".trim-range", d).textContent = m.keep ? `Using ${fmtT(a)} to ${fmtT(b)} (${(b - a).toFixed(1)} s) of ${fmtT(D)}` : `Using the best part of all ${fmtT(D)}`;
+        $(".trim-bar i", d).style.cssText = `left:${A / D * 100}%;width:${(B - A) / D * 100}%`;
+        $(".trim-range", d).innerHTML = m.keep ? `Using <b>${fmtT(A)}</b> to <b>${fmtT(B)}</b> <span class="muted">(${(B - A).toFixed(1)} s of ${fmtT(D)})</span>`
+          : `<span class="muted">Using the best part of all ${fmtT(D)}</span>`;
+        const sa = $(".ts-a", d), sb = $(".ts-b", d);
+        sa.max = sb.max = D.toFixed(1); sa.value = A; sb.value = B;
+        $(".ts-at", d).textContent = fmtT(A); $(".ts-bt", d).textContent = fmtT(B);
       };
-      $$("[data-a]", d).forEach(btn => btn.onclick = () => {
-        const t = +v.currentTime.toFixed(2), [a, b] = m.keep || [0, D];
-        if (btn.dataset.a === "reset") delete m.keep;
-        else if (btn.dataset.a === "start") m.keep = [t, t < b - 0.5 ? b : D];
-        else m.keep = [t > a + 0.5 ? a : 0, t];
-        if (m.keep && m.keep[1] - m.keep[0] < 1) { toast("Pick at least a second"); delete m.keep; }
-        if (m.keep && m.keep[0] <= 0.05 && m.keep[1] >= D - 0.05) delete m.keep;
-        show();
-      });
+      const setA = t => {
+        if (t > B - 1) { toast(`Start needs to be at least a second before the end (${fmtT(B)}). Move the video earlier, or set the end first.`, 5000); return false; }
+        A = Math.max(0, t); save(); show(); return true;
+      };
+      const setB = t => {
+        if (t < A + 1) { toast(`End needs to be at least a second after the start (${fmtT(A)}). Play a bit further, then tap End here.`, 5000); return false; }
+        B = Math.min(D, t); save(); show(); return true;
+      };
+      if (v) {
+        v.addEventListener("loadedmetadata", () => {        // trust the video's own length if it differs
+          if (v.duration && isFinite(v.duration) && Math.abs(v.duration - D) > 0.3) { if (B >= D - 0.05) B = v.duration; D = v.duration; save(); show(); }
+        });
+        $$("[data-a]", d).forEach(btn => btn.onclick = () => {
+          const t = +(+v.currentTime).toFixed(2);
+          if (btn.dataset.a === "reset") { A = 0; B = D; save(); show(); }
+          else if (btn.dataset.a === "start") setA(t);
+          else setB(t);
+        });
+        $(".ts-a", d).oninput = e => { const t = +e.target.value; if (t > B - 1) { e.target.value = A; return; } A = t; save(); show(); v.pause(); v.currentTime = t; };
+        $(".ts-b", d).oninput = e => { const t = +e.target.value; if (t < A + 1) { e.target.value = B; return; } B = t; save(); show(); v.pause(); v.currentTime = t; };
+      }
       const sk = $(".trim-skip", d); sk.checked = !!m.skip;
       sk.onchange = () => { m.skip = sk.checked; d.classList.toggle("skipped", sk.checked); };
       d.classList.toggle("skipped", !!m.skip);
@@ -305,6 +329,10 @@ async function showMgResult() {
   $("#mgTrend").classList.toggle("hidden", !plain); if (plain) $("#mgNoMusic").href = url(plain) + "?download=1";
   $("#mgTitle").textContent = (S.p.topic || S.p.name || "Your reel") + " ✨";
   $("#mgAbout").innerHTML = r.about.map(a => `<span class="about"><small>${esc(a.k)}</small>${esc(a.v)}</span>`).join("");
+  const br = (r.recipe || {}).brief, bx = $("#mgBrief");
+  bx.classList.toggle("hidden", !br);
+  if (br) bx.innerHTML = `<b>✍️ From what you asked:</b> ${br.understood.length ? br.understood.map(esc).join(" · ")
+    : "I couldn't pick out anything specific, so I chose for you. Try naming clips by number, a vibe, or a hook in quotes."}`;
   const cp = $("#mgCopy"); cp.innerHTML = "";
   if (S.p.copy) cp.append(...copyBoxes(S.p.copy));
   $("#mgPhone").onclick = () => sendToPhone(r.files);

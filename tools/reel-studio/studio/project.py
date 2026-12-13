@@ -110,12 +110,13 @@ def auto_edit(p, pace=None, max_steps=7):
     cfg = PACES.get(pace, PACES["calm"])
     p["pace"] = pace
     # your own clips only (not the moving photos / studio backgrounds the AI tools made)
-    media = sorted((m for m in p["media"] if not str(m["name"]).startswith(("alive-", "studio-")) and not m.get("skip")),
-                   key=lambda m: m["name"])
+    media = sorted((m for m in p["media"] if not str(m["name"]).startswith(("alive-", "studio-"))
+                    and not m.get("skip") and not m.get("prompt_skip")),
+                   key=lambda m: (m.get("order", 999), m["name"]))       # your prompt's order, else filming order
     media = [dict(m, highlights=kept_highlights(m), all_highlights=m.get("highlights") or []) for m in media]     # only what you kept when trimming
     if not media:
         raise ValueError("Import some clips or photos first.")
-    finale = finale_of(media)
+    finale = next((m for m in media if m.get("finale")), None) or finale_of(media)   # "end with clip 5"
     single = len(media) == 1 and finale["kind"] == "video"
     middle = [m for m in media if m is not finale] or [finale]
     # if there are more clips than steps, keep the best-scoring ones (still in filming order)
