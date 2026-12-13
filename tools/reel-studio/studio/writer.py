@@ -15,21 +15,32 @@ STYLES = {"wait": "Wait for it", "pov": "POV", "question": "Question", "speed": 
           "story": "Story", "asmr": "Sound on / ASMR", "challenge": "Challenge", "other": "Other"}
 
 HOOKS = {
-    "wait": ["wait for the end…", "the ending is too cute 🥹", "don't skip the reveal", "watch till the last second",
-             "it gets cuter, i promise"],
+    "wait": ["the last part is my favorite", "keep watching for the face", "it doesn't look like much yet",
+             "trust the process on this one", "the face goes on at the end"],
     "pov": ["pov: you ordered a {thing}", "pov: your {thing} is being made just for you",
-            "pov: you found a tiny {material} shop", "pov: you asked for a {thing} and i said yes"],
-    "question": ["would you keep it or gift it?", "guess what i'm making 👀", "rate this {thing} 1-10",
-                 "what should i make next?", "how long do you think this took?"],
-    "speed": ["making a {thing} in {secs} seconds", "{hours} hours of work in {secs} seconds",
-              "start to finish: {thing}", "{thing} speedrun ⏱"],
-    "story": ["this started as a blob of {stuff}", "from {stuff} to {thing}", "i made a {thing} and…",
-              "my most requested {thing}", "made this for my shop and i'm obsessed"],
-    "asmr": ["sound on for this one 🔊", "the squish at the end 🤭", "satisfying {material} asmr",
-             "the most satisfying part is the end"],
-    "challenge": ["can i make it even tinier?", "making the tiniest {thing} ever", "first try making a {thing}",
-                  "making a {thing} with only {n} colors"],
+            "pov: you asked for a {thing} and i said yes"],
+    "question": ["would you keep it or gift it?", "guess what this turns into", "what would you name it?",
+                 "how long do you think this took?", "what should i make next?"],
+    "speed": ["{hours} hours of work in {secs} seconds", "start to finish: {thing}"],
+    "story": ["this started as a ball of {stuff}", "from {stuff} to {thing}", "someone asked for a {thing}",
+              "attempt two at a {thing}", "a {thing}, because why not"],
+    "asmr": ["sound on for this one", "the {material} sounds are the best part", "no talking, just {material}"],
+    "challenge": ["can i make it even tinier?", "first try making a {thing}", "making a {thing} with only {n} colors"],
 }
+
+# Lines that read as generic AI / template copy. Anything the AI writes that hits one is thrown out.
+SLOP = re.compile(r"too cute|don'?t skip|wait for (it|the end)|watch (till|until|to) the (end|last)|"
+                  r"i'?m obsessed|obsessed with|you won'?t believe|game.?changer|elevate|unleash|"
+                  r"must.?see|level up|a labou?r of love|made with love|look at that face|every little detail|"
+                  r"tiny detail at a time|it gets cuter|the ending|ta-?da|magic happens|journey|"
+                  r"perfect (gift|addition)|cozy vibes|vibes|delve|\bstunning\b|\bslay\b|"
+                  r"[\u2014]", re.I)
+
+
+def sloppy(text):
+    """True when a line sounds like generic AI copy, or crams in emoji."""
+    return bool(SLOP.search(text or "")) or len(EMOJI_RE.findall(text or "")) > 1
+
 STUFF = {"clay": "clay", "crochet": "yarn"}
 TAGS = {
     "clay": ["#polymerclay", "#clayart", "#claycharms", "#handmadecharms", "#clayartist", "#polymerclaycharms",
@@ -203,13 +214,20 @@ def write(p, topic="", seed=None, use_ai=True):
                 "You write short-form video copy for a small handmade shop (@" + HANDLE + ") that sells crochet "
                 "and polymer clay pieces. " + _context(p, topic) +
                 "Reply with JSON: {\"hooks\": [5 on-screen hooks for the first 2 seconds, each under 9 words, "
-                "lowercase, cute, each a different kind: wait-for-it, pov, question, speedrun/time, story, asmr, "
-                "challenge], \"instagram\": \"caption: a hook line, 1-2 short cozy sentences, a question to get "
-                "comments, a soft call to action (shop link in bio), 2-4 emoji, no hashtags\", "
+                "lowercase, each a different kind: wait-for-it, pov, question, speedrun/time, story, asmr, "
+                "challenge], \"instagram\": \"caption: a hook line, 1-2 short plain sentences, a question to get "
+                "comments, a soft call to action (shop link in bio), at most 1 emoji, no hashtags\", "
                 "\"tiktok\": \"shorter caption, casual, a question, no hashtags\", "
-                "\"youtube_title\": \"Shorts title under 70 characters, searchable, no hashtags\"}")
-            hooks = [str(h).strip().strip('"') for h in d.get("hooks", []) if str(h).strip()][:5]
-            if len(hooks) >= 3:
+                "\"youtube_title\": \"Shorts title under 70 characters, searchable, no hashtags\"}. "
+                "Write like a real maker texting a friend: specific, a little dry or jokey, about THIS piece. "
+                "It must not sound like AI or ad copy: no 'too cute', 'obsessed', 'wait for it', 'don't skip', "
+                "'made with love', 'ta-da', 'vibes', 'elevate', 'journey', no em dashes, no hype words, no emoji "
+                "in the hooks.")
+            hooks = [str(h).strip().strip('"') for h in d.get("hooks", []) if str(h).strip() and not sloppy(str(h))][:5]
+            for k in ("instagram", "tiktok", "youtube_title"):
+                if sloppy(str(d.get(k, ""))):
+                    d[k] = ""
+            if len(hooks) >= 3 and all(d.get(k) for k in ("instagram", "tiktok", "youtube_title")):
                 out = dict(hooks=[dict(text=h, style=style_of(h)) for h in hooks],
                            instagram=str(d.get("instagram", "")).strip(), tiktok=str(d.get("tiktok", "")).strip(),
                            youtube_title=str(d.get("youtube_title", "")).strip()[:95], engine="ai")
@@ -218,17 +236,18 @@ def write(p, topic="", seed=None, use_ai=True):
     if out is None:
         hooks = template_hooks(p, 5, topic, seed, avoid=[current])
         used = " ".join(h["text"] for h in hooks[:2]).lower()
-        ask = rng.choice([a for a in ["would you keep it or gift it? 🤍", "which color should i make next? 👇",
-                                      "what should i name this one?", "rate it 1-10 👇"] if a.split("?")[0][:12] not in used])
-        cozy = rng.choice([f"every little {thing} is made by hand, one tiny detail at a time.",
-                           f"this {thing} took me a while, but look at that face 🥹",
-                           f"made with love (and a lot of {STUFF[mat]}) in my tiny studio."])
+        ask = rng.choice([a for a in ["would you keep it or gift it?", "which color should i make next?",
+                                      "what should i name this one?", "what should i make next?"]
+                          if a.split("?")[0][:12] not in used] or ["what should i make next?"])
+        cozy = rng.choice([f"made by hand, start to finish. the {'face' if mat == 'crochet' else 'shine'} always takes the longest.",
+                           f"this {thing} took longer than i'd like to admit.",
+                           f"this {thing} took a lot of {STUFF[mat]} and one very patient me."])
         pat = has_pattern(topic)
         if pat:          # the pattern is what people will come back for
-            ask = "want the free pattern? comment PATTERN and i'll send it 🧶" if pat == "free" else "want the pattern? comment PATTERN 🧶"
+            ask = "want the free pattern? comment PATTERN and i'll send it" if pat == "free" else "want the pattern? comment PATTERN"
         out = dict(hooks=hooks,
-                   instagram=f"{hooks[0]['text']} ✨\n\n{cozy}\n\n{ask}\n\n" + ("pattern + shop linked in my bio 🛍️" if pat else "shop is linked in my bio 🛍️"),
-                   tiktok=f"{hooks[1]['text']} ✨ {ask}",
+                   instagram=f"{hooks[0]['text']}\n\n{cozy}\n\n{ask}\n\n" + ("pattern + shop linked in my bio 🧶" if pat else "shop is linked in my bio 🧶"),
+                   tiktok=hooks[1]["text"] if hooks[1]["text"].endswith("?") else hooks[1]["text"] + ". " + ask,
                    youtube_title=f"Making a {thing.title()} | Satisfying {'Crochet' if mat == 'crochet' else 'Polymer Clay'} Process"[:95],
                    engine="builtin")
     out["hashtags"] = " ".join(tags)

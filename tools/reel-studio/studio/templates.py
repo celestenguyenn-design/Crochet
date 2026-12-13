@@ -11,7 +11,7 @@ TEMPLATES = [
          clips="3-8 clips or photos · last one = the finished piece",
          fix=dict(format="end-first", pace="calm", flavor="airy", font="Quicksand-Bold", anim="fade", transition="crossfade",
                   reveal="sparkles", grade="soft", palette="cream", genre="musicbox", sfx="leaf", hook_style="wait"),
-         cc="karaoke", preview=dict(bg=["#fff4e8", "#ffd9e4"], text="#5c3c24", accent="#ffb3c8", sample="the ending is too cute")),
+         cc="karaoke", preview=dict(bg=["#fff4e8", "#ffd9e4"], text="#5c3c24", accent="#ffb3c8", sample="the last part is my favorite")),
     dict(id="asmr-close", name="Satisfying ASMR", emoji="🎧", tag="Calm",
          desc="Slow close-ups with the real sound of your yarn or clay. Soft song, gentle captions.",
          clips="3-6 close-up clips with sound (phone 10 cm away)",

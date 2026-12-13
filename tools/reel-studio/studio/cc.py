@@ -27,7 +27,7 @@ STYLES = {
     "plain": "Plain",
 }
 COLORS = ["#ffd84d", "#ff7eb6", "#7cf0c8", "#8fd3ff", "#c9a7ff", "#ff9e5e"]
-DEFAULT = dict(style="karaoke", color="#ffd84d", upper=False, emoji=True)
+DEFAULT = dict(style="karaoke", color="#ffd84d", upper=False, emoji=False)   # emoji off by default: it reads as an AI edit
 EMOJI_FONT = Path("C:/Windows/Fonts/seguiemj.ttf")
 EMOJI_WORDS = [
     (r"\b(love|loved|heart)\b", "💖"), (r"\b(cute|cutest|adorable|baby)\b", "🥹"), (r"\b(tiny|little|mini|small)\b", "🤏"),

@@ -152,7 +152,7 @@ def auto_edit(p, pace=None, max_steps=7):
     for i, s in enumerate(shots[1:-1]):
         caps.append(dict(id=_sid(), start=round(t, 3), end=round(t + s["dur"], 3), text="", pos="top"))
         t += s["dur"]
-    caps.append(dict(id=_sid(), start=round(reveal_start + 0.45, 3), end=round(total(p), 3), text="ta-da!", pos="bottom"))
+    caps.append(dict(id=_sid(), start=round(reveal_start + 0.45, 3), end=round(total(p), 3), text="all done", pos="bottom"))
     if p.get("handle"):
         caps.append(dict(id=_sid(), start=round(reveal_start + 3 * b, 3), end=round(total(p), 3),
                          text=p["handle"], pos="bottom2"))

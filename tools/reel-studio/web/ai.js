@@ -1,6 +1,6 @@
 // AI tools: CapCut-style word captions, photos that come alive, studio backgrounds, enhance, and templates.
 const AI = { status: null, tpls: null, motion: "float", tplTimers: [] };
-const CC_DEFAULT = { style: "karaoke", color: "#ffd84d", upper: false, emoji: true };
+const CC_DEFAULT = { style: "karaoke", color: "#ffd84d", upper: false, emoji: false };
 
 async function aiStatus(refresh) {
   if (!AI.status || refresh) AI.status = await api("/api/ai/status");

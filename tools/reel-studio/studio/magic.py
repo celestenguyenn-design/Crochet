@@ -16,8 +16,11 @@ from .project import apply_ops, auto_edit, total
 from .writer import fit_name, has_pattern, material, no_emoji, thing_of, wrap2
 
 ANIMS = ["fade", "pop", "words", "type", "bounce", "slide"]
-TRANSITIONS = ["cut", "flash", "zoom", "whip", "dip", "crossfade"]
-REVEALS = ["sparkles", "hearts", "confetti", "petals", "bubbles"]
+# Make-it-for-me picks only from the calm ones: flash/zoom/whip cuts and confetti/hearts/bubbles bursts are
+# what make a reel look like a template app made it. They're still in the editor (and in the templates that
+# are built around them) when you choose them yourself.
+TRANSITIONS = ["cut", "crossfade", "dip"]
+REVEALS = ["none", "sparkles", "none", "petals"]
 GRADES = ["cozy", "soft", "clean", "film"]
 from .assistant import FONTS  # noqa: E402  (all the editor's fonts)
 # (text fill, outline) palettes; outline None = soft shadowless text on a label
@@ -67,44 +70,38 @@ PHOTO_FORMATS = ["showcase", "end-first", "question", "pov"]
 from .writer import ai_made, photos_only  # noqa: E402  (shared with the caption writer)
 
 HOOKS = {
-    "wait": ["wait till you see the end", "the ending is too cute 🥹", "don't skip the reveal", "it gets cuter, i promise",
-             "watch till the last second", "the last second 🥺"],
-    "story": ["this started as {stuff}", "from {stuff} to {thing}", "i made a {thing} and…", "my most requested {thing}",
-              "a ball of {stuff} became this", "made this for my shop and i'm obsessed"],
-    "question": ["guess what i'm making 👀", "rate this {thing} 1-10", "keep it or gift it?", "how long did this take?",
-                 "what should i name it?"],
-    "asmr": ["sound on 🔊", "the squish at the end 🤭", "satisfying {material} asmr", "turn your sound up for this"],
-    "speed": ["{hours} hours in {secs} seconds", "making a {thing} in {secs} seconds", "start to finish: {thing} ⏱",
-              "{thing} speedrun ⏱"],
-    "show": ["meet {thing} 🥹", "i made this and i'm obsessed", "my newest make ✨", "had to show you this",
-             "look at the details 🥹"],
-    "pattern": ["free pattern 👇", "new free pattern ✨", "make your own {thing} (free pattern)", "my new pattern is here 🥹"],
-    "pov": ["pov: you ordered a {thing}", "pov: your {thing} is made just for you", "pov: you found a tiny {material} shop",
-            "packing your order 📦"],
-    "challenge": ["can i make it even tinier?", "first try making a {thing}", "the trick that changed my {material}",
-                  "making the tiniest {thing} ever"],
+    "wait": ["the last part is my favorite", "it doesn't look like much yet", "keep watching for the face",
+             "trust the process on this one", "the face goes on at the end"],
+    "story": ["this started as {stuff}", "from {stuff} to {thing}", "someone asked for a {thing}",
+              "a ball of {stuff} became this", "attempt two at a {thing}", "a {thing}, because why not"],
+    "question": ["guess what this turns into", "keep it or gift it?", "how long did this take?",
+                 "what would you name it?"],
+    "asmr": ["sound on", "the {material} sounds are the best part", "no talking, just {material}"],
+    "speed": ["{hours} hours in {secs} seconds", "making a {thing} in {secs} seconds", "start to finish: {thing}"],
+    "show": ["meet {thing}", "newest one off the hook", "had to show you this one", "look at the little face"],
+    "pattern": ["free pattern below", "new free pattern", "make your own {thing} (free pattern)", "the pattern is finally up"],
+    "pov": ["pov: you ordered a {thing}", "pov: your {thing} is made just for you", "packing your order"],
+    "challenge": ["can i make it even tinier?", "first try making a {thing}", "making the tiniest {thing} i can"],
 }
 STEPS = {
     "crochet": [
-        ["it starts with a magic ring", "round by round…", "the shape appears", "stuffing time ☁️", "tiny details",
-         "almost there…"],
-        ["step 1: pick the yarn", "chain, chain, chain", "it's getting round!", "a little stuffing", "now the face 🥹",
-         "the finishing touch"],
-        ["choosing colors 🎨", "the first rounds", "building it up", "squish squish", "sewing it together", "last bits ✨"],
-        ["yarn + hook = ?", "keep going…", "it's taking shape", "fluffing it up", "giving it a face", "one more detail"],
+        ["magic ring first", "round by round", "the shape shows up", "stuffing time", "now the details",
+         "almost there"],
+        ["picking the yarn", "chain, chain, chain", "getting round", "a little stuffing", "now the face",
+         "last stitch"],
+        ["choosing colors", "the first rounds", "building it up", "squish test", "sewing it together", "last bits"],
+        ["yarn + hook", "keep going", "it's taking shape", "fluffing it up", "giving it a face", "one more detail"],
     ],
     "clay": [
-        ["mixing the colors", "rolling the base", "shaping it", "tiny details", "into the oven 🔥", "glaze for the shine ✨"],
-        ["picking colors 🎨", "squish, roll, shape", "adding the little bits", "the face 🥹", "baking time", "the shine"],
-        ["start with a ball", "pressing it flat", "building the shape", "teeny tiny details", "baked!", "finishing touch"],
+        ["mixing the colors", "rolling the base", "shaping it", "small details", "into the oven", "glaze for the shine"],
+        ["picking colors", "squish, roll, shape", "adding the little bits", "the face", "baking time", "the shine"],
+        ["start with a ball", "pressing it flat", "building the shape", "the tiny bits", "baked", "finishing touch"],
     ],
 }
 # for photos of the finished piece: true for any photo, no claims about how it was made
-SHOWCASE_LINES = ["look at the details", "up close 🥹", "every angle ✨", "made with love 🤍", "my new favorite",
-                  "can't stop looking at it", "so tiny 🥹", "the little details"]
-REVEAL_LINES = ["ta-da! 🎉", "meet the {thing} 🥹", "all done ✨", "say hi! 👋", "finished 🤍", "the final look",
-                "the {thing} is ready ✨", "here it is!"]
-QUESTIONS = ["keep it or gift it?", "rate it 1-10 👇", "what should i name it?", "which color next? 👇",
+SHOWCASE_LINES = ["up close", "the other side", "the stitches", "my new favorite", "for scale", "the little details"]
+REVEAL_LINES = ["meet the {thing}", "all done", "say hi", "finished", "the {thing}, done", "here it is"]
+QUESTIONS = ["keep it or gift it?", "what should i name it?", "which color next?",
              "would you want one?", "should i make more?"]
 EMOJI_FOR = [(r"bee", "🐝"), (r"frog", "🐸"), (r"bear|teddy", "🧸"), (r"bunny|rabbit", "🐰"), (r"cat|kitty", "🐱"),
              (r"panda", "🐼"), (r"duck", "🦆"), (r"octopus", "🐙"), (r"whale", "🐳"), (r"penguin", "🐧"),
@@ -215,7 +212,7 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=Non
         r["template"], r["template_name"] = tpl["id"], tpl["name"]
     cc_style = (tpl or {}).get("cc") or _pick(rng, CC_STYLES, "cc_style", recent)
     r["cc_style"] = cc_style
-    r["cc"] = dict(style=cc_style, color=CC_FOR_PALETTE.get(r["palette"], "#ffd84d"), emoji=True,
+    r["cc"] = dict(style=cc_style, color=CC_FOR_PALETTE.get(r["palette"], "#ffd84d"), emoji=False,
                    upper=cc_style == "pop" or rng.random() < 0.2)
     for k in ("alive", "backdrop", "narrate"):
         if tpl and tpl.get(k):
@@ -348,22 +345,18 @@ def build(p, r, seed=None, music_dir=None):
     # stickers for the editor to draw (it has the fonts and emoji): one by the hook, one on the reveal
     question = rng.choice(QUESTIONS)
     if r.get("pattern"):          # they offer a pattern: that's the comment magnet
-        question = "want the free pattern? 👇" if r["pattern"] == "free" else "want the pattern? 👇"
-    emo = emoji_for(r["thing"], rng)
+        question = "want the free pattern?" if r["pattern"] == "free" else "want the pattern?"
     color = rng.choice(STICKER_COLORS)
     font = rng.choice(FONTS)
     hook_end = q["shots"][0]["dur"]
-    stickers = [dict(kind="emoji", text=emo, start=0.15, end=round(hook_end, 2), x=rng.choice([0.2, 0.76]), y=0.33,
-                     scale=0.18, anim=r["sticker_anim"], rot=rng.choice([-12, -6, 6, 12]))]
+    # no floating emoji stickers: they make every reel look like the same template app made it
+    stickers = []
     if r["format"] == "asmr":
-        stickers.append(dict(kind="text", text="sound on 🔊", style="pill", font=font, color=color,
+        stickers.append(dict(kind="text", text="sound on", style="pill", font=font, color=color,
                              start=round(hook_end, 2), end=round(hook_end + 2.5, 2), x=0.5, y=0.7, scale=0.4, anim="pop", rot=0))
     stickers.append(dict(kind="text", text=question, style=r["sticker_style"], font=font, color=color,
                          start=round(reveal_at + 1.2, 2), end=round(T, 2), x=0.5, y=0.6,
                          scale=min(0.68, 0.2 + 0.03 * len(question)), anim=r["sticker_anim"], rot=rng.choice([-4, 0, 4])))
-    stickers.append(dict(kind="emoji", text=rng.choice([e for e in CUTE_EMOJI if e != emo]), start=round(reveal_at + 0.4, 2),
-                         end=round(T, 2), x=rng.choice([0.18, 0.76]), y=0.7, scale=0.14, anim="float",
-                         rot=rng.choice([-10, 10])))
     q["overlays"] = [o for o in (q.get("overlays") or []) if not o.get("magic")]
     q["recipe"] = r
     q["cc"] = r.get("cc")
