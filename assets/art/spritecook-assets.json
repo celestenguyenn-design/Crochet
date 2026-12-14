@@ -204,5 +204,15 @@
     "still": "10660a20-4541-44d3-b544-2f16a31fb546",
     "file": "cursor/heartbear/kissbear-lavender.png",
     "label": "Cream kiss bear recolored lavender (edit of 68184407)"
+  },
+  "couple-bears-a": {
+    "still": "dc20005f-25a9-41e3-bcf0-b13e50fff318",
+    "file": "stickers/couple-bears/couple-bears-a.png",
+    "label": "Couple bears sticker A: holding paws, floating heart (heart is a separate piece)"
+  },
+  "couple-bears-b": {
+    "still": "612e5d88-ef7f-4c80-90a4-a22b4fee479d",
+    "file": "stickers/couple-bears/couple-bears-b.png",
+    "label": "Couple bears sticker B: cheek-to-cheek hug holding a heart (one shape, easy to cut)"
   }
 }
