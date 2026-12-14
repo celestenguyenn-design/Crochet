@@ -196,7 +196,9 @@
   "kissbear-honey": {
     "still": "18b6a598-ea21-4461-954c-b88b67f12028",
     "file": "cursor/heartbear/kissbear-honey.png",
-    "label": "Cream kiss bear recolored honey brown (edit of 68184407)"
+    "label": "Cream kiss bear recolored honey brown (edit of 68184407) - CHOSEN as the pointer (2026-12-14). Animation: blow a kiss, 8 frames, 20 credits.",
+    "animation": "d2dd9e9c-605c-4871-9825-837434a369ac",
+    "anim_file": "originals/kissbear-anim.webp (+ kissbear-anim-sheet.png); cursor frames in cursor/kissbear/ via tools/cursor/make-kissbear-frames.py"
   },
   "kissbear-lavender": {
     "still": "10660a20-4541-44d3-b544-2f16a31fb546",
