@@ -12,7 +12,7 @@ import json
 import re
 import urllib.request
 
-from .assistant import MODEL, OLLAMA, ollama_status
+from .assistant import OLLAMA, model, ollama_status
 
 VIBES = ("surprise", "cute", "cozy", "asmr", "upbeat", "calm")
 FORMATS = ("end-first", "asmr", "speedrun", "small-biz", "before-after", "tutorial", "question", "pov", "showcase")
@@ -148,7 +148,7 @@ def _ollama(prompt, clips):
         '"captions": {clip number: the exact caption they gave for that clip}, '
         '"hook": the exact opening text if they gave one, "end_text": the exact ending text if they gave one, '
         '"thing": what they made, in a few words}')
-    body = json.dumps(dict(model=MODEL, messages=[dict(role="user", content=ask)], stream=False, format="json",
+    body = json.dumps(dict(model=model(), messages=[dict(role="user", content=ask)], stream=False, format="json",
                            options=dict(temperature=0.1))).encode()
     req = urllib.request.Request(f"{OLLAMA}/api/chat", body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=90) as r:

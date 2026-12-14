@@ -18,6 +18,25 @@ from .project import PACES, apply_ops, beat
 
 OLLAMA = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
 MODEL = os.environ.get("REEL_STUDIO_MODEL", "qwen2.5:7b")
+# bigger = smarter (and slower): the best one installed is used automatically
+BETTER = ["qwen2.5:32b", "qwen2.5:14b", "qwen3:14b", "qwen2.5:7b"]
+_best = {"t": 0.0, "m": MODEL}
+
+
+def model():
+    """The smartest text model you've downloaded (checked every 30 s)."""
+    import time
+    if os.environ.get("REEL_STUDIO_MODEL"):
+        return MODEL
+    if time.time() - _best["t"] > 30:
+        _best["t"] = time.time()
+        try:
+            with urllib.request.urlopen(f"{OLLAMA}/api/tags", timeout=1.5) as r:
+                have = {m["name"] for m in json.load(r).get("models", [])}
+            _best["m"] = next((m for m in BETTER if m in have or m + ":latest" in have), MODEL)
+        except Exception:
+            pass
+    return _best["m"]
 FONTS = ["Fredoka-SemiBold", "Sniglet-ExtraBold", "DynaPuff-Medium", "Chewy-Regular", "Baloo2-Bold",
          "Gaegu-Bold", "Mali-SemiBold", "Quicksand-Bold", "Nunito-ExtraBold"]
 
@@ -101,8 +120,9 @@ def ollama_status():
     try:
         with urllib.request.urlopen(f"{OLLAMA}/api/tags", timeout=1.5) as r:
             models = [m["name"] for m in json.load(r).get("models", [])]
-        return dict(running=True, models=models, model=MODEL,
-                    ready=any(m.split(":")[0] == MODEL.split(":")[0] for m in models))
+        best = model()
+        return dict(running=True, models=models, model=best,
+                    ready=any(m.split(":")[0] == best.split(":")[0] for m in models))
     except Exception:
         return dict(running=False, models=[], model=MODEL, ready=False)
 
@@ -115,7 +135,7 @@ def ask_ollama(p, message, history, songs):
     for h in (history or [])[-6:]:
         msgs.append(dict(role=h["role"], content=h["content"]))
     msgs.append(dict(role="user", content=f"Current project:\n{summarize(p)}\n\nRequest: {message}{hints(p, message)}"))
-    body = json.dumps(dict(model=MODEL, messages=msgs, stream=False, format="json",
+    body = json.dumps(dict(model=model(), messages=msgs, stream=False, format="json",
                            options=dict(temperature=0.1))).encode()
     req = urllib.request.Request(f"{OLLAMA}/api/chat", body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=180) as r:

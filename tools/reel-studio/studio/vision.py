@@ -31,7 +31,8 @@ def status():
         models = _tags()
     except Exception:
         return dict(running=False, ready=False, model=None, want=MODEL)
-    have = next((m for m in models if m.split(":")[0] == MODEL.split(":")[0]), None) \
+    have = next((m for m in ("qwen2.5vl:32b", "qwen2.5vl:7b") if m in models), None) \
+        or next((m for m in models if m.split(":")[0] == MODEL.split(":")[0]), None) \
         or next((m for m in models if any(m.startswith(k) for k in KNOWN)), None)
     return dict(running=True, ready=bool(have), model=have, want=MODEL)
 

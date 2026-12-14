@@ -9,7 +9,7 @@ import random
 import re
 import urllib.request
 
-from .assistant import MODEL, OLLAMA, ollama_status
+from .assistant import OLLAMA, model, ollama_status
 
 STYLES = {"wait": "Wait for it", "pov": "POV", "question": "Question", "speed": "Speedrun / time",
           "story": "Story", "asmr": "Sound on / ASMR", "challenge": "Challenge", "other": "Other"}
@@ -187,7 +187,7 @@ def template_hooks(p, n=5, topic="", seed=None, avoid=()):
 
 
 def _ollama(prompt):
-    body = json.dumps(dict(model=MODEL, messages=[dict(role="user", content=prompt)], stream=False, format="json",
+    body = json.dumps(dict(model=model(), messages=[dict(role="user", content=prompt)], stream=False, format="json",
                            options=dict(temperature=0.9))).encode()
     req = urllib.request.Request(f"{OLLAMA}/api/chat", body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=120) as r:
