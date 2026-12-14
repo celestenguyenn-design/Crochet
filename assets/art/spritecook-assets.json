@@ -172,11 +172,23 @@
   "heartbear-pointer-a": {
     "still": "5caf26d7-e0fa-4804-8a14-480184d4c2e4",
     "file": "cursor/heartbear/heartbear-a.png",
-    "label": "Heart bear pointer option A (bigger heart, darker outline)"
+    "label": "Heart bear pointer option A (bigger heart, darker outline)",
+    "note": "user did not like these (2026-12-14)"
   },
   "heartbear-pointer-b": {
     "still": "2b5890ab-f562-47a7-b060-47d52560cfaa",
     "file": "cursor/heartbear/heartbear-b.png",
-    "label": "Heart bear pointer option B (rounder, softer)"
+    "label": "Heart bear pointer option B (rounder, softer)",
+    "note": "user did not like these (2026-12-14)"
+  },
+  "kissbear-crochet": {
+    "still": "55e00ad6-1fd1-4975-a184-4fbf364b3d65",
+    "file": "cursor/heartbear/kissbear-crochet.png",
+    "label": "Pointer option: crochet amigurumi bear blowing a kiss, winking, pink bow"
+  },
+  "kissbear-cream": {
+    "still": "68184407-7eab-47d5-bd07-53447a93ed7d",
+    "file": "cursor/heartbear/kissbear-cream.png",
+    "label": "Pointer option: fluffy cream bear with big pink bow blowing a kiss"
   }
 }
