@@ -214,5 +214,41 @@
     "still": "612e5d88-ef7f-4c80-90a4-a22b4fee479d",
     "file": "stickers/couple-bears/couple-bears-b.png",
     "label": "Couple bears sticker B: cheek-to-cheek hug holding a heart (one shape, easy to cut)"
+  },
+  "holiday-easter-mascot": {
+    "still": "f00cf981-15ea-4656-8aa0-b1b784f9f2cc",
+    "file": "holiday/easter-mascot.png",
+    "model": "gemini-nano-banana-3",
+    "label": "Holiday mascot (easter), made from the Valentine mascot reference + girl-v2 style. 12 credits."
+  },
+  "holiday-mothers-day-mascot": {
+    "still": "ebefddd8-3f43-42b2-97b1-5bbfb0c14719",
+    "file": "holiday/mothers-day-mascot.png",
+    "model": "gemini-nano-banana-3",
+    "label": "Holiday mascot (mothers-day), made from the Valentine mascot reference + girl-v2 style. 12 credits."
+  },
+  "holiday-fathers-day-mascot": {
+    "still": "b6893f66-901d-4633-bd8b-aceb20731d0b",
+    "file": "holiday/fathers-day-mascot.png",
+    "model": "gemini-nano-banana-3",
+    "label": "Holiday mascot (fathers-day), made from the Valentine mascot reference + girl-v2 style. 12 credits."
+  },
+  "holiday-halloween-mascot": {
+    "still": "67ed595d-f5b6-484a-b827-7628f633bb33",
+    "file": "holiday/halloween-mascot.png",
+    "model": "gemini-nano-banana-3",
+    "label": "Holiday mascot (halloween), made from the Valentine mascot reference + girl-v2 style. 12 credits."
+  },
+  "holiday-shopping-mascot": {
+    "still": "3d4c68e7-9b3b-4e4e-9c0a-82abcc1b44ae",
+    "file": "holiday/shopping-mascot.png",
+    "model": "gemini-nano-banana-3",
+    "label": "Holiday mascot (shopping), made from the Valentine mascot reference + girl-v2 style. 12 credits."
+  },
+  "holiday-new-year-mascot": {
+    "still": "4f521c38-8b94-40e6-b154-ba6b84934682",
+    "file": "holiday/new-year-mascot.png",
+    "model": "gemini-nano-banana-3",
+    "label": "Holiday mascot (new-year), made from the Valentine mascot reference + girl-v2 style. 12 credits."
   }
 }
