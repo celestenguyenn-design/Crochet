@@ -44,7 +44,10 @@ SYSTEM = """You are the editing assistant inside Reel Studio, a video editor for
 The user tells you what they want in plain words. Reply with JSON only:
 {"reply": "one or two friendly sentences saying what you changed (or a question if unclear)",
  "ops": [ ...operations... ]}
-Use only these operations. Change only what was asked. Captions are short, lowercase, cute and a bit jokey.
+Use only these operations. Change only what was asked.
+add_shot can only reuse a clip the user already uploaded (it never makes new footage): use it ONLY when the user
+asks to add or include a clip. To change what a caption says, use caption_for_shot or set_caption, nothing else.
+Never remove, move or add shots unless the user asks for that. Captions are short, lowercase, cute and a bit jokey.
 Good short-form habits: hook in the first 2 seconds, each step 3-5 s, process clips at 1-3x so viewers
 can see the work, finished piece revealed at the end on a beat.
 """ + OPS_DOC
@@ -207,8 +210,47 @@ def chat(p, message, history=None, songs=()):
     except Exception as e:  # model error or bad JSON: fall back
         reply, ops = rule_based(p, message)
         reply = f"(The AI had trouble: {e}. Used built-in commands.) " + reply
+    ops, dropped = guard(ops, message)
     q, notes = apply_ops(p, ops)
     skipped = [n for n in notes if n.startswith("Skipped")]
     if skipped:
         reply += " " + " ".join(skipped)
+    if dropped:          # the model's reply may mention what it wanted to do: say plainly what really happened
+        reply = re.sub(r"(,?\s*(and |then |also |plus )*|^|(?<=[.!?])\s*)(i |i've |i have )?(added|removed|moved|rebuilt|inserted)\b[^.!?]*", "", reply, flags=re.I).strip()
+        reply = re.sub(r"\s+([.!?])", r"\1", reply)
+        reply = re.sub(r"([.!?])[.!?]+", r"\1", reply).strip(" ,.")
+        if len(re.sub(r"[^a-z]", "", reply.lower())) < 3:
+            reply = "Done."
+        elif reply[-1] not in ".!?":
+            reply += "."
+        reply = (reply + " " if reply else "") + "(I left the shots as they were: say \"add clip 2 as step 3\" if you want one added.)"
+    reply += where_shots_went(p, q)
     return reply, q, ops, engine
+
+
+ASKS = {
+    "add_shot": r"\b(add|include|insert|put in|another|extra|one more|use (clip|the|my)|bring back)\b",
+    "remove_shot": r"\b(remove|delete|cut|drop|take out|get rid|skip|lose)\b",
+    "move_shot": r"\b(move|swap|switch|reorder|order|before|after|first|last|end with|start with|put)\b",
+    "auto_edit": r"\b(fresh|redo|re-do|start over|from scratch|rebuild|new edit|re-edit|remake)\b",
+}
+
+
+def guard(ops, message):
+    """Drop timeline changes nobody asked for (e.g. "fix the resin caption" must not add a shot)."""
+    keep, dropped = [], []
+    for o in ops:
+        rule = ASKS.get(o.get("op"))
+        (dropped if rule and not re.search(rule, message, re.I) else keep).append(o)
+    return keep, dropped
+
+
+def where_shots_went(p, q):
+    """Say exactly where an added shot is, so it can be found in the timeline."""
+    before = {s["id"] for s in p["shots"]}
+    out = []
+    for i, s in enumerate(q["shots"]):
+        if s["id"] not in before:
+            out.append(f" The added shot is step {i + 1} of {len(q['shots'])} in the timeline: another piece of your clip "
+                       f"{s['media']} (it reuses clips you already added; it can't make new footage).")
+    return "".join(out)
