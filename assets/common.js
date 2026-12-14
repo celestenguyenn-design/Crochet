@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261214165648";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261214165648";
+import { createClient } from "./vendor/supabase.js?v=20261214171126";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261214171126";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -94,10 +94,6 @@ export function applyTheme(s) {
 }
 
 // Apply cached theme instantly (avoids a flash of default colors), then refresh.
-let cached = null;
-try { cached = JSON.parse(localStorage.getItem("shop_settings")); } catch {}
-applyTheme(cached);
-
 // ---------- Holiday mascot (Settings → Holiday mascot) ----------
 // Swaps the header logo, the homepage banner mascot and the sign-up pop-up girl for a holiday version.
 export const HOLIDAYS = { "": "None (everyday mascot)", christmas: "🎅 Christmas (Santa hat logo)", valentine: "💕 Valentine's Day", easter: "🐰 Easter",
@@ -114,6 +110,10 @@ export function holidayArt(kind, s) {
   if (h === "christmas") return kind === "logo" ? new URL("art/xmas/logo-anim-santa.webp", import.meta.url).href : "";
   return new URL(`art/holiday/${h}-${kind === "logo" ? "logo-anim" : "anim"}.webp`, import.meta.url).href;
 }
+
+let cached = null;
+try { cached = JSON.parse(localStorage.getItem("shop_settings")); } catch {}
+applyTheme(cached);
 
 export async function getSettings() {
   const { data, error } = await sb.from("settings").select("*").eq("id", 1).single();
