@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import tunes
 from .engine import FLAVORS, SFX_THEMES
-from .project import MY_FONT, apply_ops, auto_edit, keep_range, link_captions, retime_captions, total
+from .project import MY_FONT, MY_TEXT, apply_ops, auto_edit, beat, keep_range, link_captions, retime_captions, total
 from .writer import fit_name, has_pattern, material, no_emoji, thing_of, wrap2
 
 ANIMS = ["fade", "pop", "words", "type", "bounce", "slide"]
@@ -296,24 +296,29 @@ def build(p, r, seed=None, music_dir=None):
         if mid > 0 and abs(want - mid) > 0.8:
             f = want / mid
             link_captions(q)
+            bt = beat(q)
             for s in q["shots"][1:-1]:
-                s["dur"] = round(s["dur"] * f, 4)
+                # whole beats only (cuts land on the music), and no step longer than ~5 s: a long reel
+                # comes from more moments, never from one shot dragging on
+                n = max(2, min(round(s["dur"] * f / bt), max(4, int(5.5 / bt))))
+                f_s = n * bt / s["dur"]
+                s["dur"] = round(n * bt, 4)
                 if s.get("kind") == "video":     # keep the speed the same: show more (or less) of the clip
                     lo, hi = keep_range(next((m for m in q["media"] if m["name"] == s["media"]), {}))
-                    span = min(hi - lo, (s["out"] - s["in"]) * f)
+                    span = min(hi - lo, (s["out"] - s["in"]) * f_s)
                     c = (s["in"] + s["out"]) / 2
                     a = max(lo, min(c - span / 2, hi - span))
                     s["in"], s["out"] = round(a, 3), round(a + span, 3)
             retime_captions(q, None)
-    fill, stroke = PALETTES[r["palette"]]
-    if FLAVORS[r["flavor"]].get("box"):     # text sits on a white label: use the palette's dark color
-        fill = stroke
+    if FLAVORS[r["flavor"]].get("box"):     # her text never sits in a box
+        r["flavor"] = "marshmallow"
     ops = [{"op": "set_flavor", "name": r["flavor"]}]
     for k in ("font", "anim", "transition", "reveal", "grade"):
         ops.append({"op": "set_style", "key": k, "value": r[k]})
-    ops += [{"op": "set_style", "key": "fill", "value": fill}]
-    if FLAVORS[r["flavor"]].get("stroke"):
-        ops.append({"op": "set_style", "key": "stroke", "value": stroke})
+    # her caption look on every reel: white Mali letters with a warm orange outline (the "applying resin" look)
+    ops += [{"op": "set_style", "key": "fill", "value": MY_TEXT[0]},
+            {"op": "set_style", "key": "stroke", "value": MY_TEXT[1]},
+            {"op": "set_style", "key": "stroke_w", "value": MY_TEXT[2]}]
     ops.append({"op": "set_sfx", "theme": r["sfx"], "volume": 0.5 if r["pace"] == "asmr" else 0.6})
     q, _ = apply_ops(q, ops)
     q["flavor"] = r["flavor"]

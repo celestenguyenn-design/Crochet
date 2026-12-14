@@ -17,6 +17,7 @@ PACES = {  # beats per step, source speed, ramp
 POSITIONS = ("top", "middle", "bottom", "bottom2")
 
 
+MY_TEXT = ("#ffffff", "#d0703c", 4)   # her caption colors: white letters, warm orange outline, outline width
 MY_FONT = "Mali-SemiBold"     # her chosen font: every reel uses it (still changeable per reel in the editor)
 
 def new_project(name):

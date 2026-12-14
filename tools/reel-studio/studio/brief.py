@@ -220,9 +220,35 @@ def understand(prompt, clips):
             ai = _ollama(prompt, clips)
             # the AI reads loose wording better; the rules are surer about exact quotes and clip numbers
             b = dict(ai, **{k: v for k, v in b.items() if k in ("hook", "end_text", "use", "skip", "finale", "length", "captions")})
+            b = only_your_words(b, prompt, set(rules(prompt, clips)))
         except Exception:
             pass
     return clean(b, len(clips))
+
+
+def _norm(s):
+    return re.sub(r"[^a-z0-9]+", " ", str(s).lower()).strip()
+
+
+def only_your_words(b, prompt, from_rules):
+    """The AI may only pass on text you actually typed. A caption, hook or ending it made up itself
+    ("watch as we transform a simple snowman into a magical masterpiece!") is thrown away, and so is a
+    length you never asked for."""
+    said = _norm(prompt)
+    for k in ("hook", "end_text"):
+        if k in b and k not in from_rules and _norm(b[k]) not in said:
+            b.pop(k)
+    if isinstance(b.get("captions"), dict) and "captions" not in from_rules:
+        caps = {k: v for k, v in b["captions"].items() if _norm(v) and _norm(v) in said}
+        if caps:
+            b["captions"] = caps
+        else:
+            b.pop("captions")
+    if "length" in b and "length" not in from_rules and not re.search(
+            r"\d+\s*(s|sec|secs|seconds?|min|mins|minutes?)\b|\b(a|one|half a) minute\b|\b(short|shorter|long|longer|quick)\b",
+            prompt, re.I):
+        b.pop("length")
+    return b
 
 
 def apply_to_media(p, b, clips):
