@@ -167,7 +167,9 @@
     "still": "369fcf20-21da-42cb-92ad-1b9723056bed",
     "file": "holiday/valentine-mascot.png",
     "model": "gemini-nano-banana-3",
-    "label": "Mascot hugging a big heart (Valentine). Made from girl-thanks reference + girl-v2 style. 12 credits."
+    "label": "Mascot hugging a big heart (Valentine). Made from girl-thanks reference + girl-v2 style. 12 credits.",
+    "animation": "dde17e53-5dc5-43c2-84f2-5a016180e4e1",
+    "anim_file": "originals/holiday-valentine-anim.webp (web: holiday/valentine-anim.webp full body, holiday/valentine-logo-anim.webp header logo; made by tools/make-holiday-anims.py)"
   },
   "heartbear-pointer-a": {
     "still": "5caf26d7-e0fa-4804-8a14-480184d4c2e4",
@@ -219,36 +221,47 @@
     "still": "f00cf981-15ea-4656-8aa0-b1b784f9f2cc",
     "file": "holiday/easter-mascot.png",
     "model": "gemini-nano-banana-3",
-    "label": "Holiday mascot (easter), made from the Valentine mascot reference + girl-v2 style. 12 credits."
+    "label": "Holiday mascot (easter), made from the Valentine mascot reference + girl-v2 style. 12 credits.",
+    "animation": "c41c5f38-2f07-4a8d-a978-70798d199d2c",
+    "anim_file": "originals/holiday-easter-anim.webp (web: holiday/easter-anim.webp full body, holiday/easter-logo-anim.webp header logo; made by tools/make-holiday-anims.py)"
   },
   "holiday-mothers-day-mascot": {
     "still": "ebefddd8-3f43-42b2-97b1-5bbfb0c14719",
     "file": "holiday/mothers-day-mascot.png",
     "model": "gemini-nano-banana-3",
-    "label": "Holiday mascot (mothers-day), made from the Valentine mascot reference + girl-v2 style. 12 credits."
+    "label": "Holiday mascot (mothers-day), made from the Valentine mascot reference + girl-v2 style. 12 credits.",
+    "animation": "a206f226-6b17-4923-8ba0-ba16955ed3a4",
+    "anim_file": "originals/holiday-mothers-day-anim.webp (web: holiday/mothers-day-anim.webp full body, holiday/mothers-day-logo-anim.webp header logo; made by tools/make-holiday-anims.py)"
   },
   "holiday-fathers-day-mascot": {
     "still": "b6893f66-901d-4633-bd8b-aceb20731d0b",
     "file": "holiday/fathers-day-mascot.png",
     "model": "gemini-nano-banana-3",
-    "label": "Holiday mascot (fathers-day), made from the Valentine mascot reference + girl-v2 style. 12 credits."
+    "label": "Holiday mascot (fathers-day), made from the Valentine mascot reference + girl-v2 style. 12 credits.",
+    "animation": "69f8a0af-c072-4117-8ea4-0206efcf48c7",
+    "anim_file": "originals/holiday-fathers-day-anim.webp (web: holiday/fathers-day-anim.webp full body, holiday/fathers-day-logo-anim.webp header logo; made by tools/make-holiday-anims.py)"
   },
   "holiday-halloween-mascot": {
     "still": "67ed595d-f5b6-484a-b827-7628f633bb33",
     "file": "holiday/halloween-mascot.png",
     "model": "gemini-nano-banana-3",
-    "label": "Holiday mascot (halloween), made from the Valentine mascot reference + girl-v2 style. 12 credits."
+    "label": "Holiday mascot (halloween), made from the Valentine mascot reference + girl-v2 style. 12 credits.",
+    "animation": "516ec0a3-e735-4e4e-9477-e4ae8ece6373",
+    "anim_file": "originals/holiday-halloween-anim.webp (web: holiday/halloween-anim.webp full body, holiday/halloween-logo-anim.webp header logo; made by tools/make-holiday-anims.py)"
   },
   "holiday-shopping-mascot": {
     "still": "3d4c68e7-9b3b-4e4e-9c0a-82abcc1b44ae",
     "file": "holiday/shopping-mascot.png",
     "model": "gemini-nano-banana-3",
-    "label": "Holiday mascot (shopping), made from the Valentine mascot reference + girl-v2 style. 12 credits."
+    "label": "Holiday mascot (shopping), made from the Valentine mascot reference + girl-v2 style. 12 credits.",
+    "note": "user: leave Black Friday out (not animated, not used)"
   },
   "holiday-new-year-mascot": {
     "still": "4f521c38-8b94-40e6-b154-ba6b84934682",
     "file": "holiday/new-year-mascot.png",
     "model": "gemini-nano-banana-3",
-    "label": "Holiday mascot (new-year), made from the Valentine mascot reference + girl-v2 style. 12 credits."
+    "label": "Holiday mascot (new-year), made from the Valentine mascot reference + girl-v2 style. 12 credits.",
+    "animation": "a46257c6-50cf-48db-b8ee-b078cf9961be",
+    "anim_file": "originals/holiday-new-year-anim.webp (web: holiday/new-year-anim.webp full body, holiday/new-year-logo-anim.webp header logo; made by tools/make-holiday-anims.py)"
   }
 }
