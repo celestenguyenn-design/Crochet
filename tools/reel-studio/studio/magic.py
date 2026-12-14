@@ -103,7 +103,7 @@ SHOWCASE_LINES = ["up close", "the other side", "my new favorite", "for scale", 
 # hooks that claim it was made from scratch in the clips: only when the clips really show that
 FROM_SCRATCH = re.compile(r"started as|ball of|from (yarn|clay|\w+) to|became this|start to finish|speedrun|hours in|"
                           r"in \d+ seconds|first try|magic ring|turns into|face goes on|attempt two|packing|look like much|watching for the face", re.I)
-REVEAL_LINES = ["meet the {thing}", "all done", "say hi", "finished", "the {thing}, done", "here it is"]
+REVEAL_LINES = ["meet the {thing}", "all done", "say hi", "finished!", "here it is", "and that's a wrap"]
 QUESTIONS = ["keep it or gift it?", "what should i name it?", "which color next?",
              "would you want one?", "should i make more?"]
 EMOJI_FOR = [(r"bee", "🐝"), (r"frog", "🐸"), (r"bear|teddy", "🧸"), (r"bunny|rabbit", "🐰"), (r"cat|kitty", "🐱"),
@@ -254,6 +254,7 @@ def week_plan(data_dir, n=4, today=None, seed=None, photos=False):
 
 def _fill(t, thing, mat, secs, rng):
     stuff = "yarn" if mat == "crochet" else "clay"
+    thing = re.sub(r"^(crochet|crocheted|clay|polymer clay|handmade|resin)\s+(?=\w)", "", thing or "") or thing   # "meet the mudkip"
     return fit_name(t.format(thing=thing, material=mat, stuff=stuff, secs=int(round(secs)), hours=rng.choice([2, 3, 4, 5])), thing)
 
 

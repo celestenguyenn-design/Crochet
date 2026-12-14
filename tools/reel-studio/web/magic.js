@@ -54,6 +54,12 @@ function renderMgFiles() {
     $("b", d).textContent = `${i + 1}. ${f.name}`;      // the number you can use in your prompt ("use clip 2")
     $("button", d).onclick = () => { if (f.remote) (MG.removed = MG.removed || new Set()).add(f.name); MG.files.splice(i, 1); renderMgFiles(); };
     el.append(d);
+    // what's happening in this clip: your words become its caption (exactly as typed, never guessed)
+    const last = i === MG.files.length - 1 && MG.files.length > 1;
+    const note = document.createElement("input"); note.className = "mg-note"; note.maxLength = 60; note.value = f.note || "";
+    note.placeholder = last ? "ending text (optional), e.g. all done!" : "what's happening? (optional) e.g. adding resin";
+    note.oninput = () => { f.note = note.value; };
+    el.append(note);
   });
   $("#mgNext").disabled = !MG.files.length;
   $$("#mgLibBox .lib-clip").forEach(t => t.classList.toggle("on", MG.files.some(f => f.library && f.name === t.title)));
@@ -163,7 +169,8 @@ async function mgSync() {
 }
 function mgDraftInfo() {
   return { topic: $("#mgTopic").value.trim(), prompt: $("#mgPrompt").value.trim(), vibe: MG.vibe, idea: $("#mgIdea").value,
-    trim: $("#mgTrimFirst").checked, mode: MG.mode, count: MG.count, template: MG.template || null };
+    trim: $("#mgTrimFirst").checked, mode: MG.mode, count: MG.count, template: MG.template || null,
+    notes: Object.fromEntries(MG.files.filter(f => f.note).map(f => [f.name, f.note])) };
 }
 // 💾 Save for later: clips copied, choices remembered; it waits under Projects as a draft
 async function mgSaveDraft() {
@@ -192,6 +199,7 @@ async function mgResume(pid) {
   MG.pid = pid;
   MG.files = p.media.filter(m => !/^(alive-|studio-)/.test(m.name)).map(m => ({ saved: true, name: m.name, size: 0 }))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  MG.files.forEach(f => { f.note = (d.notes || {})[f.name] || ""; });
   if (d.mode) { MG.mode = d.mode; MG.count = d.count || 1; $$("#mgHowMany .chip").forEach(x => x.classList.toggle("active", x.dataset.mode === MG.mode)); }
   $("#mgTrimFirst").checked = !!d.trim;
   if (d.template) MG.template = d.template;
@@ -202,7 +210,7 @@ async function mgMake(again) {
   if (MG.busy) return;
   MG.busy = true; mgPage(3); $("#mgStage").textContent = "This takes a minute or two. You can leave this open.";
   const topic = again ? MG.opts.topic : $("#mgTopic").value.trim();
-  const opts = again ? (MG.optsBy[MG.pid] || MG.opts) : { topic, prompt: $("#mgPrompt").value.trim(), clips: MG.files.map(f => f.name), vibe: MG.vibe, idea: $("#mgIdea").value, narrate: $("#mgNarrate").checked, voice: $("#mgVoice").value,
+  const opts = again ? (MG.optsBy[MG.pid] || MG.opts) : { topic, prompt: $("#mgPrompt").value.trim(), clips: MG.files.map(f => f.name), notes: MG.files.map(f => (f.note || "").trim()), vibe: MG.vibe, idea: $("#mgIdea").value, narrate: $("#mgNarrate").checked, voice: $("#mgVoice").value,
     template: MG.template || undefined, alive: !$("#mgAliveRow").classList.contains("hidden") && $("#mgAlive").checked };
   if (!again) { MG.opts = opts; MG.optsBy = {}; MG.multi = null; }
   const count = again ? 1 : MG.count;
@@ -790,9 +798,9 @@ loadLibrary();
 async function mgEyes() {
   const el = $("#mgEyes"); if (!el) return;
   let v; try { v = await api("/api/vision"); } catch { el.textContent = ""; return; }
-  if (v.ready) { el.innerHTML = `👀 Reel Studio will look at your clips and caption what you're really doing (${esc(v.model)}).`; return; }
-  if (!v.running) { el.innerHTML = `👀 Want captions that match what you're really doing (like "adding resin")? Install the free <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama app ↗</a>, open it, then come back. Until then, steps get no made-up captions: write your own, like <b>clip 2: "adding resin"</b>.`; return; }
-  el.innerHTML = `👀 Let Reel Studio look at your clips so captions match what you're really doing. <button class="btn small-btn" id="mgEyesGo">Set up (one-time ~3 GB)</button>`;
+  if (v.ready) { el.innerHTML = `👀 Reel Studio will watch your clips to pick the best moments and the finished-piece shot (${esc(v.model)}). Step captions come from the "what's happening?" boxes on the clips page.`; return; }
+  if (!v.running) { el.innerHTML = `👀 Want Reel Studio to watch your clips and pick the best moments (skipping setup and dead time)? Install the free <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama app ↗</a>, open it, then come back. Step captions come from the "what's happening?" boxes on the clips page.`; return; }
+  el.innerHTML = `👀 Let Reel Studio watch your clips to pick the best moments and the finished-piece shot. <button class="btn small-btn" id="mgEyesGo">Set up (one-time ~3 GB)</button>`;
   $("#mgEyesGo").onclick = async () => {
     el.innerHTML = `<div class="progress"><div></div><span>Starting the download…</span></div>`;
     try { const j = await api("/api/vision/setup", { method: "POST" }); await watchJob(j.id, (f, m) => setBar($(".progress", el), f, m)); toast("Clip reading is ready 👀"); }

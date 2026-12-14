@@ -168,6 +168,8 @@ def rescore(entry, project_dir):
         return False
     stats, boxes = {}, []
     entry["highlights"] = highlights(proxy, stats=stats, boxes=boxes)
+    for k in ("hl_raw", "fin_highlights", "vision_finale"):      # moments changed: what the AI saw no longer applies
+        entry.pop(k, None)
     entry["stats"], entry["boxes"], entry["hl_v"] = stats, boxes, HL_VERSION
     return True
 

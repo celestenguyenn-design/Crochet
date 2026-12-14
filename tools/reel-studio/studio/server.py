@@ -1315,32 +1315,20 @@ def get_report():
 # ---------------------------------------------------------------- make it for me
 
 
+def _craft(p, topic):
+    """crochet / clay when the words say so, else both lists of steps (the AI picks from either)."""
+    import re as _re
+    text = " ".join([topic, p.get("name", ""), " ".join(m["name"] for m in p.get("media", []))]).lower()
+    if _re.search(writer.CROCHET_WORDS, text):
+        return "crochet"
+    return "clay" if _re.search(writer.CLAY_WORDS, text) else "both"
+
+
 def _caption_what_happens(q, pid, topic, b, prog):
-    """Step captions from what's really in each clip: your prompt's captions first, then what the vision AI
-    sees. Steps where it only sees setup (sticking the piece down, reaching for the phone) are dropped."""
-    from . import vision
-    from .writer import material, no_emoji, wrap2
-    shots = q["shots"]
-    mids = range(1, len(shots) - 1)
-    seen = None
-    try:
-        if len(shots) > 2 and vision.status()["ready"]:
-            prog(0.22, "Looking at your clips so the captions match…")
-            seen = vision.read_shots(q, DATA / pid, material(q, topic), topic,
-                                     lambda f, m: prog(0.22 + 0.12 * f, m))
-    except Exception:
-        traceback.print_exc()
-    if seen:
-        q["from_scratch"] = any(s and s["stage"] == "making" for s in seen)
-        q["seen"] = seen
-        for i in mids:
-            if seen[i] and seen[i]["doing"] and not seen[i]["setup"]:
-                for c in q["captions"]:
-                    if c.get("pos", "top") == "top" and abs(c["start"] - sum(s["dur"] for s in shots[:i])) < 0.3:
-                        c["text"] = wrap2(seen[i]["doing"])
-        drop = [i for i in mids if seen[i] and seen[i]["setup"]]
-        if drop and len(shots) - len(drop) >= 4:        # keep at least two steps
-            q, _ = apply_ops(q, [{"op": "remove_shot", "index": i} for i in sorted(drop, reverse=True)])
+    """Step captions in your own words (the "what's happening?" boxes and clip N: "..." in your prompt).
+    Nothing is guessed: a step you didn't describe gets no caption, because a wrong one is worse than none.
+    The note on the clip the reel ends on becomes the ending text."""
+    from .writer import no_emoji, wrap2
     caps = (b or {}).get("captions") or {}
     if caps:
         names = [m["name"] for m in sorted((m for m in q["media"] if not writer.ai_made(m)), key=lambda m: m["name"])]
@@ -1356,6 +1344,12 @@ def _caption_what_happens(q, pid, topic, b, prog):
                     q["captions"].append(dict(id=uuid.uuid4().hex[:8], start=round(t, 3), end=round(t + s["dur"], 3),
                                               text=wrap2(no_emoji(caps[k])), pos="top"))
             t += s["dur"]
+        last = q["shots"][-1] if q["shots"] else None
+        k = clips.index(last["media"]) + 1 if last and last["media"] in clips else None
+        if k in caps and not (b or {}).get("end_text"):
+            end = [c for c in q["captions"] if c.get("shot") == last["id"] and c.get("pos") == "bottom"]
+            if end:
+                end[0]["text"] = wrap2(no_emoji(caps[k]))
     return q
 
 
@@ -1388,6 +1382,18 @@ async def make_it_for_me(pid: str, req: Request):
                 save(p1)
             if not topic and b.get("thing"):
                 topic = b["thing"]
+        notes = body.get("notes") or []
+        clip_names = [str(c) for c in (body.get("clips") or [])]
+        if any(str(n).strip() for n in notes) and clip_names:
+            b.setdefault("_clips", clip_names)
+            caps = dict(b.get("captions") or {})
+            for k, (name, n) in enumerate(zip(clip_names, notes)):
+                n = str(n).strip()[:60]
+                if not n:
+                    continue
+                caps.setdefault(b["_clips"].index(name) + 1 if name in b["_clips"] else k + 1, n)
+            if caps:
+                b["captions"] = caps
         # talking clips (face to camera, or your voice over your hands) get the talking edit
         talking = []
         if body.get("talking", True) and speech.available():
@@ -1406,6 +1412,14 @@ async def make_it_for_me(pid: str, req: Request):
             p0 = load(pid)
             if any([analyze.rescore(m, DATA / pid) for m in p0["media"]]):
                 save(p0)          # older imports: re-pick their best moments and framing with the current rules
+            try:                  # the clip-reading AI watches each candidate moment and re-ranks them
+                from . import vision
+                if vision.status()["ready"]:
+                    if vision.pick_moments(p0, DATA / pid, _craft(p0, topic), topic,
+                                           lambda f, m: prog(0.06 + 0.13 * f, m)):
+                        save(p0)
+            except Exception:
+                traceback.print_exc()
             if topic:
                 p0["name"] = topic[:60]
             vibe = b.get("vibe") or body.get("vibe") or "surprise"

@@ -333,7 +333,7 @@
     <ol>
       <li>Install Ollama from <b>ollama.com</b> and open it.</li>
       <li>Open a terminal (Windows: PowerShell) and run:<pre>ollama pull qwen2.5:7b</pre>(a one-time ~4.7 GB download)</li>
-      <li>For captions that match what you're really doing (it looks at your clips), also run:<pre>ollama pull qwen2.5vl:3b</pre>(one-time ~3 GB). Or tap <b>👀 Set up</b> on the Make a reel page.</li>
+      <li>So it can watch your clips and pick the best moments, also run:<pre>ollama pull qwen2.5vl:3b</pre>(one-time ~3 GB). Or tap <b>👀 Set up</b> on the Make a reel page.</li>
       <li>Come back here. The ✨ badge turns green.</li>
     </ol>
     <p class="muted small">Without it, the box still understands common requests like “slower”, “bubbly flavor”, “caption 2: tiny ears”, “louder clay sounds”, “hearts”.</p>
@@ -545,6 +545,7 @@ clay charm"></textarea>
       <div id="mgList" class="mg-list"></div>
       <ul class="mg-tips muted small"><li>Clips are used in name order, which on phones is the order you filmed them.</li>
         <li>The <b>last clip should show the finished piece</b>: it becomes the hook and the reveal.</li>
+        <li>Type <b>what's happening</b> under a clip (like "adding resin") and it becomes that step's caption, word for word. Leave it empty and that step gets no caption, never a guess.</li>
         <li>3 to 8 short clips work best. No idea what to film? Try 🎬 Ideas &amp; how to film.</li></ul>
       <div class="modal-actions"><button class="btn" data-close>Cancel</button><button class="btn mg-save" title="Keep these clips and finish later">💾 Save for later</button><button class="btn primary" id="mgNext" disabled>Next ›</button></div>
     </div>

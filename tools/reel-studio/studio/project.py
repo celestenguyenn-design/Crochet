@@ -118,7 +118,9 @@ def auto_edit(p, pace=None, max_steps=7):
     media = [dict(m, highlights=kept_highlights(m), all_highlights=m.get("highlights") or []) for m in media]     # only what you kept when trimming
     if not media:
         raise ValueError("Import some clips or photos first.")
-    finale = next((m for m in media if m.get("finale")), None) or finale_of(media)   # "end with clip 5"
+    finale = (next((m for m in media if m.get("finale")), None)            # "end with clip 5"
+              or next((m for m in media if m.get("vision_finale")), None)   # the clip the AI saw the finished piece in
+              or finale_of(media))
     single = len(media) == 1 and finale["kind"] == "video"
     middle = [m for m in media if m is not finale] or [finale]
     # if there are more clips than steps, keep the best-scoring ones (still in filming order)
@@ -140,7 +142,9 @@ def auto_edit(p, pace=None, max_steps=7):
         return dict(zoom=(round(z0, 2), round(z0 + (base[1] - base[0]), 2)), focus=(x, y))
 
     # the finished piece: the hook and the reveal (one long recording: look near its end)
-    fin_hl = list(finale.get("highlights") or [])
+    lo_f, hi_f = keep_range(finale)
+    fin_hl = [w for w in finale.get("fin_highlights") or [] if lo_f - 0.5 <= w[0] and w[1] <= hi_f + 0.5] \
+        or list(finale.get("highlights") or [])
     reveal_w = fin_hl[0] if fin_hl else None
     hook_w = fin_hl[1] if len(fin_hl) > 1 else reveal_w
     reveal_c = center(reveal_w) if reveal_w else finale.get("duration", 0) / 2
