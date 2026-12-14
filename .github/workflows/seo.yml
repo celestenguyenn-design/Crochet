@@ -18,6 +18,8 @@ jobs:
         with:
           node-version: 20
       - run: node tools/build-seo.mjs
+      # Google Merchant Center product feed (google-products.xml)
+      - run: node tools/build-feed.mjs
       # Backup copy of the public shop content (products, pages, settings…) in backups/content.json
       - run: node tools/backup-content.mjs
       - name: Save changes
