@@ -185,7 +185,7 @@ def auto_edit(p, pace=None, max_steps=7):
     b = beat(p)
     hook_end = shots[0]["dur"]
     reveal_start = total(p) - shots[-1]["dur"]
-    caps = [dict(id=_sid(), start=0.05, end=round(hook_end, 3), text="it doesn't look like much yet", pos="top")]
+    caps = [dict(id=_sid(), start=0.05, end=round(hook_end, 3), text="had to show you this one", pos="top")]
     t = hook_end
     for i, s in enumerate(shots[1:-1]):
         caps.append(dict(id=_sid(), start=round(t, 3), end=round(t + s["dur"], 3), text="", pos="top"))

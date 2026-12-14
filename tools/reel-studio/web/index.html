@@ -333,6 +333,7 @@
     <ol>
       <li>Install Ollama from <b>ollama.com</b> and open it.</li>
       <li>Open a terminal (Windows: PowerShell) and run:<pre>ollama pull qwen2.5:7b</pre>(a one-time ~4.7 GB download)</li>
+      <li>For captions that match what you're really doing (it looks at your clips), also run:<pre>ollama pull qwen2.5vl:3b</pre>(one-time ~3 GB). Or tap <b>👀 Set up</b> on the Make a reel page.</li>
       <li>Come back here. The ✨ badge turns green.</li>
     </ol>
     <p class="muted small">Without it, the box still understands common requests like “slower”, “bubbly flavor”, “caption 2: tiny ears”, “louder clay sounds”, “hearts”.</p>
@@ -555,6 +556,7 @@ clay charm"></textarea>
       <div class="mg-prompt-tips muted small">You can say which clips to use or skip (by their number on the last page), which one shows the finished piece,
         the order, the vibe (cozy, cute, calm, ASMR, upbeat), the kind of reel (speedrun, POV, packing an order, quick tip…), slower or faster,
         how many seconds, no music, an AI voice, and your own hook or ending text in "quotes".</div>
+      <div id="mgEyes" class="mg-eyes muted small"></div>
       <div id="mgTpl" class="mg-tpl hidden">📐 Template: <b id="mgTplName"></b> <button class="btn small-btn" id="mgTplClear">✕ No template</button></div>
       <div class="section-title">How many?</div>
       <div id="mgHowMany" class="chips how-many">

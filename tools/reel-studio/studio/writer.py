@@ -160,6 +160,7 @@ def photos_only(p):
     return bool(media) and sum(m.get("kind") == "photo" for m in media) >= 0.75 * len(media)
 
 
+FROM_SCRATCH_WORDS = r"started as|ball of|from (yarn|clay|\w+) to|became this|start to finish|speedrun|hours of work|first try|turns into|packing"
 PROCESS_WORDS = r"squish|start to finish|speedrun|seconds|hours in|sound on|asmr|satisfying|guess what|tinier|first try|trick"
 
 
@@ -175,7 +176,8 @@ def template_hooks(p, n=5, topic="", seed=None, avoid=()):
         if len(out) >= n:
             break
         options = [h for h in (_fill(t, p, topic, rng) for t in HOOKS[st]) if h.lower() not in avoid
-                   and not (photos_only(p) and re.search(PROCESS_WORDS, h.lower()))]
+                   and not (photos_only(p) and re.search(PROCESS_WORDS, h.lower()))
+                   and not (not p.get("from_scratch") and re.search(FROM_SCRATCH_WORDS, h.lower()))]
         if not options or any(o["style"] == st for o in out) and len(out) < len(HOOKS):
             continue
         h = rng.choice(options)
@@ -239,7 +241,7 @@ def write(p, topic="", seed=None, use_ai=True):
         ask = rng.choice([a for a in ["would you keep it or gift it?", "which color should i make next?",
                                       "what should i name this one?", "what should i make next?"]
                           if a.split("?")[0][:12] not in used] or ["what should i make next?"])
-        cozy = rng.choice([f"made by hand, start to finish. the {'face' if mat == 'crochet' else 'shine'} always takes the longest.",
+        cozy = rng.choice([f"{'made by hand, one stitch at a time' if mat == 'crochet' else 'made by hand, one piece at a time'}. the {'face' if mat == 'crochet' else 'shine'} always takes the longest.",
                            f"this {thing} took longer than i'd like to admit.",
                            f"this {thing} took a lot of {STUFF[mat]} and one very patient me."])
         pat = has_pattern(topic)

@@ -114,6 +114,15 @@ def rules(prompt, clips):
         m = re.search(r"(?:say|says|saying|text|caption)\s*[:]?\s*[\"“]([^\"”]{2,60})[\"”]", t, re.I)
         if m and m.group(1) != b.get("end_text"):
             b["hook"] = m.group(1).strip()
+    caps = {}
+    for m in re.finditer(r"(?:clip|video|photo)\s*#?(\d+)\s*(?:is|=|:|says?|should say|caption)?\s*[:\-]?\s*[\"“]([^\"”]{2,60})[\"”]", t, re.I):
+        k = int(m.group(1))
+        if 1 <= k <= n:
+            caps[k] = m.group(2).strip()
+    if caps:
+        b["captions"] = caps
+        if b.get("hook") in caps.values():
+            b.pop("hook")
     m = re.search(r"\b(?:reel|video|short)\s+(?:of|about|for)\s+(?:my|a|an|the|this)?\s*([a-z][a-z' ]{2,40}?)(?=[,.;!]|\s+(?:and|with|using|only|use|end|start|about|in|no)\b|$)", low) \
         or re.search(r"\b(?:made|making|make|crocheted|crocheting)\s+(?:a|an|my|the|this)\s+([a-z][a-z' ]{2,40}?)(?=[,.;!]|\s+(?:and|with|using|only|use|end|start|about|in|reel|video)\b|$)", low)
     if m:
@@ -136,6 +145,7 @@ def _ollama(prompt, clips):
         '"order": [clip numbers in the order they asked, only if they gave one], '
         f'"vibe": one of {list(VIBES)}, "format": one of {list(FORMATS)}, "pace": one of {list(PACES)}, '
         '"length": seconds, "music": false only if they said no music, "narrate": true only if they asked for an AI voice, '
+        '"captions": {clip number: the exact caption they gave for that clip}, '
         '"hook": the exact opening text if they gave one, "end_text": the exact ending text if they gave one, '
         '"thing": what they made, in a few words}')
     body = json.dumps(dict(model=MODEL, messages=[dict(role="user", content=ask)], stream=False, format="json",
@@ -172,6 +182,18 @@ def clean(b, n):
         out["music"] = False
     if b.get("narrate") is True:
         out["narrate"] = True
+    if isinstance(b.get("captions"), dict):
+        caps = {}
+        for k, v in b["captions"].items():
+            try:
+                k = int(str(k).lstrip("#"))
+            except ValueError:
+                continue
+            v = " ".join(str(v).split())[:60]
+            if 1 <= k <= n and v:
+                caps[k] = v
+        if caps:
+            out["captions"] = caps
     for k in ("hook", "end_text", "thing"):
         v = " ".join(str(b.get(k) or "").split())[:70]
         if v:
@@ -197,7 +219,7 @@ def understand(prompt, clips):
         try:
             ai = _ollama(prompt, clips)
             # the AI reads loose wording better; the rules are surer about exact quotes and clip numbers
-            b = dict(ai, **{k: v for k, v in b.items() if k in ("hook", "end_text", "use", "skip", "finale", "length")})
+            b = dict(ai, **{k: v for k, v in b.items() if k in ("hook", "end_text", "use", "skip", "finale", "length", "captions")})
         except Exception:
             pass
     return clean(b, len(clips))
@@ -263,6 +285,8 @@ def summary(b, clips):
         out.append(f"hook “{b['hook']}”")
     if b.get("end_text"):
         out.append(f"ending “{b['end_text']}”")
+    if b.get("captions"):
+        out += [f"clip {k}: “{v}”" for k, v in sorted(b["captions"].items())]
     if b.get("thing"):
         out.append(f"it's a {b['thing']}")
     return out

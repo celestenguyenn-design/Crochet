@@ -291,3 +291,4 @@
 .mg-prompt:focus { outline: 2px solid #ffb3c8; outline-offset: 1px; }
 .mg-prompt-tips { margin-top: 6px; line-height: 1.45; }
 .mg-brief { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(255,179,200,.1); font-size: 13px; line-height: 1.5; }
+.mg-eyes{margin:6px 0 4px;line-height:1.45}.mg-eyes .progress{margin-top:6px}

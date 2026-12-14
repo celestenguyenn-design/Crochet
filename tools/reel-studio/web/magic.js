@@ -21,6 +21,7 @@ async function openMagic(pre = {}) {
   $("#magicModal").classList.remove("hidden"); mgPage(1);
   const c = await coachData();
   $("#mgTopic").value = pre.topic || ""; $("#mgPrompt").value = pre.prompt || "";
+  mgEyes();
   MG.count = pre.week ? 4 : 1; MG.mode = pre.week ? "week" : "one"; MG.multi = null;
   $$("#mgHowMany .chip").forEach(x => x.classList.toggle("active", x.dataset.mode === MG.mode));
   const vb = $("#mgVibes"); vb.innerHTML = ""; MG.vibe = pre.vibe || "surprise";
@@ -784,3 +785,18 @@ $("#libModal").onclick = e => { if (e.target.id === "libModal") closeLib(); };
   showHome = async function () { await base.apply(this, arguments); loadLibrary(); };
 })();
 loadLibrary();
+
+// 👀 Accurate captions: a small vision AI (through Ollama) looks at each step so captions say what's really happening.
+async function mgEyes() {
+  const el = $("#mgEyes"); if (!el) return;
+  let v; try { v = await api("/api/vision"); } catch { el.textContent = ""; return; }
+  if (v.ready) { el.innerHTML = `👀 Reel Studio will look at your clips and caption what you're really doing (${esc(v.model)}).`; return; }
+  if (!v.running) { el.innerHTML = `👀 Want captions that match what you're really doing (like "adding resin")? Install the free <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama app ↗</a>, open it, then come back. Until then, steps get no made-up captions: write your own, like <b>clip 2: "adding resin"</b>.`; return; }
+  el.innerHTML = `👀 Let Reel Studio look at your clips so captions match what you're really doing. <button class="btn small-btn" id="mgEyesGo">Set up (one-time ~3 GB)</button>`;
+  $("#mgEyesGo").onclick = async () => {
+    el.innerHTML = `<div class="progress"><div></div><span>Starting the download…</span></div>`;
+    try { const j = await api("/api/vision/setup", { method: "POST" }); await watchJob(j.id, (f, m) => setBar($(".progress", el), f, m)); toast("Clip reading is ready 👀"); }
+    catch (e) { toast("Couldn't download it: " + (e.message || e)); }
+    mgEyes();
+  };
+}

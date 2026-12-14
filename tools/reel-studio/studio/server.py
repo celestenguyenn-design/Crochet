@@ -962,6 +962,18 @@ def narrator_status():
     return narrator.status()
 
 
+@app.get("/api/vision")
+def vision_status():
+    from . import vision
+    return vision.status()
+
+
+@app.post("/api/vision/setup")
+def vision_setup():
+    from . import vision
+    return job("vision-setup", vision.setup)
+
+
 @app.post("/api/narrator/setup")
 def narrator_setup():
     return job("voice-setup", narrator.setup)
@@ -1303,6 +1315,50 @@ def get_report():
 # ---------------------------------------------------------------- make it for me
 
 
+def _caption_what_happens(q, pid, topic, b, prog):
+    """Step captions from what's really in each clip: your prompt's captions first, then what the vision AI
+    sees. Steps where it only sees setup (sticking the piece down, reaching for the phone) are dropped."""
+    from . import vision
+    from .writer import material, no_emoji, wrap2
+    shots = q["shots"]
+    mids = range(1, len(shots) - 1)
+    seen = None
+    try:
+        if len(shots) > 2 and vision.status()["ready"]:
+            prog(0.22, "Looking at your clips so the captions match…")
+            seen = vision.read_shots(q, DATA / pid, material(q, topic), topic,
+                                     lambda f, m: prog(0.22 + 0.12 * f, m))
+    except Exception:
+        traceback.print_exc()
+    if seen:
+        q["from_scratch"] = any(s and s["stage"] == "making" for s in seen)
+        q["seen"] = seen
+        for i in mids:
+            if seen[i] and seen[i]["doing"] and not seen[i]["setup"]:
+                for c in q["captions"]:
+                    if c.get("pos", "top") == "top" and abs(c["start"] - sum(s["dur"] for s in shots[:i])) < 0.3:
+                        c["text"] = wrap2(seen[i]["doing"])
+        drop = [i for i in mids if seen[i] and seen[i]["setup"]]
+        if drop and len(shots) - len(drop) >= 4:        # keep at least two steps
+            q, _ = apply_ops(q, [{"op": "remove_shot", "index": i} for i in sorted(drop, reverse=True)])
+    caps = (b or {}).get("captions") or {}
+    if caps:
+        names = [m["name"] for m in sorted((m for m in q["media"] if not writer.ai_made(m)), key=lambda m: m["name"])]
+        clips = (b or {}).get("_clips") or names
+        t = 0.0
+        for i, s in enumerate(q["shots"]):
+            k = clips.index(s["media"]) + 1 if s["media"] in clips else None
+            if k in caps and 0 < i < len(q["shots"]) - 1:
+                hit = [c for c in q["captions"] if c.get("pos", "top") == "top" and abs(c["start"] - t) < 0.3]
+                if hit:
+                    hit[0]["text"] = wrap2(no_emoji(caps[k]))
+                else:
+                    q["captions"].append(dict(id=uuid.uuid4().hex[:8], start=round(t, 3), end=round(t + s["dur"], 3),
+                                              text=wrap2(no_emoji(caps[k])), pos="top"))
+            t += s["dur"]
+    return q
+
+
 @app.post("/api/projects/{pid}/magic")
 async def make_it_for_me(pid: str, req: Request):
     """Build a finished, one-of-a-kind reel from the clips: edit, look, original song, captions, copy."""
@@ -1325,6 +1381,7 @@ async def make_it_for_me(pid: str, req: Request):
             prog(0.01, "Reading what you asked for…")
             clips = [str(c) for c in (body.get("clips") or [])] or sorted(m["name"] for m in load(pid)["media"] if not writer.ai_made(m))
             b = brief.understand(prompt, clips)
+            b["_clips"] = clips
             with LOCKS.setdefault(pid, threading.Lock()):
                 p1 = load(pid)
                 brief.apply_to_media(p1, b, clips)
@@ -1374,6 +1431,7 @@ async def make_it_for_me(pid: str, req: Request):
             if b.get("music") is False:          # "no music": just the clips' own sounds (and your voice)
                 q["music"]["file"] = None
                 q["clay_audio"] = max(float(q.get("clay_audio") or 0), 0.9)
+            q = _caption_what_happens(q, pid, topic, b, prog)
             prog(0.6, "Writing your hook, captions and hashtags…")
             try:
                 q["copy"] = writer.write(q, topic, seed, use_ai=True)

@@ -78,9 +78,9 @@ HOOKS = {
                  "what would you name it?"],
     "asmr": ["sound on", "the {material} sounds are the best part", "no talking, just {material}"],
     "speed": ["{hours} hours in {secs} seconds", "making a {thing} in {secs} seconds", "start to finish: {thing}"],
-    "show": ["meet {thing}", "newest one off the hook", "had to show you this one", "look at the little face"],
+    "show": ["meet the {thing}", "newest one off the hook", "had to show you this one", "look at the little face"],
     "pattern": ["free pattern below", "new free pattern", "make your own {thing} (free pattern)", "the pattern is finally up"],
-    "pov": ["pov: you ordered a {thing}", "pov: your {thing} is made just for you", "packing your order"],
+    "pov": ["pov: you ordered a {thing}", "pov: your {thing} is made just for you"],
     "challenge": ["can i make it even tinier?", "first try making a {thing}", "making the tiniest {thing} i can"],
 }
 STEPS = {
@@ -99,7 +99,10 @@ STEPS = {
     ],
 }
 # for photos of the finished piece: true for any photo, no claims about how it was made
-SHOWCASE_LINES = ["up close", "the other side", "the stitches", "my new favorite", "for scale", "the little details"]
+SHOWCASE_LINES = ["up close", "the other side", "my new favorite", "for scale", "the little details"]
+# hooks that claim it was made from scratch in the clips: only when the clips really show that
+FROM_SCRATCH = re.compile(r"started as|ball of|from (yarn|clay|\w+) to|became this|start to finish|speedrun|hours in|"
+                          r"in \d+ seconds|first try|magic ring|turns into|face goes on|attempt two|packing|look like much|watching for the face", re.I)
 REVEAL_LINES = ["meet the {thing}", "all done", "say hi", "finished", "the {thing}, done", "here it is"]
 QUESTIONS = ["keep it or gift it?", "what should i name it?", "which color next?",
              "would you want one?", "should i make more?"]
@@ -258,6 +261,9 @@ def hook_for(r, p, rng, avoid=()):
     secs = total(p) or 20
     opts = [_fill(h, r["thing"], r["material"], secs, rng) for h in HOOKS[r["hook_style"]]]
     opts = [o for o in opts if o.lower() not in {a.lower() for a in avoid}] or opts
+    if not r.get("from_scratch"):     # not seen being made from the start: don't say it was
+        opts = [o for o in opts if not FROM_SCRATCH.search(o)] or \
+               [_fill(h, r["thing"], r["material"], secs, rng) for h in HOOKS["show"]]
     if photos_only(p):        # the first picture already shows the finished piece
         opts = [o for o in opts if "guess what" not in o.lower()] or opts
     return rng.choice(opts)
@@ -325,15 +331,15 @@ def build(p, r, seed=None, music_dir=None):
         if r["format"] == "tutorial":
             picked = [f"step {i + 1}" for i in range(mids)]
         else:
-            idx = sorted(rng.sample(range(len(lines)), min(len(lines), mids))) if mids else []
-            picked = [lines[i] for i in idx]
-            # a photo of the finished piece gets a showcase line, never a "baking time" it doesn't show
+            # No guessing what happens in a step: a canned "start with a ball" on a clip of resin going on
+            # a finished piece is worse than no caption. Steps get real captions later, from what the
+            # vision AI sees in each clip (studio/vision.py) or what you wrote in your prompt.
+            picked = [""] * mids
+            # a photo of the finished piece gets a showcase line (true of any photo of it)
             show = rng.sample(SHOWCASE_LINES, len(SHOWCASE_LINES))
-            for k in range(min(mids, len(picked))):
+            for k in range(mids):
                 if q["shots"][k + 1].get("kind") == "photo":
                     picked[k] = show[k % len(show)]
-            if mids > 3:                       # leave one step without text so it breathes
-                picked[rng.randrange(1, mids - 1)] = ""
         for i, text in enumerate(picked[:mids]):
             cap_ops.append({"op": "caption_for_shot", "index": i + 1, "text": wrap2(text)})
         reveal = r.get("end_text") or _fill(rng.choice(REVEAL_LINES), r["thing"], mat, 0, rng)
