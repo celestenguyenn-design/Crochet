@@ -184,11 +184,23 @@
   "kissbear-crochet": {
     "still": "55e00ad6-1fd1-4975-a184-4fbf364b3d65",
     "file": "cursor/heartbear/kissbear-crochet.png",
-    "label": "Pointer option: crochet amigurumi bear blowing a kiss, winking, pink bow"
+    "label": "Pointer option: crochet amigurumi bear blowing a kiss, winking, pink bow",
+    "note": "user: too AI-looking (2026-12-14)"
   },
   "kissbear-cream": {
     "still": "68184407-7eab-47d5-bd07-53447a93ed7d",
     "file": "cursor/heartbear/kissbear-cream.png",
-    "label": "Pointer option: fluffy cream bear with big pink bow blowing a kiss"
+    "label": "Pointer option: fluffy cream bear with big pink bow blowing a kiss",
+    "note": "user: perfect design, wanted a different color"
+  },
+  "kissbear-honey": {
+    "still": "18b6a598-ea21-4461-954c-b88b67f12028",
+    "file": "cursor/heartbear/kissbear-honey.png",
+    "label": "Cream kiss bear recolored honey brown (edit of 68184407)"
+  },
+  "kissbear-lavender": {
+    "still": "10660a20-4541-44d3-b544-2f16a31fb546",
+    "file": "cursor/heartbear/kissbear-lavender.png",
+    "label": "Cream kiss bear recolored lavender (edit of 68184407)"
   }
 }
