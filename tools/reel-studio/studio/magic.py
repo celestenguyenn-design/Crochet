@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import tunes
 from .engine import FLAVORS, SFX_THEMES
-from .project import apply_ops, auto_edit, keep_range, link_captions, retime_captions, total
+from .project import MY_FONT, apply_ops, auto_edit, keep_range, link_captions, retime_captions, total
 from .writer import fit_name, has_pattern, material, no_emoji, thing_of, wrap2
 
 ANIMS = ["fade", "pop", "words", "type", "bounce", "slide"]
@@ -186,7 +186,7 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=Non
         r["flavor"] = _pick(rng, list(FLAVORS), "flavor", recent, v.get("flavors"))
         base = FLAVORS[r["flavor"]]
         # mix the flavor with fresh pieces so it's not the same preset every time
-        r["font"] = _pick(rng, FONTS, "font", recent, [base["font"]] if rng.random() < 0.4 else None)
+        r["font"] = MY_FONT              # her font on every reel; the rest of the look still changes
         r["anim"] = _pick(rng, ANIMS, "anim", recent)
         r["transition"] = _pick(rng, TRANSITIONS, "transition", recent, v.get("transitions"))
         r["reveal"] = _pick(rng, REVEALS, "reveal", recent, v.get("reveals"))
@@ -208,7 +208,7 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=Non
         if fingerprint(r) not in seen:
             break
     if tpl:      # the template's signature choices win; the rest stays fresh
-        fixed = {k: v for k, v in tpl["fix"].items() if k != "format"}
+        fixed = {k: v for k, v in tpl["fix"].items() if k not in ("format", "font")}
         if fixed.get("hook_style") not in fmt["hook_styles"] + ["pattern"]:
             fixed.pop("hook_style", None)
         r.update(fixed)
@@ -370,7 +370,7 @@ def build(p, r, seed=None, music_dir=None):
     if r.get("pattern"):          # they offer a pattern: that's the comment magnet
         question = "want the free pattern?" if r["pattern"] == "free" else "want the pattern?"
     color = rng.choice(STICKER_COLORS)
-    font = rng.choice(FONTS)
+    font = MY_FONT
     hook_end = q["shots"][0]["dur"]
     # no floating emoji stickers: they make every reel look like the same template app made it
     stickers = []

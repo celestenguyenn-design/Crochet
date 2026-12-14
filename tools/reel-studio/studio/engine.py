@@ -144,6 +144,19 @@ def shot_speed(shot):
 # ---------------------------------------------------------------- frames
 
 
+def detail_factor(shot, w, h):
+    """How much bigger than the reel to decode a shot, so zooming in crops real pixels instead of
+    enlarging a 1080-wide picture (that's what made zoomed shots blurry). Never above the clip's own detail."""
+    z0, z1 = shot.get("zoom") or (1.0, 1.0)
+    want = max(1.0, z0, z1) * (1.22 if shot.get("punch") else 1.0)
+    room = min(w / W, h / H)                  # 4K portrait = 2.0, 1080p portrait = 1.0
+    return max(1.0, min(want, room, 2.2))
+
+
+def _even(x):
+    return int(round(x / 2)) * 2
+
+
 class VideoShot:
     """Streams graded frames of one video shot, following its speed ramp."""
 
@@ -153,8 +166,11 @@ class VideoShot:
         src_len = max(0.05, shot["out"] - shot["in"])
         peak = src_len / shot["dur"] * ramp_peak(shot.get("ramp", "none"))
         self.rate = min(info["fps"], FPS * max(1.0, peak) * 1.05)  # decode only the frames we need
+        k = detail_factor(shot, info["width"], info["height"])
+        self.w, self.h = (W, H) if k == 1 else (_even(W * k), _even(H * k))
         vf = [f"fps={self.rate:.4f}",
-              f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=bicubic,crop={W}:{H}"]
+              f"scale={self.w}:{self.h}:force_original_aspect_ratio=increase:flags={'bicubic' if k == 1 else 'lanczos'},"
+              f"crop={self.w}:{self.h}"]
         tm = tonemap_filter(info)
         if tm:
             vf.append(tm)
@@ -172,16 +188,17 @@ class VideoShot:
             ["ffmpeg", "-v", "error", "-nostdin", "-ss", f"{shot['in']:.3f}", "-t", f"{src_len + 0.2:.3f}",
              "-i", str(path), "-vf", ",".join(vf), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        self.src_len, self.index, self.last = src_len, -1, Image.new("RGB", (W, H), (240, 220, 215))
+        self.src_len, self.index, self.last = src_len, -1, Image.new("RGB", (self.w, self.h), (240, 220, 215))
 
     def frame(self, i):
         u = (min(i, self.n - 1) + 0.5) / self.n
         want = int(ramp_pos(self.shot.get("ramp", "none"), u) * self.src_len * self.rate)
         while self.index < want:
-            buf = self.proc.stdout.read(W * H * 3)
-            if len(buf) < W * H * 3:
+            size = self.w * self.h * 3
+            buf = self.proc.stdout.read(size)
+            if len(buf) < size:
                 break
-            self.last = Image.frombytes("RGB", (W, H), buf)
+            self.last = Image.frombytes("RGB", (self.w, self.h), buf)
             self.index += 1
         return self.last
 
@@ -217,13 +234,16 @@ class PhotoShot:
         im = im.convert("RGB")
         if enhance:
             im = enhance_photo(im)
-        scale = max(W / im.width, H / im.height)
+        k = detail_factor(shot, im.width, im.height)
+        self.w, self.h = (W, H) if k == 1 else (_even(W * k), _even(H * k))
+        scale = max(self.w / im.width, self.h / im.height)
         self.im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
         self.shot, self.n = shot, max(1, round(shot["dur"] * FPS))
+        x, y = (self.im.width - self.w) // 2, (self.im.height - self.h) // 2
+        self.im = self.im.crop((x, y, x + self.w, y + self.h))
 
     def frame(self, i):
-        return self.im.crop(((self.im.width - W) // 2, (self.im.height - H) // 2,
-                             (self.im.width - W) // 2 + W, (self.im.height - H) // 2 + H))
+        return self.im
 
     def close(self):
         pass
@@ -240,14 +260,15 @@ def punch_at(shot, u):
 def apply_zoom(img, shot, u):
     z0, z1 = shot.get("zoom") or (1.0, 1.0)
     pz = punch_at(shot, u)
+    iw, ih = img.size                    # may be bigger than the reel: extra detail for zooming
     if z0 == z1 == 1 and pz == 1:
-        return img
+        return img if (iw, ih) == (W, H) else img.resize((W, H), Image.BICUBIC)
     e = 0.5 - 0.5 * math.cos(math.pi * min(max(u, 0), 1))
     z = max(1.0, z0 + (z1 - z0) * e) * pz
     fx, fy = shot.get("focus") or (0.5, 0.5)
-    cw, ch = W / z, H / z
-    cx = min(max(fx * W, cw / 2), W - cw / 2)
-    cy = min(max(fy * H, ch / 2), H - ch / 2)
+    cw, ch = iw / z, ih / z
+    cx = min(max(fx * iw, cw / 2), iw - cw / 2)
+    cy = min(max(fy * ih, ch / 2), ih - ch / 2)
     return img.resize((W, H), Image.BICUBIC, box=(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2))
 
 

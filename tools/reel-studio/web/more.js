@@ -250,12 +250,12 @@ async function renderTxStyles() {
   }
 }
 function initStickerPanel() {
-  const fs = $("#txFont"); for (const f of S.meta.fonts) fs.add(new Option(f.split("-")[0], f)); fs.value = "Sniglet-ExtraBold";
+  const fs = $("#txFont"); for (const f of S.meta.fonts) fs.add(new Option(f.split("-")[0], f)); fs.value = "Mali-SemiBold";
   const an = $("#txAnim"); for (const [k, v] of Object.entries(OV_ANIMS)) an.add(new Option(v, k)); an.value = "bounce";
   const eg = $("#emojiGrid");
   for (const e of EMOJI) { const b = document.createElement("button"); b.textContent = e; b.onclick = async () => addOverlay(await emojiPng(e), { kind: "sticker", text: e, scale: 0.2, x: 0.78, y: 0.3, anim: "pop" }); eg.append(b); }
   const br = $("#badgeRow");
-  for (const [t, st] of BADGES) { const b = document.createElement("button"); b.className = "chip"; b.textContent = t; b.onclick = () => addText(t, st, "Sniglet-ExtraBold", "#ff7eb6", "pop"); br.append(b); }
+  for (const [t, st] of BADGES) { const b = document.createElement("button"); b.className = "chip"; b.textContent = t; b.onclick = () => addText(t, st, "Mali-SemiBold", "#ff7eb6", "pop"); br.append(b); }
   $("#txAdd").onclick = () => { const t = $("#txText").value.trim(); if (!t) return toast("Type some text first"); addText(t, txState.style, $("#txFont").value, $("#txColor").value, $("#txAnim").value); };
   $("#txFont").onchange = renderTxStyles; $("#txColor").onchange = renderTxStyles;
   $("#stickerInput").onchange = async e => { const f = e.target.files[0]; if (!f) return; await addOverlay(f, { kind: "sticker", text: f.name, scale: 0.3 }); e.target.value = ""; };
@@ -318,7 +318,7 @@ inspectors.ov = function (el) {
     $("#oText").value = o.text; $("#oStyle").value = o.style || "bubble"; $("#oColor").value = o.color || "#ff7eb6";
     const redo = async () => {
       const text = $("#oText").value.trim() || o.text, style = $("#oStyle").value, color = $("#oColor").value;
-      const r = await uploadSticker(await textPng(text, style, o.font || "Sniglet-ExtraBold", color));
+      const r = await uploadSticker(await textPng(text, style, o.font || "Mali-SemiBold", color));
       const ratio = text.split("\n").reduce((m, l) => Math.max(m, l.length), 1) / o.text.split("\n").reduce((m, l) => Math.max(m, l.length), 1);
       set(x => { Object.assign(x, { text, style, color, file: r.file, scale: +clamp(x.scale * (text === o.text ? 1 : ratio), 0.05, 1.2).toFixed(3) }); });
     };

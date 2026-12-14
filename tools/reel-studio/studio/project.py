@@ -17,10 +17,12 @@ PACES = {  # beats per step, source speed, ramp
 POSITIONS = ("top", "middle", "bottom", "bottom2")
 
 
+MY_FONT = "Mali-SemiBold"     # her chosen font: every reel uses it (still changeable per reel in the editor)
+
 def new_project(name):
     return dict(
         id=uuid.uuid4().hex[:10], name=name or "Untitled reel", created=time.time(), version=1,
-        bpm=88, snap=True, pace="calm", flavor="marshmallow", style={},
+        bpm=88, snap=True, pace="calm", flavor="marshmallow", style={"font": MY_FONT},
         music=dict(file=None, offset="auto", near=2.0, volume=0.85, resolved=None),
         sfx=dict(theme="squish", volume=0.55, cuts=True, reveal=True),
         clay_audio=0.5, reveal=True, voiceover=None, media=[], shots=[], captions=[],
@@ -132,7 +134,9 @@ def auto_edit(p, pace=None, max_steps=7):
         """Zoom in on the work when the clip is too wide (desk edges, the piece small in the middle)."""
         boxes = {(round(h[0], 2), round(h[1], 2)): b for h, b in zip(m.get("all_highlights") or [], m.get("boxes") or [])}
         x, y, z = boxes.get((round(w[0], 2), round(w[1], 2)), (0.5, 0.5, 1.0)) if w else (0.5, 0.5, 1.0)
-        z0 = min(1.65, max(base[0], z))
+        room = min(float(m.get("width") or 1080) / 1080, float(m.get("height") or 1920) / 1920)
+        cap = max(1.0, min(1.65, 1.12 * room))   # zooming past the clip's own detail = blurry
+        z0 = max(base[0], min(cap, z))
         return dict(zoom=(round(z0, 2), round(z0 + (base[1] - base[0]), 2)), focus=(x, y))
 
     # the finished piece: the hook and the reveal (one long recording: look near its end)
@@ -344,6 +348,8 @@ def apply_op(p, op):
         s = _shot(p, op.get("index"))
         p["shots"].remove(s)
         to = int(op.get("to", 0))
+        if to < 0:
+            to = len(p["shots"]) + 1 + to
         p["shots"].insert(min(max(to, 0), len(p["shots"])), s)
         retime_captions(p, None)
         return "Moved a shot."
@@ -357,6 +363,8 @@ def apply_op(p, op):
         s = make_shot(p, m, float(op.get("beats", PACES[p.get("pace", "calm")]["beats"])),
                       speed=float(op.get("speed", 2.0)), center=center)
         at = int(op.get("at", max(0, len(p["shots"]) - 1)))
+        if at < 0:                       # -1 = just before the reveal
+            at = len(p["shots"]) + at
         p["shots"].insert(min(max(at, 0), len(p["shots"])), s)
         retime_captions(p, None)
         return f"Added {m['name']}."

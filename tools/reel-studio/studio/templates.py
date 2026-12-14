@@ -198,6 +198,6 @@ def apply_style(q, tpl):
 def public():
     return [{k: t[k] for k in ("id", "name", "emoji", "tag", "desc", "clips", "preview")}
             | dict(cc=t.get("cc"), narrate=bool(t.get("narrate")), alive=bool(t.get("alive")), backdrop=t.get("backdrop"),
-                   font=t["fix"]["font"], anim=t["fix"]["anim"], transition=t["fix"]["transition"], reveal=t["fix"]["reveal"],
+                   font="Mali-SemiBold", anim=t["fix"]["anim"], transition=t["fix"]["transition"], reveal=t["fix"]["reveal"],
                    genre=t["fix"]["genre"], pace=t["fix"]["pace"], fast=bool(t.get("style")))
             for t in TEMPLATES]

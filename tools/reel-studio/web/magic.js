@@ -117,7 +117,7 @@ async function mgBuildOne(pid, opts, a, b, label) {
   span(0.3, 0.32)(0, "Making the cover…");
   try {
     const T = p.shots.reduce((x, s) => x + s.dur, 0), revealAt = T - p.shots[p.shots.length - 1].dur;
-    const st = r.stickers.find(s => s.kind === "text") || { style: "bubble", font: "Sniglet-ExtraBold", color: "#ff7eb6" };
+    const st = r.stickers.find(s => s.kind === "text") || { style: "bubble", font: "Mali-SemiBold", color: "#ff7eb6" };
     const title = await uploadSticker(await textPng(r.hook.length > 18 ? r.hook.replace(/^(.{6,18}?)\s/, "$1\n") : r.hook, st.style, st.font, st.color));
     await api(`/api/projects/${pid}/cover`, { method: "POST", body: JSON.stringify({ t: Math.min(T - 0.3, revealAt + 1.0), title_file: title.file, title: r.hook, style: st.style, font: st.font, color: st.color, x: 0.5, y: 0.2, scale: 0.8, grid: true, stickers: false }) });
   } catch (e) { console.warn("cover", e); }
@@ -569,9 +569,9 @@ async function addQuestionSticker() {
   const qs = ["keep it or gift it?", "rate it 1-10 👇", "what should i name it?", "would you want one?"];
   const text = S.p.question || qs[Math.floor(Math.random() * qs.length)];
   const T = total(), start = +Math.max(0, T - Math.min(4, T * 0.35)).toFixed(2);
-  const blob = await textPng(text, "pill", "Sniglet-ExtraBold", "#ff7eb6");
+  const blob = await textPng(text, "pill", "Mali-SemiBold", "#ff7eb6");
   const up = await uploadSticker(blob);
-  const o = { id: Math.random().toString(16).slice(2, 10), kind: "text", file: up.file, text, style: "pill", font: "Sniglet-ExtraBold", color: "#ff7eb6", x: 0.5, y: 0.2, scale: Math.min(0.68, 0.2 + 0.03 * text.length), rot: 0, start, end: +T.toFixed(2), anim: "pop" };
+  const o = { id: Math.random().toString(16).slice(2, 10), kind: "text", file: up.file, text, style: "pill", font: "Mali-SemiBold", color: "#ff7eb6", x: 0.5, y: 0.2, scale: Math.min(0.68, 0.2 + 0.03 * text.length), rot: 0, start, end: +T.toFixed(2), anim: "pop" };
   S.p.overlays = (S.p.overlays || []).concat([o]);
   await api(`/api/projects/${S.pid}`, { method: "PUT", body: JSON.stringify(S.p) });
 }
