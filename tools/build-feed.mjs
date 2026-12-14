@@ -30,6 +30,15 @@ const products = (await get("products?active=eq.true&select=id,name,description,
 
 // Shipping weight by box (same boxes the live USPS rates use; see ship-rates).
 const WEIGHT = { small: "5 oz", plush: "16 oz", bouquet: "16 oz" };
+// Color: the color word in the product name; "Multicolor" if none (descriptions mention props, like a red gift box).
+const COLORS = ["pink", "purple", "lavender", "blue", "green", "yellow", "orange", "red", "brown", "white", "black", "gray", "grey", "cream", "beige", "gold"];
+const colorOf = (p) => {
+  for (const t of [p.name]) {
+    const m = String(t || "").toLowerCase().match(new RegExp(`\\b(${COLORS.join("|")})\\b`));
+    if (m) return m[1] === "grey" ? "Gray" : m[1][0].toUpperCase() + m[1].slice(1);
+  }
+  return "Multicolor";
+};
 const inThreeWeeks = new Date(Date.now() + 21 * 864e5).toISOString().slice(0, 10) + "T12:00-05:00";
 
 const items = products.map((p) => {
@@ -51,6 +60,7 @@ const items = products.map((p) => {
     ["g:brand", brand],
     ["g:identifier_exists", "no"], // handmade: no barcode (GTIN) or maker part number
     ["g:product_type", cat],
+    ["g:color", colorOf(p)],
     ["g:custom_label_0", cat],
   ];
   if (p.digital) f.push(["g:shipping", null]); // free, nothing ships (filled below)
