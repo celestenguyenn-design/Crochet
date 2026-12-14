@@ -57,6 +57,12 @@ def make_shot(p, media, beats, speed=2.0, center=None, ramp="none", zoom=(1.0, 1
                 dur=round(dur, 4), ramp=ramp, zoom=list(zoom), focus=list(focus), gains=None)
 
 
+def sharp_zoom(m):
+    """How far a clip can zoom and stay sharp: 4K portrait ~1.65, 1080p portrait ~1.12, landscape 1.0."""
+    room = min(float(m.get("width") or 1080) / 1080, float(m.get("height") or 1920) / 1920)
+    return max(1.0, min(1.65, 1.12 * room))
+
+
 def keep_range(m):
     """(start, end) of the part of a clip to use: what you trimmed it to, else all of it."""
     d = float(m.get("duration") or 0)
@@ -136,9 +142,7 @@ def auto_edit(p, pace=None, max_steps=7):
         """Zoom in on the work when the clip is too wide (desk edges, the piece small in the middle)."""
         boxes = {(round(h[0], 2), round(h[1], 2)): b for h, b in zip(m.get("all_highlights") or [], m.get("boxes") or [])}
         x, y, z = boxes.get((round(w[0], 2), round(w[1], 2)), (0.5, 0.5, 1.0)) if w else (0.5, 0.5, 1.0)
-        room = min(float(m.get("width") or 1080) / 1080, float(m.get("height") or 1920) / 1920)
-        cap = max(1.0, min(1.65, 1.12 * room))   # zooming past the clip's own detail = blurry
-        z0 = max(base[0], min(cap, z))
+        z0 = max(base[0], min(sharp_zoom(m), z))   # zooming past the clip's own detail = blurry
         return dict(zoom=(round(z0, 2), round(z0 + (base[1] - base[0]), 2)), focus=(x, y))
 
     # the finished piece: the hook and the reveal (one long recording: look near its end)
@@ -421,6 +425,24 @@ def apply_op(p, op):
     if kind == "auto_edit":
         auto_edit(p, op.get("pace"))
         return f"Made a fresh {p['pace']} edit."
+    if kind == "fix_quality":
+        # zooming past a clip's own detail enlarges pixels (soft, blurry video): bring each zoom back within it
+        media = {m["name"]: m for m in p["media"]}
+        changed = set()
+        for s in p["shots"]:
+            m = media.get(s["media"]) or {}
+            cap = sharp_zoom(m)
+            z0, z1 = s.get("zoom") or (1.0, 1.0)
+            if max(z0, z1) > cap + 0.01:
+                k = (cap - 1.0) / max(max(z0, z1) - 1.0, 1e-6)          # shrink the zoom, keep its gentle drift
+                s["zoom"] = [round(1.0 + (z0 - 1.0) * k, 3), round(1.0 + (z1 - 1.0) * k, 3)]
+                changed.add(s["id"])
+            if s.get("punch") and cap < 1.2:
+                s["punch"] = False
+                changed.add(s["id"])
+        n = len(changed)
+        return (f"Made {n} shot{'s' if n != 1 else ''} sharper: each one now zooms only as far as your clip's "
+                f"own detail allows.") if n else "Every shot is already as sharp as your clips allow."
     if kind == "set_handle":
         p["handle"] = op.get("text", "")
         return "Handle updated."

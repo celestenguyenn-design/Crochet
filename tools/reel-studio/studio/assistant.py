@@ -37,7 +37,8 @@ OPS_DOC = """Operations (indexes start at 0; -1 = last):
 {"op":"set_clay_audio","level":0-1}    (the clips' own sounds, e.g. clay squishes; only plays on shots at <=3x)
 {"op":"set_sfx","theme":SFX,"volume":0-1,"cuts":bool,"reveal":bool}
 {"op":"auto_edit","pace":"calm|snappy|asmr"}   (rebuilds the whole timeline: only if asked for a fresh edit)
-{"op":"set_handle","text":"made by ..."}"""
+{"op":"set_handle","text":"made by ..."}
+{"op":"fix_quality"}   (sharper, less blurry video: brings zooms back within each clip's own resolution)"""
 
 SYSTEM = """You are the editing assistant inside Reel Studio, a video editor for short 9:16 reels
 (Instagram Reels, TikTok, YouTube Shorts) for a small handmade crochet and clay business.
@@ -317,13 +318,23 @@ def describe(p, op):
         return "Sound effects changed"
     if k == "auto_edit":
         return "Made a fresh edit"
+    if k == "fix_quality":
+        return "Made the video sharper"
     if k == "set_handle":
         return f'Handle: {op.get("text")}'
     return k or "a change"
 
 
+QUALITY = r"\b(quality|blurr?y|blur|fuzzy|grainy|pixel\w*|sharp\w*|crisp\w*|resolution|hd|4k|low.?res|soft)\b"
+
+
 def chat(p, message, history=None, songs=()):
     """Returns (reply, new_project, ops, engine) ."""
+    if re.search(QUALITY, message, re.I) and not re.search(r"\b(text|caption|font|words|music|song|sound)\b", message, re.I):
+        q, notes = apply_ops(p, [{"op": "fix_quality"}])     # a quality request: no AI guessing, do the real fix
+        tip = ("\nThe preview here is a smaller copy, so it always looks a bit softer: export to see the real quality. "
+               "If it's still soft, the clips themselves may be low resolution (filming in 4K helps zoomed shots).")
+        return "✓ " + notes[0] + tip, q, [{"op": "fix_quality"}], "builtin"
     try:
         ai = ollama_status()["running"]
     except Exception:
@@ -412,6 +423,11 @@ def guard(ops, message):
     timing = re.search(r"\b(second|seconds|sec|longer|shorter|earlier|later|sooner|stay|time|timing|when)\b", message, re.I)
     placing = re.search(r"\b(top|bottom|higher|lower|middle|position|move the (text|caption|words))\b", message, re.I)
     for o in ops:
+        if o.get("op") == "set_style" and o.get("key") in ("fill", "stroke", "stroke_w", "font", "size", "anim") and not \
+                re.search(r"\b(text|caption|captions|font|words|letters|color|colour|outline|bigger|smaller|size|"
+                          r"pink|white|black|red|blue|green|yellow|orange|purple|brown|cute|animation|animate)\b", message, re.I):
+            dropped.append(o)
+            continue
         if o.get("op") in ("set_caption", "caption_for_shot"):     # changing words must not shift or move the text
             o = {k: v for k, v in o.items() if (timing or k not in ("start", "end")) and (placing or k != "pos")}
         rule = ASKS.get(o.get("op"))
