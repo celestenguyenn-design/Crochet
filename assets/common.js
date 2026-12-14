@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20261214054250";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261214054250";
+import { createClient } from "./vendor/supabase.js?v=20261214165648";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261214165648";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -73,6 +73,7 @@ export const BG_STYLES = {
 };
 
 export function applyTheme(s) {
+  window.__holiday = holidayOf(s);
   if (!s) return;
   // Background style from Admin → Appearance (see BG_STYLES). Not on the dashboard itself.
   const style = BG_STYLES[s.bg_style] && !/admin\.html$/.test(location.pathname) ? s.bg_style : "classic", html = document.documentElement;
@@ -97,6 +98,23 @@ let cached = null;
 try { cached = JSON.parse(localStorage.getItem("shop_settings")); } catch {}
 applyTheme(cached);
 
+// ---------- Holiday mascot (Settings → Holiday mascot) ----------
+// Swaps the header logo, the homepage banner mascot and the sign-up pop-up girl for a holiday version.
+export const HOLIDAYS = { "": "None (everyday mascot)", christmas: "🎅 Christmas (Santa hat logo)", valentine: "💕 Valentine's Day", easter: "🐰 Easter",
+  "mothers-day": "💐 Mother's Day", "fathers-day": "👔 Father's Day", halloween: "🎃 Halloween", "new-year": "✨ New Year's" };
+export function holidayOf(s) {
+  if (!s) return "";
+  const h = s.holiday_mascot == null ? (s.logo_santa ? "christmas" : "") : s.holiday_mascot; // older settings only had the Santa checkbox
+  return h in HOLIDAYS ? h : "";
+}
+// kind "logo" = head & shoulders for the header; "full" = whole body (banner corner, pop-up). Christmas has a logo only.
+export function holidayArt(kind, s) {
+  const h = s ? holidayOf(s) : (window.__holiday || "");
+  if (!h) return "";
+  if (h === "christmas") return kind === "logo" ? new URL("art/xmas/logo-anim-santa.webp", import.meta.url).href : "";
+  return new URL(`art/holiday/${h}-${kind === "logo" ? "logo-anim" : "anim"}.webp`, import.meta.url).href;
+}
+
 export async function getSettings() {
   const { data, error } = await sb.from("settings").select("*").eq("id", 1).single();
   if (error) { console.error(error); return cached || {}; }
@@ -107,9 +125,10 @@ export async function getSettings() {
 
 // ---------- Layout ----------
 export function renderChrome(s, active, pages = null) {
-  // Holiday switch (Settings → logo_santa): the same animated logo with a Santa hat on her head.
-  const logo = (s.logo_santa
-    ? `<img src="${new URL("art/xmas/logo-anim-santa.webp", import.meta.url).href}" alt="" class="logo-img logo-anim logo-santa">`
+  // Holiday switch (Settings → Holiday mascot): the same animated logo girl dressed for the holiday.
+  const holidayLogo = holidayArt("logo", s);
+  const logo = (holidayLogo
+    ? `<img src="${holidayLogo}" alt="" class="logo-img logo-anim logo-santa">`
     : `<img src="${new URL("art/logo-anim.webp", import.meta.url).href}" data-fb="${new URL("art/apng/logo-anim.png", import.meta.url).href}" alt="" class="logo-img logo-anim">`) + `<span class="logo-text">${esc(s.shop_name)}</span>`;
   const link = (href, label, key) => `<a href="${href}" class="${active === key ? "active" : ""}">${label}</a>`;
   const annLink = /^(https?:\/\/|#|[a-z0-9_-]+\.html)/i.test(s.announcement_link || "") ? s.announcement_link : "";
@@ -559,7 +578,7 @@ function openSignupPopup(s, paintTab) {
     : `<p class="pop-thanks">You're on the list! 💌</p>`; };
   const joined = localStorage.getItem("signup_joined") === "1";
   d.innerHTML = `<button class="pop-close" aria-label="Close">✕</button>
-    <img class="pop-girl" src="${new URL("art/girl-welcome-anim.webp", import.meta.url).href}" alt="" width="114" height="160">
+    <img class="pop-girl" src="${holidayArt("full", s) || new URL("art/girl-welcome-anim.webp", import.meta.url).href}" alt="" width="114" height="160">
     <h2>${esc(s.signup_offer_title)}</h2>
     ${joined ? codeFor(rawCode) : `<p>${esc(s.signup_offer_text)}</p>
     <form class="pop-form"><input type="email" required placeholder="you@email.com" aria-label="Email"><button class="btn">Get my code</button></form>`}

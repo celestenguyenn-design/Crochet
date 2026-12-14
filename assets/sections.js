@@ -1,7 +1,7 @@
 // Homepage sections: what each section type is, what settings it has, and how it looks.
 // The admin "Homepage" tab builds its editor from SECTION_TYPES, and index.html renders them.
-import { esc, safeUrl, money, price, isLocked, dropLabel } from "./common.js?v=20261214054250";
-import { marked, DOMPurify } from "./vendor/markdown.js?v=20261214054250";
+import { esc, safeUrl, money, price, isLocked, dropLabel, holidayArt } from "./common.js?v=20261214165648";
+import { marked, DOMPurify } from "./vendor/markdown.js?v=20261214165648";
 
 export const md = (text) => DOMPurify.sanitize(marked.parse(text || ""));
 export const linkOk = (u) => /^(https?:\/\/|#|[a-z0-9_-]+\.html)/i.test(u || "");
@@ -246,7 +246,7 @@ export const RENDER = {
     if (!img) return d.preview ? `<section class="banner-img ph" style="aspect-ratio:4/1; display:grid; place-items:center"><p class="muted">(Upload your banner picture)</p></section>` : "";
     const btn = (l, h, cls) => (l && linkOk(h) ? `<a class="btn ${cls}" href="${esc(h)}">${esc(l)}</a>` : "");
     const btns = btn(s.button1_label, s.button1_link, "") + " " + btn(s.button2_label, s.button2_link, "secondary");
-    return `<section><div class="banner-wrap"><img class="banner-img" src="${esc(img)}" alt="${esc(s.alt)}"><img class="banner-mascot" src="${new URL("art/mascot-anim.webp", import.meta.url).href}" data-fb="${new URL("art/apng/mascot-anim.png", import.meta.url).href}" alt="" aria-hidden="true"></div>${btns.trim() ? `<div class="hero-btns banner-btns">${btns}</div>` : ""}</section>`;
+    return `<section><div class="banner-wrap"><img class="banner-img" src="${esc(img)}" alt="${esc(s.alt)}"><img class="banner-mascot" src="${holidayArt("full") || new URL("art/mascot-anim.webp", import.meta.url).href}" ${holidayArt("full") ? "" : `data-fb="${new URL("art/apng/mascot-anim.png", import.meta.url).href}"`} alt="" aria-hidden="true"></div>${btns.trim() ? `<div class="hero-btns banner-btns">${btns}</div>` : ""}</section>`;
   },
   products(s, d) {
     let list = d.products;
