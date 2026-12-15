@@ -174,15 +174,21 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=Non
     photos = photos_only(p)
     if photos and fmt_key in PROCESS_FORMATS:     # photos can't show the making: pick a format that fits photos
         fmt_key = None
+    # no sound in any clip: an ASMR reel ("the clay sounds are the best part") would be a lie
+    silent = not any(m.get("has_audio") for m in p.get("media") or [] if m.get("kind") == "video" and not m.get("skip"))
+    if silent and fmt_key == "asmr":
+        fmt_key = None
     if not fmt_key:
-        fmt_key = _pick(rng, PHOTO_FORMATS if photos else ["end-first", "question", "pov", "speedrun", "asmr"], "format", recent,
+        fmt_key = _pick(rng, PHOTO_FORMATS if photos else ["end-first", "question", "pov", "speedrun"] + ([] if silent else ["asmr"]),
+                        "format", recent,
                         {"asmr": ["asmr"], "upbeat": ["speedrun", "pov", "question"], "calm": ["end-first", "asmr"],
                          "cozy": ["end-first", "pov"], "cute": ["end-first", "question", "pov"]}.get(vibe))
     fmt = FORMATS[fmt_key]
     seen = {fingerprint(r) for r in recent}
     for attempt in range(12):
         r = dict(vibe=vibe, idea=idea, format=fmt_key, format_name=fmt["name"])
-        r["pace"] = fmt.get("pace") or _pick(rng, ["calm", "snappy", "asmr"], "pace", recent, v.get("paces"))
+        r["pace"] = fmt.get("pace") or _pick(rng, ["calm", "snappy"] + ([] if silent else ["asmr"]), "pace", recent,
+                                             [x for x in v.get("paces") or [] if not (silent and x == "asmr")] or None)
         r["flavor"] = _pick(rng, list(FLAVORS), "flavor", recent, v.get("flavors"))
         base = FLAVORS[r["flavor"]]
         # mix the flavor with fresh pieces so it's not the same preset every time

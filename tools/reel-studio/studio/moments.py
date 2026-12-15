@@ -129,7 +129,48 @@ def uv_hum(sr=44100):
     return f
 
 
-def plan(project, video, cuts=()):
+def scissor_snip(sr=44100):
+    """Craft scissors closing on yarn: the blades sliding (a short bright rasp), then the little metal click."""
+    f = SOUNDS_DIR / "scissor-snip.wav"
+    if f.exists():
+        return f
+    rng = np.random.default_rng(11)
+    n = int(0.22 * sr)
+    t = np.arange(n) / sr
+    out = np.zeros(n)
+    m = int(0.07 * sr)                                   # the blades sliding past each other
+    noise = np.convolve(np.diff(np.r_[0.0, rng.standard_normal(m)]), np.ones(4) / 4, "same")   # a 2-6 kHz rasp
+    env = np.sin(np.linspace(0, np.pi, m)) ** 2
+    out[int(0.01 * sr):int(0.01 * sr) + m] += 0.35 * noise * env
+    k = int(0.075 * sr)                                   # they meet: a small metallic click with a ring
+    tt = t[: n - k]
+    ring = (np.sin(2 * np.pi * 3100 * tt) + 0.6 * np.sin(2 * np.pi * 4700 * tt)) * np.exp(-tt / 0.018)
+    tick = np.convolve(np.diff(np.r_[0.0, rng.standard_normal(n - k)]), np.ones(3) / 3, "same") * np.exp(-tt / 0.002)
+    out[k:] += 0.6 * ring + 0.8 * tick
+    out *= 0.85 / (np.abs(out).max() + 1e-9)
+    _write(f, out, sr)
+    return f
+
+
+# what the clip-reading AI can see in a moment → the sound it makes. Add new ones here
+# (one yes/no question in studio/vision.py ASK + a sound maker above).
+SOUND_IDEAS = {
+    "scissors": dict(sound=scissor_snip, volume=0.75, note="Scissors in {role}: added a snip on the cut"),
+}
+
+
+def _things_in(project, s):
+    """What the clip-reading AI saw in the part of the clip a step uses."""
+    m = next((m for m in project.get("media") or [] if m["name"] == s.get("media")), None)
+    out = set()
+    for rng, things in ((m or {}).get("things") or {}).items():
+        a, b = (float(x) for x in rng.split("-"))
+        if min(b, s.get("out", 0)) - max(a, s.get("in", 0)) > 0.3:     # overlaps what the step shows
+            out.update(things)
+    return out
+
+
+def plan(project, video, cuts=(), tl=None):
     """What to add, from what's in the finished picture. Returns dict(events, notes)."""
     if (project.get("sfx") or {}).get("smart") is False:
         return dict(events=[], notes=[])
@@ -144,6 +185,27 @@ def plan(project, video, cuts=()):
         events.append(dict(t=t, sound=str(switch_click()), volume=0.9, dip=kind == "off"))
         notes.append(f"The lights {'go off' if kind == 'off' else 'come on'} at {t:.1f}s: added a light-switch click"
                      + (" and let the music drop for a beat so the glow lands" if kind == "off" else ""))
+    # things the clip-reading AI saw (scissors…): their sound on the moment with the most movement in that step
+    fr = None
+    for i, (a, b, s) in enumerate(tl or []):
+        if s.get("kind") != "video":
+            continue
+        for thing in sorted(_things_in(project, s)):
+            idea = SOUND_IDEAS.get(thing)
+            if not idea:
+                continue
+            if fr is None:
+                fr = _rgb(video).mean(axis=3)
+            lo, hi = int(a * F) + 2, int(b * F) - 2
+            if hi - lo < 3:
+                continue
+            motion = np.abs(np.diff(fr[lo:hi + 1], axis=0)).mean(axis=(1, 2))
+            t = (lo + 1 + int(np.argmax(motion))) / F
+            if any(abs(t - e["t"]) < 0.4 for e in events):
+                continue
+            events.append(dict(t=round(t, 2), sound=str(idea["sound"]()), volume=idea["volume"], dip=False))
+            role = "the hook" if i == 0 else "the reveal" if i == len(tl) - 1 else f"step {i}"
+            notes.append(idea["note"].format(role=role) + f" ({t:.1f}s)")
     return dict(events=events, notes=notes)
 
 
