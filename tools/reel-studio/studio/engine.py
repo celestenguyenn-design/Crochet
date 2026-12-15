@@ -135,6 +135,11 @@ def ramp_peak(kind):
     return float(_ramp_table(kind)[2].max())
 
 
+def ramp_floor(kind):
+    """Slowest point of a ramp, relative to the shot's average speed."""
+    return float(_ramp_table(kind)[2].min())
+
+
 def shot_speed(shot):
     if shot.get("kind") != "video":
         return 0.0
@@ -171,6 +176,12 @@ class VideoShot:
         vf = [f"fps={self.rate:.4f}",
               f"scale={self.w}:{self.h}:force_original_aspect_ratio=increase:flags={'bicubic' if k == 1 else 'lanczos'},"
               f"crop={self.w}:{self.h}"]
+        # Smooth slow motion: a clip played slower than about 0.8x would repeat frames and stutter,
+        # so new in-between frames are made (motion interpolation) for the final export.
+        slow = src_len / shot["dur"] * min(1.0, ramp_floor(shot.get("ramp", "none")))
+        if preview_scale == 1.0 and slow < 0.8:
+            self.rate = min(120.0, FPS / max(slow, 0.2) * 1.05)
+            vf = [vf[1], f"minterpolate=fps={self.rate:.3f}:mi_mode=mci:mc_mode=aobmc:vsbmc=1"]
         tm = tonemap_filter(info)
         if tm:
             vf.append(tm)

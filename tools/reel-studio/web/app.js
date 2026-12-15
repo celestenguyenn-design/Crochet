@@ -226,6 +226,10 @@ function renderTimeline() {
       else if (med) serverOps([{ op: "add_shot", media: med, at: i }]);
     };
     $(".handle", d).onmousedown = e => dragLength(e, s, i, d);
+    if (s.kind === "video") {
+      const hl = document.createElement("div"); hl.className = "handle-l"; hl.title = "Drag to cut off the start of this clip";
+      hl.onmousedown = e => dragTrim(e, i, "in", { px: pps() }); d.append(hl);
+    }
     vt.append(d);
   });
   vt.ondragover = e => e.preventDefault();
@@ -262,6 +266,40 @@ function dragLength(e, s, i, el) {
   };
   addEventListener("mousemove", mv); addEventListener("mouseup", up);
 }
+// Trim the start or end of a clip (or slide which part is used) with a live preview, like CapCut.
+// The step keeps its length, so the music and every later cut stay exactly where they are:
+// keeping less of the clip just plays it slower (smooth slow motion in the export).
+const MIN_SPEED = 0.3;
+function dragTrim(e, i, edge, opt) {
+  e.preventDefault(); e.stopPropagation();
+  select("shot", S.p.shots[i].id);
+  const before = JSON.stringify(S.p), s = S.p.shots[i], D = (media(s.media) || {}).duration || s.out;
+  const a0 = s.in, b0 = s.out, x0 = e.clientX, st = starts()[i], sp0 = speedOf(s);
+  const minLen = Math.max(0.2, s.dur * MIN_SPEED);
+  const toSec = dx => opt.strip ? dx / opt.strip.width * D : dx / opt.px * sp0;
+  let moved = false;
+  const mv = ev => {
+    const d = toSec(ev.clientX - x0);
+    if (Math.abs(ev.clientX - x0) > 2) moved = true;
+    if (edge === "in") s.in = +clamp(a0 + d, 0, b0 - minLen).toFixed(3);
+    else if (edge === "out") s.out = +clamp(b0 + d, a0 + minLen, D).toFixed(3);
+    else { const len = b0 - a0, a = clamp(a0 + d, 0, Math.max(0, D - len)); s.in = +a.toFixed(3); s.out = +(a + len).toFixed(3); }
+    // show the frame right at the edge being dragged
+    S.t = edge === "out" ? st + s.dur - 0.04 : st + 0.001;
+    showFrame(); drawFrame(); placePlayhead();
+    const tip = $("#trimTip"); tip.classList.remove("hidden");
+    tip.textContent = `${edge === "in" ? "Starts at" : edge === "out" ? "Ends at" : "Uses"} ${edge === "out" ? fmt(s.out) : fmt(s.in)}` +
+      ` · ${speedOf(s).toFixed(2)}x${speedOf(s) < 0.8 ? " (smooth slow-mo)" : ""}`;
+  };
+  const up = () => {
+    removeEventListener("mousemove", mv); removeEventListener("mouseup", up);
+    $("#trimTip").classList.add("hidden");
+    if (!moved) { S.p = JSON.parse(before); if (opt.onClick) opt.onClick(); return; }
+    S.hist.push(before); if (S.hist.length > 80) S.hist.shift(); S.fut = [];
+    scheduleSave(); renderAll();
+  };
+  addEventListener("mousemove", mv); addEventListener("mouseup", up);
+}
 function placePlayhead() { $("#playhead").style.left = S.t * pps() + "px"; $("#timeLabel").textContent = `${fmt(S.t)} / ${fmt(total())}`; }
 
 // ---------------------------------------------------------------- inspector
@@ -283,7 +321,7 @@ function renderInspector() {
   const cap = S.p.captions.find(c => c.shot === s.id && (c.pos || "top") === "top") || S.p.captions.find(c => Math.abs(c.start - starts()[i]) < 0.2 && c.pos === "top");
   el.innerHTML = `<h3>${role} <span class="tag">${s.media}</span></h3>
     ${s.kind === "video" ? `<div class="source-strip" id="srcStrip" title="Click to move this step to that part of the clip"></div>
-    <div class="muted small">Using ${fmt(s.in)}–${fmt(s.out)} of ${fmt(m.duration || 0)}</div>
+    <div class="muted small">Using ${fmt(s.in)}–${fmt(s.out)} of ${fmt(m.duration || 0)}${sp < 0.8 ? " · smooth slow-mo" : ""}. Drag the yellow edges to cut the start or end; the step keeps its length so the music doesn't move.</div>
     <div class="moments" id="moments"></div>` : ""}
     <div class="field"><span>Caption</span><textarea id="iCap" rows="2" placeholder="type a caption…"></textarea></div>
     <div class="field"><span>Length</span><input type="range" id="iBeats" min="1" max="16" step="1"><span class="val">${beats.toFixed(0)} beats</span></div>
@@ -319,7 +357,13 @@ function renderInspector() {
     const strip = $("#srcStrip"), D = m.duration || 1;
     strip.style.backgroundImage = `url('${thumbUrl(m)}')`;
     strip.style.backgroundSize = `auto 100%`;
-    const win = document.createElement("div"); win.className = "win"; win.style.left = (s.in / D * 100) + "%"; win.style.width = Math.max(1, (s.out - s.in) / D * 100) + "%"; strip.append(win);
+    const win = document.createElement("div"); win.className = "win"; win.style.left = (s.in / D * 100) + "%"; win.style.width = Math.max(1, (s.out - s.in) / D * 100) + "%";
+    win.title = "Drag to use a different part of the clip";
+    win.innerHTML = `<div class="th l" title="Drag to change where this clip starts"></div><div class="th r" title="Drag to change where this clip ends"></div>`;
+    strip.append(win);
+    const box = () => strip.getBoundingClientRect();
+    win.onmousedown = e => dragTrim(e, i, e.target.classList.contains("l") ? "in" : e.target.classList.contains("r") ? "out" : "slide", { strip: box() });
+    win.onclick = e => e.stopPropagation();
     for (const [a, b, sc] of m.highlights || []) { const h = document.createElement("div"); h.className = "hl"; h.style.left = a / D * 100 + "%"; h.style.width = (b - a) / D * 100 + "%"; h.style.opacity = 0.4 + 0.6 * sc; strip.append(h); }
     strip.onclick = e => { const r = strip.getBoundingClientRect(), c = (e.clientX - r.left) / r.width * D; moveWindow(i, c); };
     const mo = $("#moments");
@@ -721,7 +765,9 @@ function bind() {
 }
 function splitAtPlayhead() {
   const i = shotAt(S.t), st = starts(), s = S.p.shots[i]; if (!s) return;
-  const k = S.t - st[i]; if (k < 0.3 || s.dur - k < 0.3) return toast("Move the playhead inside a step to split it");
+  let k = S.t - st[i];
+  if (S.p.snap !== false) { const kb = Math.round(k / beat()) * beat(); if (kb >= 0.3 && s.dur - kb >= 0.3) k = kb; }  // keep both halves on the beat
+  if (k < 0.3 || s.dur - k < 0.3) return toast("Move the playhead inside a step to split it");
   mutate(q => {
     const a = q.shots[i], b = JSON.parse(JSON.stringify(a)), u = k / a.dur;
     const mid = a.in + (a.out - a.in) * rampPos(a.ramp || "none", u);
@@ -729,7 +775,7 @@ function splitAtPlayhead() {
     a.dur = +k.toFixed(4); a.out = +mid.toFixed(3);
     q.shots.splice(i + 1, 0, b);
   });
-  toast("Split ✂");
+  toast("Split ✂ Click the part you don't want and press Delete");
 }
 
 (async function init() {
