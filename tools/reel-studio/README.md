@@ -39,6 +39,14 @@ On the home screen, click **✨ Make a reel for me**:
   Versions share your clips (hard links), so they take no extra disk space.
 - **Smart clip picking**: it skips dark, blurry and shaky moments, turns one long recording into several
   steps (ending on the finished piece), and spots the finished-piece clip even when it isn't the last file.
+- **Takes its time, checks twice**: the clip-reading AI looks at *every* candidate moment of every clip
+  (three frames each: start, middle, end), not just a few. After the reel is made, Reel Studio **watches the
+  finished video itself**, step by step: dark, blurry or frozen moments, a setup shot instead of your hands
+  working, steps that flash by too fast, cuts that miss the beat, captions that vanish before you can read
+  them, music that drops out or distorts, sound and picture ending at different times. It fixes what it finds,
+  makes the video again and watches it again (up to three passes) before showing you. The results page
+  lists what it checked, what it fixed and anything it couldn't. It can't judge taste or hear whether the song
+  fits; that's still yours. It takes a few minutes longer.
 - **Loop ending**: the last half second flows back into the first frame, so people rewatch without noticing.
 - **✅ Engagement check** (on the results and as **✅ Check** in the editor): a quick opening, a short readable
   hook, captions that fit, the right length, quick cuts, a question at the end, the loop, text clear of the

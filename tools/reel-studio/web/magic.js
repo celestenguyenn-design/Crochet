@@ -127,9 +127,10 @@ async function mgBuildOne(pid, opts, a, b, label) {
     const title = await uploadSticker(await textPng(r.hook.length > 18 ? r.hook.replace(/^(.{6,18}?)\s/, "$1\n") : r.hook, st.style, st.font, st.color));
     await api(`/api/projects/${pid}/cover`, { method: "POST", body: JSON.stringify({ t: Math.min(T - 0.3, revealAt + 1.0), title_file: title.file, title: r.hook, style: st.style, font: st.font, color: st.color, x: 0.5, y: 0.2, scale: 0.8, grid: true, stickers: false }) });
   } catch (e) { console.warn("cover", e); }
-  const rj = await api(`/api/projects/${pid}/render`, { method: "POST" });
+  // make it, watch the finished video, fix what's off, make it again and watch again, then show you
+  const rj = await api(`/api/projects/${pid}/final-check`, { method: "POST", body: JSON.stringify({ topic: opts.topic || "" }) });
   const out = await watchJob(rj.id, span(0.32, 1));
-  return Object.assign(r, { pid, files: out.files });
+  return Object.assign(r, { pid, files: out.files, qa: out });
 }
 // Copy the clips into the reel's folder: only ones not copied yet, and take out ones you removed.
 // Afterwards every clip in the list is "saved", so going back, saving a draft or remaking never uploads twice.
@@ -608,8 +609,21 @@ async function openCheck() {
   $("#checkFixAll").classList.toggle("hidden", CK.data.score === CK.data.of);
   $("#checkFixAll").onclick = () => fix(CK.data.checks.filter(c => !c.ok && c.fix));
 }
+function qaReport(q) {
+  // what the final check watched for, what it fixed before showing you, and anything it couldn't fix
+  const det = document.createElement("details"); det.className = "mg-ck";
+  const left = q.left || [], fixed = q.fixed || [];
+  det.innerHTML = `<summary>🔍 Watched the finished video ${q.passes > 1 ? `${q.passes} times` : "before showing you"}: `
+    + `<b>${left.length ? `${left.length} thing${left.length > 1 ? "s" : ""} to look at` : "nothing wrong left"}</b>`
+    + `${fixed.length ? ` · fixed ${fixed.length}` : ""}</summary>`
+    + (fixed.length ? `<p class="small"><b>Fixed before you saw it:</b></p><ul class="small">${fixed.map(x => `<li>${esc(x.label)}: ${esc(x.detail)}</li>`).join("")}</ul>` : "")
+    + (left.length ? `<p class="small"><b>Couldn't fix on its own:</b></p><ul class="small">${left.map(x => `<li>${esc(x.label)}${x.detail ? `: ${esc(x.detail)}` : ""}</li>`).join("")}</ul>` : "")
+    + `<p class="small muted">Checked: ${(q.checked || []).map(esc).join(" · ")}. It can't judge taste or hear whether the song fits; that part is still yours.</p>`;
+  return det;
+}
 async function mgCheck() {
   const el = $("#mgCheck"); el.innerHTML = "";
+  if (MG.last && MG.last.qa) el.append(qaReport(MG.last.qa));
   const d = await api(`/api/projects/${MG.pid}/check`);
   const det = document.createElement("details"); det.className = "mg-ck";
   det.innerHTML = `<summary>✅ Engagement check: <b>${d.score}/${d.of}</b> ${d.score === d.of ? "· looks great" : "· tap to see the fixes"}</summary>`;
@@ -629,9 +643,9 @@ async function mgCheck() {
 async function mgRerender() {
   MG.busy = true; mgPage(3); $("#mgVideo").pause();
   try {
-    const rj = await api(`/api/projects/${MG.pid}/render`, { method: "POST" });
+    const rj = await api(`/api/projects/${MG.pid}/final-check`, { method: "POST", body: "{}" });
     const out = await watchJob(rj.id, stageBar(0.05, 1));
-    MG.last.files = out.files;
+    MG.last.files = out.files; MG.last.qa = out;
     await showMgResult();
   } catch (e) { $("#mgStage").textContent = "Something went wrong: " + e.message; }
   finally { MG.busy = false; }
