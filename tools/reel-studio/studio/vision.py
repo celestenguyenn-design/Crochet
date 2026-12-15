@@ -103,6 +103,39 @@ def judge(jpegs, model, craft="crochet", about=""):
                 things=[k for k in ("scissors",) if sum(v.get(k, False) for v in vs) >= min(2, n)])
 
 
+NAME_ASK = ("This photo is from a video by a maker of handmade {craft} pieces. What is the handmade piece? "
+            "If it is a known character, say its name. Reply with JSON only: "
+            '{{"name": "2 to 4 lowercase words, like \'pikachu plush\', \'snowman keychain\', \'pink tulip bouquet\'"}}')
+
+
+def name_piece(p, project_dir, model, craft="crochet"):
+    """A short name for what was made, from the clearest view of the finished piece (for when you didn't type one).
+    Asked twice on two frames; only kept when both answers share a word, so a wild guess doesn't make it in."""
+    import re
+    vids = [m for m in p.get("media") or [] if m.get("kind") == "video" and m.get("proxy") and not m.get("skip")]
+    if not vids:
+        return None
+    m = next((m for m in vids if m.get("finale") or m.get("vision_finale")), vids[-1])
+    spans = (m.get("fin_highlights") or m.get("highlights") or [[0, m.get("duration", 2)]])[:1]
+    a, b = spans[0][:2]
+    src = Path(project_dir) / "proxies" / m["proxy"]
+    names = []
+    for x in (0.35, 0.7):
+        j = frame_jpeg(src, a + (b - a) * x)
+        if not j:
+            continue
+        try:
+            n = str(_chat(model, NAME_ASK.format(craft="crochet and clay" if craft == "both" else craft), [j]).get("name") or "")
+        except Exception:
+            continue
+        n = re.sub(r"[^a-z' ]", "", n.lower()).strip()
+        if 1 <= len(n.split()) <= 4:
+            names.append(n)
+    if len(names) == 2 and set(names[0].split()) & set(names[1].split()):
+        return min(names, key=len)
+    return None
+
+
 def pick_moments(p, project_dir, craft="crochet", topic="", progress=lambda f, m: None, per_clip=4, careful=False):
     """Look at each clip's candidate moments and re-rank them by what's really in them: hands working on the
     piece win, setup / blurry / empty moments sink. Also finds which clip shows the finished piece.

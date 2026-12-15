@@ -406,10 +406,19 @@ function renderCapInspector(el) {
   el.innerHTML = `<h3>Caption</h3>
     <textarea id="cText" rows="3" style="width:100%;max-width:none"></textarea>
     <p class="muted small">Press Enter for a new line. Keep it short: 2-5 words reads best.</p>
+    <div class="field"><span>Big word</span><select id="cAccent"></select></div>
     <div class="field"><span>Position</span><select id="cPos"><option value="top">Top</option><option value="middle">Lower (speech)</option><option value="bottom">Bottom</option><option value="bottom2">Small, bottom</option></select></div>
     <div class="field"><span>Starts</span><input type="number" id="cStart" step="0.1"></div>
     <div class="field"><span>Ends</span><input type="number" id="cEnd" step="0.1"></div>
     <div class="insp-actions"><button class="btn" id="cDel">Delete caption</button></div>`;
+  const fillAccent = () => {
+    const words = [...new Set((c.text.match(/[A-Za-z][A-Za-z']*/g) || []))];
+    $("#cAccent").innerHTML = `<option value="">None</option>` + words.map(w => `<option>${esc(w)}</option>`).join("");
+    $("#cAccent").value = words.includes(c.accent) ? c.accent : "";
+  };
+  fillAccent();
+  $("#cAccent").onchange = e => mutate(q => { const x = q.captions.find(y => y.id === c.id); if (x) { if (e.target.value) x.accent = e.target.value; else delete x.accent; } });
+  $("#cText").addEventListener("change", fillAccent);
   $("#cText").value = c.text; $("#cPos").value = c.pos || "top"; $("#cStart").value = c.start.toFixed(2); $("#cEnd").value = c.end.toFixed(2);
   $("#cText").oninput = e => { c.text = e.target.value; drawFrame(); };
   $("#cText").onchange = e => serverOps([{ op: "set_caption", index: k, text: e.target.value }]);
@@ -509,7 +518,57 @@ function drawFrame() {
   }
 }
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function accentLines(text, accent) {
+  // the caption with its big word moved onto a line of its own (same rule as the export)
+  if (!accent) return null;
+  const re = new RegExp(`(?<![\\w'])${accent.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w'])[!?.…]*`, "i");
+  let took = false; const out = [];
+  for (let line of text.split("\n")) {
+    if (!took) { const m = line.match(re); if (m) { took = true; accent = m[0]; line = (line.slice(0, m.index) + line.slice(m.index + m[0].length)).trim().replace(/\s{2,}/g, " "); } }
+    if (line) out.push([line, false]);
+  }
+  if (!took) return null;
+  const rows = [];      // small words rewrapped, so no lonely word is left on a line (same as the export)
+  for (const w of out.map(([l]) => l).join(" ").split(/\s+/).filter(Boolean)) {
+    if (rows.length && rows[rows.length - 1].length + 1 + w.length <= 20) rows[rows.length - 1] += " " + w; else rows.push(w);
+  }
+  return rows.map(r => [r, false]).concat([[accent, true]]);
+}
+function drawAccentCaption(L, c, T, lines) {
+  const pos = c.pos || "top", size = L.size, big = size * 1.8, k = S.t - c.start, anim = L.anim;
+  const n = lines.reduce((a, [l]) => a + l.length + 1, 0);
+  let scale = 1, dy = 0, alpha = Math.min(1, k / 0.15), shown = Infinity;
+  if (anim === "pop") { const p = Math.min(1, k / 0.22); scale = 0.7 + 0.3 * (1 - (1 - p) ** 3) + 0.06 * Math.sin(Math.PI * p); alpha = Math.min(1, k / 0.1); }
+  else if (anim === "bounce") { const p = Math.min(1, k / 0.45); scale = 1 + 0.18 * Math.exp(-6 * p) * Math.cos(14 * p) - 0.18 * (1 - p) ** 6; alpha = Math.min(1, k / 0.08); }
+  else if (anim === "slide") { const p = Math.min(1, k / 0.3); dy = 50 * (1 - p) ** 3; alpha = p; }
+  else if (anim === "type" || anim === "words") { const step = anim === "type" ? Math.min(0.04, Math.max(0.015, (c.end - c.start) * 0.4 / n)) : 0.024; shown = Math.floor(k / step) + 1; alpha = 1; }
+  if (c.end < T - 0.01) alpha *= Math.min(1, (c.end - S.t) / 0.1);
+  if (alpha <= 0) return;
+  const fill = L.fill, stroke = L.stroke && L.stroke_w ? L.stroke : null;
+  const afill = stroke || [255, 216, 77], astroke = stroke ? fill : [60, 40, 30];
+  const Y0 = (L.safe ? { top: H * 0.115, middle: H * 0.68, bottom: H * 0.66 } : { top: H * 0.115, middle: H * 0.74, bottom: H * 0.77 })[pos] ?? H * 0.115;
+  const heights = lines.map(([, b]) => (b ? big : size) * 1.12), blockH = heights.reduce((a, b) => a + b + 16, -16);
+  const Y = pos === "top" ? Y0 : Y0 - (blockH - size * 1.2);
+  ctx.save(); ctx.globalAlpha = alpha; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.lineJoin = "round";
+  ctx.translate(W / 2, Y + blockH / 2 + dy); ctx.scale(scale, scale); ctx.translate(-W / 2, -(Y + blockH / 2));
+  let y = Y, left = shown;
+  lines.forEach(([line, isBig], i) => {
+    const part = line.slice(0, Math.max(0, left)); left -= line.length + 1;
+    const fs = isBig ? big : size; ctx.font = `${fs}px '${L.font}'`;
+    if (L.box && !isBig && part) { const w = ctx.measureText(line).width + 44, [col, rad] = L.box; ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${(col[3] ?? 255) / 255})`; rr(W / 2 - w / 2, y - 10, w, fs * 1.12 + 20, rad); ctx.fill(); }
+    if (part) {
+      const fullW = ctx.measureText(line).width, partW = ctx.measureText(part).width, x = W / 2 - fullW / 2 + partW / 2;
+      const [f_, s_] = isBig ? [afill, astroke] : [fill, stroke];
+      if (s_ && (isBig || stroke)) { ctx.strokeStyle = `rgb(${s_})`; ctx.lineWidth = (L.stroke_w || 4) * 2 * fs / L.size; ctx.strokeText(part, x, y); }
+      ctx.fillStyle = `rgb(${f_})`; ctx.fillText(part, x, y);
+    }
+    y += heights[i] + 16;
+  });
+  ctx.restore();
+}
 function drawCaption(L, c, T) {
+  const lines = (c.pos || "top") !== "bottom2" && accentLines(c.text, c.accent);
+  if (lines) return drawAccentCaption(L, c, T, lines);
   const pos = c.pos || "top", size = L.size * (pos === "bottom2" ? 0.68 : 1), k = S.t - c.start;
   const anim = pos === "bottom2" ? "fade" : L.anim;
   let scale = 1, dy = 0, alpha = Math.min(1, k / 0.15), text = c.text;
@@ -736,7 +795,7 @@ function bind() {
   ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove("over")));
   dz.addEventListener("drop", e => { e.preventDefault(); uploadFiles(e.dataTransfer.files); });
   document.addEventListener("dragover", e => e.preventDefault());
-  document.addEventListener("drop", e => { if (S.pid && e.dataTransfer.files.length && !e.target.closest(".drop")) { e.preventDefault(); uploadFiles(e.dataTransfer.files); } });
+  document.addEventListener("drop", e => { if (S.pid && !$("#editor").classList.contains("hidden") && e.dataTransfer.files.length && !e.target.closest(".drop")) { e.preventDefault(); uploadFiles(e.dataTransfer.files); } });
   $("#folderBtn").onclick = async () => {
     const bar = $("#importProgress"); bar.classList.remove("hidden");
     try { const j = await api(`/api/projects/${S.pid}/import-folder`, { method: "POST", body: JSON.stringify({ folder: $("#folderPath").value }) }); await watchJob(j.id, (f, m) => setBar(bar, f, m)); await reloadProject(); bar.classList.add("hidden"); toast("Folder imported ✦"); }

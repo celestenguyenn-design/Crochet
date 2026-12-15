@@ -16,6 +16,7 @@ function mgPage(n) {
   $$("#magicModal .mg-steps span").forEach(s => { s.classList.toggle("on", +s.dataset.s === step); s.classList.toggle("done", +s.dataset.s < step); });
 }
 async function openMagic(pre = {}) {
+  MG.quick = false;
   if (MG.busy) { $("#magicModal").classList.remove("hidden"); return; }
   MG.files = []; MG.pid = null; $("#mgLibBox").classList.add("hidden"); MG.last = null; MG.inbox = null; MG.removed = new Set(); clearInterval(MG.poll); $("#mgPhoneBox").classList.add("hidden"); $("#mgFiles").value = ""; renderMgFiles();
   $("#magicModal").classList.remove("hidden"); mgPage(1);
@@ -411,6 +412,16 @@ async function showMgResult() {
   const cp = $("#mgCopy"); cp.innerHTML = "";
   if (S.p.copy) cp.append(...copyBoxes(S.p.copy));
   $("#mgPhone").onclick = () => sendToPhone(r.files);
+  // you dropped clips without naming it: say what I think it is, with a quick way to fix it
+  const nb = $("#mgName");
+  if (nb) {
+    nb.classList.toggle("hidden", !r.guessed && !(MG.quick && !MG.opts.topic));
+    nb.innerHTML = r.guessed
+      ? `I think this is a <b>${esc(r.guessed)}</b>. Wrong? <input id="mgNameIn" placeholder="what is it?"> <button class="btn small-btn" id="mgNameGo">Remake with this name</button>`
+      : `What did you make? <input id="mgNameIn" placeholder="e.g. pikachu plush"> <button class="btn small-btn" id="mgNameGo">Remake with this name</button> <span class="muted small">(your captions get better with a name)</span>`;
+    const go = () => { const v = $("#mgNameIn").value.trim(); if (!v) return; MG.opts.topic = v; if (MG.optsBy[MG.pid]) MG.optsBy[MG.pid].topic = v; mgMake(true); };
+    $("#mgNameGo").onclick = go; $("#mgNameIn").onkeydown = e => { if (e.key === "Enter") go(); };
+  }
   mgCheck().catch(() => {});
 }
 async function mgRecordVoice() {
@@ -508,6 +519,33 @@ async function planToPhone() {
 }
 function hideIdeas() { $("#ideas").classList.add("hidden"); showHome(); }
 function hideAllScreens() { ["#ideas", "#templates"].forEach(s => { const e = $(s); if (e) e.classList.add("hidden"); }); }
+
+// ---------------------------------------------------------------- drop and walk away
+// Drop clips anywhere on the home screen: the reel gets made straight away with no questions.
+// It works out what you made from the clips (you can fix the name on the result).
+function homeShowing() { return !$("#home").classList.contains("hidden") && $("#magicModal").classList.contains("hidden"); }
+async function quickReel(files) {
+  await openMagic();
+  addMgFiles(files);
+  if (!MG.files.length) return;
+  MG.quick = true; MG.count = 1; MG.mode = "one"; MG.vibe = "surprise"; MG.template = null;
+  $("#mgTopic").value = ""; $("#mgPrompt").value = ""; $("#mgTrimFirst").checked = false;
+  await mgMake(false);
+}
+(function dropAnywhere() {
+  const veil = document.createElement("div"); veil.id = "dropVeil"; veil.className = "drop-veil hidden";
+  veil.innerHTML = `<div><b>Drop your clips</b><span>I'll make the reel and check it. No questions.</span></div>`;
+  document.body.append(veil);
+  let depth = 0;
+  const hasFiles = e => [...(e.dataTransfer?.types || [])].includes("Files");
+  document.addEventListener("dragenter", e => { if (homeShowing() && hasFiles(e)) { depth++; veil.classList.remove("hidden"); } });
+  document.addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; veil.classList.add("hidden"); } });
+  document.addEventListener("drop", e => {
+    depth = 0; veil.classList.add("hidden");
+    if (!homeShowing() || !e.dataTransfer.files.length) return;
+    e.preventDefault(); quickReel(e.dataTransfer.files);
+  });
+})();
 
 // ---------------------------------------------------------------- wiring
 (function initMagic() {

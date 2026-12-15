@@ -395,7 +395,8 @@ def render_video(project, media_dir, path, progress=None, draft=False):
                     if words is not None and c.get("words"):
                         words.draw(img, c, t)           # AI captions: the spoken word lights up
                     else:
-                        look.draw_caption(img, c["text"], c.get("pos", "top"), t, c["start"], c["end"], total)
+                        look.draw_caption(img, c["text"], c.get("pos", "top"), t, c["start"], c["end"], total,
+                                          accent=c.get("accent"))
             if project.get("overlays"):
                 overlays.draw(img, project["overlays"], t, Path(media_dir).parent / "stickers")
             look.extras(img, t, total)
@@ -664,6 +665,26 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
 # ---------------------------------------------------------------- export
 
 
+LOUDNESS = -14.0      # what Instagram, TikTok and YouTube aim for (LUFS); louder gets turned down, quieter up
+
+
+def loudness_filter(wav):
+    """Measure the mix, then one even volume change to the apps' level (no squashing), with a safe peak."""
+    import json as _json
+    err = subprocess.run(["ffmpeg", "-v", "info", "-nostdin", "-i", str(wav), "-af",
+                          f"loudnorm=I={LOUDNESS}:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    try:
+        m = _json.loads(err[err.rindex("{"):err.rindex("}") + 1])
+        if float(m["input_i"]) < -60:            # silence: nothing to level
+            return None
+        return (f"loudnorm=I={LOUDNESS}:TP=-1.5:LRA=11:linear=true:measured_I={m['input_i']}:"
+                f"measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:"
+                f"offset={m['target_offset']},aresample=44100")
+    except (ValueError, KeyError):
+        return None
+
+
 def render(project, media_dir, out_dir, progress=None, project_dir=None, name="reel", draft=False):
     """draft=True: a quick version for the final check to watch (no smooth slow-mo, fast encoding, one mix)."""
     out_dir = Path(out_dir)
@@ -689,7 +710,9 @@ def render(project, media_dir, out_dir, progress=None, project_dir=None, name="r
         wav = out_dir / "_audio.wav"
         mix_audio(project, media_dir, wav, total, with_music, project_dir)
         out = out_dir / f"{name}-{label}.mp4"
+        level = loudness_filter(wav) if project.get("loudness", True) is not False else None
         subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(video), "-i", str(wav),
+                        *(["-af", level] if level else []),
                         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
                         str(out)], check=True)
         results.append(out)

@@ -20,7 +20,11 @@ and open the address it prints.
 
 ## Easiest: ✨ Make a reel for me
 
-On the home screen, click **✨ Make a reel for me**:
+**Fastest: just drop your clips anywhere on the home screen.** No questions: it makes one reel, checks
+it and shows it to you. It looks at the finished piece to work out what you made ("snowman charm"); if it
+guessed wrong, or couldn't tell, type the name under the reel and click **Remake with this name**.
+
+Or click **✨ Make a reel for me** to choose things yourself:
 
 1. Drop in your clips, or click **📱 Send them from my phone**: scan the QR code, pick the clips on your
    phone and they arrive over your Wi-Fi (no cables). 3-8 short clips, or one long recording, both work.
@@ -76,6 +80,12 @@ Each one also gets its **own original song** (cozy lo-fi, cute & bouncy, dreamy 
 acoustic or café bossa) written for that reel in a second or two on your PC: a soft intro under the hook, the
 beat during the steps and a lift right on the reveal. The songs are 100% yours, so no copyright claims.
 It also makes a cover (plus the 4:5 grid crop). Nothing is ever posted for you.
+
+**Big word titles:** some reels put the last word of the hook or ending caption on its own line, bigger
+and in swapped colors (still Mali). Change or turn it off on any caption: **Big word** in the caption panel.
+
+**Loudness:** every export is set to -14 LUFS, the level TikTok, Reels and Shorts play at, so yours isn't
+quieter than the next video (or turned down by the app).
 
 ## 📅 What should I film today?
 

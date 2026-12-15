@@ -227,6 +227,7 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=Non
             fixed.pop("hook_style", None)
         r.update(fixed)
         r["template"], r["template_name"] = tpl["id"], tpl["name"]
+    r["accent"] = _pick(rng, [True, False, True], "accent", recent)     # most reels, not all: variety
     cc_style = (tpl or {}).get("cc") or _pick(rng, CC_STYLES, "cc_style", recent)
     r["cc_style"] = cc_style
     r["cc"] = dict(style=cc_style, color=CC_FOR_PALETTE.get(r["palette"], "#ffd84d"), emoji=False,
@@ -290,6 +291,25 @@ def emoji_for(thing, rng):
         if re.search(pat, thing.lower()):
             return e
     return rng.choice(CUTE_EMOJI)
+
+
+ACCENT_SKIP = set("the a an and or but of to in on at for with my your our his her its it this that these those is are was "
+                  "be been i i'm im you me we they he she so just very really how what when who why which can will do "
+                  "does did not no yes all one some more most into from".split())
+
+
+def pick_accent(text):
+    """The word that carries the line ("this tiny snowman has a secret" → secret): the last real word."""
+    import re
+    words = re.findall(r"[A-Za-z][A-Za-z']*", text or "")
+    if len(words) < 3:            # a two-word caption is already short and punchy
+        return None
+    w = words[-1]                 # only the last word: moving one out of the middle breaks the sentence
+    return w if w.lower() not in ACCENT_SKIP and len(w) >= 4 else None
+
+
+def T_reveal(q):
+    return sum(s["dur"] for s in q["shots"][:-1])
 
 
 def build(p, r, seed=None, music_dir=None):
@@ -367,6 +387,14 @@ def build(p, r, seed=None, music_dir=None):
         cap_ops.append({"op": "caption_for_shot", "index": -1, "pos": "bottom", "text": wrap2(reveal)})
     q, _ = apply_ops(q, cap_ops)
     q["hook_style"] = r["hook_style"]
+    # the big word (Captions-style: "has a *secret*"): on the hook and the reveal, on the reels that get it
+    if r.get("accent"):
+        for c in q["captions"]:
+            if c.get("pos", "top") in ("top", "bottom") and (c.get("text") or "").strip() and c.get("start", 0) < 0.3 \
+                    or c.get("pos") == "bottom" and c.get("start", 0) >= T_reveal(q) - 0.05:
+                w = pick_accent(c["text"])
+                if w:
+                    c["accent"] = w
 
     # format extras
     if r["format"] == "asmr" or r["pace"] == "asmr":
