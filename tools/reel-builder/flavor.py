@@ -133,8 +133,91 @@ class Look:
         self._cache[key] = out
         return out
 
-    def draw_caption(self, img, text, pos, t, a, b, total):
-        """Draw caption `text` shown from a to b, at time t, with this flavor's entrance."""
+    def accent_lines(self, text, accent):
+        """The caption with its big word moved onto a line of its own, last: [(line, is_big)]."""
+        import re
+        out, took = [], False
+        for line in text.split("\n"):
+            if not took:
+                m = re.search(r"(?<![\w'])" + re.escape(accent) + r"(?![\w'])([!?.…]*)", line, re.I)
+                if m:
+                    took, accent = True, line[m.start():m.end()]        # "glows!" keeps its "!"
+                    line = (line[:m.start()] + line[m.end():]).strip()
+                    line = re.sub(r"\s{2,}", " ", line)
+            if line:
+                out.append((line, False))
+        if not took:
+            return None
+        # the small words rewrapped (no lonely "little" left on a line of its own), then the big word
+        words, rows = " ".join(l for l, _ in out).split(), []
+        for w in words:
+            if rows and len(rows[-1]) + 1 + len(w) <= 20:
+                rows[-1] += " " + w
+            else:
+                rows.append(w)
+        return [(r, False) for r in rows] + [(accent, True)]
+
+    def _accent_layer(self, lines, pos, n_shown):
+        """A caption whose big word sits on its own line: larger, colors swapped, same font (Captions-style)."""
+        key = ("accent", tuple(lines), pos, n_shown)
+        if key in self._cache:
+            return self._cache[key]
+        s = self.s
+        size = s["size"]
+        big = int(size * 1.8)
+        fill, stroke = tuple(s["fill"]), tuple(s["stroke"]) if s["stroke"] else None
+        # the big word: the outline color as its fill (white outline), or a warm yellow on boxed looks
+        afill = stroke if stroke else (255, 216, 77)
+        astroke = fill if stroke else (60, 40, 30)
+        probe = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+        rows = []
+        for line, is_big in lines:
+            fnt = self.font(big if is_big else size)
+            sw = max(2, s["stroke_w"] * (big if is_big else size) // size) if (s["stroke"] or is_big) else 0
+            bb = probe.textbbox((0, 0), line, font=fnt, stroke_width=sw)
+            rows.append((line, is_big, fnt, sw, bb))
+        pad, gap = 40, 16
+        lw = int(max(r[4][2] - r[4][0] for r in rows) + 2 * pad + 44)
+        heights = [r[4][3] - r[4][1] for r in rows]
+        lh = int(sum(heights) + gap * (len(rows) - 1) + 2 * pad + 20)
+        layer = Image.new("RGBA", (lw, lh), (0, 0, 0, 0))
+        shadow = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+        d, ds = ImageDraw.Draw(layer), ImageDraw.Draw(shadow)
+        left = n_shown
+        y = pad
+        for (line, is_big, fnt, sw, bb), h in zip(rows, heights):
+            part = line[:max(0, left)] if left is not None else line
+            if left is not None:
+                left -= len(line) + 1
+            x = (lw - (bb[2] - bb[0])) / 2 - bb[0]
+            if s["box"] and not is_big and part:
+                bf, rad = s["box"]
+                d.rounded_rectangle(((lw - (bb[2] - bb[0])) / 2 - 22, y - 10, (lw + (bb[2] - bb[0])) / 2 + 22, y + h + 12),
+                                    radius=rad, fill=bf)
+            if part:
+                f_, st_ = (afill, astroke) if is_big else (fill, stroke or (0, 0, 0))
+                if not s["box"] or is_big:
+                    ds.text((x, y - bb[1] + 5), part, font=fnt, fill=(30, 20, 15, 90), stroke_width=sw, stroke_fill=(30, 20, 15, 90))
+                d.text((x, y - bb[1]), part, font=fnt, fill=f_ + (255,), stroke_width=sw if (stroke or is_big) else 0,
+                       stroke_fill=st_ + (255,))
+            y += h + gap
+        layer = Image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(6)), layer)
+        ys = {"top": 0.115, "middle": 0.74, "bottom": 0.77, "bottom2": 0.835}
+        if s.get("safe"):
+            ys.update(middle=0.68, bottom=0.66, bottom2=0.735)
+        yy = int(H * ys[pos]) - pad
+        if pos != "top":                      # grow upward from the bottom spots so it stays clear of the buttons
+            yy -= lh - 2 * pad - int(size * 1.2)
+        out = (layer, ((W - lw) // 2, yy))
+        self._cache[key] = out
+        return out
+
+    def draw_caption(self, img, text, pos, t, a, b, total, accent=None):
+        """Draw caption `text` shown from a to b, at time t, with this flavor's entrance.
+        accent: one word of the caption drawn big on its own line (optional)."""
+        lines = self.accent_lines(text, accent) if accent and pos != "bottom2" else None
+        if lines:
+            return self._draw_accent(img, lines, pos, t, a, b, total)
         anim = self.s["anim"] if pos != "bottom2" else "fade"
         k = t - a
         out_fade = 1 if b >= total else min(1, (b - t) / 0.1)
@@ -166,6 +249,39 @@ class Look:
         if alpha <= 0:
             return
         layer, (x, y) = self._layer(text, pos, shown)
+        if scale != 1:
+            nw, nh = max(1, int(layer.width * scale)), max(1, int(layer.height * scale))
+            x, y = x + (layer.width - nw) // 2, y + (layer.height - nh) // 2
+            layer = layer.resize((nw, nh), Image.BICUBIC)
+        if alpha < 1:
+            layer = layer.copy()
+            layer.putalpha(layer.getchannel("A").point(lambda v: int(v * alpha)))
+        img.alpha_composite(layer, (x, y + dy))
+
+    def _draw_accent(self, img, lines, pos, t, a, b, total):
+        anim, k = self.s["anim"], t - a
+        out_fade = 1 if b >= total else min(1, (b - t) / 0.1)
+        scale, dy, alpha, n_shown = 1.0, 0, min(1, k / 0.15), None
+        n = sum(len(l) + 1 for l, _ in lines)
+        if anim == "pop":
+            p = min(1, k / 0.22)
+            scale, alpha = 0.7 + 0.3 * (1 - (1 - p) ** 3) + 0.06 * math.sin(math.pi * p), min(1, k / 0.1)
+        elif anim == "bounce":
+            p = min(1, k / 0.45)
+            scale = 1 + 0.18 * math.exp(-6 * p) * math.cos(14 * p) - 0.18 * (1 - p) ** 6
+            alpha = min(1, k / 0.08)
+        elif anim == "slide":
+            p = min(1, k / 0.3)
+            dy, alpha = int(50 * (1 - p) ** 3), p
+        elif anim in ("type", "words"):
+            step = min(0.04, max(0.015, (b - a) * 0.4 / n)) if anim == "type" else 0.12 / 5
+            c = int(k / step) + 1
+            n_shown = c if c < n else None
+            alpha = 1
+        alpha *= out_fade
+        if alpha <= 0:
+            return
+        layer, (x, y) = self._accent_layer([tuple(l) for l in lines], pos, n_shown)
         if scale != 1:
             nw, nh = max(1, int(layer.width * scale)), max(1, int(layer.height * scale))
             x, y = x + (layer.width - nw) // 2, y + (layer.height - nh) // 2

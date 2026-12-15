@@ -1419,6 +1419,8 @@ async def make_it_for_me(pid: str, req: Request):
     topic = str(body.get("topic") or "").strip()
     prompt = str(body.get("prompt") or "").strip()[:1000]
 
+    guessed = [None]
+
     def work(prog):
         nonlocal topic
         import random as _r
@@ -1473,6 +1475,11 @@ async def make_it_for_me(pid: str, req: Request):
                     if vision.pick_moments(p0, DATA / pid, _craft(p0, topic), topic,
                                            lambda f, m: prog(0.06 + 0.13 * f, m), careful=True):
                         save(p0)
+                    if not topic and not body.get("no_guess"):      # you just dropped clips in: name it from the clips
+                        prog(0.19, "Looking at the finished piece to see what you made…")
+                        g = vision.name_piece(p0, DATA / pid, vision.status()["model"], _craft(p0, ""))
+                        if g:
+                            topic = guessed[0] = g
             except Exception:
                 traceback.print_exc()
             if topic:
@@ -1624,6 +1631,7 @@ async def make_it_for_me(pid: str, req: Request):
                 save(q)
         prog(1.0, "Done")
         return dict(recipe=r, about=magic.describe(r, extra["song"]), stickers=extra["stickers"], hook=extra["hook"],
+                    guessed=guessed[0],
                     question=extra["question"])
     return job("magic", work)
 
