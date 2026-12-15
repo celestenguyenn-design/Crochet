@@ -190,8 +190,16 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=Non
         r["anim"] = _pick(rng, ANIMS, "anim", recent)
         r["transition"] = _pick(rng, TRANSITIONS, "transition", recent, v.get("transitions"))
         r["reveal"] = _pick(rng, REVEALS, "reveal", recent, v.get("reveals"))
-        r["grade"] = _pick(rng, GRADES, "grade", recent, v.get("grades"))
-        r["palette"] = _pick(rng, list(PALETTES), "palette", recent, v.get("palettes"))
+        # colors that suit what's in your clips (a glowing piece gets night colors, a warm desk warm ones)
+        mood = p.get("mood")
+        grades, pals = v.get("grades"), v.get("palettes")
+        if mood:
+            from .moments import MOOD_PALETTES
+            pals = [x for x in (pals or PALETTES) if x in MOOD_PALETTES[mood]] or MOOD_PALETTES[mood]
+            if mood == "night":       # a warm grade would turn the glow brown
+                grades = [g for g in (grades or GRADES) if g in ("clean", "soft")] or ["clean", "soft"]
+        r["grade"] = _pick(rng, GRADES, "grade", recent, grades)
+        r["palette"] = _pick(rng, list(PALETTES), "palette", recent, pals)
         genres = v.get("genres")
         if r["pace"] == "asmr":          # slow, close-up reels get a soft song
             genres = [g for g in (genres or ["musicbox", "lofi", "acoustic"]) if g in ("musicbox", "lofi", "acoustic")] or ["musicbox"]
@@ -221,6 +229,7 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=Non
         if tpl and tpl.get(k):
             r[k] = tpl[k]
     r["thing"] = thing
+    r["mood"] = p.get("mood")
     r["material"] = material(p, topic)
     r["pattern"] = has_pattern(topic) or ("yes" if tpl and tpl.get("pattern") else "")
     r["fingerprint"] = fingerprint(r)
@@ -398,9 +407,12 @@ def build(p, r, seed=None, music_dir=None):
 def describe(r, song=None):
     """The 'why it's one of a kind' chips."""
     from .project import PACES  # noqa: F401
+    from .moments import MOOD_WORDS
     out = [("Idea", r["format_name"]), ("Pace", {"asmr": "ASMR"}.get(r["pace"], r["pace"].title())), ("Look", r["flavor"].title()),
            ("Font", r["font"].split("-")[0]), ("Captions", r["anim"]), ("Transition", r["transition"]),
-           ("Reveal", r["reveal"]), ("Color", r["grade"]), ("Text colors", r["palette"]),
+           ("Reveal", r["reveal"]), ("Color", r["grade"]),
+           ("Text colors", r["palette"] + (f" (to suit the {MOOD_WORDS[r['mood']]} in your clips)"
+                                           if r.get("mood") else "")),
            ("Sound effects", r["sfx"]), ("Hook", r["hook_style"]),
            ("Song", (song or {}).get("label", tunes.GENRES[r["genre"]][0]) + (f" in {song['key']}, {song['bpm']:.0f} BPM" if song else ""))]
     return [dict(k=k, v=v) for k, v in out]
