@@ -580,6 +580,24 @@ clay charm"></textarea>
       <label class="mg-check hidden" id="mgAliveRow"><input type="checkbox" id="mgAlive" checked> 🪄 If my clips are photos, bring them to life (AI 3D motion)</label>
       <div class="modal-actions"><button class="btn" id="mgBack">‹ Back</button><button class="btn mg-save">💾 Save for later</button><button class="btn primary" id="mgGo">✨ Make my reel</button></div>
     </div>
+    <div class="mg-page hidden" data-p="6">
+      <h2>A few quick questions</h2>
+      <p class="muted small" id="qkClips"></p>
+      <label class="qk-q"><b>1. What is this?</b>
+        <input id="qkWhat" class="mg-topic" placeholder="e.g. glow-in-the-dark snowman charm"></label>
+      <div class="qk-q"><b>2. What do you want this reel to be?</b>
+        <div id="qkKind" class="chips qk-kind">
+          <button class="chip active" data-k="">✨ You decide</button>
+          <button class="chip" data-k="reveal">👀 Finished piece first, then how I made it</button>
+          <button class="chip" data-k="process">⏩ The making, start to finish</button>
+          <button class="chip" data-k="calm">🫧 Calm and satisfying</button>
+          <button class="chip" data-k="cute">🎀 Cute and fun</button>
+          <button class="chip" data-k="cozy">☕ Cozy</button>
+        </div></div>
+      <label class="qk-q"><b>3. Anything I should know? <span class="muted small">(optional)</span></b>
+        <input id="qkMore" class="mg-topic" placeholder="e.g. pattern by @little_bunny_garden · it glows in the dark · gift for my sister · under 20 seconds"></label>
+      <div class="modal-actions"><button class="btn" id="qkBack">‹ My clips</button><button class="btn" id="qkMoreOpts">More options</button><button class="btn primary" id="qkGo">✨ Make my reel</button></div>
+    </div>
     <div class="mg-page hidden" data-p="5">
       <h2>✂️ Pick the parts to use</h2>
       <p class="muted small">Drag the <b>Start</b> and <b>End</b> sliders (the video jumps there so you can see), or pause the video and tap

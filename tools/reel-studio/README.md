@@ -20,9 +20,13 @@ and open the address it prints.
 
 ## Easiest: ✨ Make a reel for me
 
-**Fastest: just drop your clips anywhere on the home screen.** No questions: it makes one reel, checks
-it and shows it to you. It looks at the finished piece to work out what you made ("snowman charm"); if it
-guessed wrong, or couldn't tell, type the name under the reel and click **Remake with this name**.
+**Fastest: just drop your clips anywhere on the home screen** (or send them from your phone). You get three
+quick questions: **What is this?**, **What do you want this reel to be?** (finished piece first, the making
+start to finish, calm and satisfying, cute, cozy, or let it decide) and **Anything I should know?** (pattern
+credit, "it glows in the dark", how long). Then it makes one reel, checks it and shows it to you. **More
+options** opens the full page with your answers filled in. From the phone, the questions pop up once your
+clips stop arriving. Leave "What is this?" empty and it looks at the finished piece and guesses; fix the
+name under the reel and click **Remake with this name** if it's wrong.
 
 Or click **✨ Make a reel for me** to choose things yourself:
 
