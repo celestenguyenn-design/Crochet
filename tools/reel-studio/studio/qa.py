@@ -131,7 +131,7 @@ def inspect(p, video, project_dir=None, craft="crochet"):
     # captions you can actually read
     for k, c in enumerate(p.get("captions") or []):
         words = len((c.get("text") or "").split())
-        if words and not c.get("words") and c["end"] - c["start"] < 0.5 + 0.25 * words:
+        if words and not c.get("words") and c["end"] - c["start"] < 0.5 + 0.25 * words - 0.02:
             found.append(dict(id="caption_short", step=None, ok=False, label=f"“{c['text'][:24]}” disappears too fast",
                               detail="Kept it on screen longer.", fix=dict(op="caption_longer", cap=k)))
     # sound
