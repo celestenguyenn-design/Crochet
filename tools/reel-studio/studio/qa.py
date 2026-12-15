@@ -101,6 +101,10 @@ def inspect(p, video, project_dir=None, craft="crochet"):
             found.append(dict(id="rushed", step=i, ok=False, label=f"{role.capitalize()} flashes by",
                               detail="Made it longer (whole beats, so the music still lines up).",
                               fix=dict(op="lengthen", step=i)))
+        # an ending that drags: people swipe before the loop comes round
+        if i == len(shots) - 1 and len(shots) > 1 and s["dur"] > max(5.5, 0.35 * total):
+            found.append(dict(id="long_end", step=i, ok=False, label=f"The ending runs {s['dur']:.0f}s",
+                              detail="Shortened it so the reel loops sooner.", fix=dict(op="shorten_end", step=i)))
         if s.get("kind") == "video" and (s["out"] - s["in"]) / s["dur"] < 0.3:
             found.append(dict(id="too_slow", step=i, ok=False, label=f"{role.capitalize()} is slowed down a lot",
                               detail="Used a bit more of the clip so it doesn't crawl.", fix=dict(op="less_slow", step=i)))
@@ -197,6 +201,13 @@ def fix(p, findings):
                 a = min(max(0.0, c - length / 2), max(0.0, D - length))
                 s["in"], s["out"] = round(a, 3), round(a + length, 3)
             done = True
+        elif op == "shorten_end" and s:
+            keep = max(2, round(4.5 / bt)) * bt
+            if s.get("kind") == "video":
+                sp = (s["out"] - s["in"]) / s["dur"]
+                s["out"] = round(s["in"] + keep * sp, 3)      # same speed, the first part of the shot
+            s["dur"] = round(keep, 4)
+            done = True
         elif op == "less_slow" and s:
             m = next((m for m in q["media"] if m["name"] == s["media"]), {})
             D = m.get("duration") or s["out"]
@@ -212,7 +223,7 @@ def fix(p, findings):
             done = True
         if done:
             notes.append(f["detail"])
-    if any(f.get("fix") and f["fix"]["op"] in ("lengthen", "snap") for f in findings):
+    if any(f.get("fix") and f["fix"]["op"] in ("lengthen", "snap", "shorten_end") for f in findings):
         retime_captions(q, None)
         q["music"]["resolved"] = None
     caps, end = q["captions"], sum(x["dur"] for x in q["shots"])
@@ -221,8 +232,8 @@ def fix(p, findings):
         if not c:
             continue
         need = 0.5 + 0.25 * len(c["text"].split())
-        nxt = min([o["start"] for o in caps if o is not c and o.get("pos") == c.get("pos") and o["start"] > c["start"]]
-                  + [end])
+        nxt = min([o["start"] for o in caps if o is not c and o.get("pos") == c.get("pos") and o["start"] > c["start"]
+                   and (o.get("text") or "").strip()] + [end])          # an empty caption doesn't block it
         c["end"] = round(min(nxt, c["start"] + need), 3)
         if c["end"] - c["start"] < need:             # no room where it is: start it a little earlier
             c["start"] = round(max(0.0, c["end"] - need), 3)
@@ -232,5 +243,6 @@ def fix(p, findings):
 
 
 CHECKED = ["every step's picture: dark, blurry or frozen moments", "steps long enough to see what happens",
+           "an ending that doesn't drag",
            "cuts on the beat", "captions on screen long enough to read", "music steady (no drop-outs or distortion)",
            "sound and picture the same length"]

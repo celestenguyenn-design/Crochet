@@ -66,7 +66,8 @@ ASK = ("This photo is from a video by a maker of handmade {craft} pieces. {about
        "Answer only from what you can clearly see. Reply with JSON only:\n"
        '{{"hands": "yes" if a person\'s hands are holding, touching or working on the handmade piece, else "no",\n'
        '"piece": "yes" if the handmade piece is clearly visible, else "no",\n'
-       '"blurry": "yes" if the photo is blurry or very dark, else "no"}}')
+       '"blurry": "yes" if the photo is blurry or very dark, else "no",\n'
+       '"scissors": "yes" if a pair of scissors is in the photo, else "no"}}')
 
 
 def _chat(model, prompt, jpegs):
@@ -86,7 +87,8 @@ def see(jpeg, model, craft="crochet", about=""):
     """Simple questions a small vision model answers reliably: hands on the piece? piece in view? blurry?
     (Tested on real clips: it can't reliably name the step, so it never writes captions.)"""
     d = _chat(model, ASK.format(craft="crochet and clay" if craft == "both" else craft, about=about), [jpeg])
-    return dict(hands=_yes(d.get("hands")), piece=_yes(d.get("piece", "yes")), blurry=_yes(d.get("blurry")))
+    return dict(hands=_yes(d.get("hands")), piece=_yes(d.get("piece", "yes")), blurry=_yes(d.get("blurry")),
+                scissors=_yes(d.get("scissors")))
 
 
 def judge(jpegs, model, craft="crochet", about=""):
@@ -96,7 +98,9 @@ def judge(jpegs, model, craft="crochet", about=""):
     work = sum(10.0 if v["hands"] and v["piece"] else 3.0 if v["hands"] else 0.0 for v in vs) / n
     fin = sum(10.0 if v["piece"] and not v["hands"] else 4.0 if v["piece"] else 0.0 for v in vs) / n
     return dict(work=round(work, 2), finished=round(fin, 2), setup=sum(not v["piece"] for v in vs) * 2 > n,
-                blurry=sum(v["blurry"] for v in vs) * 2 > n, doing="")
+                blurry=sum(v["blurry"] for v in vs) * 2 > n, doing="",
+                # things that make a sound (studio/moments.py SOUND_IDEAS): seen in at least 2 of the frames
+                things=[k for k in ("scissors",) if sum(v.get(k, False) for v in vs) >= min(2, n)])
 
 
 def pick_moments(p, project_dir, craft="crochet", topic="", progress=lambda f, m: None, per_clip=4, careful=False):
@@ -117,7 +121,7 @@ def pick_moments(p, project_dir, craft="crochet", topic="", progress=lambda f, m
             and not m.get("skip") and not m.get("prompt_skip")]
     if careful:          # take its time: every candidate moment, three frames each (start, middle, end)
         per_clip = 99
-    tag, spots = ("judge4", (0.2, 0.5, 0.8)) if careful else ("judge3", (0.5,))
+    tag, spots = ("judge5", (0.2, 0.5, 0.8)) if careful else ("judge3", (0.5,))
     jobs = [(m, k) for m in vids for k in range(min(per_clip, len(m["highlights"])))]
     best_fin = {}
     for n, (m, k) in enumerate(jobs):
@@ -154,6 +158,12 @@ def pick_moments(p, project_dir, craft="crochet", topic="", progress=lambda f, m
         if len(boxes) == len(hl):
             m["boxes"] = [boxes[k] for _, k in scored]
         m["seen_finished"] = round(best_fin.get(m["name"], 0), 1)
+        things = {}
+        for h in hl:              # what's in each moment that could have its own sound (scissors…)
+            j = cache.get(f"{tag}:{m['name']}@{h[0]:.1f}-{h[1]:.1f}") or {}
+            if j.get("things"):
+                things[f"{h[0]:.2f}-{h[1]:.2f}"] = j["things"]
+        m["things"] = things
         fin.sort(key=lambda x: -x[0])
         m["fin_highlights"] = [[a, b, 1.0] for _, (a, b) in fin]       # best view of the finished piece first
     # the finished piece: the clip that most clearly shows it done (unless you chose one)

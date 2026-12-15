@@ -755,7 +755,8 @@ async def final_check(pid: str, req: Request):
                 break
             prog(lo + (hi - lo) * 0.9, f"Fixing {len(fixable)} thing{'s' if len(fixable) > 1 else ''} I found…")
             p, notes = qa.fix(p, fixable)
-            fixed += [dict(label=x["label"], detail=x["detail"]) for x in fixable]
+            fixed += [dict(label=x["label"], detail=x["detail"]) for x in fixable
+                      if dict(label=x["label"], detail=x["detail"]) not in fixed]
             for old in (d / "renders" / stamp).glob("*.mp4"):          # only keep the checked version
                 old.unlink()
             try:

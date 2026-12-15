@@ -572,7 +572,7 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
             duck = min(duck, 0.28)
         inputs += ["-i", str(music)]
         # the lights go off: the music drops out for a beat, then comes back, so the glow lands
-        bt = 60.0 / float(project.get("bpm") or 88)
+        bt = min(0.6, 60.0 / float(project.get("bpm") or 88))     # a beat, but never a long gap
         dips = "".join(f",volume='if(between(t,{e['t']:.3f},{e['t'] + bt:.3f}),0.15,"
                        f"if(between(t,{e['t'] + bt:.3f},{e['t'] + bt + 0.35:.3f}),0.15+0.85*(t-{e['t'] + bt:.3f})/0.35,1))'"
                        f":eval=frame" for e in events if e.get("dip"))
@@ -632,7 +632,11 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
             k += 1
         if sfx.get("reveal", True) and len(tl) > 1:
             inputs += ["-i", str(rev)]
-            ms = int(tl[-1][0] * 1000)
+            at = tl[-1][0]
+            for e in events:        # the lights go off right at the reveal: click, a beat of quiet, then the sparkle
+                if e.get("dip") and abs(e["t"] - at) < 0.4:
+                    at = e["t"] + min(0.6, 60.0 / float(project.get("bpm") or 88))
+            ms = int(at * 1000)
             chains.append(f"[{k}]adelay={ms}|{ms},volume={min(1, vol * 1.45):.3f}[sp]")
             labels.append("[sp]")
             k += 1
@@ -669,7 +673,7 @@ def render(project, media_dir, out_dir, progress=None, project_dir=None, name="r
         from . import moments
         progress(0.88, "Listening for moments that need a sound")
         tl, _ = timeline(project)
-        project["_ideas"] = moments.plan(project, video, [a for (a, b, s) in tl[1:]])
+        project["_ideas"] = moments.plan(project, video, [a for (a, b, s) in tl[1:]], tl)
     except Exception as e:
         print("moments:", e)
         project["_ideas"] = dict(events=[], notes=[])
