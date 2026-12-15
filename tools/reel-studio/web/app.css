@@ -160,6 +160,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .clip .spd.fast { color: #ffb37e; }
 .clip .handle { position: absolute; right: 0; top: 0; bottom: 0; width: 9px; cursor: ew-resize; background: #ffffff22; }
 .clip .handle:hover { background: var(--sel); }
+.clip .handle-l { position: absolute; left: 0; top: 0; bottom: 0; width: 9px; cursor: ew-resize; background: #ffffff22; }
+.clip .handle-l:hover { background: var(--sel); }
+.source-strip .win { cursor: grab; }
+.source-strip .win .th { position: absolute; top: -2px; bottom: -2px; width: 12px; background: var(--sel); cursor: ew-resize; }
+.source-strip .win .th.l { left: -2px; border-radius: 6px 0 0 6px; }
+.source-strip .win .th.r { right: -2px; border-radius: 0 6px 6px 0; }
+.trim-tip { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: #000000b0; color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; z-index: 5; pointer-events: none; }
 .cap { position: absolute; top: 0; height: 20px; border-radius: 7px; background: #7e6bff33; border: 1px solid #7e6bff88; font-size: 11px; padding: 0 7px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .cap.empty { background: transparent; border-style: dashed; color: var(--muted); }
 .cap.sel { border-color: var(--sel); }

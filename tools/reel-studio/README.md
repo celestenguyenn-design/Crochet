@@ -156,7 +156,12 @@ so YouTube Shorts stands in; many creators post the same reels on both.
 2. It picks the best moment from every clip (steady, sharp, hands working) and makes a first edit.
    Try **Calm / Snappy / ASMR** for a different first edit.
 3. Edit:
-   - **Timeline**: click a step to edit it, drag to reorder, drag its right edge to make it longer, `S` splits.
+   - **Timeline**: click a step to edit it, drag to reorder, drag its right edge to make it longer.
+     **Cut like CapCut**: drag a clip's **left edge** to cut off its start, or the **yellow edges** on the clip strip
+     in the Edit panel to choose exactly where it starts and ends (drag the middle to use a different part). The
+     preview shows the exact frame while you drag. The step keeps its length, so your music and every later cut
+     stay put: keeping less of a clip plays it in smooth slow motion (new in-between frames in the export).
+     `S` or ✂ splits at the playhead (snapped to the beat); click the part you don't want and press Delete.
    - **Edit panel**: caption, length (in beats), speed, **speed ramp** (slow-mo middle, speed then slow…),
      zoom, push-in, **Set zoom spot** (click the piece on the preview), jump to the ★ best moments.
    - **Style**: 6 flavors plus font, text entrance, transition, reveal effect, color look, text colors.
