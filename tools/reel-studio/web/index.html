@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Studio</title>
+<link rel="stylesheet" href="/web/app.css">
+<link rel="stylesheet" href="/web/more.css">
+<link rel="stylesheet" href="/web/magic.css">
+</head>
+<body>
+<div id="updateBar" class="update-bar hidden">
+  <span class="update-text"></span>
+  <button class="small-btn" id="updateNews">What's new</button>
+  <button class="btn primary" id="updateGo">Update now</button>
+  <button class="icon-btn" id="updateHide" title="Later">×</button>
+  <div class="update-list hidden"></div>
+</div>
+<!-- ============ home: your reels ============ -->
+<section id="home" class="screen">
+  <header class="home-head">
+    <div class="brand"><span class="logo">✦</span> Reel Studio</div>
+    <div class="spacer"></div>
+    <button class="btn" id="reportBtn">📈 What's working</button>
+    <button class="btn" id="newProject">✏️ Edit it myself</button>
+  </header>
+  <div class="home-hero">
+    <h1>Make something people stop scrolling for.</h1>
+    <p>Drop in your clips and Reel Studio makes the whole reel for you: edit, look, original song, captions and hashtags. Every one comes out different.</p>
+    <div class="start-cards">
+      <button class="start-card magic" id="magicBtn"><span class="big">✨</span><b>Make a reel for me</b><span>Drop in your clips, say what you made. Done in a couple of minutes.</span></button>
+      <button class="start-card today" id="todayBtn"><span class="big">📅</span><b>What should I film today?</b><span>One idea picked for today, with exactly what to film for the first 3 seconds.</span></button>
+      <button class="start-card" id="tplBtn"><span class="big">📐</span><b>Templates</b><span>Pick a ready-made style, drop in your clips, done. 10 to choose from.</span></button>
+      <button class="start-card" id="ideasBtn"><span class="big">🎬</span><b>Ideas &amp; how to film</b><span id="seasonLine">What's trending, and a shot-by-shot plan for filming it.</span></button>
+    </div>
+  </div>
+  <div id="libWrap" class="hidden">
+    <div class="section-title home-sub">🎞 My finished reels <span class="muted small">(saved on this computer: watch, download, send to your phone, or delete)</span></div>
+    <div id="libGrid" class="lib-grid"></div>
+  </div>
+  <div class="section-title home-sub">✏️ Projects <span class="muted small">(click one to fine-tune it in the editor)</span></div>
+  <div id="projectGrid" class="project-grid"></div>
+</section>
+
+<!-- ============ what's working report ============ -->
+<section id="report" class="screen hidden">
+  <header class="home-head">
+    <button class="icon-btn" id="reportBack" title="All reels">‹</button>
+    <div class="brand">📈 What's working</div>
+    <div class="spacer"></div>
+    <button class="btn" id="ytRefresh">↻ Refresh YouTube stats</button>
+  </header>
+  <div class="report-grid">
+    <div class="report-col">
+      <div class="ref-card">
+        <div class="section-title" style="margin-top:0">Log a post</div>
+        <div class="field"><span>Reel</span><select id="rpReel"></select></div>
+        <div class="field"><span>Platform</span><select id="rpPlat"><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="youtube">YouTube</option></select></div>
+        <div class="field"><span>Link</span><input id="rpUrl" placeholder="paste the post's link"></div>
+        <div class="field"><span>Posted</span><input type="datetime-local" id="rpWhen"></div>
+        <div id="rpNums" class="rp-nums"></div>
+        <p class="muted small" id="rpHint"></p>
+        <button class="btn primary wide" id="rpAdd">+ Add post</button>
+        <div id="rpKey"></div>
+      </div>
+      <div class="section-title">Your posts</div>
+      <div id="rpList" class="rp-list"></div>
+    </div>
+    <div class="report-col wide">
+      <div id="rpTips"></div>
+      <div id="rpDims" class="rp-dims"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ideas & how to film ============ -->
+<section id="templates" class="screen hidden">
+  <header class="home-head">
+    <button class="icon-btn" id="tplBack" title="Home">‹</button>
+    <div class="brand">📐 Templates</div>
+  </header>
+  <p class="muted tpl-intro">Pick a style, drop in your clips, and Reel Studio makes the reel in that style: cuts, look, captions,
+  song and effects. Same template, different reel every time, so your feed never repeats.</p>
+  <div id="tplGrid" class="tpl-grid"></div>
+</section>
+
+<section id="ideas" class="screen hidden">
+  <header class="home-head">
+    <button class="icon-btn" id="ideasBack" title="Home">‹</button>
+    <div class="brand">🎬 Ideas &amp; how to film</div>
+    <div class="spacer"></div>
+    <button class="btn" id="ideasWeek" title="Film one piece once and get 4 different reels to post through the week">📅 Film once, get a week of reels</button>
+    <button class="btn primary" id="ideasMagic">✨ I filmed it: make my reel</button>
+  </header>
+  <div class="ideas-grid">
+    <div class="ideas-col">
+      <div class="ref-card ask-card">
+        <div class="section-title" style="margin-top:0">How do I film…</div>
+        <div class="ask-row"><input id="ifThing" placeholder="what are you making? e.g. crochet bee, granny square bag"><select id="ifIdea"><option value="">best idea for it</option></select><button class="btn primary" id="ifGo">Get my shot list</button></div>
+      </div>
+      <div id="ifSeason" class="ref-card season-card"></div>
+      <div id="ifHot" class="ref-card"></div>
+      <div class="section-title">Reel ideas that keep working</div>
+      <div id="ifIdeas" class="idea-cards"></div>
+    </div>
+    <div class="ideas-col plan-col" id="ifPlan"><div class="plan-empty muted">Pick an idea or type what you're making, and you'll get a shot-by-shot filming plan here.</div></div>
+  </div>
+</section>
+
+<!-- ============ editor ============ -->
+<section id="editor" class="screen hidden">
+  <header class="topbar">
+    <button class="icon-btn" id="backHome" title="All reels">‹</button>
+    <input id="projectName" class="name-input" spellcheck="false">
+    <span id="saveState" class="muted small"></span>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="undo" title="Undo (Ctrl+Z)">↶</button>
+    <button class="icon-btn" id="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+    <button class="btn" id="varBtn" title="Make 3 versions with a different flavor, pace, hook and sound effects">✨ 3 variations</button>
+    <button class="btn" id="phoneBtn" title="Open your newest export on your phone (same Wi-Fi)">📱 Phone</button>
+    <button class="btn" id="checkBtn" title="Engagement check: what keeps people watching, with one-tap fixes">✅ Check</button>
+    <button class="btn" id="hookBtn" title="The first 3 seconds decide if people keep watching">🎣 First 3 sec</button>
+    <button class="btn" id="aiBtn" title="AI captions, photos that come alive, studio backgrounds, enhance">🪄 AI tools</button>
+    <button class="btn" id="coverBtn" title="Make a cover / thumbnail picture">🖼 Cover</button>
+    <button class="btn primary" id="exportBtn">Export</button>
+  </header>
+
+  <div class="workspace">
+    <!-- left: library panels -->
+    <aside class="panel left">
+      <nav class="tabs" data-group="left">
+        <button data-tab="media" class="active">Media</button>
+        <button data-tab="music">Music</button>
+        <button data-tab="style">Style</button>
+        <button data-tab="sounds">Sounds</button>
+        <button data-tab="stickers">Stickers</button>
+        <button data-tab="trends">Trends</button>
+      </nav>
+      <div class="tab-body" data-body="media">
+        <label class="drop" id="dropZone">
+          <input type="file" id="fileInput" multiple accept="video/*,image/*" hidden>
+          <span class="drop-icon">⇪</span>
+          <b>Add clips or photos</b>
+          <span class="muted small">Drop files here or click. iPhone HDR is fixed automatically.</span>
+        </label>
+        <details class="folder-import">
+          <summary class="muted small">…or use a folder on this computer</summary>
+          <div class="row"><input id="folderPath" placeholder="C:\Users\you\Videos\panda"><button class="btn" id="folderBtn">Use</button></div>
+        </details>
+        <div id="importProgress" class="progress hidden"><div></div><span></span></div>
+        <div id="mediaGrid" class="media-grid"></div>
+        <div class="section-title">Auto edit</div>
+        <div class="pace-row">
+          <button class="chip" data-pace="calm">Calm</button>
+          <button class="chip" data-pace="snappy">Snappy</button>
+          <button class="chip" data-pace="asmr">ASMR</button>
+        </div>
+        <p class="muted small">Rebuilds the timeline from your clips' best moments. You can undo it.</p>
+      </div>
+      <div class="tab-body hidden" data-body="music">
+        <div class="ai-card">
+          <div class="ai-card-head">✨ Make an AI song <span class="muted small" id="aiMusicState"></span></div>
+          <div id="aiMusicSetup" class="hidden">
+            <p class="muted small">Free and private: the song AI runs on your computer. One-time setup downloads about 6 GB.</p>
+            <button class="btn wide" id="aiMusicSetupBtn">Set up AI music</button>
+          </div>
+          <div id="aiMusicMake" class="hidden">
+            <div class="pace-row wrap" id="moodRow"></div>
+            <input id="aiMusicExtra" class="wide-input" placeholder="optional: describe it (e.g. “with a little whistle”)">
+            <button class="btn primary wide" id="aiMusicGo">Make a song for this reel</button>
+            <p class="muted small">Takes a few minutes. It's made to your reel's length and synced to its beat automatically.</p>
+          </div>
+          <div id="aiMusicProgress" class="progress hidden"><div></div><span></span></div>
+        </div>
+        <div class="section-title">Songs</div>
+        <div id="songList" class="song-list"></div>
+        <label class="btn wide"><input type="file" id="musicInput" accept="audio/*" hidden>Upload a song</label>
+        <div class="field"><span>Music volume</span><input type="range" id="musicVol" min="0" max="1" step="0.05"></div>
+        <button class="btn wide" id="beatSync">♪ Sync cuts to this song's beat</button>
+        <p class="muted small">Finds the tempo and starts the reel on a downbeat, so every cut lands on the music.</p>
+      </div>
+      <div class="tab-body hidden" data-body="style">
+        <div class="section-title">★ Favorite looks</div>
+        <div id="lookList" class="look-list"></div>
+        <button class="btn wide" id="saveLook">★ Save this look</button>
+        <div class="section-title">Flavor</div>
+        <div id="flavorGrid" class="flavor-grid"></div>
+        <div class="section-title">Fine-tune</div>
+        <div class="field"><span>Font</span><select id="stFont"></select></div>
+        <div class="field"><span>Text size</span><input type="range" id="stSize" min="38" max="90" step="1"></div>
+        <div class="field"><span>Text entrance</span><select id="stAnim">
+          <option value="fade">Fade</option><option value="pop">Pop</option><option value="bounce">Bounce</option>
+          <option value="slide">Slide up</option><option value="type">Typewriter</option><option value="words">Word by word</option></select></div>
+        <div class="field"><span>Transition</span><select id="stTransition">
+          <option value="cut">Cut</option><option value="flash">Flash</option><option value="dip">Dip</option>
+          <option value="zoom">Zoom punch</option><option value="whip">Whip pan</option><option value="crossfade">Crossfade</option></select></div>
+        <div class="field"><span>Reveal effect</span><select id="stReveal">
+          <option value="sparkles">Sparkles</option><option value="hearts">Hearts</option><option value="confetti">Confetti</option>
+          <option value="bubbles">Bubbles</option><option value="petals">Petals</option><option value="none">None</option></select></div>
+        <div class="field"><span>Color look</span><select id="stGrade">
+          <option value="cozy">Cozy lamp</option><option value="soft">Soft pastel</option><option value="clean">Clean bright</option><option value="film">Film</option></select></div>
+        <div class="field two"><span>Text colors</span><input type="color" id="stFill"><input type="color" id="stStroke"></div>
+        <div class="field"><span>Sign-off</span><input id="stHandle" placeholder="made by hookedbyceleste"></div>
+      </div>
+      <div class="tab-body hidden" data-body="sounds">
+        <div class="section-title">Real clip sound</div>
+        <div class="field"><span>Clay / ASMR sound</span><input type="range" id="clayVol" min="0" max="1" step="0.05"></div>
+        <p class="muted small">Your clips' own sound (squishes, taps, brushing) under the music. It plays on steps at 3x speed or slower.</p>
+        <div class="section-title">Sound effects</div>
+        <div id="sfxGrid" class="sfx-grid"></div>
+        <div class="field"><span>Effects volume</span><input type="range" id="sfxVol" min="0" max="1" step="0.05"></div>
+        <label class="check"><input type="checkbox" id="sfxCuts"> Pop on each new step</label>
+        <label class="check"><input type="checkbox" id="sfxReveal"> Ta-da on the reveal</label>
+        <label class="check"><input type="checkbox" id="sfxSmart"> Smart sounds: typing under typed text, a light switch when the lights go off, a snip on scissors, a ding on the question…</label>
+        <div class="section-title">Sound library</div>
+        <p class="muted small">Tap a sound to hear it. <b>＋</b> drops it where the playhead is.</p>
+        <div id="sfxLib" class="sfx-lib"></div>
+        <div id="sfxPlaced" class="sfx-placed"></div>
+      </div>
+      <div class="tab-body hidden" data-body="stickers">
+        <div class="section-title">Animated text</div>
+        <textarea id="txText" rows="2" class="wide-input" placeholder="type your text… (Enter = new line)">so squishy!!</textarea>
+        <div id="txStyles" class="tx-styles"></div>
+        <div class="field"><span>Font</span><select id="txFont"></select></div>
+        <div class="field two"><span>Color</span><input type="color" id="txColor" value="#ff7eb6"></div>
+        <div class="field"><span>Animation</span><select id="txAnim"></select></div>
+        <button class="btn primary wide" id="txAdd">+ Add text at the playhead</button>
+        <div class="section-title">Quick badges</div>
+        <div id="badgeRow" class="pace-row wrap"></div>
+        <div class="section-title">Emoji & stickers</div>
+        <div id="emojiGrid" class="emoji-grid"></div>
+        <label class="btn wide"><input type="file" id="stickerInput" accept="image/*" hidden>Upload your own sticker (PNG)</label>
+        <p class="muted small">Added at the playhead for 3 seconds. Drag it on the preview to move it, drag its corner (or scroll) to resize. Its timing is on the timeline (orange lane).</p>
+      </div>
+      <div class="tab-body hidden" data-body="trends">
+        <div class="section-title">Trending formats</div>
+        <div id="formatList" class="format-list"></div>
+        <div class="section-title">Copy a reel</div>
+        <label class="drop small-drop" id="refDrop">
+          <input type="file" id="refInput" accept="video/*" hidden>
+          <b>Drop a screen recording of a reel you love</b>
+          <span class="muted small">I'll copy its rhythm: number of cuts, timing, length and tempo.</span>
+        </label>
+        <div id="refProgress" class="progress hidden"><div></div><span></span></div>
+        <div id="refResult"></div>
+        <div class="section-title">Trending Shorts in your niche <button class="icon-btn small" id="trendRefresh" title="Refresh">↻</button></div>
+        <div id="trendKey"></div>
+        <div id="trendGrid" class="trend-grid"></div>
+        <div class="section-title">Trending sounds & hashtags</div>
+        <div id="trendLinks" class="trend-links"></div>
+      </div>
+    </aside>
+
+    <!-- center: preview -->
+    <main class="stage-wrap">
+      <div class="stage" id="stage">
+        <div class="layers" id="layers"></div>
+        <canvas id="overlay" width="540" height="960"></canvas>
+        <div class="empty-stage" id="emptyStage">Add clips to start ✦</div>
+        <div class="focus-hint hidden" id="focusHint">Click the spot to zoom into</div>
+        <div class="trim-tip hidden" id="trimTip"></div>
+      </div>
+      <div class="transport">
+        <button class="icon-btn" id="toStart" title="Back to start">⏮</button>
+        <button class="play" id="playBtn" title="Play (Space)">▶</button>
+        <span id="timeLabel" class="mono">0:00.0 / 0:00.0</span>
+        <div class="spacer"></div>
+        <label class="check small"><input type="checkbox" id="snapBeat"> Snap to beat</label>
+        <span class="mono muted small" id="bpmLabel"></span>
+      </div>
+    </main>
+
+    <!-- right: AI + inspector -->
+    <aside class="panel right">
+      <nav class="tabs" data-group="right">
+        <button data-tab="ai" class="active">✨ Ask AI</button>
+        <button data-tab="inspect">Edit</button>
+        <button data-tab="writer">✍ Writer</button>
+      </nav>
+      <div class="tab-body chat" data-body="ai">
+        <div class="ai-status" id="aiStatus"></div>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="suggestions" id="suggestions"></div>
+        <form class="chat-input" id="chatForm">
+          <textarea id="chatText" rows="2" placeholder="Tell me what you want… e.g. “slow down the painting part and make the font cuter”"></textarea>
+          <button class="btn primary" type="submit">Send</button>
+        </form>
+      </div>
+      <div class="tab-body hidden" data-body="inspect" id="inspector"></div>
+      <div class="tab-body hidden" data-body="writer" id="writer">
+        <div class="section-title">What is it?</div>
+        <div class="row"><input id="wrTopic" placeholder="e.g. tiny clay panda charm"><button class="btn primary" id="wrGo">✨ Write</button></div>
+        <p class="muted small" id="wrEngine"></p>
+        <div class="section-title">5 hooks <span class="muted small">(click one to put it on the first step)</span></div>
+        <div id="wrHooks" class="hook-list"></div>
+        <div id="wrCopy"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- bottom: timeline -->
+  <footer class="timeline-wrap">
+    <div class="tl-tools">
+      <span class="muted small">Timeline</span>
+      <div class="spacer"></div>
+      <button class="btn small-btn" id="autoCaps" title="Captions from what's said in your clips or voiceover">CC Auto captions</button>
+      <button class="btn small-btn" id="narrateBtn" title="Type a script and a free AI voice reads it">🗣 AI narrator</button>
+      <button class="btn small-btn" id="recordVo" title="Record a voiceover while the reel plays">🎙 Voiceover</button>
+      <button class="icon-btn small" id="addCaption" title="Add a caption at the playhead">T+</button>
+      <button class="icon-btn small" id="splitBtn" title="Split the selected step at the playhead (S)">✂</button>
+      <input type="range" id="tlZoom" min="20" max="160" value="44" title="Zoom timeline">
+    </div>
+    <div class="timeline" id="timeline">
+      <div class="tl-inner" id="tlInner">
+        <div class="ruler" id="ruler"></div>
+        <div class="track video-track" id="videoTrack"></div>
+        <div class="track caption-track" id="captionTrack"></div>
+        <div class="track ov-track" id="ovTrack"></div>
+        <div class="track audio-track" id="audioTrack"></div>
+        <div class="playhead" id="playhead"><span></span></div>
+      </div>
+    </div>
+  </footer>
+</section>
+
+<!-- export -->
+<div class="modal hidden" id="exportModal">
+  <div class="modal-card">
+    <h2>Export</h2>
+    <div id="exportBody"></div>
+    <div class="modal-actions"><button class="btn" id="closeExport">Close</button></div>
+  </div>
+</div>
+<!-- free AI setup -->
+<div class="modal hidden" id="aiModal">
+  <div class="modal-card">
+    <h2>Turn on the free AI</h2>
+    <p>Reel Studio's AI runs on your own computer with <b>Ollama</b>: free, private, no subscription.</p>
+    <ol>
+      <li>Install Ollama from <b>ollama.com</b> and open it.</li>
+      <li>Open a terminal (Windows: PowerShell) and run:<pre>ollama pull qwen2.5:7b</pre>(a one-time ~4.7 GB download)</li>
+      <li>So it can watch your clips and pick the best moments, also run:<pre>ollama pull qwen2.5vl:3b</pre>(one-time ~3 GB). Or tap <b>👀 Set up</b> on the Make a reel page.</li>
+      <li>Come back here. The ✨ badge turns green.</li>
+    </ol>
+    <p class="muted small">Without it, the box still understands common requests like “slower”, “bubbly flavor”, “caption 2: tiny ears”, “louder clay sounds”, “hearts”.</p>
+    <div class="modal-actions"><button class="btn" id="closeAi">Got it</button></div>
+  </div>
+</div>
+<!-- voiceover -->
+<div class="modal hidden" id="voModal">
+  <div class="modal-card">
+    <h2>🎙 Record a voiceover</h2>
+    <p>Press record: after a 3-2-1 the reel plays from the start and you talk over it. Press stop when you're done.
+      The music goes quieter under your voice, and your voice goes into both exported files.</p>
+    <p class="muted small">Tip: headphones keep the music out of your mic.</p>
+    <div class="vo-row"><button class="btn primary" id="voRec">● Record</button><button class="btn hidden" id="voStop">■ Stop</button><span id="voTime" class="mono"></span></div>
+    <label class="check"><input type="checkbox" id="voCaps" checked> Make captions from my voice</label>
+    <div id="voCurrent" class="muted small"></div>
+    <div class="modal-actions"><button class="btn" id="voRemove">Remove voiceover</button><button class="btn" id="voClose">Close</button></div>
+  </div>
+</div>
+<!-- trend video -->
+<div class="modal hidden" id="trendModal">
+  <div class="modal-card trend-card">
+    <div class="trend-player" id="trendPlayer"></div>
+    <div class="trend-info">
+      <h3 id="trendTitle"></h3>
+      <div class="muted small" id="trendMeta"></div>
+      <div class="section-title">Copy this one</div>
+      <ol class="small">
+        <li>Screen-record it on your phone (or PC) while it plays.</li>
+        <li>Drop the recording in <b>Trends → Copy a reel</b>. I'll match its cuts, timing and tempo.</li>
+        <li>Or tell the ✨ AI what you liked (“big text hook like this one”).</li>
+      </ol>
+      <a class="btn" id="trendOpen" target="_blank" rel="noopener">Open on YouTube ↗</a>
+      <div class="modal-actions"><button class="btn" id="trendClose">Close</button></div>
+    </div>
+  </div>
+</div>
+<!-- AI narrator -->
+<div class="modal hidden" id="narrModal">
+  <div class="modal-card">
+    <h2>🗣 AI narrator</h2>
+    <p class="muted small">Type what to say. A free AI voice on your computer reads it as the voiceover, and captions are made from it.</p>
+    <div id="narrSetup" class="ref-card small hidden">
+      <b>Set up the natural AI voice</b> (one-time ~330 MB download, free and private).<br>
+      <span class="muted">Until then the Windows voice is used.</span>
+      <button class="btn wide" id="narrSetupBtn">Set up AI voice</button>
+    </div>
+    <textarea id="narrScript" rows="6" style="width:100%;max-width:none" placeholder="Meet the tiniest clay panda.&#10;First I roll the body, then the teeny ears.&#10;Would you keep it or gift it?"></textarea>
+    <div class="row" style="justify-content:space-between"><span class="muted small" id="narrCount"></span><button class="small-btn btn" id="narrIdea">✨ Write one for me</button></div>
+    <div class="section-title">Voice</div>
+    <div id="narrVoices" class="voice-list"></div>
+    <div class="field"><span>Speed</span><input type="range" id="narrSpeed" min="0.8" max="1.25" step="0.05" value="1"><span class="val" id="narrSpeedVal">1.0x</span></div>
+    <label class="check"><input type="checkbox" id="narrFit" checked> Fit it to the reel's length</label>
+    <label class="check"><input type="checkbox" id="narrCaps" checked> Make captions from it</label>
+    <div id="narrProgress" class="progress hidden"><div></div><span></span></div>
+    <div class="modal-actions"><button class="btn" id="narrClose">Close</button><button class="btn primary" id="narrGo">Make the voiceover</button></div>
+  </div>
+</div>
+<!-- cover maker -->
+<div class="modal hidden" id="coverModal">
+  <div class="modal-card cover-card">
+    <div class="cover-stage" id="coverStage">
+      <img id="coverBg" alt="">
+      <img id="coverTitle" alt="">
+      <div class="cover-grid" title="The part your profile grid shows (4:5)"></div>
+      <div class="cover-loading hidden" id="coverLoading">…</div>
+    </div>
+    <div class="cover-side">
+      <h2>🖼 Cover maker</h2>
+      <div class="section-title">Frame</div>
+      <input type="range" id="cvT" min="0" max="10" step="0.04" style="width:100%">
+      <div class="pace-row wrap" id="cvJump"></div>
+      <div class="section-title">Title</div>
+      <textarea id="cvTitle" rows="2" style="width:100%;max-width:none" placeholder="tiny panda
+clay charm"></textarea>
+      <div id="cvStyles" class="tx-styles"></div>
+      <div class="field"><span>Font</span><select id="cvFont"></select></div>
+      <div class="field two"><span>Color</span><input type="color" id="cvColor" value="#ff7eb6"></div>
+      <div class="field"><span>Size</span><input type="range" id="cvSize" min="0.3" max="1" step="0.01" value="0.8"></div>
+      <p class="muted small">Drag the title on the picture to move it. Keep it inside the dashed box: that's what your profile grid shows.</p>
+      <label class="check"><input type="checkbox" id="cvStickers" checked> Include stickers</label>
+      <label class="check"><input type="checkbox" id="cvGrid" checked> Also save the 4:5 grid crop</label>
+      <div id="cvResult"></div>
+      <div class="modal-actions"><button class="btn" id="cvClose">Close</button><button class="btn primary" id="cvSave">Save JPG</button></div>
+    </div>
+  </div>
+</div>
+<!-- send to phone -->
+<div class="modal hidden" id="phoneModal">
+  <div class="modal-card phone-card">
+    <h2>📱 Send to phone</h2>
+    <div id="phoneBody"></div>
+    <div class="modal-actions"><button class="btn" id="phoneStop">Stop sharing</button><button class="btn" id="phoneClose">Close</button></div>
+  </div>
+</div>
+<!-- 3 variations -->
+<div class="modal hidden" id="varModal">
+  <div class="modal-card var-card">
+    <h2>✨ Make 3 variations</h2>
+    <p class="muted small">Same clips and edit, three different reels: each gets its own flavor, pace, hook and sound effects. Post them on different days (or platforms) and the What's-working report shows which style wins.</p>
+    <div id="varCards" class="var-cards"></div>
+    <div id="varProgress" class="progress hidden"><div></div><span></span></div>
+    <div class="modal-actions"><button class="btn" id="varShuffle">🔀 Shuffle</button><button class="btn" id="varClose">Close</button><button class="btn primary" id="varGo">Render all 3</button></div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<div class="modal hidden" id="aitoolsModal">
+  <div class="modal-card ai-card">
+    <h2>🪄 AI tools</h2>
+    <div class="progress hidden" id="aiBar"><div></div><span></span></div>
+    <div id="aiBody"><p class="muted">Loading…</p></div>
+    <div class="modal-actions"><button class="btn" id="aiClose">Done</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="hookModal">
+  <div class="modal-card ai-card">
+    <h2>🎣 The first 3 seconds</h2>
+    <p class="muted small">People decide in about a second whether to keep watching. Make those seconds count.</p>
+    <div id="hkBody"></div>
+    <div class="modal-actions"><button class="btn" id="hkClose">Done</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="todayModal">
+  <div class="modal-card ai-card">
+    <h2>📅 What should I film today?</h2>
+    <div class="td-opts"><input id="tdThing" placeholder="What are you making? (optional, e.g. a frog keychain)" maxlength="60">
+      <label class="check small"><input type="checkbox" id="tdFace"> I'm up for showing my face</label></div>
+    <div id="tdBody"></div>
+    <div class="modal-actions"><button class="btn" id="tdClose">Close</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="tplModal">
+  <div class="modal-card">
+    <h2 id="tplTitle"></h2>
+    <div id="tplBody"></div>
+    <div class="modal-actions"><button class="btn" id="tplClose">Back</button><button class="btn primary" id="tplUse">Use this template</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="libModal">
+  <div class="modal-card lib-card">
+    <div class="lib-body">
+      <video id="libVideo" controls playsinline loop></video>
+      <div class="lib-side">
+        <h2 id="libTitle"></h2>
+        <p class="muted small" id="libMeta"></p>
+        <div class="lib-btns">
+          <a class="btn primary" id="libDl">⬇ Download</a>
+          <a class="btn" id="libPlain">⬇ No-music version <small>(for a trending sound)</small></a>
+          <button class="btn" id="libPhone">📱 Send to my phone</button>
+          <button class="btn" id="libEdit">✏️ Fine-tune it</button>
+          <button class="btn danger" id="libDel">🗑 Delete this reel</button>
+        </div>
+        <div id="libCopy"></div>
+      </div>
+    </div>
+    <div class="modal-actions"><button class="btn" id="libClose">Close</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="stepModal">
+  <div class="modal-card step-card">
+    <div class="sb-top"><span id="sbCount" class="muted"></span><div id="sbDots" class="sb-dots"></div><button class="btn small-btn" id="sbClose">✕</button></div>
+    <div class="sb-body">
+      <div class="sb-left"><div id="sbVideo" class="sb-video"></div><div id="sbInfo" class="sb-info"></div></div>
+      <div class="sb-right">
+        <div class="muted small">Film this:</div>
+        <h2 id="sbWhat"></h2>
+        <div id="sbHow" class="sb-how"></div>
+        <p id="sbTip" class="sb-tip"></p>
+        <p class="muted small">The video is someone else's reel showing this kind of shot: copy the idea (angle, closeness, how long), not the video.</p>
+        <div class="sb-nav"><button class="btn" id="sbBack">‹ Back</button><button class="btn primary" id="sbNext"></button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="exModal">
+  <div class="modal-card ex-card">
+    <h2>👀 <span id="exTitle"></span></h2>
+    <div id="exBody"></div>
+    <div class="modal-actions"><button class="btn" id="exClose">Close</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="checkModal">
+  <div class="modal-card check-card">
+    <h2>✅ Engagement check</h2>
+    <p class="muted small">Nobody can promise a reel goes viral, but the apps push reels people watch to the end, rewatch and comment on. This checks the parts your edit controls.</p>
+    <div id="checkBody"></div>
+    <div class="modal-actions"><button class="btn" id="checkClose">Close</button><button class="btn primary" id="checkFixAll">Fix everything</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="magicModal">
+  <div class="modal-card magic-card">
+    <div class="mg-steps"><span data-s="1">1 Clips</span><span data-s="2">2 About it</span><span data-s="3">3 Making</span><span data-s="4">4 Your reel</span></div>
+    <div class="mg-page" data-p="1">
+      <h2>✨ Drop in your clips</h2>
+      <label class="dropzone" id="mgDrop"><input type="file" id="mgFiles" multiple accept="video/*,image/*" hidden>
+        <span class="big">📥</span><b>Drop videos or photos here</b><span class="muted small">or click to choose them</span></label>
+      <div class="mg-or"><span class="muted small">or</span> <button class="btn" id="mgPhoneBtn">📱 Send them from my phone</button>
+        <button class="btn" id="mgLibBtn">📚 My clips <small class="muted">(already sent)</small></button></div>
+      <div id="mgLibBox" class="mg-lib hidden"></div>
+      <div id="mgPhoneBox" class="mg-phone hidden"></div>
+      <div id="mgList" class="mg-list"></div>
+      <ul class="mg-tips muted small"><li>Clips are used in name order, which on phones is the order you filmed them.</li>
+        <li>The <b>last clip should show the finished piece</b>: it becomes the hook and the reveal.</li>
+        <li>Type <b>what's happening</b> under a clip (like "adding resin") and it becomes that step's caption, word for word. Leave it empty and that step gets no caption, never a guess.</li>
+        <li>3 to 8 short clips work best. No idea what to film? Try 🎬 Ideas &amp; how to film.</li></ul>
+      <div class="modal-actions"><button class="btn" data-close>Cancel</button><button class="btn mg-save" title="Keep these clips and finish later">💾 Save for later</button><button class="btn primary" id="mgNext" disabled>Next ›</button></div>
+    </div>
+    <div class="mg-page hidden" data-p="2">
+      <h2>What did you make?</h2>
+      <input id="mgTopic" class="mg-topic" placeholder="e.g. tiny crochet bee">
+      <div class="section-title">✍️ Tell me what you want <span class="muted small">(optional: your words win over the choices below)</span></div>
+      <textarea id="mgPrompt" class="mg-prompt" rows="3" placeholder="e.g. cozy reel of my snowman, only use clips 1, 3 and 5, end with clip 5, about 20 seconds, hook: &quot;he needed a scarf&quot;, no music"></textarea>
+      <div class="mg-prompt-tips muted small">You can say which clips to use or skip (by their number on the last page), which one shows the finished piece,
+        the order, the vibe (cozy, cute, calm, ASMR, upbeat), the kind of reel (speedrun, POV, packing an order, quick tip…), slower or faster,
+        how many seconds, no music, an AI voice, and your own hook or ending text in "quotes".</div>
+      <div id="mgEyes" class="mg-eyes muted small"></div>
+      <div id="mgTpl" class="mg-tpl hidden">📐 Template: <b id="mgTplName"></b> <button class="btn small-btn" id="mgTplClear">✕ No template</button></div>
+      <div class="section-title">How many?</div>
+      <div id="mgHowMany" class="chips how-many">
+        <button class="chip active" data-n="1" data-mode="one">1 reel <small>fastest</small></button>
+        <button class="chip" data-n="3" data-mode="pick">3 to pick from <small>keep the best</small></button>
+        <button class="chip" data-n="4" data-mode="week">📅 A week of reels <small>4 different kinds, one per post day</small></button>
+      </div>
+      <div class="section-title">Vibe</div>
+      <div id="mgVibes" class="chips"></div>
+      <div class="section-title">Reel idea</div>
+      <select id="mgIdea"><option value="">Pick for me</option></select>
+      <label class="mg-check"><input type="checkbox" id="mgNarrate"> 🗣 Add an AI voice telling the story, with word-by-word captions <select id="mgVoice"></select></label>
+      <label class="mg-check"><input type="checkbox" id="mgTrimFirst"> ✂️ Let me trim my clips first (pick the parts to use, skip the ones I don't want)</label>
+      <label class="mg-check hidden" id="mgAliveRow"><input type="checkbox" id="mgAlive" checked> 🪄 If my clips are photos, bring them to life (AI 3D motion)</label>
+      <div class="modal-actions"><button class="btn" id="mgBack">‹ Back</button><button class="btn mg-save">💾 Save for later</button><button class="btn primary" id="mgGo">✨ Make my reel</button></div>
+    </div>
+    <div class="mg-page hidden" data-p="6">
+      <h2>A few quick questions</h2>
+      <p class="muted small" id="qkClips"></p>
+      <label class="qk-q"><b>1. What is this?</b>
+        <input id="qkWhat" class="mg-topic" placeholder="e.g. glow-in-the-dark snowman charm"></label>
+      <div class="qk-q"><b>2. What do you want this reel to be?</b>
+        <div id="qkKind" class="chips qk-kind">
+          <button class="chip active" data-k="">✨ You decide</button>
+          <button class="chip" data-k="reveal">👀 Finished piece first, then how I made it</button>
+          <button class="chip" data-k="order">🛍 Make an order with me</button>
+          <button class="chip" data-k="process">⏩ The making, start to finish</button>
+          <button class="chip" data-k="calm">🫧 Calm and satisfying</button>
+          <button class="chip" data-k="cute">🎀 Cute and fun</button>
+          <button class="chip" data-k="cozy">☕ Cozy</button>
+        </div></div>
+      <label class="qk-q"><b>3. Anything I should know? <span class="muted small">(optional)</span></b>
+        <input id="qkMore" class="mg-topic" placeholder="e.g. pattern by @little_bunny_garden · it glows in the dark · gift for my sister · under 20 seconds"></label>
+      <div class="modal-actions"><button class="btn" id="qkBack">‹ My clips</button><button class="btn" id="qkMoreOpts">More options</button><button class="btn primary" id="qkGo">✨ Make my reel</button></div>
+    </div>
+    <div class="mg-page hidden" data-p="5">
+      <h2>✂️ Pick the parts to use</h2>
+      <p class="muted small">Drag the <b>Start</b> and <b>End</b> sliders (the video jumps there so you can see), or pause the video and tap
+        <b>Start here</b> / <b>End here</b>. The reel only uses the pink part. Untouched clips: Reel Studio picks the best part for you.</p>
+      <div id="mgTrimList" class="trim-list"></div>
+      <div class="modal-actions"><button class="btn" id="mgTrimBack">‹ Back to my clips</button><button class="btn" id="mgTrimSkip">Skip, pick for me</button><button class="btn primary" id="mgTrimGo">✨ Make my reel</button></div>
+    </div>
+    <div class="mg-page hidden" data-p="3">
+      <h2>Making your reel…</h2>
+      <div class="progress" id="mgBar"><div></div><span></span></div>
+      <p class="muted small" id="mgStage">This takes a minute or two. You can leave this open.</p>
+    </div>
+    <div class="mg-page hidden" data-p="4">
+      <div id="mgMulti" class="hidden"></div>
+      <div class="mg-result">
+        <video id="mgVideo" controls playsinline loop></video>
+        <div class="mg-side">
+          <h2 id="mgTitle">Your reel is ready ✨</h2>
+          <div class="section-title">What makes this one yours</div>
+          <div id="mgAbout" class="about-chips"></div>
+          <div id="mgBrief" class="mg-brief hidden"></div>
+          <div class="mg-actions">
+            <a class="btn primary" id="mgDownload">⬇ Download</a>
+            <button class="btn" id="mgPhone">📱 Send to phone</button>
+            <button class="btn" id="mgAgain">🔀 Make a different one</button>
+            <button class="btn" id="mgMyVoice" title="Talk over the reel, then post it with your voice">🎙 Add my voice</button>
+            <button class="btn" id="mgEdit">✏️ Fine-tune it</button>
+            <button class="btn" id="mgChange" title="Add a clip you forgot, or take one out, then make it again">‹ Change clips</button>
+            <button class="btn hidden" id="mgBackAll">‹ All of them</button>
+          </div>
+          <div id="mgName" class="mg-name hidden"></div>
+        <div id="mgCheck" class="mg-check-box"></div>
+          <details class="mg-trend" id="mgTrend"><summary>🎵 <b>Want more reach? Use a trending sound</b></summary>
+            <p class="small">On Instagram and TikTok, reels with a trending sound usually get shown to more people. Your reel comes in two versions:
+            the one above has its own original song; the <b>no-music version</b> keeps only the sound effects and clip sounds, ready for a trending sound.</p>
+            <ol class="small"><li>Download the no-music version (or send it to your phone).</li>
+            <li><b>Instagram:</b> new reel → pick the video → tap ♫ Audio → choose a song with a ↗ (trending) arrow. Turn its volume down so the sound effects still come through.</li>
+            <li><b>TikTok:</b> + → Upload → Add sound → pick one from "Trending".</li>
+            <li><b>YouTube Shorts:</b> the version with the original song is great as is.</li></ol>
+            <a class="btn small-btn" id="mgNoMusic">⬇ No-music version</a></details>
+          <div class="section-title">Captions to paste when you post</div>
+          <div id="mgCopy"></div>
+          <p class="muted small">Nothing is posted for you: download it or send it to your phone, then post it from the app.</p>
+        </div>
+      </div>
+      <div class="modal-actions"><button class="btn" data-close>Done</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="/web/app.js"></script>
+<script src="/web/features.js"></script>
+<script src="/web/more.js"></script>
+<script src="/web/magic.js"></script>
+<script src="/web/ai.js"></script>
+<script src="/web/hook.js"></script>
+<script src="/web/post.js"></script>
+<script src="/web/today.js"></script>
+</body>
+</html>

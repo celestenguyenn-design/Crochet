@@ -134,6 +134,29 @@ Tiny Turtwig with the cutest little leaf sprout 🌱🐢 I'm obsessed with how c
 #crochet #amigurumi #crochetplushie #pokemoncrochet #turtwig #handmade #smallbusiness
 ```
 
+**Ivysaur** (title: `Crocheting an Ivysaur from scratch 🌸🍃 #crochet #shorts`)
+```
+One tiny leaf… then seven 🍃 then a pink bulb, two ears and a leaf collar 🥹🌸 Every stitch of this little Ivysaur, start to finish.
+
+💌 Want your own custom plushie? Request one: https://hookedbyceleste.com/custom.html
+🧶 Shop plushies, keychains, flowers & patterns: https://hookedbyceleste.com
+🆓 Free patterns: https://hookedbyceleste.com/patterns.html
+
+#crochet #amigurumi #crochetplushie #pokemoncrochet #ivysaur #handmade #smallbusiness
+```
+Tags: crochet, amigurumi, crochet plushie, ivysaur, bulbasaur, pokemon crochet, crochet pokemon, velvet yarn, crochet process, handmade, small business
+
+**Cubone** (title: `Crocheting a Cubone from scratch 🦴 #crochet #shorts`)
+```
+From a bit of white yarn to a tiny Cubone with its little bone 🦴🤍 Which Pokémon should I make next?
+
+💌 Want your own custom plushie? Request one: https://hookedbyceleste.com/custom.html
+🧶 Shop plushies, keychains, flowers & patterns: https://hookedbyceleste.com
+🆓 Free patterns: https://hookedbyceleste.com/patterns.html
+
+#crochet #amigurumi #crochetplushie #pokemoncrochet #cubone #handmade #smallbusiness
+```
+
 ### Product links for future Shorts ("Get this one" line)
 
 | Item | Link |
