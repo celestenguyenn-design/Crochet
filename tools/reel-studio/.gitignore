@@ -1,0 +1,6 @@
+projects/
+.venv/
+__pycache__/
+ai-music/
+ai-voice/
+ai-cutout/
