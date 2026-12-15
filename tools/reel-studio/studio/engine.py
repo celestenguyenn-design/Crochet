@@ -550,6 +550,7 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
     tl, _ = timeline(project)
     sfx = project.get("sfx") or {}
     inputs, chains, labels = [], [], []
+    events = (project.get("_ideas") or {}).get("events") or []
 
     def add_input(path, extra=()):
         inputs.extend([*extra, "-i", str(path)])
@@ -570,9 +571,14 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
         if project.get("talk"):
             duck = min(duck, 0.28)
         inputs += ["-i", str(music)]
+        # the lights go off: the music drops out for a beat, then comes back, so the glow lands
+        bt = 60.0 / float(project.get("bpm") or 88)
+        dips = "".join(f",volume='if(between(t,{e['t']:.3f},{e['t'] + bt:.3f}),0.15,"
+                       f"if(between(t,{e['t'] + bt:.3f},{e['t'] + bt + 0.35:.3f}),0.15+0.85*(t-{e['t'] + bt:.3f})/0.35,1))'"
+                       f":eval=frame" for e in events if e.get("dip"))
         chains.append(f"[{k}]atrim={off:.3f}:{off + total:.3f},asetpts=PTS-STARTPTS,"
                       f"afade=t=in:d=0.05,afade=t=out:st={max(0, total - fade_out):.3f}:d={fade_out:.2f},"
-                      f"volume={m.get('volume', 0.85) * duck:.3f}[m]")
+                      f"volume={m.get('volume', 0.85) * duck:.3f}{dips}[m]")
         labels.append("[m]")
         k += 1
     vo = voiceover_path(project, project_dir)
@@ -610,6 +616,7 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
         pop, rev = ensure_sfx(sfx["theme"])
         vol = float(sfx.get("volume", 0.55))
         cuts = [a for (a, b, s) in tl[1:-1]] if len(tl) > 2 else []
+        cuts = [c for c in cuts if all(abs(c - e["t"]) > 0.2 for e in events)]   # a moment's own sound wins
         if sfx.get("cuts", True) and cuts:
             inputs += ["-i", str(pop)]
             chains.append(f"[{k}]asplit={len(cuts)}" + "".join(f"[p{i}]" for i in range(len(cuts))))
@@ -629,6 +636,14 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
             chains.append(f"[{k}]adelay={ms}|{ms},volume={min(1, vol * 1.45):.3f}[sp]")
             labels.append("[sp]")
             k += 1
+    for n, e in enumerate(events):          # light switch, UV lamp…: right on the frame it happens
+        if not Path(e["sound"]).is_file():
+            continue
+        inputs += ["-i", str(e["sound"])]
+        ms = int(e["t"] * 1000)
+        chains.append(f"[{k}]aformat=channel_layouts=stereo,adelay={ms}|{ms},volume={float(e.get('volume', 0.8)):.3f}[ev{n}]")
+        labels.append(f"[ev{n}]")
+        k += 1
     if not labels:
         subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-f", "lavfi", "-i",
                         "anullsrc=r=44100:cl=stereo", "-t", f"{total:.3f}", str(out_wav)], check=True)
@@ -650,6 +665,14 @@ def render(project, media_dir, out_dir, progress=None, project_dir=None, name="r
     progress(0.02, "Starting")
     video = out_dir / "_video.mp4"
     total = render_video(project, media_dir, video, progress)
+    try:                     # watch the picture for moments that deserve their own sound (lights off, UV lamp…)
+        from . import moments
+        progress(0.88, "Listening for moments that need a sound")
+        tl, _ = timeline(project)
+        project["_ideas"] = moments.plan(project, video, [a for (a, b, s) in tl[1:]])
+    except Exception as e:
+        print("moments:", e)
+        project["_ideas"] = dict(events=[], notes=[])
     results = []
     variants = [("music", True), ("sfx-only", False)] if music_path(project, project_dir) else [("sfx-only", False)]
     for i, (label, with_music) in enumerate(variants):

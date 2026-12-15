@@ -615,7 +615,8 @@ function qaReport(q) {
   const left = q.left || [], fixed = q.fixed || [];
   det.innerHTML = `<summary>🔍 Watched the finished video ${q.passes > 1 ? `${q.passes} times` : "before showing you"}: `
     + `<b>${left.length ? `${left.length} thing${left.length > 1 ? "s" : ""} to look at` : "nothing wrong left"}</b>`
-    + `${fixed.length ? ` · fixed ${fixed.length}` : ""}</summary>`
+    + `${fixed.length ? ` · fixed ${fixed.length}` : ""}${(q.ideas || []).length ? ` · ${q.ideas.length} sound idea${q.ideas.length > 1 ? "s" : ""}` : ""}</summary>`
+    + ((q.ideas || []).length ? `<p class="small"><b>Ideas from what happens in your clips:</b></p><ul class="small">${q.ideas.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "")
     + (fixed.length ? `<p class="small"><b>Fixed before you saw it:</b></p><ul class="small">${fixed.map(x => `<li>${esc(x.label)}: ${esc(x.detail)}</li>`).join("")}</ul>` : "")
     + (left.length ? `<p class="small"><b>Couldn't fix on its own:</b></p><ul class="small">${left.map(x => `<li>${esc(x.label)}${x.detail ? `: ${esc(x.detail)}` : ""}</li>`).join("")}</ul>` : "")
     + `<p class="small muted">Checked: ${(q.checked || []).map(esc).join(" · ")}. It can't judge taste or hear whether the song fits; that part is still yours.</p>`;

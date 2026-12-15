@@ -768,6 +768,7 @@ async def final_check(pid: str, req: Request):
                 q[k] = p[k]
             save(q)
         return dict(files=[f"{stamp}/{f.name}" for f in files], passes=r + 1, checked=qa.CHECKED, fixed=fixed,
+                    ideas=(p.get("_ideas") or {}).get("notes") or [],
                     left=[dict(label=x["label"], detail=x["detail"]) for x in last])
     return job("final-check", work)
 
@@ -1472,6 +1473,11 @@ async def make_it_for_me(pid: str, req: Request):
             vibe = b.get("vibe") or body.get("vibe") or "surprise"
             if vibe not in magic.VIBES:
                 vibe = "surprise"
+            try:                  # read the colors of your clips so the look suits them
+                from . import moments
+                p0["mood"] = moments.reel_mood(p0, DATA / pid)
+            except Exception:
+                traceback.print_exc()
             r = magic.recipe(p0, DATA, vibe, None if b.get("format") else body.get("idea") or None, seed, topic,
                              b.get("format") or body.get("format"), body.get("template"))
             if b.get("pace"):

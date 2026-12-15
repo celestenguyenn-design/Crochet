@@ -47,6 +47,11 @@ On the home screen, click **✨ Make a reel for me**:
   makes the video again and watches it again (up to three passes) before showing you. The results page
   lists what it checked, what it fixed and anything it couldn't. It can't judge taste or hear whether the song
   fits; that's still yours. It takes a few minutes longer.
+- **Sounds from what happens in your clips**: it watches the finished picture for moments a sound designer
+  would mark. The lights go off / a blacklight comes on (found from the picture turning purple, because phones
+  brighten a dark room on their own): a light-switch click, and the music drops out for a beat so the glow
+  lands. A UV lamp coming on: its click and a quiet hum. The text colors also suit your clips (a glowing piece
+  gets night colors). The results page says what it added and why.
 - **Loop ending**: the last half second flows back into the first frame, so people rewatch without noticing.
 - **✅ Engagement check** (on the results and as **✅ Check** in the editor): a quick opening, a short readable
   hook, captions that fit, the right length, quick cuts, a question at the end, the loop, text clear of the
