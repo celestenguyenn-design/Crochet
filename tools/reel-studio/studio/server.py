@@ -1512,7 +1512,8 @@ async def make_it_for_me(pid: str, req: Request):
             if b.get("music") is False:          # "no music": just the clips' own sounds (and your voice)
                 q["music"]["file"] = None
                 q["clay_audio"] = max(float(q.get("clay_audio") or 0), 0.9)
-            q = _caption_what_happens(q, pid, topic, b, prog)
+            if not q.get("no_step_captions"):
+                q = _caption_what_happens(q, pid, topic, b, prog)
             prog(0.6, "Writing your hook, captions and hashtags…")
             try:
                 q["copy"] = writer.write(q, topic, seed, use_ai=True)
@@ -1542,7 +1543,8 @@ async def make_it_for_me(pid: str, req: Request):
             bad = [c["id"] for c in checkup.checks(q, DATA / pid / "stickers") if not c["ok"] and c["how"] == "server"
                    and c["id"] != "sound" and not (r.get("talking") and c["id"] in ("pace", "length", "hook_fast"))
                    and not (b.get("length") and c["id"] in ("length", "pace"))       # you asked for this length
-                   and not (b.get("hook") and c["id"] == "hook_text")]               # and this hook
+                   and not (b.get("hook") and c["id"] == "hook_text")               # and this hook
+                   and not (q.get("fast") and c["id"] in ("pace", "length", "hook_fast", "hook_text", "question"))]
             if bad:
                 q, _ = checkup.fix(q, bad, DATA, pid)
             from . import templates as _tp      # fast & bold templates: beat cuts, punches, big words

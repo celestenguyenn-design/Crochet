@@ -110,7 +110,7 @@ def auto(p, fmt, rng, depth_ok=False):
     """What Make a reel for me does to every reel's opening."""
     words = len(no_emoji((hook_caption(p) or {}).get("text", "")).split())
     opts = dict(punch=True, hit=True, bar=rng.random() < 0.4, tease=fmt in TEASE_FORMATS)
-    if depth_ok and 1 <= words <= 5 and rng.random() < 0.5:
+    if depth_ok and 1 <= words <= 5 and not p.get("fast") and rng.random() < 0.5:
         opts["behind"] = True
     return apply(p, opts)
 

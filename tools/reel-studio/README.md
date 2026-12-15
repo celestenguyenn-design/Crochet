@@ -85,6 +85,11 @@ acoustic or café bossa) written for that reel in a second or two on your PC: a 
 beat during the steps and a lift right on the reveal. The songs are 100% yours, so no copyright claims.
 It also makes a cover (plus the 4:5 grid crop). Nothing is ever posted for you.
 
+**🛍 Make an order with me:** a ~10 second reel: the finished piece with a stacked title (small MAKE, big
+"an order", small WITH ME), the making in quick one-second cuts on the beat, then a long last look. Pick it
+in the quick questions, the Reel idea list, or just write "make an order with me". Film the finished piece
+first and last, and one short clip per step.
+
 **Big word titles:** some reels put the last word of the hook or ending caption on its own line, bigger
 and in swapped colors (still Mali). Change or turn it off on any caption: **Big word** in the caption panel.
 
