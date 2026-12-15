@@ -172,9 +172,15 @@ def _things_in(project, s):
 
 def plan(project, video, cuts=(), tl=None):
     """What to add, from what's in the finished picture. Returns dict(events, notes)."""
-    if (project.get("sfx") or {}).get("smart") is False:
-        return dict(events=[], notes=[])
     events, notes = [], []
+    if (project.get("sfx") or {}).get("smart") is False:       # smart sounds off: only the ones you placed
+        from . import sfxlib
+        for pl in (project.get("sfx") or {}).get("placed") or []:
+            f = sfxlib.path(pl.get("key"))
+            if f:
+                events.append(dict(t=round(float(pl.get("t", 0)), 3), sound=str(f), volume=float(pl.get("volume", 0.8)),
+                                   dip=False, mine=True))
+        return dict(events=events, notes=[])
     for t, kind, sure in light_changes(video, cuts):
         if sure < 0.45:
             continue
@@ -185,6 +191,59 @@ def plan(project, video, cuts=(), tl=None):
         events.append(dict(t=t, sound=str(switch_click()), volume=0.9, dip=kind == "off"))
         notes.append(f"The lights {'go off' if kind == 'off' else 'come on'} at {t:.1f}s: added a light-switch click"
                      + (" and let the music drop for a beat so the glow lands" if kind == "off" else ""))
+    from . import sfxlib
+    # text that types itself out: a key for every letter (one sound file per caption)
+    style = project.get("style") or {}
+    caps = [c for c in project.get("captions") or [] if (c.get("text") or "").strip()]
+    if style.get("anim") == "type":
+        for n, c in enumerate(caps):
+            if c.get("pos") == "bottom2" or c.get("words"):
+                continue
+            text = c["text"]
+            a, b = float(c["start"]), float(c["end"])
+            step = min(0.04, max(0.015, (b - a) * 0.4 / max(1, len(text))))
+            rng = np.random.default_rng(n)
+            track = np.zeros(int((len(text) * step + 0.1) * 44100))
+            for j, ch in enumerate(text):
+                if ch == "\n" or (j % 2 and step < 0.03):       # very fast typing: every other letter is enough
+                    continue
+                k = sfxlib._key(rng, 0.6 if ch == " " else rng.uniform(0.85, 1.2)) * rng.uniform(0.55, 1.0)
+                sfxlib._place(track, j * step, k)
+            f = Path(video).parent / f"_typing{n}.wav"
+            _write(f, track / (np.abs(track).max() + 1e-9) * 0.8)
+            events.append(dict(t=round(a, 3), sound=str(f), volume=0.45, dip=False))
+        if caps:
+            notes.append("Your text types itself out: added keyboard typing under it")
+    elif style.get("anim") in ("pop", "bounce", "slide"):
+        # a caption that pops in partway through a step (not on a cut, where the cut's sound already plays)
+        n0 = len(events)
+        for c in caps:
+            if c.get("pos") == "bottom2" or any(abs(float(c["start"]) - x) < 0.25 for x in (0.0, *cuts)):
+                continue
+            events.append(dict(t=round(float(c["start"]), 3), sound=str(sfxlib.path("click")), volume=0.5, dip=False))
+        if len(events) > n0:
+            notes.append("Captions that pop in mid-step get a soft click")
+    # the question at the end: a little ding, like a notification asking them to answer
+    if tl:
+        reveal_at = tl[-1][0]
+        q = next((c for c in caps if c["text"].strip().endswith("?") and float(c["start"]) >= reveal_at - 0.05), None)
+        if q and all(abs(float(q["start"]) - e["t"]) > 0.3 for e in events):
+            events.append(dict(t=round(float(q["start"]), 3), sound=str(sfxlib.path("ding")), volume=0.4, dip=False))
+            notes.append("The question at the end gets a soft ding, like a message asking them to answer")
+        # photos: a camera shutter as each one appears
+        shots = [(a, s) for (a, b, s) in tl if s.get("kind") == "photo"]
+        n0 = len(events)
+        for a, s in shots[:4]:
+            if all(abs(a - e["t"]) > 0.2 for e in events):
+                events.append(dict(t=round(a + 0.02, 3), sound=str(sfxlib.path("shutter")), volume=0.55, dip=False, cut=True))
+        if len(events) > n0:
+            notes.append("Photos get a camera shutter as they appear")
+    # sounds you placed yourself (Sounds tab → Sound library)
+    for pl in (project.get("sfx") or {}).get("placed") or []:
+        f = sfxlib.path(pl.get("key"))
+        if f:
+            events.append(dict(t=round(float(pl.get("t", 0)), 3), sound=str(f), volume=float(pl.get("volume", 0.8)), dip=False,
+                               mine=True))
     # things the clip-reading AI saw (scissors…): their sound on the moment with the most movement in that step
     fr = None
     for i, (a, b, s) in enumerate(tl or []):

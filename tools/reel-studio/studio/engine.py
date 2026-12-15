@@ -297,7 +297,7 @@ def timeline(project):
     return out, t
 
 
-def render_video(project, media_dir, path, progress=None):
+def render_video(project, media_dir, path, progress=None, draft=False):
     look = Look(project.get("flavor", "classic"), BUILDER, project.get("style") or {})
     grade = GRADES[look.s["grade"]]
     tl, total = timeline(project)
@@ -319,7 +319,8 @@ def render_video(project, media_dir, path, progress=None):
         if idx not in sources:
             s = tl[idx][2]
             p = Path(media_dir) / s["media"]
-            sources[idx] = VideoShot(p, s, grade, enhance=enh) if s["kind"] == "video" else PhotoShot(p, s, enh)
+            sources[idx] = (VideoShot(p, s, grade, preview_scale=0.5 if draft else 1.0, enhance=enh)   # drafts skip smooth slow-mo
+                            if s["kind"] == "video" else PhotoShot(p, s, enh))
         return sources[idx]
 
     def src2(idx):
@@ -350,8 +351,8 @@ def render_video(project, media_dir, path, progress=None):
     spots = [(0.30, 0.30), (0.72, 0.27), (0.80, 0.45), (0.25, 0.52), (0.62, 0.20),
              (0.40, 0.18), (0.85, 0.36), (0.20, 0.38)]
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-nostdin", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
-                           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "18",
-                           "-preset", "medium", "-pix_fmt", "yuv420p", "-color_primaries", "bt709",
+                           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "26" if draft else "18",
+                           "-preset", "ultrafast" if draft else "medium", "-pix_fmt", "yuv420p", "-color_primaries", "bt709",
                            "-color_trc", "bt709", "-colorspace", "bt709", str(path)], stdin=subprocess.PIPE)
     n = int(round(total * FPS))
     idx = 0
@@ -616,7 +617,8 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
         pop, rev = ensure_sfx(sfx["theme"])
         vol = float(sfx.get("volume", 0.55))
         cuts = [a for (a, b, s) in tl[1:-1]] if len(tl) > 2 else []
-        cuts = [c for c in cuts if all(abs(c - e["t"]) > 0.2 for e in events)]   # a moment's own sound wins
+        cuts = [c for c in cuts if all(abs(c - e["t"]) > 0.2 for e in events
+                                        if not e.get("mine") and "_typing" not in e["sound"])]   # a moment's own sound wins
         if sfx.get("cuts", True) and cuts:
             inputs += ["-i", str(pop)]
             chains.append(f"[{k}]asplit={len(cuts)}" + "".join(f"[p{i}]" for i in range(len(cuts))))
@@ -662,13 +664,14 @@ def mix_audio(project, media_dir, out_wav, total, with_music=True, project_dir=N
 # ---------------------------------------------------------------- export
 
 
-def render(project, media_dir, out_dir, progress=None, project_dir=None, name="reel"):
+def render(project, media_dir, out_dir, progress=None, project_dir=None, name="reel", draft=False):
+    """draft=True: a quick version for the final check to watch (no smooth slow-mo, fast encoding, one mix)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     progress = progress or (lambda f, m: None)
     progress(0.02, "Starting")
     video = out_dir / "_video.mp4"
-    total = render_video(project, media_dir, video, progress)
+    total = render_video(project, media_dir, video, progress, draft=draft)
     try:                     # watch the picture for moments that deserve their own sound (lights off, UV lamp…)
         from . import moments
         progress(0.88, "Listening for moments that need a sound")
@@ -679,6 +682,8 @@ def render(project, media_dir, out_dir, progress=None, project_dir=None, name="r
         project["_ideas"] = dict(events=[], notes=[])
     results = []
     variants = [("music", True), ("sfx-only", False)] if music_path(project, project_dir) else [("sfx-only", False)]
+    if draft:
+        variants = variants[:1]
     for i, (label, with_music) in enumerate(variants):
         progress(0.9 + 0.05 * i, f"Mixing audio ({label})")
         wav = out_dir / "_audio.wav"
@@ -690,6 +695,8 @@ def render(project, media_dir, out_dir, progress=None, project_dir=None, name="r
         results.append(out)
         wav.unlink(missing_ok=True)
     video.unlink(missing_ok=True)
+    for f in out_dir.glob("_*.wav"):        # typing tracks made for this export
+        f.unlink(missing_ok=True)
     progress(1.0, "Done")
     return results
 

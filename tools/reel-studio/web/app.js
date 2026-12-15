@@ -194,6 +194,29 @@ function renderSounds() {
     g.append(d);
   }
   $("#sfxVol").value = S.p.sfx.volume ?? 0.55; $("#sfxCuts").checked = S.p.sfx.cuts !== false; $("#sfxReveal").checked = S.p.sfx.reveal !== false;
+  $("#sfxSmart").checked = S.p.sfx.smart !== false;
+  // the sound library: hear it, or drop it at the playhead
+  const lib = S.meta.library || [], L = $("#sfxLib"); L.innerHTML = "";
+  for (const x of lib) {
+    const d = document.createElement("div"); d.className = "lib-sfx";
+    d.innerHTML = `<button class="sfx-hear">${esc(x.label)}</button><button class="sfx-add" title="Add at the playhead">＋</button>`;
+    $(".sfx-hear", d).onclick = () => playFile(x.file);
+    $(".sfx-add", d).onclick = () => {
+      mutate(q => { q.sfx.placed = (q.sfx.placed || []).concat([{ key: x.key, t: +S.t.toFixed(2) }]).sort((a, b) => a.t - b.t); });
+      playFile(x.file); toast(`${x.label} at ${fmt(S.t)}`);
+    };
+    L.append(d);
+  }
+  const P = $("#sfxPlaced"); P.innerHTML = "";
+  (S.p.sfx.placed || []).forEach((pl, i) => {
+    const x = lib.find(y => y.key === pl.key); if (!x) return;
+    const r = document.createElement("div"); r.className = "placed";
+    r.innerHTML = `<button class="go">${fmt(pl.t)}</button><span>${esc(x.label)}</span><button class="nudge" data-d="-0.1" title="A bit earlier">◀</button><button class="nudge" data-d="0.1" title="A bit later">▶</button><button class="drop" title="Take it out">✕</button>`;
+    $(".go", r).onclick = () => seek(pl.t);
+    $$(".nudge", r).forEach(b => b.onclick = () => mutate(q => { q.sfx.placed[i].t = Math.max(0, +(q.sfx.placed[i].t + +b.dataset.d).toFixed(2)); }));
+    $(".drop", r).onclick = () => mutate(q => { q.sfx.placed = q.sfx.placed.filter((_, k) => k !== i); });
+    P.append(r);
+  });
 }
 
 // ---------------------------------------------------------------- timeline
@@ -551,6 +574,25 @@ async function playSfx(theme, which) {
   } catch (e) {}
 }
 
+async function playFile(file, vol = 0.8) {
+  try {
+    actx = actx || new AudioContext();
+    if (!sfxBuf[file]) sfxBuf[file] = await actx.decodeAudioData(await (await fetch(`/sounds/${file}`)).arrayBuffer());
+    const src = actx.createBufferSource(), g = actx.createGain(); g.gain.value = vol;
+    src.buffer = sfxBuf[file]; src.connect(g).connect(actx.destination); src.start();
+  } catch (e) {}
+}
+let lastSfxT = 0;
+function placedSounds(t) {      // your library sounds, as the playhead passes them
+  if (!S.playing) { lastSfxT = t; return; }
+  if (t < lastSfxT) lastSfxT = t - 0.001;
+  const lib = (S.meta && S.meta.library) || [];
+  for (const pl of (S.p.sfx.placed || [])) {
+    if (pl.t > lastSfxT && pl.t <= t) { const x = lib.find(y => y.key === pl.key); if (x) playFile(x.file, pl.volume ?? 0.8); }
+  }
+  lastSfxT = t;
+}
+
 // transport
 function musicOffset() { const m = S.p.music; return m.offset === "auto" ? (m.resolved ?? m.near ?? 0) : +m.offset; }
 function play() {
@@ -575,6 +617,7 @@ function tick() {
   if (!S.playing) return;
   S.t = music && S.p.music.file && !music.paused && music.currentTime > 0 ? music.currentTime - musicOffset() : t0 + (performance.now() - clock0) / 1000;
   if (S.t >= total()) { S.t = total(); stop(); }
+  placedSounds(S.t);
   syncLayers(); showFrame(); drawFrame(); placePlayhead(); followPlayhead();
   if (S.playing) requestAnimationFrame(tick);
 }
@@ -725,6 +768,7 @@ function bind() {
   $("#sfxVol").onchange = e => mutate(q => { q.sfx.volume = +e.target.value; });
   $("#sfxCuts").onchange = e => mutate(q => { q.sfx.cuts = e.target.checked; });
   $("#sfxReveal").onchange = e => mutate(q => { q.sfx.reveal = e.target.checked; });
+  $("#sfxSmart").onchange = e => mutate(q => { q.sfx.smart = e.target.checked; });
   // timeline
   $("#snapBeat").onchange = e => mutate(q => { q.snap = e.target.checked; });
   $("#tlZoom").oninput = renderTimeline;

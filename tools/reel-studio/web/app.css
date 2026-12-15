@@ -237,3 +237,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .update-bar .update-text { flex: 1; min-width: 180px; }
 .update-bar .update-list { flex-basis: 100%; margin: 2px 0 4px; padding-left: 18px; font-size: 13px; color: var(--muted, #bbb); }
 .update-bar .update-list li { margin: 2px 0; }
+
+/* sound library */
+.sfx-lib { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0 10px; }
+.lib-sfx { display: flex; border-radius: 10px; overflow: hidden; background: #ffffff0d; }
+.lib-sfx button { border: none; background: none; color: inherit; cursor: pointer; padding: 7px 8px; font: inherit; font-size: 12.5px; }
+.lib-sfx .sfx-hear { flex: 1; text-align: left; }
+.lib-sfx .sfx-add { background: #ffffff12; font-weight: 700; padding: 7px 10px; }
+.lib-sfx button:hover { background: #ffffff22; }
+.sfx-placed .placed { display: flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 4px 0; border-top: 1px solid #ffffff10; }
+.sfx-placed .placed span { flex: 1; }
+.sfx-placed button { border: none; background: #ffffff10; color: inherit; border-radius: 6px; padding: 3px 7px; cursor: pointer; font: inherit; font-size: 12px; }
+.sfx-lib { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.lib-sfx { min-width: 0; }
+.lib-sfx .sfx-hear { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-sfx .sfx-add { flex: none; }

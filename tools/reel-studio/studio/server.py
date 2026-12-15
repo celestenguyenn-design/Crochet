@@ -86,7 +86,9 @@ def job(kind, fn):
 @app.get("/api/meta")
 def meta():
     flavors = {k: {kk: vv for kk, vv in v.items()} for k, v in engine.FLAVORS.items()}
+    from . import sfxlib
     return dict(flavors=flavors, ramps=engine.RAMP_LABELS, sfx=list(engine.SFX_THEMES), paces=list(PACES),
+                library=sfxlib.listing(),
                 fonts=assistant.FONTS, songs=songs(), ai=assistant.ollama_status(), speech=speech.available(),
                 music_ai=music_gen.status())
 
@@ -148,7 +150,10 @@ def font(name: str):
 
 @app.get("/sounds/{name}")
 def sound(name: str):
+    from . import sfxlib
     f = engine.SOUNDS / Path(name).name
+    if not f.exists():                      # the sound library (typing, ding, shutter…): made on first use
+        f = sfxlib.by_file(Path(name).name) or f
     if not f.exists() and (name.endswith("-pop.wav") or name.endswith("-reveal.wav")):
         theme = next((t for t, v in engine.SFX_THEMES.items() if name in v[:2]), None)
         if theme:
@@ -738,31 +743,32 @@ async def final_check(pid: str, req: Request):
     safe_name = lambda p: "".join(ch if ch.isalnum() else "-" for ch in p["name"].lower()).strip("-") or "reel"
 
     def work(prog):
+        import shutil
         p = load(pid)
         craft = _craft(p, body.get("topic") or "")
         rounds, fixed, last = int(body.get("rounds") or 3), [], []
+        drafts = d / "_check"            # not in renders/, so it never shows up as an export
+        # watch quick drafts (fast to make), fix, watch again; then make the real video once
         for r in range(rounds):
-            lo, hi = r / rounds, (r + 1) / rounds
-            stamp = time.strftime("%Y%m%d-%H%M%S") + (f"-{r}" if r else "")
-            msg = "Making your reel" if r == 0 else f"Making it again with the fixes (pass {r + 1})"
-            files = engine.render(p, d / "media", d / "renders" / stamp,
-                                  lambda f, m: prog(lo + (hi - lo) * 0.75 * f, f"{msg}… {m}"), project_dir=d,
-                                  name=safe_name(p))
-            prog(lo + (hi - lo) * 0.78, f"Watching the finished video, step by step (pass {r + 1})…")
+            lo, hi = 0.62 * r / rounds, 0.62 * (r + 1) / rounds
+            msg = "Making a quick version to watch" if r == 0 else f"Making it again with the fixes (pass {r + 1})"
+            shutil.rmtree(drafts, ignore_errors=True)
+            files = engine.render(p, d / "media", drafts, lambda f, m: prog(lo + (hi - lo) * 0.75 * f, f"{msg}… {m}"),
+                                  project_dir=d, name="check", draft=True)
+            prog(lo + (hi - lo) * 0.8, f"Watching it, step by step (pass {r + 1})…")
             last = qa.inspect(p, files[0], d, craft)
             fixable = [x for x in last if x.get("fix")]
             if not fixable or r == rounds - 1:
                 break
-            prog(lo + (hi - lo) * 0.9, f"Fixing {len(fixable)} thing{'s' if len(fixable) > 1 else ''} I found…")
+            prog(lo + (hi - lo) * 0.92, f"Fixing {len(fixable)} thing{'s' if len(fixable) > 1 else ''} I found…")
             p, notes = qa.fix(p, fixable)
             fixed += [dict(label=x["label"], detail=x["detail"]) for x in fixable
                       if dict(label=x["label"], detail=x["detail"]) not in fixed]
-            for old in (d / "renders" / stamp).glob("*.mp4"):          # only keep the checked version
-                old.unlink()
-            try:
-                (d / "renders" / stamp).rmdir()
-            except OSError:
-                pass
+        shutil.rmtree(drafts, ignore_errors=True)
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        files = engine.render(p, d / "media", d / "renders" / stamp,
+                              lambda f, m: prog(0.62 + 0.38 * f, f"Checked: making the final video… {m}"),
+                              project_dir=d, name=safe_name(p))
         with LOCKS.setdefault(pid, threading.Lock()):
             q = load(pid)
             for k in ("shots", "captions", "music"):

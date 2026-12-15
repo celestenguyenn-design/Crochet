@@ -44,14 +44,22 @@ On the home screen, click **✨ Make a reel for me**:
   finished video itself**, step by step: dark, blurry or frozen moments, a setup shot instead of your hands
   working, steps that flash by too fast, cuts that miss the beat, captions that vanish before you can read
   them, music that drops out or distorts, sound and picture ending at different times. It fixes what it finds,
-  makes the video again and watches it again (up to three passes) before showing you. The results page
+  makes it again and watches again (up to three passes, on quick drafts so it stays fast), then makes the
+  full-quality video once before showing you. The results page
   lists what it checked, what it fixed and anything it couldn't. It can't judge taste or hear whether the song
   fits; that's still yours. It takes a few minutes longer.
-- **Sounds from what happens in your clips**: it watches the finished picture for moments a sound designer
-  would mark. The lights go off / a blacklight comes on (found from the picture turning purple, because phones
-  brighten a dark room on their own): a light-switch click, and the music drops out for a beat so the glow
-  lands. A UV lamp coming on: its click and a quiet hum. The text colors also suit your clips (a glowing piece
-  gets night colors). The results page says what it added and why.
+- **Smart sounds from what happens in your clips**: it watches the finished picture for moments a sound
+  designer would mark. The lights go off / a blacklight comes on (found from the picture turning purple, because
+  phones brighten a dark room on their own): a light-switch click, the music drops out for a moment, then the
+  sparkle when the glow shows. A UV lamp coming on: its click and a quiet hum. Scissors in a step (the clip-reading
+  AI spots them): a snip. Text that types itself out: keyboard typing. A caption that pops in mid-step: a soft
+  click. The question at the end: a ding. Photos: a camera shutter. The text colors also suit your clips (a
+  glowing piece gets night colors). The results page says what it added and why. Turn it off in Sounds →
+  Smart sounds.
+- **🔊 Sound library** (editor → Sounds): typing, one key, mouse click, ding, camera shutter, whoosh, pop,
+  ka-ching, record scratch, boom, sparkle, riser, light switch, UV lamp hum, scissor snip. Tap one to hear it,
+  **＋** drops it at the playhead, ◀ ▶ nudge it, ✕ takes it out. They're all made from scratch on your PC, so
+  no copyright claims.
 - **Loop ending**: the last half second flows back into the first frame, so people rewatch without noticing.
 - **✅ Engagement check** (on the results and as **✅ Check** in the editor): a quick opening, a short readable
   hook, captions that fit, the right length, quick cuts, a question at the end, the loop, text clear of the
