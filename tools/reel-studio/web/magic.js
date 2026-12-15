@@ -12,11 +12,11 @@ async function coachData(force) {
 // ---------------------------------------------------------------- make a reel for me
 function mgPage(n) {
   $$("#magicModal .mg-page").forEach(p => p.classList.toggle("hidden", +p.dataset.p !== n));
-  const step = n === 5 ? 3 : n;        // trimming happens just before making
+  const step = n === 5 ? 3 : n === 6 ? 2 : n;        // trimming happens just before making; quick questions = "About it"
   $$("#magicModal .mg-steps span").forEach(s => { s.classList.toggle("on", +s.dataset.s === step); s.classList.toggle("done", +s.dataset.s < step); });
 }
 async function openMagic(pre = {}) {
-  MG.quick = false;
+  MG.quick = false; MG.format = null; MG.phoneAsked = false; qkReset();
   if (MG.busy) { $("#magicModal").classList.remove("hidden"); return; }
   MG.files = []; MG.pid = null; $("#mgLibBox").classList.add("hidden"); MG.last = null; MG.inbox = null; MG.removed = new Set(); clearInterval(MG.poll); $("#mgPhoneBox").classList.add("hidden"); $("#mgFiles").value = ""; renderMgFiles();
   $("#magicModal").classList.remove("hidden"); mgPage(1);
@@ -27,7 +27,7 @@ async function openMagic(pre = {}) {
   $$("#mgHowMany .chip").forEach(x => x.classList.toggle("active", x.dataset.mode === MG.mode));
   const vb = $("#mgVibes"); vb.innerHTML = ""; MG.vibe = pre.vibe || "surprise";
   for (const [k, label] of Object.entries(c.vibes)) {
-    const b = document.createElement("button"); b.className = "chip" + (k === MG.vibe ? " active" : ""); b.textContent = label;
+    const b = document.createElement("button"); b.className = "chip" + (k === MG.vibe ? " active" : ""); b.textContent = label; b.dataset.v = k;
     b.onclick = () => { MG.vibe = k; $$(".chip", vb).forEach(x => x.classList.toggle("active", x === b)); };
     vb.append(b);
   }
@@ -84,7 +84,11 @@ async function mgPhone() {
         const got = (await api(`/api/phone/inbox/${MG.inbox}`)).files;
         const have = new Set(MG.files.map(f => f.name));
         const add = got.filter(f => !have.has(f.name) && !(MG.removed || new Set()).has(f.name)).map(f => ({ name: f.name, size: f.size, remote: true }));
-        if (add.length) { MG.files = MG.files.concat(add).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); renderMgFiles(); }
+        if (add.length) { MG.files = MG.files.concat(add).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); renderMgFiles(); MG.lastArrive = Date.now(); }
+        // all sent (nothing new for 5 seconds): on to the quick questions, once
+        if (!MG.phoneAsked && got.length && Date.now() - (MG.lastArrive || 0) > 5000 && !$('#magicModal .mg-page[data-p="1"]').classList.contains("hidden")) {
+          MG.phoneAsked = true; quickQuestions();
+        } else if (!$('#magicModal .mg-page[data-p="6"]').classList.contains("hidden")) qkCount();
         const w = $(".mg-wait", box); if (w) w.textContent = got.length ? `${got.length} clip${got.length > 1 ? "s" : ""} received ✓` : "Waiting for clips…";
       } catch (e) { clearInterval(MG.poll); box.innerHTML = `<p>${esc(e.message)}</p>`; }
     }, 1500);
@@ -213,7 +217,7 @@ async function mgMake(again) {
   MG.busy = true; mgPage(3); $("#mgStage").textContent = "This takes a minute or two. You can leave this open.";
   const topic = again ? MG.opts.topic : $("#mgTopic").value.trim();
   const opts = again ? (MG.optsBy[MG.pid] || MG.opts) : { topic, prompt: $("#mgPrompt").value.trim(), clips: MG.files.map(f => f.name), notes: MG.files.map(f => (f.note || "").trim()), vibe: MG.vibe, idea: $("#mgIdea").value, narrate: $("#mgNarrate").checked, voice: $("#mgVoice").value,
-    template: MG.template || undefined, alive: !$("#mgAliveRow").classList.contains("hidden") && $("#mgAlive").checked };
+    template: MG.template || undefined, format: MG.format || undefined, alive: !$("#mgAliveRow").classList.contains("hidden") && $("#mgAlive").checked };
   if (!again) { MG.opts = opts; MG.optsBy = {}; MG.multi = null; }
   const count = again ? 1 : MG.count;
   try {
@@ -520,21 +524,55 @@ async function planToPhone() {
 function hideIdeas() { $("#ideas").classList.add("hidden"); showHome(); }
 function hideAllScreens() { ["#ideas", "#templates"].forEach(s => { const e = $(s); if (e) e.classList.add("hidden"); }); }
 
-// ---------------------------------------------------------------- drop and walk away
-// Drop clips anywhere on the home screen: the reel gets made straight away with no questions.
-// It works out what you made from the clips (you can fix the name on the result).
+// ---------------------------------------------------------------- drop anywhere + quick questions
+// Drop clips anywhere on the home screen (or send them from your phone): three short questions, then the reel.
+// Your answers tell it what it's looking at; only if you leave "What is this?" empty does it look and guess.
+const QK_KIND = {
+  reveal: { format: "end-first" }, process: { format: "speedrun" },
+  calm: { vibe: "asmr" }, cute: { vibe: "cute" }, cozy: { vibe: "cozy" },
+};
 function homeShowing() { return !$("#home").classList.contains("hidden") && $("#magicModal").classList.contains("hidden"); }
+function qkCount() {
+  const n = MG.files.length;
+  $("#qkClips").textContent = `${n} clip${n === 1 ? "" : "s"} ready ✓ The last one is the finished piece.`;
+}
+function quickQuestions() { qkCount(); mgPage(6); setTimeout(() => $("#qkWhat").focus(), 50); }
 async function quickReel(files) {
   await openMagic();
   addMgFiles(files);
   if (!MG.files.length) return;
-  MG.quick = true; MG.count = 1; MG.mode = "one"; MG.vibe = "surprise"; MG.template = null;
-  $("#mgTopic").value = ""; $("#mgPrompt").value = ""; $("#mgTrimFirst").checked = false;
+  quickQuestions();
+}
+function qkReset() {
+  $("#qkWhat").value = ""; $("#qkMore").value = "";
+  $$("#qkKind .chip").forEach(c => c.classList.toggle("active", !c.dataset.k));
+}
+async function qkGo() {
+  const kind = QK_KIND[($("#qkKind .chip.active") || {}).dataset?.k] || {};
+  MG.quick = true; MG.count = 1; MG.mode = "one"; MG.template = null;
+  MG.vibe = kind.vibe || "surprise";
+  $("#mgTopic").value = $("#qkWhat").value.trim();
+  $("#mgPrompt").value = $("#qkMore").value.trim();
+  $("#mgTrimFirst").checked = false;
+  MG.format = kind.format || null;
   await mgMake(false);
 }
+(function quickWiring() {
+  $$("#qkKind .chip").forEach(c => c.onclick = () => { $$("#qkKind .chip").forEach(x => x.classList.toggle("active", x === c)); });
+  $("#qkGo").onclick = qkGo;
+  $("#qkWhat").onkeydown = e => { if (e.key === "Enter") $("#qkMore").focus(); };
+  $("#qkMore").onkeydown = e => { if (e.key === "Enter") qkGo(); };
+  $("#qkBack").onclick = () => mgPage(1);
+  $("#qkMoreOpts").onclick = () => {      // the full page, with what you typed carried over
+    $("#mgTopic").value = $("#qkWhat").value.trim(); $("#mgPrompt").value = $("#qkMore").value.trim();
+    const kind = QK_KIND[($("#qkKind .chip.active") || {}).dataset?.k] || {};
+    if (kind.vibe) $$("#mgVibes .chip").forEach(c => c.dataset.v === kind.vibe && c.click());
+    mgPage(2);
+  };
+})();
 (function dropAnywhere() {
   const veil = document.createElement("div"); veil.id = "dropVeil"; veil.className = "drop-veil hidden";
-  veil.innerHTML = `<div><b>Drop your clips</b><span>I'll make the reel and check it. No questions.</span></div>`;
+  veil.innerHTML = `<div><b>Drop your clips</b><span>Three quick questions, then I make the reel and check it.</span></div>`;
   document.body.append(veil);
   let depth = 0;
   const hasFiles = e => [...(e.dataTransfer?.types || [])].includes("Files");

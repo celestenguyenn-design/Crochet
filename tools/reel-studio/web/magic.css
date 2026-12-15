@@ -301,3 +301,8 @@
 .drop-veil span { font-size: 15px; opacity: .8; }
 .mg-name { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: #ffffff0d; font-size: 14px; }
 .mg-name input { background: #00000033; border: 1px solid #ffffff22; color: inherit; border-radius: 8px; padding: 5px 8px; font: inherit; }
+
+/* quick questions */
+.qk-q { display: block; margin: 14px 0 4px; }
+.qk-q > b { display: block; margin-bottom: 6px; }
+.qk-kind .chip { font-size: 13.5px; padding: 8px 14px; }
