@@ -49,6 +49,18 @@ IDEAS = {
                ("The finished piece next to the leftover yarn", "Overhead, same spot", 4, "Same framing as the first shot so the before/after hits."),
                ("Close-up of the finished piece", "Eye level", 5, "End close so the last frame is cute.")],
         hooks=["{hours} hours of work in 20 seconds", "start to finish ⏱", "speedrunning a {thing}"]),
+    "order-with-me": dict(
+        name="Make an order with me", emoji="🛍", format="order-with-me", vibe="cute", level="Easy",
+        why="About 10 seconds: the finished piece and a big title, then the making in quick cuts. Short enough that people watch it twice.",
+        length="9-12 s", film_minutes=10,
+        shots=[("The finished piece held up to the camera", "Eye level, close", 4, "This is the first shot AND the last one. Hold still."),
+               ("Starting it (the first rounds)", "Close to your hands", 3, "One second of each step is enough, so keep each clip short."),
+               ("Stuffing it", "Close", 3, "Pull a big fluffy piece of stuffing toward the camera."),
+               ("The body done, before the details", "Eye level", 3, "Same spot and light as the first shot."),
+               ("Making the extras (hat, flower, bow…)", "Close", 4, "Each little part gets its own quick clip."),
+               ("Sewing or tying the extras on", "Close", 4, "The moment it comes together."),
+               ("The finished piece again, a little closer", "Eye level", 5, "A slow turn or a gentle wiggle.")],
+        hooks=["make\nan order\nwith me"]),
     "pov-order": dict(
         name="POV: making your order", emoji="📦", format="small-biz", vibe="cozy", level="Easy",
         why="Shop reels make people feel part of your small business, and they lead to sales and follows.",

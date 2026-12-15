@@ -15,7 +15,7 @@ import urllib.request
 from .assistant import OLLAMA, model, ollama_status
 
 VIBES = ("surprise", "cute", "cozy", "asmr", "upbeat", "calm")
-FORMATS = ("end-first", "asmr", "speedrun", "small-biz", "before-after", "tutorial", "question", "pov", "showcase")
+FORMATS = ("order-with-me", "end-first", "asmr", "speedrun", "small-biz", "before-after", "tutorial", "question", "pov", "showcase")
 PACES = ("calm", "snappy", "asmr")
 NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
        "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8}
@@ -85,7 +85,7 @@ def rules(prompt, clips):
                                   ("calm", r"calm|aesthetic|chill|relaxing|soft|minimal")] if re.search(pat, low)), None)
     if vibe:
         b["vibe"] = vibe
-    fmt = next((f for f, pat in [("speedrun", r"speed ?run|time ?lapse|in \d+ seconds"), ("small-biz", r"pack(?:ing)?\b|order"),
+    fmt = next((f for f, pat in [("speedrun", r"speed ?run|time ?lapse|in \d+ seconds"), ("order-with-me", r"order with me|make an order"), ("small-biz", r"pack(?:ing)?\b|order"),
                                  ("before-after", r"before (?:and|&|/) ?after"), ("tutorial", r"tutorial|how to|\btips?\b|step by step"),
                                  ("pov", r"\bpov\b"), ("question", r"guess|rate it|would you"),
                                  ("showcase", r"showcase|show ?off|just the finished|photo reel"),
@@ -292,7 +292,7 @@ def summary(b, clips):
         out.append(f"in the order {c(b['order'])}")
     if b.get("finale"):
         out.append(f"ends on clip {b['finale']}")
-    names = {"end-first": "finished piece first", "small-biz": "packing an order", "before-after": "before → after",
+    names = {"order-with-me": "make an order with me", "end-first": "finished piece first", "small-biz": "packing an order", "before-after": "before → after",
              "tutorial": "quick tip", "question": "guess / rate it", "pov": "POV", "showcase": "photo showcase",
              "speedrun": "speedrun", "asmr": "satisfying ASMR"}
     if b.get("format"):

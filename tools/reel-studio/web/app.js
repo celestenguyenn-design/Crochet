@@ -412,7 +412,8 @@ function renderCapInspector(el) {
     <div class="field"><span>Ends</span><input type="number" id="cEnd" step="0.1"></div>
     <div class="insp-actions"><button class="btn" id="cDel">Delete caption</button></div>`;
   const fillAccent = () => {
-    const words = [...new Set((c.text.match(/[A-Za-z][A-Za-z']*/g) || []))];
+    const rows = c.text.split("\n").map(l => l.trim()).filter(l => l.includes(" "));      // a whole line can be the big words (stacked title)
+    const words = [...new Set(rows.concat(c.text.match(/[A-Za-z][A-Za-z']*/g) || []))];
     $("#cAccent").innerHTML = `<option value="">None</option>` + words.map(w => `<option>${esc(w)}</option>`).join("");
     $("#cAccent").value = words.includes(c.accent) ? c.accent : "";
   };
@@ -521,6 +522,9 @@ function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y
 function accentLines(text, accent) {
   // the caption with its big word moved onto a line of its own (same rule as the export)
   if (!accent) return null;
+  const bare = l => l.replace(/[^\w' ]/g, "").trim().toLowerCase(), all = text.split("\n");
+  const mid = all.slice(0, -1).findIndex(l => bare(l) && bare(l) === bare(accent));
+  if (mid >= 0) return all.map((l, j) => [j === mid ? l.trim() : l.trim().toUpperCase(), j === mid]).filter(([l]) => l);   // stacked title
   const re = new RegExp(`(?<![\\w'])${accent.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w'])[!?.…]*`, "i");
   let took = false; const out = [];
   for (let line of text.split("\n")) {
@@ -535,7 +539,8 @@ function accentLines(text, accent) {
   return rows.map(r => [r, false]).concat([[accent, true]]);
 }
 function drawAccentCaption(L, c, T, lines) {
-  const pos = c.pos || "top", size = L.size, big = size * 1.8, k = S.t - c.start, anim = L.anim;
+  const stack = lines.some(([, b]) => b) && !lines[lines.length - 1][1];
+  const pos = c.pos || "top", size = L.size * (stack ? 0.78 : 1), big = L.size * (stack ? 2.0 : 1.8), k = S.t - c.start, anim = L.anim;
   const n = lines.reduce((a, [l]) => a + l.length + 1, 0);
   let scale = 1, dy = 0, alpha = Math.min(1, k / 0.15), shown = Infinity;
   if (anim === "pop") { const p = Math.min(1, k / 0.22); scale = 0.7 + 0.3 * (1 - (1 - p) ** 3) + 0.06 * Math.sin(Math.PI * p); alpha = Math.min(1, k / 0.1); }
@@ -548,7 +553,7 @@ function drawAccentCaption(L, c, T, lines) {
   const afill = stroke || [255, 216, 77], astroke = stroke ? fill : [60, 40, 30];
   const Y0 = (L.safe ? { top: H * 0.115, middle: H * 0.68, bottom: H * 0.66 } : { top: H * 0.115, middle: H * 0.74, bottom: H * 0.77 })[pos] ?? H * 0.115;
   const heights = lines.map(([, b]) => (b ? big : size) * 1.12), blockH = heights.reduce((a, b) => a + b + 16, -16);
-  const Y = pos === "top" ? Y0 : Y0 - (blockH - size * 1.2);
+  const Y = pos === "top" ? Y0 : Y0 - (blockH - L.size * 1.2);
   ctx.save(); ctx.globalAlpha = alpha; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.lineJoin = "round";
   ctx.translate(W / 2, Y + blockH / 2 + dy); ctx.scale(scale, scale); ctx.translate(-W / 2, -(Y + blockH / 2));
   let y = Y, left = shown;

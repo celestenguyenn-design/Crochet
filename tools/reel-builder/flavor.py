@@ -136,6 +136,13 @@ class Look:
     def accent_lines(self, text, accent):
         """The caption with its big word moved onto a line of its own, last: [(line, is_big)]."""
         import re
+        rows = text.split("\n")
+        # a stacked title ("make / an order / with me"): the big words are a whole line in the middle,
+        # so everything stays in its place and the small lines get small
+        bare = lambda l: re.sub(r"[^\w' ]", "", l).strip().lower()
+        for i, l in enumerate(rows[:-1]):
+            if bare(l) and bare(l) == bare(accent):
+                return [(x.strip() if j == i else x.strip().upper(), j == i) for j, x in enumerate(rows) if x.strip()]
         out, took = [], False
         for line in text.split("\n"):
             if not took:
@@ -165,6 +172,9 @@ class Look:
         s = self.s
         size = s["size"]
         big = int(size * 1.8)
+        stack = any(b for _, b in lines) and not lines[-1][1]     # big words in the middle: small lines around them
+        if stack:
+            big, size = int(size * 2.0), int(size * 0.78)
         fill, stroke = tuple(s["fill"]), tuple(s["stroke"]) if s["stroke"] else None
         # the big word: the outline color as its fill (white outline), or a warm yellow on boxed looks
         afill = stroke if stroke else (255, 216, 77)
@@ -173,7 +183,7 @@ class Look:
         rows = []
         for line, is_big in lines:
             fnt = self.font(big if is_big else size)
-            sw = max(2, s["stroke_w"] * (big if is_big else size) // size) if (s["stroke"] or is_big) else 0
+            sw = max(2, s["stroke_w"] * (big if is_big else size) // s["size"]) if (s["stroke"] or is_big) else 0
             bb = probe.textbbox((0, 0), line, font=fnt, stroke_width=sw)
             rows.append((line, is_big, fnt, sw, bb))
         pad, gap = 40, 16
@@ -207,7 +217,7 @@ class Look:
             ys.update(middle=0.68, bottom=0.66, bottom2=0.735)
         yy = int(H * ys[pos]) - pad
         if pos != "top":                      # grow upward from the bottom spots so it stays clear of the buttons
-            yy -= lh - 2 * pad - int(size * 1.2)
+            yy -= lh - 2 * pad - int(s["size"] * 1.2)
         out = (layer, ((W - lw) // 2, yy))
         self._cache[key] = out
         return out

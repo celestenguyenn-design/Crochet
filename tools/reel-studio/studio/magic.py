@@ -61,15 +61,18 @@ FORMATS = {
     "question": dict(name="Guess / rate it", hook_styles=["question"]),
     "pov": dict(name="POV", hook_styles=["pov"]),
     "showcase": dict(name="Photo showcase", hook_styles=["show", "wait", "question"]),
+    # "make an order with me": finished piece + stacked title, the making in fast beat cuts, a long last look
+    "order-with-me": dict(name="Make an order with me", hook_styles=["order"], pace="snappy", quick=True),
 }
 # these tell the story of making it: they need clips of you making it, not only photos of the finished piece
-PROCESS_FORMATS = {"asmr", "speedrun", "before-after", "tutorial", "small-biz"}
+PROCESS_FORMATS = {"asmr", "speedrun", "before-after", "tutorial", "small-biz", "order-with-me"}
 PHOTO_FORMATS = ["showcase", "end-first", "question", "pov"]
 
 
 from .writer import ai_made, photos_only  # noqa: E402  (shared with the caption writer)
 
 HOOKS = {
+    "order": ["make\nan order\nwith me"],
     "wait": ["the last part is my favorite", "it doesn't look like much yet", "keep watching for the face",
              "trust the process on this one", "the face goes on at the end"],
     "story": ["this started as {stuff}", "from {stuff} to {thing}", "someone asked for a {thing}",
@@ -312,6 +315,33 @@ def T_reveal(q):
     return sum(s["dur"] for s in q["shots"][:-1])
 
 
+def quick_cuts(q):
+    """Fast "order with me" timing: the hook ~1.4 s, each step about a second (whole beats, same speed,
+    just less of the clip), the finished piece held ~2.6 s at the end."""
+    link_captions(q)
+    bt = beat(q)
+    shots = q["shots"]
+    for i, s in enumerate(shots):
+        want = 1.4 if i == 0 else 2.6 if i == len(shots) - 1 else (0.9 if i % 2 else 1.2)
+        n = max(1, round(want / bt))
+        f_s = n * bt / s["dur"]
+        if s.get("kind") == "video" and f_s < 1:
+            span = (s["out"] - s["in"]) * f_s
+            c = (s["in"] + s["out"]) / 2
+            s["in"], s["out"] = round(c - span / 2, 3), round(c + span / 2, 3)
+        elif s.get("kind") == "video":      # a short clip: keep it, the step just ends a little sooner
+            n = max(1, int(s["dur"] / bt))
+        s["dur"] = round(n * bt, 4)
+    retime_captions(q, None)
+    q["fast"] = True          # the final check leaves short steps alone on this one
+
+
+def stacked(text):
+    """The big words of a three-line title ("make / an order / with me" → "an order")."""
+    rows = [x.strip() for x in (text or "").split("\n") if x.strip()]
+    return rows[1] if len(rows) == 3 else None
+
+
 def build(p, r, seed=None, music_dir=None):
     """Apply a recipe to the project (a new copy). Returns (project, extras for the editor/stickers)."""
     rng = random.Random(seed if seed is not None else r.get("song_seed"))
@@ -345,6 +375,8 @@ def build(p, r, seed=None, music_dir=None):
                     a = max(lo, min(c - span / 2, hi - span))
                     s["in"], s["out"] = round(a, 3), round(a + span, 3)
             retime_captions(q, None)
+    if fmt.get("quick") and len(q["shots"]) > 2:
+        quick_cuts(q)
     if FLAVORS[r["flavor"]].get("box"):     # her text never sits in a box
         r["flavor"] = "marshmallow"
     ops = [{"op": "set_flavor", "name": r["flavor"]}]
@@ -385,10 +417,21 @@ def build(p, r, seed=None, music_dir=None):
             cap_ops.append({"op": "caption_for_shot", "index": i + 1, "text": wrap2(text)})
         reveal = r.get("end_text") or _fill(rng.choice(REVEAL_LINES), r["thing"], mat, 0, rng)
         cap_ops.append({"op": "caption_for_shot", "index": -1, "pos": "bottom", "text": wrap2(reveal)})
+    if fmt.get("quick"):        # just the title, over the first two shots; no step or ending captions
+        cap_ops = [{"op": "caption_for_shot", "index": 0, "text": hook if "\n" in hook else wrap2(hook)}]
     q, _ = apply_ops(q, cap_ops)
     q["hook_style"] = r["hook_style"]
+    if fmt.get("quick"):
+        # only the title (and your little "made by" line): no "all done" on the ending
+        q["captions"] = [c for c in q["captions"] if (c.get("text") or "").strip()
+                         and (c.get("start", 0) < 0.3 or c.get("pos") == "bottom2")]
+        for c in q["captions"][:1]:
+            c.pop("shot", None); c.pop("lead", None)
+            c["start"], c["end"] = 0.0, round(min(T_reveal(q), max(2.2, q["shots"][0]["dur"])), 3)
+            c["accent"] = stacked(c["text"]) or pick_accent(c["text"])
+        q["no_step_captions"] = True
     # the big word (Captions-style: "has a *secret*"): on the hook and the reveal, on the reels that get it
-    if r.get("accent"):
+    if r.get("accent") and not fmt.get("quick"):
         for c in q["captions"]:
             if c.get("pos", "top") in ("top", "bottom") and (c.get("text") or "").strip() and c.get("start", 0) < 0.3 \
                     or c.get("pos") == "bottom" and c.get("start", 0) >= T_reveal(q) - 0.05:
@@ -426,9 +469,10 @@ def build(p, r, seed=None, music_dir=None):
     if r["format"] == "asmr":
         stickers.append(dict(kind="text", text="sound on", style="pill", font=font, color=color,
                              start=round(hook_end, 2), end=round(hook_end + 2.5, 2), x=0.5, y=0.21, scale=0.4, anim="pop", rot=0))
-    stickers.append(dict(kind="text", text=question, style=r["sticker_style"], font=font, color=color,
-                         start=round(reveal_at + 1.2, 2), end=round(T, 2), x=0.5, y=0.2,
-                         scale=min(0.68, 0.2 + 0.03 * len(question)), anim=r["sticker_anim"], rot=rng.choice([-4, 0, 4])))
+    if not fmt.get("quick"):       # the order reel ends clean, on the piece
+        stickers.append(dict(kind="text", text=question, style=r["sticker_style"], font=font, color=color,
+                             start=round(reveal_at + 1.2, 2), end=round(T, 2), x=0.5, y=0.2,
+                             scale=min(0.68, 0.2 + 0.03 * len(question)), anim=r["sticker_anim"], rot=rng.choice([-4, 0, 4])))
     q["overlays"] = [o for o in (q.get("overlays") or []) if not o.get("magic")]
     q["recipe"] = r
     q["cc"] = r.get("cc")

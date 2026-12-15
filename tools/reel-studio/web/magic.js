@@ -528,7 +528,7 @@ function hideAllScreens() { ["#ideas", "#templates"].forEach(s => { const e = $(
 // Drop clips anywhere on the home screen (or send them from your phone): three short questions, then the reel.
 // Your answers tell it what it's looking at; only if you leave "What is this?" empty does it look and guess.
 const QK_KIND = {
-  reveal: { format: "end-first" }, process: { format: "speedrun" },
+  reveal: { format: "end-first" }, process: { format: "speedrun" }, order: { format: "order-with-me" },
   calm: { vibe: "asmr" }, cute: { vibe: "cute" }, cozy: { vibe: "cozy" },
 };
 function homeShowing() { return !$("#home").classList.contains("hidden") && $("#magicModal").classList.contains("hidden"); }
