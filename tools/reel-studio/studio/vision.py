@@ -91,13 +91,15 @@ def see(jpeg, model, craft="crochet", about=""):
 
 def judge(jpegs, model, craft="crochet", about=""):
     """How useful a moment is: hands working on the piece = a good step; the piece alone = the finished piece."""
-    v = see(jpegs[len(jpegs) // 2], model, craft, about)
-    return dict(work=10.0 if v["hands"] and v["piece"] else 3.0 if v["hands"] else 0.0,
-                finished=10.0 if v["piece"] and not v["hands"] else 4.0 if v["piece"] else 0.0,
-                setup=not v["piece"], blurry=v["blurry"], doing="")
+    vs = [see(j, model, craft, about) for j in jpegs]          # careful mode: every frame given is looked at
+    n = len(vs)
+    work = sum(10.0 if v["hands"] and v["piece"] else 3.0 if v["hands"] else 0.0 for v in vs) / n
+    fin = sum(10.0 if v["piece"] and not v["hands"] else 4.0 if v["piece"] else 0.0 for v in vs) / n
+    return dict(work=round(work, 2), finished=round(fin, 2), setup=sum(not v["piece"] for v in vs) * 2 > n,
+                blurry=sum(v["blurry"] for v in vs) * 2 > n, doing="")
 
 
-def pick_moments(p, project_dir, craft="crochet", topic="", progress=lambda f, m: None, per_clip=4):
+def pick_moments(p, project_dir, craft="crochet", topic="", progress=lambda f, m: None, per_clip=4, careful=False):
     """Look at each clip's candidate moments and re-rank them by what's really in them: hands working on the
     piece win, setup / blurry / empty moments sink. Also finds which clip shows the finished piece.
     Changes p["media"] in place; returns True if it looked."""
@@ -113,16 +115,19 @@ def pick_moments(p, project_dir, craft="crochet", topic="", progress=lambda f, m
     about = f"They say it is: {topic}. " if topic else ""
     vids = [m for m in p["media"] if m.get("kind") == "video" and m.get("proxy") and m.get("highlights")
             and not m.get("skip") and not m.get("prompt_skip")]
+    if careful:          # take its time: every candidate moment, three frames each (start, middle, end)
+        per_clip = 99
+    tag, spots = ("judge4", (0.2, 0.5, 0.8)) if careful else ("judge3", (0.5,))
     jobs = [(m, k) for m in vids for k in range(min(per_clip, len(m["highlights"])))]
     best_fin = {}
     for n, (m, k) in enumerate(jobs):
         progress(n / max(1, len(jobs)), f"Watching your clips to pick the best moments ({n + 1}/{len(jobs)})…")
         a, b = m["highlights"][k][:2]
-        key = f"judge3:{m['name']}@{a:.1f}-{b:.1f}"
+        key = f"{tag}:{m['name']}@{a:.1f}-{b:.1f}"
         if key not in cache:
             try:
                 src = d / "proxies" / m["proxy"]
-                jpgs = [j for j in (frame_jpeg(src, a + (b - a) * 0.5),) if j]
+                jpgs = [j for j in (frame_jpeg(src, a + (b - a) * x) for x in spots) if j]
                 cache[key] = judge(jpgs, st["model"], craft, about) if jpgs else None
             except Exception:
                 cache[key] = None
@@ -134,7 +139,7 @@ def pick_moments(p, project_dir, craft="crochet", topic="", progress=lambda f, m
             raw.setdefault(f"{h[0]:.1f}-{h[1]:.1f}", float(h[2]) if len(h) > 2 else 0.5)
         scored, fin = [], []
         for k, h in enumerate(hl):
-            j = cache.get(f"judge3:{m['name']}@{h[0]:.1f}-{h[1]:.1f}")
+            j = cache.get(f"{tag}:{m['name']}@{h[0]:.1f}-{h[1]:.1f}") or cache.get(f"judge3:{m['name']}@{h[0]:.1f}-{h[1]:.1f}")
             sc = raw[f"{h[0]:.1f}-{h[1]:.1f}"]
             if j:
                 fin.append((j["finished"] - (3 if j["blurry"] else 0) - (4 if j["setup"] else 0), h[:2]))

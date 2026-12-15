@@ -191,6 +191,9 @@ class VideoShot:
         if gains:
             r, g, b = (min(max(x, 0.94), 1.06) for x in gains)
             vf.append(f"colorchannelmixer=rr={r:.3f}:gg={g:.3f}:bb={b:.3f}")
+        bright = float(shot.get("bright") or 1.0)          # the final check lifts a step that came out too dark
+        if abs(bright - 1.0) > 0.01:
+            vf.append(f"eq=brightness={min(0.12, (bright - 1) * 0.35):.3f}:gamma={bright:.3f}")
         vf.append(grade)
         if enhance:
             vf.append(ENHANCE_VF)

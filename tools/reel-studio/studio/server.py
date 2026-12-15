@@ -725,6 +725,53 @@ def render(pid: str):
     return job("render", work)
 
 
+@app.post("/api/projects/{pid}/final-check")
+async def final_check(pid: str, req: Request):
+    """Make the video, watch it, fix what's wrong, make it again and watch it again (up to 3 passes),
+    so what you're shown has already been checked twice."""
+    from . import qa
+    try:
+        body = await req.json()
+    except Exception:
+        body = {}
+    d = DATA / pid
+    safe_name = lambda p: "".join(ch if ch.isalnum() else "-" for ch in p["name"].lower()).strip("-") or "reel"
+
+    def work(prog):
+        p = load(pid)
+        craft = _craft(p, body.get("topic") or "")
+        rounds, fixed, last = int(body.get("rounds") or 3), [], []
+        for r in range(rounds):
+            lo, hi = r / rounds, (r + 1) / rounds
+            stamp = time.strftime("%Y%m%d-%H%M%S") + (f"-{r}" if r else "")
+            msg = "Making your reel" if r == 0 else f"Making it again with the fixes (pass {r + 1})"
+            files = engine.render(p, d / "media", d / "renders" / stamp,
+                                  lambda f, m: prog(lo + (hi - lo) * 0.75 * f, f"{msg}… {m}"), project_dir=d,
+                                  name=safe_name(p))
+            prog(lo + (hi - lo) * 0.78, f"Watching the finished video, step by step (pass {r + 1})…")
+            last = qa.inspect(p, files[0], d, craft)
+            fixable = [x for x in last if x.get("fix")]
+            if not fixable or r == rounds - 1:
+                break
+            prog(lo + (hi - lo) * 0.9, f"Fixing {len(fixable)} thing{'s' if len(fixable) > 1 else ''} I found…")
+            p, notes = qa.fix(p, fixable)
+            fixed += [dict(label=x["label"], detail=x["detail"]) for x in fixable]
+            for old in (d / "renders" / stamp).glob("*.mp4"):          # only keep the checked version
+                old.unlink()
+            try:
+                (d / "renders" / stamp).rmdir()
+            except OSError:
+                pass
+        with LOCKS.setdefault(pid, threading.Lock()):
+            q = load(pid)
+            for k in ("shots", "captions", "music"):
+                q[k] = p[k]
+            save(q)
+        return dict(files=[f"{stamp}/{f.name}" for f in files], passes=r + 1, checked=qa.CHECKED, fixed=fixed,
+                    left=[dict(label=x["label"], detail=x["detail"]) for x in last])
+    return job("final-check", work)
+
+
 @app.get("/api/projects/{pid}/renders")
 def renders(pid: str):
     d = pdir(pid) / "renders"
@@ -1416,7 +1463,7 @@ async def make_it_for_me(pid: str, req: Request):
                 from . import vision
                 if vision.status()["ready"]:
                     if vision.pick_moments(p0, DATA / pid, _craft(p0, topic), topic,
-                                           lambda f, m: prog(0.06 + 0.13 * f, m)):
+                                           lambda f, m: prog(0.06 + 0.13 * f, m), careful=True):
                         save(p0)
             except Exception:
                 traceback.print_exc()
