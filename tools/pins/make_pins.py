@@ -1,4 +1,4 @@
-"""Make 1000x1500 Pinterest pins in the shop's pin style (photo card + dashed label + mascot).
+"""Make 1000x1500 Pinterest pins: full-bleed photos, no frame (2026-12-16: she said the framed style got fewer clicks).
 Usage: python3 tools/pins/make_pins.py   (writes assets/pins/<slug>.jpg for every PIN below)
 """
 import io, urllib.request
@@ -19,8 +19,6 @@ PINS = [
     ("leafy-monsta", SUPA + "products/clay/leafy-monsta-1.jpg", ["Green Leafy", "Monsta"], "Handmade crochet", 0.5),
     ("rose-bouquet", "assets/photos/flower-bouquet-lavender-roses-garden.jpg", ["Crochet Rose", "Bouquet"], "Flowers that never wilt", 0.5),
     ("daisy-bouquet", "assets/photos/flower-bouquet-pink-daisies-garden.jpg", ["Crochet Daisy", "Bouquet"], "Flowers that never wilt", 0.5),
-    ("ice-seal-pattern", "assets/photos/pattern-spheal-cover.jpg", ["Chubby Ice Seal", "Crochet Pattern"], "PDF pattern, US terms", 0.5),
-    ("bouncy-mouse-pattern", "assets/photos/pattern-azurill-cover.jpg", ["Blue Bouncy Mouse", "Crochet Pattern"], "PDF pattern, US terms", 0.5),
 ]
 
 
@@ -51,31 +49,18 @@ def dashed_round_rect(d, box, r, color, w=4, dash=14, gap=10):
 
 
 def make(slug, src, lines, sub, fy):
+    """Full-bleed photo pin, no frame or label (she found the framed pins got fewer clicks).
+    Covers that are mostly text (pattern covers) are shown whole over a blurred copy of themselves."""
     W, H = 1000, 1500
-    pin = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(pin)
-    # photo card
-    cw, ch = 900, 1040
-    d.rounded_rectangle([40, 40, 40 + cw + 20, 40 + ch + 20], 34, fill="white")
-    photo = ImageOps.fit(load(src), (cw, ch), Image.LANCZOS, centering=(0.5, fy))
-    pin.paste(photo, (50, 50), rounded(photo, 26))
-    # label card
-    box = (42, 1132, 958, 1458)
-    d.rounded_rectangle(box, 34, fill="white")
-    dashed_round_rect(d, box, 34, (240, 160, 195))
-    f_title = ImageFont.truetype(str(FONT), 70 if max(len(s) for s in lines) <= 15 else 60)
-    y = 1170
-    for s in lines:
-        d.text((90, y), s, font=f_title, fill=INK)
-        y += f_title.size + 8
-    d.text((90, y + 8), sub, font=ImageFont.truetype(str(FONT), 38), fill=PINK)
-    f_small = ImageFont.truetype(str(FONT), 30)
-    d.text((90, y + 62), "hookedbyceleste", font=f_small, fill=MUTED)
-    hx = 90 + d.textlength("hookedbyceleste ", font=f_small)
-    d.text((hx, y + 62), "♡", font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 30), fill=MUTED)
-    m = Image.open(MASCOT).convert("RGBA")
-    m.thumbnail((210, 230))
-    pin.paste(m, (928 - m.width, 1444 - m.height), m)
+    im = load(src)
+    if abs(im.width / im.height - W / H) < 0.25 or "pattern" not in slug:
+        pin = ImageOps.fit(im, (W, H), Image.LANCZOS, centering=(0.5, fy))
+    else:
+        from PIL import ImageFilter, ImageEnhance
+        pin = ImageOps.fit(im, (W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(40))
+        pin = ImageEnhance.Brightness(pin).enhance(0.9)
+        fg = ImageOps.contain(im, (W, H), Image.LANCZOS)
+        pin.paste(fg, ((W - fg.width) // 2, (H - fg.height) // 2))
     out = ROOT / "assets/pins" / f"{slug}.jpg"
     pin.save(out, quality=90)
     print("wrote", out)
