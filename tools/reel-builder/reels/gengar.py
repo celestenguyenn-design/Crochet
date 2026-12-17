@@ -17,9 +17,9 @@ N = None  # her lamp light is warm; keep it (no gray-world shift)
 # v3 (2026-12-17): longer shots near real speed (v2 switched too fast), painting pass dropped,
 # quieter and varied cut sounds instead of one beep, light-switch click for the UV lamp, Baloo 2 captions.
 SHOTS = [
-    Clip("IMG_5524", 4, 0.0, 2.6, N, zoom=(2.1, 2.0), focus=(0.5, 0.55)),         # hook: finished, glossy
+    Clip("IMG_5524", 4, 0.0, 2.6, N, zoom=(1.3, 1.25), focus=(0.5, 0.55)),        # hook: finished (zoomed out: close-up showed resin bubbles)
     Clip("IMG_5495", 5, 19.0, 23.6, N, zoom=(1.7, 1.75), focus=(0.48, 0.5)),      # shaping body + spikes
-    Clip("IMG_5502", 5, 17.5, 22.0, N, zoom=(1.55, 1.6), focus=(0.38, 0.5)),     # painting the hat (hat already in its final spot; 5501 showed it placed elsewhere)
+    Clip("IMG_5502", 5, 17.5, 22.0, N, zoom=(1.55, 1.6), focus=(0.38, 0.5)),     # painting his face (hat already on; 5501 placed the hat somewhere it did not stay)
     Clip("IMG_5521", 7, 7.0, 13.2, N, zoom=(1.7, 1.8), focus=(0.44, 0.52)),       # resin over the face
     Clip("IMG_5522", 5, 0.3, 4.3, N, zoom=(1.25, 1.3), focus=(0.45, 0.5)),        # UV lamp
     Clip("IMG_5519", 5, 19.6, 23.8, N, zoom=(2.3, 2.4), focus=(0.47, 0.58)),      # drilling the keychain hole
@@ -32,7 +32,7 @@ TOTAL = 42 * b   # ~30 s
 CAPTIONS = [
     (0.05, 4 * b, "santa gengar,\nstart to finish", "top"),
     (4 * b, 9 * b, "shaping the spikes", "top"),
-    (9 * b, 14 * b, "painting his santa hat", "top"),
+    (9 * b, 14 * b, "painting his face", "top"),
     (14 * b, 21 * b, "resin for the glossy shine", "top"),
     (21 * b, 26 * b, "cured under the uv lamp", "top"),
     (26 * b, 31 * b, "a hole for the keychain", "top"),
