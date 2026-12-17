@@ -19,7 +19,7 @@ N = None  # her lamp light is warm; keep it (no gray-world shift)
 SHOTS = [
     Clip("IMG_5524", 4, 0.0, 2.6, N, zoom=(2.1, 2.0), focus=(0.5, 0.55)),         # hook: finished, glossy
     Clip("IMG_5495", 5, 19.0, 23.6, N, zoom=(1.7, 1.75), focus=(0.48, 0.5)),      # shaping body + spikes
-    Clip("IMG_5501", 5, 24.0, 29.0, N, zoom=(1.6, 1.7), focus=(0.45, 0.5)),       # santa hat goes on
+    Clip("IMG_5502", 5, 17.5, 22.0, N, zoom=(1.55, 1.6), focus=(0.38, 0.5)),     # painting the hat (hat already in its final spot; 5501 showed it placed elsewhere)
     Clip("IMG_5521", 7, 7.0, 13.2, N, zoom=(1.7, 1.8), focus=(0.44, 0.52)),       # resin over the face
     Clip("IMG_5522", 5, 0.3, 4.3, N, zoom=(1.25, 1.3), focus=(0.45, 0.5)),        # UV lamp
     Clip("IMG_5519", 5, 19.6, 23.8, N, zoom=(2.3, 2.4), focus=(0.47, 0.58)),      # drilling the keychain hole
@@ -32,7 +32,7 @@ TOTAL = 42 * b   # ~30 s
 CAPTIONS = [
     (0.05, 4 * b, "santa gengar,\nstart to finish", "top"),
     (4 * b, 9 * b, "shaping the spikes", "top"),
-    (9 * b, 14 * b, "a tiny santa hat", "top"),
+    (9 * b, 14 * b, "painting his santa hat", "top"),
     (14 * b, 21 * b, "resin for the glossy shine", "top"),
     (21 * b, 26 * b, "cured under the uv lamp", "top"),
     (26 * b, 31 * b, "a hole for the keychain", "top"),
@@ -48,9 +48,8 @@ EXTRA_SFX = [      # (time, sound, volume): kept quiet under the music
     (9 * b, "fx-boop.wav", 0.3),              # soft clay boop
     (14 * b, "fx-swish.wav", 0.3),
     (14 * b + 0.8, "fx-resin-shimmer.wav", 0.35),
-    (21 * b + 0.1, "fx-switch.wav", 0.5),     # light switch for the UV lamp
-    (26 * b, "fx-tok.wav", 0.25),
-    (26 * b + 0.3, "fx-drill.wav", 0.2),
+    (21 * b, "fx-switch.wav", 1.0),           # light switch for the UV lamp, right on the cut
+    (26 * b, "fx-tok.wav", 0.3),
     (31 * b, "fx-swish.wav", 0.25),
     (31 * b + 1.4, "fx-question.wav", 0.3),   # "hmm?"
 ]

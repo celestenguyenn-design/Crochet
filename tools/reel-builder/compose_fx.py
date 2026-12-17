@@ -36,16 +36,16 @@ add(q, 0.7 * celesta(79, 1.4), 0.22)
 save("fx-question.wav", q, width=200)
 
 # --- cut sounds with variety (v2 feedback: the same beep on every cut was too loud and samey) ---
-# light switch: a crisp plastic "clk-clak" (two transients), then the lamp's faint electric hum
-t = tt(1.6)
+# light switch: a clear plastic rocker "click" (v3's was too short and quiet to hear):
+# a sharp tick, the rocker's knock 25 ms later, each with a short woody body resonance
+t = tt(0.35)
 sw = np.zeros(len(t))
-for at, amp in ((0.0, 1.0), (0.018, 0.6)):
-    tc = tt(0.03)
-    burst = filt(filt(rng.standard_normal(len(tc)), 1800, "high"), 7000, "low") * np.exp(-tc * 260)
-    thump = np.sin(2 * np.pi * 180 * tc) * np.exp(-tc * 120) * 0.5
-    add(sw, amp * (burst + thump), at)
-hum = sum(np.sin(2 * np.pi * f * t) / (i + 1) for i, f in enumerate((120, 240, 360)))
-sw += 0.05 * hum * np.minimum(np.maximum(t - 0.05, 0) / 0.2, 1) * np.minimum((1.6 - t) / 0.4, 1)
+for at, amp in ((0.0, 0.8), (0.025, 1.0)):
+    tc = tt(0.12)
+    tick = filt(filt(rng.standard_normal(len(tc)), 1500, "high"), 9000, "low") * np.exp(-tc * 180)
+    body = (np.sin(2 * np.pi * 1150 * tc) + 0.6 * np.sin(2 * np.pi * 2600 * tc)) * np.exp(-tc * 70)
+    knock = np.sin(2 * np.pi * 220 * tc) * np.exp(-tc * 55)
+    add(sw, amp * (0.9 * tick + 0.5 * body + 0.6 * knock), at)
 save("fx-switch.wav", sw)
 
 # paper swish: a short filtered-noise whoosh that sweeps up
