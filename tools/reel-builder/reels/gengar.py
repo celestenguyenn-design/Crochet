@@ -45,9 +45,8 @@ POPS = []          # every cut sound is in EXTRA_SFX, so they can differ
 REVEAL_VOL = 0.5   # the Ghastly sparkle, softer than v2
 EXTRA_SFX = [      # (time, sound, volume). real-* sounds are cut from her own clips (cut_foley.py)
     (4 * b, "ghost-pop.wav", 0.28),           # whoo
-    (9 * b, "real-click-a.wav", 0.7),         # her mouse click (IMG_5519 audio)
-    (14 * b, "fx-swish.wav", 0.3),
-    (14 * b + 0.8, "fx-resin-shimmer.wav", 0.35),
+    (9 * b, "ghost-pop.wav", 0.28),           # painting his face: the beep (click didn't match, her call)
+    (14 * b, "ghost-pop.wav", 0.28),          # resin: the beep (swish + shimmer didn't match, her call)
     (21 * b + 1.0, "real-click-a.wav", 1.0),  # UV lamp switch: her real single mouse click, 1 s into the lamp shot (her pick)
     (26 * b, "real-drill-pen.wav", 1.6),      # the real drill pen from IMG_5519, matched to the shot's speed
     (31 * b, "real-click-b.wav", 0.7),
