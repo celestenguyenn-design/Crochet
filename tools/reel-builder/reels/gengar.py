@@ -17,7 +17,7 @@ N = None  # her lamp light is warm; keep it (no gray-world shift)
 # v3 (2026-12-17): longer shots near real speed (v2 switched too fast), painting pass dropped,
 # quieter and varied cut sounds instead of one beep, light-switch click for the UV lamp, Baloo 2 captions.
 SHOTS = [
-    Clip("IMG_5524", 4, 0.0, 2.6, N, zoom=(1.3, 1.25), focus=(0.5, 0.55)),        # hook: finished (zoomed out: close-up showed resin bubbles)
+    Clip("IMG_5524", 4, 0.172, 2.86, (0.94, 0.94, 0.94), zoom=(1.3, 1.25), focus=(0.5, 0.55)),  # hook: her pick 0.172-2.86 s, a touch darker (light looked too bright); zoomed out so no resin bubbles
     Clip("IMG_5495", 5, 19.0, 23.6, N, zoom=(1.7, 1.75), focus=(0.48, 0.5)),      # shaping body + spikes
     Clip("IMG_5502", 5, 17.5, 22.0, N, zoom=(1.55, 1.6), focus=(0.38, 0.5)),     # painting his face (hat already on; 5501 placed the hat somewhere it did not stay)
     Clip("IMG_5521", 7, 7.0, 13.2, N, zoom=(1.7, 1.8), focus=(0.44, 0.52)),       # resin over the face
