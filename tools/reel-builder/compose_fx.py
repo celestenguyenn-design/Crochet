@@ -34,3 +34,32 @@ q = np.zeros(int(1.6 * SR))
 add(q, 0.6 * celesta(74, 1.2), 0.0)
 add(q, 0.7 * celesta(79, 1.4), 0.22)
 save("fx-question.wav", q, width=200)
+
+# --- cut sounds with variety (v2 feedback: the same beep on every cut was too loud and samey) ---
+# light switch: a crisp plastic "clk-clak" (two transients), then the lamp's faint electric hum
+t = tt(1.6)
+sw = np.zeros(len(t))
+for at, amp in ((0.0, 1.0), (0.018, 0.6)):
+    tc = tt(0.03)
+    burst = filt(filt(rng.standard_normal(len(tc)), 1800, "high"), 7000, "low") * np.exp(-tc * 260)
+    thump = np.sin(2 * np.pi * 180 * tc) * np.exp(-tc * 120) * 0.5
+    add(sw, amp * (burst + thump), at)
+hum = sum(np.sin(2 * np.pi * f * t) / (i + 1) for i, f in enumerate((120, 240, 360)))
+sw += 0.05 * hum * np.minimum(np.maximum(t - 0.05, 0) / 0.2, 1) * np.minimum((1.6 - t) / 0.4, 1)
+save("fx-switch.wav", sw)
+
+# paper swish: a short filtered-noise whoosh that sweeps up
+t = tt(0.4)
+n = rng.standard_normal(len(t))
+sweep = filt(n, 1200, "high") * np.sin(np.pi * t / 0.4) ** 2
+save("fx-swish.wav", filt(sweep, 6000, "low") * 0.5)
+
+# soft clay boop: round low sine with a quick pitch drop (no bright attack)
+t = tt(0.22)
+f = 300 * np.exp(-t * 9) + 140
+save("fx-boop.wav", np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * np.minimum(t / 0.22, 1)) ** 0.7)
+
+# wood tok: a dry little block tap
+t = tt(0.18)
+tok = (np.sin(2 * np.pi * 820 * t) + 0.4 * np.sin(2 * np.pi * 2300 * t)) * np.exp(-t * 45)
+save("fx-tok.wav", tok)

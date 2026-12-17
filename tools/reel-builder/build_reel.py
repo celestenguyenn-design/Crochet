@@ -29,6 +29,7 @@ MUSIC_OFFSET_NEAR = 2.5
 # sound effects: give each reel its own set (compose_sfx.py THEME), not Ivysaur's every time
 POP_SFX = "leaf-pop.wav"
 REVEAL_SFX = "sparkle-reveal.wav"
+POP_VOL, REVEAL_VOL = 0.55, 0.8
 EXTRA_SFX = []  # [(time_s, "file.wav", volume)]: one-off sounds (resin shimmer, lamp hum, ...)
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else HERE / "out")
 OUT.mkdir(parents=True, exist_ok=True)
@@ -316,17 +317,18 @@ def mix_audio(path_audio, with_music):
         chains.append(f"[{k}]atrim={MUSIC_OFFSET}:{MUSIC_OFFSET + TOTAL},asetpts=PTS-STARTPTS,afade=t=out:st={TOTAL - 1.2}:d=1.2,volume=0.85[m]")
         labels.append("[m]")
         k += 1
-    inputs += ["-i", str(pop)]
-    pop_idx = k
-    k += 1
-    chains.append(f"[{pop_idx}]asplit={len(POPS)}" + "".join(f"[p{i}]" for i in range(len(POPS))))
-    for i, pt in enumerate(POPS):
-        ms = int(pt * 1000)
-        chains.append(f"[p{i}]adelay={ms}|{ms},volume=0.55[pd{i}]")
-        labels.append(f"[pd{i}]")
+    if POPS:  # empty POPS: put every cut sound in EXTRA_SFX instead (mix different ones)
+        inputs += ["-i", str(pop)]
+        pop_idx = k
+        k += 1
+        chains.append(f"[{pop_idx}]asplit={len(POPS)}" + "".join(f"[p{i}]" for i in range(len(POPS))))
+        for i, pt in enumerate(POPS):
+            ms = int(pt * 1000)
+            chains.append(f"[p{i}]adelay={ms}|{ms},volume={POP_VOL}[pd{i}]")
+            labels.append(f"[pd{i}]")
     inputs += ["-i", str(sparkle)]
     ms = int(SPARKLE_AT * 1000)
-    chains.append(f"[{k}]adelay={ms}|{ms},volume=0.8[sp]")
+    chains.append(f"[{k}]adelay={ms}|{ms},volume={REVEAL_VOL}[sp]")
     labels.append("[sp]")
     for i, (t, name, vol) in enumerate(EXTRA_SFX):
         inputs += ["-i", str(MUSIC_DIR / name)]
