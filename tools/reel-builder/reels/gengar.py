@@ -48,7 +48,7 @@ EXTRA_SFX = [      # (time, sound, volume). real-* sounds are cut from her own c
     (9 * b, "real-click-a.wav", 0.7),         # her mouse click (IMG_5519 audio)
     (14 * b, "fx-swish.wav", 0.3),
     (14 * b + 0.8, "fx-resin-shimmer.wav", 0.35),
-    (21 * b, "real-click-double.wav", 1.0),   # UV lamp switch: a real click (press + release)
+    (21 * b + 1.0, "real-click-a.wav", 1.0),  # UV lamp switch: her real single mouse click, 1 s into the lamp shot (her pick)
     (26 * b, "real-drill-pen.wav", 1.6),      # the real drill pen from IMG_5519, matched to the shot's speed
     (31 * b, "real-click-b.wav", 0.7),
     (31 * b + 1.4, "fx-question.wav", 0.3),   # "hmm?"
