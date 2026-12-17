@@ -43,14 +43,15 @@ CAPTIONS = [
 ]
 POPS = []          # every cut sound is in EXTRA_SFX, so they can differ
 REVEAL_VOL = 0.5   # the Ghastly sparkle, softer than v2
-EXTRA_SFX = [      # (time, sound, volume): kept quiet under the music
+EXTRA_SFX = [      # (time, sound, volume). real-* sounds are cut from her own clips (cut_foley.py)
     (4 * b, "ghost-pop.wav", 0.28),           # whoo
-    (9 * b, "fx-boop.wav", 0.3),              # soft clay boop
+    (9 * b, "real-click-a.wav", 0.7),         # her mouse click (IMG_5519 audio)
     (14 * b, "fx-swish.wav", 0.3),
     (14 * b + 0.8, "fx-resin-shimmer.wav", 0.35),
-    (21 * b, "fx-switch.wav", 1.0),           # light switch for the UV lamp, right on the cut
-    (26 * b, "fx-tok.wav", 0.3),
-    (31 * b, "fx-swish.wav", 0.25),
+    (21 * b, "real-click-double.wav", 1.0),   # UV lamp switch: a real click (press + release)
+    (26 * b, "real-drill-pen.wav", 1.6),      # the real drill pen from IMG_5519, matched to the shot's speed
+    (31 * b, "real-click-b.wav", 0.7),
     (31 * b + 1.4, "fx-question.wav", 0.3),   # "hmm?"
+    (37 * b + 1.6, "real-click-c.wav", 0.6),  # under "made by hookedbyceleste"
 ]
 SPARKLES = [(0.32, 0.36), (0.68, 0.33), (0.74, 0.50), (0.28, 0.52), (0.58, 0.26), (0.42, 0.24)]
