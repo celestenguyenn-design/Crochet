@@ -54,7 +54,11 @@ else {
         ...(!p.digital && p.allow_shipping !== false && s.free_shipping_over_cents != null && (p.price_cents || 0) >= s.free_shipping_over_cents ? {
           shippingDetails: { "@type": "OfferShippingDetails",
             shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "USD" },
-            shippingDestination: { "@type": "DefinedRegion", addressCountry: "US" } } } : {}) },
+            shippingDestination: { "@type": "DefinedRegion", addressCountry: "US" },
+            // Handmade: "Ships in up to 2 weeks" (≈10 business days), then USPS Ground Advantage 2–5 days.
+            deliveryTime: { "@type": "ShippingDeliveryTime",
+              handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 10, unitCode: "DAY" },
+              transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 5, unitCode: "DAY" } } } } : {}) },
       sku: p.id.slice(0, 8), productID: p.id,
     }).replace(/</g, "\\u003c");
     document.head.appendChild(ld);
