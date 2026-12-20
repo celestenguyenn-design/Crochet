@@ -1547,7 +1547,7 @@ async function loadWaitlist() {
       if (error) return toast(error.message);
     }
     const body = `Hi ${w.name.split(" ")[0]}! 💕\n\nA custom order spot opened up for you! Here's your own link to tell me all about your piece:\n${link(w)}\n\nThe link works once. Thank you so much for waiting!\n\n${settings.shop_name || ""}`;
-    location.href = `mailto:${encodeURIComponent(w.email)}?subject=${encodeURIComponent("A custom order spot opened up for you! 🧶")}&body=${encodeURIComponent(body)}`;
+    openEmail(`mailto:${encodeURIComponent(w.email)}?subject=${encodeURIComponent("A custom order spot opened up for you! 🧶")}&body=${encodeURIComponent(body)}`);
     setTimeout(loadWaitlist, 800);
   });
   box.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => {
@@ -1758,6 +1758,35 @@ async function saveSettings(patch) {
   if (error) return toast(error.message);
   settings = data; localStorage.setItem("shop_settings", JSON.stringify(data)); applyTheme(data); toast("Saved!");
 }
+
+// ---------- Email buttons ----------
+// Plain mailto: links do nothing when the computer/phone has no mail app set up (or inside the
+// installed seller app). So every email button opens a small chooser: Gmail, mail app, or copy.
+function openEmail(mailto) {
+  const u = new URL(mailto);
+  const to = decodeURIComponent(u.pathname), subject = u.searchParams.get("subject") || "", body = u.searchParams.get("body") || "";
+  const gmail = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(to) + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  let d = document.getElementById("email-dlg");
+  if (!d) { d = document.createElement("dialog"); d.id = "email-dlg"; document.body.appendChild(d); }
+  d.innerHTML = `<form method="dialog" style="max-width:420px"><h2 style="margin-top:0">Email ${esc(to)}</h2>
+    <p class="muted" style="margin-top:0">Subject: ${esc(subject)}</p>
+    <div style="display:grid;gap:10px">
+      <a class="btn" href="${esc(gmail)}" target="_blank" rel="noopener" data-close>📧 Write it in Gmail</a>
+      <a class="btn secondary" href="${esc(mailto)}" data-close>✉️ Use my mail app</a>
+      <button type="button" class="btn secondary" data-copy-email>📋 Copy email address${body ? " + message" : ""}</button>
+      <button class="btn small secondary">Cancel</button></div></form>`;
+  d.querySelectorAll("[data-close]").forEach((a) => a.addEventListener("click", () => setTimeout(() => d.close(), 50)));
+  d.querySelector("[data-copy-email]").onclick = async () => {
+    await navigator.clipboard.writeText(body ? `${to}\n\nSubject: ${subject}\n\n${body}` : to);
+    toast("Copied!"); d.close();
+  };
+  d.showModal();
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.('a[href^="mailto:"]');
+  if (!a || a.closest("#email-dlg")) return;
+  e.preventDefault(); openEmail(a.href);
+});
 
 boot();
 </script>
