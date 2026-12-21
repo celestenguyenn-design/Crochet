@@ -1337,7 +1337,7 @@ async function loadMarketing() {
     sb.from("discount_codes").select("*").order("created_at", { ascending: false }),
     sb.from("subscribers").select("*").order("created_at", { ascending: false }),
   ]);
-  const desc = (c) => (c.percent_off ? `${c.percent_off}% off` : `${money(c.amount_off_cents)} off`) + (c.min_subtotal_cents ? ` orders ${money(c.min_subtotal_cents)}+` : "") + (c.first_order_only ? " · first order only" : "") + (c.subscribers_only ? " · email-list members only" : "");
+  const desc = (c) => (c.percent_off ? `${c.percent_off}% off` : `${money(c.amount_off_cents)} off`) + (c.min_subtotal_cents ? ` orders ${money(c.min_subtotal_cents)}+` : "") + (c.first_order_only ? " · first order only" : "") + (c.subscribers_only ? " · email-list members only" : "") + (c.past_buyers_only ? " · past customers only" : "");
   const state = (c) => !c.active ? "Off" : c.expires_at && new Date(c.expires_at) < new Date() ? "Expired" : c.max_uses && c.uses >= c.max_uses ? "Used up" : "Active";
   el.innerHTML = `<form id="popup-form" class="card" style="margin-bottom:22px"><h2>💌 "10% off" sign-up pop-up</h2>
     <p class="muted">Pops up once for new visitors (after a few seconds) with your logo. When they sign up, they're shown the code below. It won't show again for 2 weeks if they close it.</p>
@@ -1358,6 +1358,7 @@ async function loadMarketing() {
       <label>Ends on (optional)</label><input name="expires" type="date">
       <label style="font-weight:400"><input type="checkbox" name="first">First order only (each email can use it once, on their first order)</label>
       <label style="font-weight:400"><input type="checkbox" name="subs_only">Email-list members only (the checkout email must be signed up to your list)</label>
+      <label style="font-weight:400"><input type="checkbox" name="past_buyers">Past customers only (the checkout email must have an earlier order that's paid in full)</label>
       <button class="btn" style="margin-top:14px">+ Create code</button></form>
     <div class="list" style="margin-top:14px">${(codes || []).map((c) => `<div class="card head" style="align-items:center; box-shadow:none; border:1px solid var(--line)">
       <div><b style="font-family:monospace; font-size:1.1rem">${esc(c.code)}</b> <span class="pill ${state(c) === "Active" ? "paid" : ""}">${state(c)}</span><br>
@@ -1383,7 +1384,7 @@ async function loadMarketing() {
     e.preventDefault();
     const f = new FormData(e.target), amt = parseFloat(f.get("amount"));
     const row = { code: f.get("code").trim().toUpperCase().replace(/\s+/g, ""), min_subtotal_cents: f.get("min") ? toCents(f.get("min")) : 0,
-      max_uses: f.get("max") ? parseInt(f.get("max")) : null, first_order_only: f.get("first") === "on", subscribers_only: f.get("subs_only") === "on", expires_at: f.get("expires") ? new Date(f.get("expires") + "T23:59:59").toISOString() : null };
+      max_uses: f.get("max") ? parseInt(f.get("max")) : null, first_order_only: f.get("first") === "on", subscribers_only: f.get("subs_only") === "on", past_buyers_only: f.get("past_buyers") === "on", expires_at: f.get("expires") ? new Date(f.get("expires") + "T23:59:59").toISOString() : null };
     if (f.get("kind") === "percent") { if (amt > 100) return toast("Percent can't be over 100"); row.percent_off = Math.round(amt); } else row.amount_off_cents = toCents(amt);
     const { error } = await sb.from("discount_codes").insert(row);
     toast(error ? (error.code === "23505" ? "That code already exists" : error.code === "23514" ? "Codes can only use letters, numbers, - and _" : error.message) : "Code created!");
@@ -1732,6 +1733,11 @@ function loadSettings() {
     <label style="font-weight:400"><input type="checkbox" name="card_enabled" ${s.card_enabled ? "checked" : ""}>Let customers pay by card. Their order turns <b>Paid</b> by itself when the payment goes through.</label>
     <p class="muted" style="font-size:.85rem;margin:4px 0">Stripe keeps about 2.9% + 30¢ of each card payment. Zelle and Venmo stay free.</p>
     <label style="font-weight:400"><input type="checkbox" name="allow_pay_at_pickup" ${s.allow_pay_at_pickup ? "checked" : ""}>Allow "Pay at pickup" (only when no deposit is required)</label>
+    <h2 style="margin-top:28px">💌 Thank-you note</h2>
+    <p class="muted" style="font-size:.9rem;margin-top:0">A little note from you that buyers see once they've paid: on their order page, and in their order email when they pay by card. Leave it empty to show nothing.</p>
+    <textarea name="thank_you_note" maxlength="800" rows="4" placeholder="e.g. Thank you so much for supporting my little shop! Every order means the world to me 💕 — Celeste">${esc(s.thank_you_note || "")}</textarea>
+    <label>🎁 Code to show under the note (optional, private)</label><input name="thank_you_code" value="${esc(privateSettings.thank_you_code || "")}" placeholder="e.g. THANKYOU10" style="text-transform:uppercase">
+    <p class="muted" style="font-size:.85rem;margin:4px 0">Only buyers who've paid in full see it. Make it in Marketing → Discount codes with <b>Past customers only</b> ticked, so it only works for people who've bought from you.</p>
     <h2 style="margin-top:28px">Shipping</h2>
     <label style="font-weight:400"><input type="checkbox" name="allow_pickup" ${s.allow_pickup !== false ? "checked" : ""}>Offer local pickup</label>
     <label style="font-weight:400"><input type="checkbox" name="allow_shipping" ${s.allow_shipping ? "checked" : ""}>Offer shipping</label>
@@ -1801,13 +1807,14 @@ function loadSettings() {
     f.allow_pickup = f.allow_pickup === "on"; f.allow_shipping = f.allow_shipping === "on"; f.live_shipping = f.live_shipping === "on";
     if (!f.allow_pickup && !f.allow_shipping) return toast("Turn on pickup, shipping, or both");
     f.deposit_percent = Math.max(0, Math.min(100, parseInt(f.deposit_percent) || 0));
-    f.safety_note = (f.safety_note || "").trim(); f.handmade_note = (f.handmade_note || "").trim();
+    f.safety_note = (f.safety_note || "").trim(); f.handmade_note = (f.handmade_note || "").trim(); f.thank_you_note = (f.thank_you_note || "").trim();
     if ($("settings-form").querySelector("[data-safety-cat]")) f.safety_categories = [...$("settings-form").querySelectorAll("[data-safety-cat]:checked")].map((x) => x.value);
     f.shipping_flat_cents = toCents(f.shipping_flat); delete f.shipping_flat;
     f.free_shipping_over_cents = f.free_over === "" ? null : toCents(f.free_over); delete f.free_over;
     // Private things go to the admin-only table; the public settings only learn which apps are on.
     const priv = { id: 1, updated_at: new Date().toISOString() };
-    for (const k of ["pickup_instructions", "zelle_handle", "venmo_handle", "paypal_email", "zelle_link", "venmo_link", "paypal_link"]) { priv[k] = (f[k] ?? "").trim(); delete f[k]; }
+    for (const k of ["pickup_instructions", "zelle_handle", "venmo_handle", "paypal_email", "zelle_link", "venmo_link", "paypal_link", "thank_you_code"]) { priv[k] = (f[k] ?? "").trim(); delete f[k]; }
+    priv.thank_you_code = priv.thank_you_code.toUpperCase();
     if (priv.venmo_handle) priv.venmo_handle = "@" + priv.venmo_handle.replace(/^@/, "");
     for (const k of ["zelle_link", "venmo_link", "paypal_link"]) if (priv[k] && !/^https:\/\/[^\s"'<>]+$/.test(priv[k])) return toast("Pay links must start with https://");
     const { error: pErr } = await sb.from("private_settings").upsert(priv);

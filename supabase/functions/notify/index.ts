@@ -12,6 +12,9 @@
 // Also sends Seller app push notifications to the phones the owner turned them on for
 // (push_subscriptions table). The push keys are created here on first use and kept in the
 // admin-only private_settings table, so they never leave the server.
+//
+// Paid card orders also get the owner's thank-you note (settings.thank_you_note) and, when paid
+// in full, the past-customers-only code (private_settings.thank_you_code) in their email.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -148,7 +151,7 @@ Deno.serve(async (req) => {
         const orderLink = String(s.site_url || "").replace(/\/?$/, "/") + `order.html?n=${o.order_number}`;
         const due = o.deposit_cents || o.total_cents, what = o.deposit_cents && rest > 0 ? "deposit" : "payment";
         // Payment handles live in the admin-only private_settings table (not public).
-        const { data: ps } = await db.from("private_settings").select("zelle_handle, venmo_handle, paypal_email").eq("id", 1).maybeSingle();
+        const { data: ps } = await db.from("private_settings").select("zelle_handle, venmo_handle, paypal_email, thank_you_code").eq("id", 1).maybeSingle();
         const h: any = ps || {};
         let pay = `You'll pay <b>${money(o.total_cents)}</b> at pickup.`;
         if (o.payment_method === "zelle") pay = `Please send your <b>${money(due)} ${what}</b> by Zelle to <b>${esc(h.zelle_handle)}</b> with <b>Order #${o.order_number}</b> in the memo.`;
@@ -163,6 +166,9 @@ Deno.serve(async (req) => {
           <p>${pay}</p>
           ${o.fulfillment === "digital" ? `<p>📄 Your pattern download will appear on your order page (order #${o.order_number}) as soon as your payment is confirmed.</p>` : ship ? addr : `<p><b>📍 Pickup:</b> the address and details are on <a href="${esc(orderLink)}">your order page</a> (sign in with this email).</p>`}
           ${s.order_note ? `<p>⏳ ${esc(s.order_note)}</p>` : ""}
+          ${paidCard && s.thank_you_note ? `<div style="background:#fff;border:2px dashed ${esc(s.color_primary)};border-radius:14px;padding:12px 16px;margin:14px 0">
+            <p style="margin:0 0 6px"><b>💌 A note from me</b></p><p style="white-space:pre-wrap;margin:0">${esc(s.thank_you_note)}</p>
+            ${o.payment_status === "paid" && h.thank_you_code ? `<p style="margin:10px 0 0">Your code: <b style="font-size:18px;letter-spacing:1px;color:${esc(s.color_primary)}">${esc(h.thank_you_code)}</b></p>` : ""}</div>` : ""}
           <p>Just reply to this email if you have questions!</p>`), OWNER_EMAIL);
       }
       return Response.json({ ok: true });
