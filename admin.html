@@ -183,7 +183,7 @@
   <div id="app" style="display:none">
     <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="tabs">☰ <span id="menu-current">Orders</span><span class="chev">▾</span></button>
     <nav class="side" id="tabs" aria-label="Dashboard sections">
-      <div class="side-group"><div class="side-label">Orders</div><button data-tab="orders" class="active">Orders</button><button data-tab="requests">Custom requests</button><button data-tab="messages">Messages</button><button data-tab="markets">Markets</button></div>
+      <div class="side-group"><div class="side-label">Orders</div><button data-tab="orders" class="active">Orders</button><button data-tab="requests">Custom requests</button><button data-tab="messages">Messages</button><button data-tab="markets">Markets</button><button data-tab="salestax">Sales tax report</button></div>
       <div class="side-group"><div class="side-label">Shop</div><button data-tab="products">Products</button><button data-tab="patterns">Patterns</button><button data-tab="gallery">Gallery</button><button data-tab="reviews">Reviews &amp; FAQ</button></div>
       <div class="side-group"><div class="side-label">Website</div><button data-tab="homepage">Homepage</button><button data-tab="pages">Pages</button><button data-tab="appearance">Appearance</button></div>
       <div class="side-group"><div class="side-label">Grow</div><button data-tab="marketing">Marketing</button><button data-tab="posthelper">Post helper</button><button data-tab="traffic">Traffic</button></div>
@@ -206,6 +206,7 @@
     <section id="tab-appearance" hidden></section>
     <section id="tab-settings" hidden></section>
     <section id="tab-app" hidden></section>
+    <section id="tab-salestax" hidden></section>
     </div>
   </div>
 </main>
@@ -306,7 +307,7 @@ function startOrderWatch() {
 }
 
 // ---------- Tabs ----------
-const loaders = { orders: loadOrders, requests: loadRequests, messages: loadMessages, products: loadProducts, homepage: loadHomepage, gallery: loadGallery, reviews: loadReviews, pages: loadPages, marketing: loadMarketing, posthelper: () => renderPostHelper($("tab-posthelper"), { sb, settings }), markets: loadMarkets, traffic: loadTraffic, patterns: loadPatterns, appearance: loadAppearance, settings: loadSettings, app: loadSellerApp };
+const loaders = { orders: loadOrders, requests: loadRequests, messages: loadMessages, products: loadProducts, homepage: loadHomepage, gallery: loadGallery, reviews: loadReviews, pages: loadPages, marketing: loadMarketing, posthelper: () => renderPostHelper($("tab-posthelper"), { sb, settings }), markets: loadMarkets, traffic: loadTraffic, patterns: loadPatterns, appearance: loadAppearance, settings: loadSettings, app: loadSellerApp, salestax: loadSalesTax };
 function showTab(name) {
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".admin-main > section").forEach((s) => (s.hidden = s.id !== "tab-" + name));
@@ -1215,6 +1216,134 @@ function pageDialog(pg) {
     const { error } = pg.id ? await sb.from("pages").update(row).eq("id", pg.id) : await sb.from("pages").insert(row);
     toast(error ? (error.code === "23505" ? "A page with that name already exists" : error.message) : "Saved"); loadPages();
   };
+}
+
+// ---------- Sales tax report (NY quarterly return helper) ----------
+// NY sales tax quarters: Mar–May, Jun–Aug, Sep–Nov, Dec–Feb. Each return is due the 20th after the quarter ends.
+// Taxable in NY: physical items (after their share of the discount) + shipping + card fee, on local pickup
+// orders and orders shipped to a NY address. PDF patterns and orders shipped out of state aren't NY taxable.
+// Etsy collects and pays NY tax on Etsy sales itself, so Etsy isn't in here.
+let taxPeriod = null, taxIncludeUnpaid = true;
+const nyDate = (d) => new Date(d).toLocaleDateString("en-CA", { timeZone: "America/New_York" }); // YYYY-MM-DD
+function taxQuarters() {
+  const out = []; // newest first, from Sep–Nov 2026 (the shop's first NY sale was 2026-11-26)
+  const today = nyDate(new Date());
+  let y = 2026, m = 9; // start month of the quarter
+  while (true) {
+    const start = `${y}-${String(m).padStart(2, "0")}-01`;
+    if (start > today) break;
+    const ey = m + 2 > 12 ? y + 1 : y, em = ((m + 2) % 12) + 1; // month after the quarter's last month
+    const end = `${ey}-${String(em).padStart(2, "0")}-01`; // exclusive
+    const dueY = ey, due = `${dueY}-${String(em).padStart(2, "0")}-20`;
+    const mn = (k) => new Date(2000, k - 1, 1).toLocaleString("en-US", { month: "short" });
+    const lastM = em === 1 ? 12 : em - 1;
+    out.unshift({ key: start, start, end, due, label: `${mn(m)} ${y} – ${mn(lastM)} ${lastM < m ? y + 1 : y} (due ${new Date(due + "T12:00").toLocaleDateString(undefined, { dateStyle: "medium" })})` });
+    m += 3; if (m > 12) { m -= 12; y++; }
+  }
+  return out;
+}
+async function loadSalesTax() {
+  const el = $("tab-salestax");
+  el.innerHTML = `<p class="muted">Loading…</p>`;
+  const quarters = taxQuarters();
+  if (!taxPeriod) taxPeriod = (quarters.find((q) => q.due >= nyDate(new Date())) || quarters[0]).key;
+  const q = quarters.find((x) => x.key === taxPeriod) || quarters[0];
+  const [{ data: orders, error }, { data: prods }, { data: rates }] = await Promise.all([
+    sb.from("orders").select("*, order_items(*)").neq("status", "cancelled").order("created_at", { ascending: true }).limit(2000),
+    sb.from("products").select("id,digital"),
+    sb.from("tax_rates").select("county,rate"),
+  ]);
+  if (error) { el.innerHTML = `<p class="error">${esc(error.message)}</p>`; return; }
+  const digital = Object.fromEntries((prods || []).map((p) => [p.id, !!p.digital]));
+  const countyRate = Object.fromEntries((rates || []).map((r) => [r.county, Number(r.rate)]));
+  const inQ = orders.filter((o) => { const d = nyDate(o.created_at); return d >= q.start && d < q.end; })
+    .filter((o) => o.payment_status !== "refunded")
+    .filter((o) => taxIncludeUnpaid || o.payment_status !== "unpaid" || (o.amount_paid_cents || 0) > 0);
+  const zips = [...new Set(inQ.map((o) => String(o.ship_address?.zip || "").slice(0, 5)).filter(Boolean))];
+  const { data: zrows } = zips.length ? await sb.from("tax_zips").select("zip,county,rate").in("zip", zips) : { data: [] };
+  const zipInfo = Object.fromEntries((zrows || []).map((z) => [z.zip, z]));
+  const pickupCounty = settings.tax_pickup_county || "Kings";
+
+  const rows = inQ.map((o) => {
+    const items = o.order_items || [];
+    let phys = 0, dig = 0;
+    items.forEach((i) => { const v = (i.price_cents || 0) * (i.quantity || 1); if (digital[i.product_id]) dig += v; else phys += v; });
+    const gross = (o.total_cents || 0) - (o.tax_cents || 0);
+    // Orders typed in by hand have no item list: count the whole order as physical unless it's a download.
+    if (!items.length && o.fulfillment !== "digital") phys = gross;
+    const sub = phys + dig || 1;
+    const physShare = phys / sub;
+    const base = !items.length ? gross : Math.round(phys - (o.discount_cents || 0) * physShare + (phys ? (o.shipping_cents || 0) : 0) + (o.card_fee_cents || 0) * physShare);
+    const st = String(o.ship_address?.state || "").trim().toUpperCase();
+    const zip = String(o.ship_address?.zip || "").slice(0, 5);
+    let where, county = null, rate = null, check = "";
+    if (!phys) where = "PDF only (not taxable)";
+    else if (o.fulfillment === "pickup") { where = "NY – local pickup"; county = pickupCounty; rate = countyRate[county]; }
+    else if (st === "NY" || (!st && zipInfo[zip])) { where = "NY – shipped"; county = zipInfo[zip]?.county || null; rate = zipInfo[zip]?.rate ?? countyRate[county]; if (!county) check = "NY ZIP not found: pick the county by hand"; }
+    else if (st) where = `Shipped to ${st} (not NY taxable)`;
+    else { where = "Shipped, state missing"; check = "No address saved: check where this went"; }
+    const ny = where.startsWith("NY");
+    const taxable = ny ? Math.max(0, base) : 0;
+    const collected = o.tax_cents || 0;
+    const tax = ny ? (collected || (rate != null ? Math.round(taxable * rate / 100) : 0)) : 0;
+    if (ny && rate == null && !check) check = "No tax rate for this county";
+    return { o, where, county, rate, gross, taxable, tax, collected, check, unpaid: o.payment_status === "unpaid" && !(o.amount_paid_cents > 0) };
+  });
+  const sum = (a, f) => a.reduce((t, r) => t + f(r), 0);
+  const nyRows = rows.filter((r) => r.where.startsWith("NY"));
+  const byCounty = {};
+  nyRows.forEach((r) => { const k = r.county || "(unknown county)"; (byCounty[k] ||= { county: k, rate: r.rate, taxable: 0, tax: 0, n: 0 }); byCounty[k].taxable += r.taxable; byCounty[k].tax += r.tax; byCounty[k].n++; });
+  const grossAll = sum(rows, (r) => r.gross), taxableAll = sum(nyRows, (r) => r.taxable), taxAll = sum(nyRows, (r) => r.tax), collectedAll = sum(nyRows, (r) => r.collected);
+  const problems = rows.filter((r) => r.check);
+
+  el.innerHTML = `<style>
+      #tab-salestax table{width:100%;border-collapse:collapse;font-size:.92rem}
+      #tab-salestax th,#tab-salestax td{padding:7px 8px;border-bottom:1px solid #0001;text-align:left;vertical-align:top}
+      #tab-salestax td.n,#tab-salestax th.n{text-align:right;white-space:nowrap}
+      #tab-salestax .tablewrap{overflow-x:auto}
+      #tab-salestax .warn{background:#fff4d6;border-radius:10px;padding:10px 12px;margin:10px 0}
+      #tab-salestax ol li{margin:4px 0}
+    </style>
+    <div class="head"><p class="muted" style="margin:0">Numbers for your New York sales tax return (Form ST-100), from your website orders. Etsy collects and pays NY tax on Etsy sales itself, so Etsy orders aren't in here.</p></div>
+    <div class="card" style="margin-top:12px">
+      <label>Tax period <select id="tq">${quarters.map((x) => `<option value="${x.key}" ${x.key === q.key ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="tunpaid" ${taxIncludeUnpaid ? "checked" : ""} style="width:auto"> Count orders that haven't been paid yet</label>
+      <p class="muted" style="margin:6px 0 0;font-size:.85rem">Turn this off if some unpaid orders will never happen; better yet, cancel those in Orders so they drop out everywhere.</p>
+    </div>
+    <div class="stats">
+      <div class="card"><b>${money(grossAll)}</b>All website sales (before tax)</div>
+      <div class="card"><b>${money(taxableAll)}</b>NY taxable sales</div>
+      <div class="card"><b>${money(grossAll - taxableAll)}</b>Not NY taxable</div>
+      <div class="card"><b>${money(taxAll)}</b>NY sales tax due</div>
+    </div>
+    ${collectedAll < taxAll ? `<div class="warn">💡 You collected <b>${money(collectedAll)}</b> of tax from customers this period, so <b>${money(taxAll - collectedAll)}</b> comes out of your own pocket. That's normal for sales from before tax was turned on at checkout.</div>` : ""}
+    ${problems.length ? `<div class="warn">⚠️ <b>${problems.length} order${problems.length > 1 ? "s need" : " needs"} a look</b> before you file (see the ⚠️ rows below).</div>` : ""}
+    <div class="card"><h3>What to type on the return, by county</h3>
+      ${Object.keys(byCounty).length ? `<div class="tablewrap"><table><tr><th>County / place</th><th class="n">Rate</th><th class="n">Taxable sales</th><th class="n">Tax</th><th class="n">Orders</th></tr>
+      ${Object.values(byCounty).map((c) => `<tr><td>${esc(c.county)}</td><td class="n">${c.rate != null ? c.rate + "%" : "?"}</td><td class="n">${money(c.taxable)}</td><td class="n">${money(c.tax)}</td><td class="n">${c.n}</td></tr>`).join("")}
+      <tr><th>Total</th><th></th><th class="n">${money(taxableAll)}</th><th class="n">${money(taxAll)}</th><th class="n">${nyRows.length}</th></tr></table></div>`
+      : `<p class="muted">No NY taxable sales this period. You still need to file the return: enter $0.</p>`}
+      <p class="muted" style="font-size:.85rem;margin-bottom:0">Tax for orders where none was collected is worked out at the county rate saved in your shop (double-check the rate on the form, since NY's site shows the official one). New York City counties (Kings, Queens, New York, Bronx, Richmond) are one line on the form: "New York City".</p>
+    </div>
+    <div class="card"><h3>How to file (about 10 minutes)</h3><ol>
+      <li>Log in to <b>NY Tax Online Services</b> and choose to file a <b>sales tax return (Web File)</b> for <b>${esc(q.label.replace(/ \(due.*/, ""))}</b>.</li>
+      <li><b>Gross sales:</b> ${money(grossAll)} (all your website sales for the period).</li>
+      <li>For each county above, enter its <b>taxable sales</b>. The site works out the tax.</li>
+      <li>If it asks about sales made through a marketplace (Etsy), follow its instructions for those. Etsy already paid that tax.</li>
+      <li>Pay from your bank account and save the confirmation.</li></ol>
+      <p class="muted" style="font-size:.85rem;margin:0">Due by the 20th (next business day if that's a weekend). File even if everything is $0.</p></div>
+    <div class="card"><h3>Every order in this period (${rows.length})</h3>
+      ${rows.length ? `<div class="tablewrap"><table><tr><th>Order</th><th>Date</th><th>Where</th><th class="n">Sale</th><th class="n">NY taxable</th><th class="n">Tax</th></tr>
+      ${rows.map((r) => `<tr><td>#${r.o.order_number}${r.unpaid ? ` <span class="pill">unpaid</span>` : ""}</td><td>${nyDate(r.o.created_at)}</td><td>${esc(r.where)}${r.county ? ` · ${esc(r.county)}` : ""}${r.check ? `<br><small>⚠️ ${esc(r.check)}</small>` : ""}</td><td class="n">${money(r.gross)}</td><td class="n">${r.taxable ? money(r.taxable) : "–"}</td><td class="n">${r.tax ? money(r.tax) : "–"}</td></tr>`).join("")}
+      </table></div>` : `<p class="muted">No website orders in this period.</p>`}
+      <button class="btn small secondary" id="tax-csv" style="margin-top:10px">⬇ Download as spreadsheet</button></div>`;
+  $("tq").onchange = (e) => { taxPeriod = e.target.value; loadSalesTax(); };
+  $("tunpaid").onchange = (e) => { taxIncludeUnpaid = e.target.checked; loadSalesTax(); };
+  $("tax-csv").onclick = () => downloadCSV(`sales-tax-${q.start.slice(0, 7)}`, [
+    ["Order", "Date", "Where", "County", "Rate %", "Sale", "NY taxable", "Tax", "Tax collected", "Paid?", "Check"],
+    ...rows.map((r) => [r.o.order_number, nyDate(r.o.created_at), r.where, r.county || "", r.rate ?? "", dollars(r.gross), dollars(r.taxable), dollars(r.tax), dollars(r.collected), r.unpaid ? "unpaid" : "yes", r.check]),
+    [], ["Total", "", "", "", "", dollars(grossAll), dollars(taxableAll), dollars(taxAll), dollars(collectedAll)],
+  ]);
 }
 
 // ---------- Spreadsheet downloads ----------
