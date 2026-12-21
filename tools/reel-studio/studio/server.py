@@ -1507,6 +1507,15 @@ async def make_it_for_me(pid: str, req: Request):
                     r[rk] = b[k]
             if b.get("narrate"):
                 r["narrate"] = True
+            story = " ".join(str(body.get("story") or "").split())[:90]
+            if story:          # why she made it ("for my UPS driver"): the hook, when it's short enough to read
+                r["story"] = story
+                p0["story"] = story
+                if not b.get("hook") and len(story.split()) <= 9:
+                    r["hook_text"] = story
+            ask = " ".join(str(body.get("ask") or "").split())[:60]
+            if ask:
+                r["ask"] = ask
             design_by = " ".join(str(body.get("design_by") or "").split())[:40]
             if magic.credit_line(design_by):       # someone else's design or pattern: credit them, offer nothing
                 r["design_by"] = design_by
@@ -1554,7 +1563,7 @@ async def make_it_for_me(pid: str, req: Request):
             bad = [c["id"] for c in checkup.checks(q, DATA / pid / "stickers") if not c["ok"] and c["how"] == "server"
                    and c["id"] != "sound" and not (r.get("talking") and c["id"] in ("pace", "length", "hook_fast"))
                    and not (b.get("length") and c["id"] in ("length", "pace"))       # you asked for this length
-                   and not (b.get("hook") and c["id"] == "hook_text")               # and this hook
+                   and not ((b.get("hook") or r.get("story")) and c["id"] == "hook_text")               # and this hook
                    and not (q.get("fast") and c["id"] in ("pace", "length", "hook_fast", "hook_text", "question"))]
             if bad:
                 q, _ = checkup.fix(q, bad, DATA, pid)
@@ -1647,6 +1656,179 @@ async def make_it_for_me(pid: str, req: Request):
                     guessed=guessed[0],
                     question=extra["question"])
     return job("magic", work)
+
+
+# ---------------------------------------------------------------- drop folder + ready to post
+
+
+def drop_dir():
+    """A normal folder on the computer: put clips in it and the home screen offers to make a reel from them."""
+    d = Path(os.environ.get("REEL_STUDIO_DROP") or (ROOT.parents[1].parent / "Drop clips here"))
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+        note = d / "How this works.txt"
+        if not note.exists():
+            note.write_text("Put the clips and photos for ONE reel in this folder.\n"
+                            "Reel Studio's home screen will offer to make a reel from them.\n"
+                            "When you say yes, they move into that reel's own folder, so this one is empty again.\n",
+                            encoding="utf-8")
+    except OSError:
+        return None
+    return d
+
+
+def _drop_files(d, settle=8.0):
+    """Clips in the drop folder, and whether they've finished copying (untouched for a few seconds)."""
+    out, ready = [], True
+    now = time.time()
+    for f in sorted(d.iterdir(), key=lambda f: f.name.lower()):
+        try:
+            if not f.is_file() or not engine.kind_of(f):
+                continue
+            st = f.stat()
+        except OSError:
+            continue
+        if st.st_size == 0 or now - st.st_mtime < settle:
+            ready = False
+        out.append(dict(name=f.name, size=st.st_size))
+    return out, ready and bool(out)
+
+
+@app.get("/api/drop")
+def drop_status():
+    d = drop_dir()
+    if d is None:
+        return dict(folder=None, files=[], ready=False)
+    files, ready = _drop_files(d)
+    return dict(folder=str(d), files=files, ready=ready)
+
+
+@app.post("/api/drop/claim")
+def drop_claim():
+    """Move the dropped clips into an inbox (the same kind the phone upload uses), ready to become a reel."""
+    import secrets
+    from . import phone
+    d = drop_dir()
+    files, ready = _drop_files(d) if d else ([], False)
+    if not ready:
+        raise HTTPException(400, "The clips are still copying into the folder. Try again in a few seconds.")
+    token = secrets.token_urlsafe(12)
+    box = DATA / "_inbox" / token
+    box.mkdir(parents=True, exist_ok=True)
+    moved = []
+    for f in files:
+        try:
+            shutil.move(str(d / f["name"]), box / f["name"])
+            moved.append(f)
+        except OSError:
+            traceback.print_exc()          # one stubborn file (still open somewhere) doesn't stop the rest
+    if not moved:
+        raise HTTPException(400, "Couldn't move the clips out of the drop folder. Close anything that has them open.")
+    phone.INBOXES[token] = dict(dir=box, made=time.time(), files=[f["name"] for f in moved])
+    return dict(token=token, files=moved)
+
+
+def _outbox_file():
+    return DATA / "_outbox.json"
+
+
+def _outbox():
+    try:
+        return json.loads(_outbox_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+
+
+@app.get("/api/outbox")
+def outbox_list():
+    """Reels you approved for posting, each with its file and captions. Nothing here posts by itself."""
+    return dict(items=[i for i in _outbox() if Path(i.get("file", "")).is_file()])
+
+
+@app.post("/api/outbox")
+async def outbox_set(req: Request):
+    """Approve a finished reel for posting (or take the approval back)."""
+    body = await req.json()
+    pid = str(body.get("pid") or "")
+    items = [i for i in _outbox() if i.get("pid") != pid]
+    if body.get("approve", True):
+        p = load(pid)
+        d = DATA / pid / "renders"
+        rel = [str(f) for f in body.get("files") or []]
+        paths = [d / f for f in rel if (d / f).is_file()]
+        if not paths:        # no file named: the newest export
+            paths = sorted(d.glob("*/*.mp4"), key=lambda f: -f.stat().st_mtime)[:2]
+        main = next((f for f in paths if f.name.endswith("-music.mp4")), paths[0] if paths else None)
+        if main is None:
+            raise HTTPException(400, "Export the reel first.")
+        plain = next((f for f in paths if f.name.endswith("-sfx-only.mp4")), None)
+        cover = (p.get("cover") or {}).get("file")
+        copy = p.get("copy") or {}
+        items.append(dict(pid=pid, name=p.get("topic") or p.get("name"), approved=time.strftime("%Y-%m-%dT%H:%M"),
+                          file=str(main), no_music_file=str(plain) if plain else None,
+                          cover=str(DATA / pid / "covers" / cover) if cover else None,
+                          seconds=round(sum(s["dur"] for s in p.get("shots", [])), 1),
+                          design_by=(p.get("recipe") or {}).get("design_by"),
+                          captions={k: copy.get(k) for k in ("instagram", "tiktok", "youtube_title", "youtube_description",
+                                                              "hashtags", "hashtags_tiktok") if copy.get(k)},
+                          scheduled=None))
+    f = _outbox_file()
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text(json.dumps(items, indent=1), encoding="utf-8")
+    tmp.replace(f)
+    return dict(items=items)
+
+
+@app.on_event("startup")
+def _keep_trends_fresh():
+    """What's trending in crochet and clay Shorts is re-read by itself every 6 hours while the app is open
+    (it used to refresh only when you opened the Trends tab)."""
+    def loop():
+        time.sleep(25)
+        while True:
+            try:
+                if _yt_key():
+                    from . import trends
+                    trends.youtube_trending(DATA)
+            except Exception:
+                traceback.print_exc()
+            time.sleep(6 * 3600)
+    threading.Thread(target=loop, daemon=True).start()
+
+
+@app.get("/api/caption-ideas")
+def caption_ideas():
+    """Short step captions to tap instead of typing: the ones you've used before first, then common ones."""
+    import re as _re
+    from . import magic
+    mine, seen = [], set()
+    files = sorted(DATA.glob("*/project.json"), key=lambda f: -f.stat().st_mtime)[:40]
+    for f in files:
+        try:
+            p = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for c in p.get("captions") or []:
+            t = " ".join(str(c.get("text") or "").split())
+            if (c.get("pos", "top") != "top" or c.get("auto") or c.get("start", 0) < 0.5 or not 3 <= len(t) <= 30
+                    or t != t.lower() or _re.search(r"[?!]|\bour\b|\bwe\b|let's|introducing|watch as|with love", t)):
+                continue          # only her kind of line: short, lowercase, no ad-speak
+            if t not in seen:
+                seen.add(t)
+                mine.append(t)
+    common = dict(crochet=[], clay=[])
+    for k in common:
+        for group in magic.STEPS[k]:
+            common[k] += [t for t in group if t not in common[k]]
+    return dict(mine=mine[:30], crochet=common["crochet"], clay=common["clay"])
+
+
+@app.post("/api/posts/import")
+async def import_posts(req: Request):
+    """Bring in posts with their real numbers (from Buffer or any export): views, likes, comments, watch time."""
+    from . import report
+    body = await req.json()
+    return report.import_posts(DATA, body.get("posts") or [])
 
 
 @app.post("/api/taste")

@@ -306,3 +306,8 @@
 .qk-q { display: block; margin: 14px 0 4px; }
 .qk-q > b { display: block; margin-bottom: 6px; }
 .qk-kind .chip { font-size: 13.5px; padding: 8px 14px; }
+
+/* home screen notes: clips waiting in the drop folder, reels approved for posting */
+.home-note { margin: 14px 0; padding: 12px 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: rgba(255,255,255,.04); }
+.outbox-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 4px 0; }
+.outbox-row .btn { margin-left: auto; }

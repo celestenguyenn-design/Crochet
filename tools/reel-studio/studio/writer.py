@@ -199,7 +199,8 @@ def _context(p, topic):
     said = (p.get("voiceover") or {}).get("script", "")
     return (f"The reel shows a handmade {material(p, topic)} piece: {thing_of(p, topic)}. "
             f"Length {sum(s['dur'] for s in p.get('shots', [])):.0f} s. On-screen steps: {steps[:8]}. "
-            + (f"Narration: {said!r}. " if said else ""))
+            + (f"Narration: {said!r}. " if said else "")
+            + (f"The maker's own reason for making it (use it, in her words): {p['story']!r}. " if p.get("story") else ""))
 
 
 def write(p, topic="", seed=None, use_ai=True):

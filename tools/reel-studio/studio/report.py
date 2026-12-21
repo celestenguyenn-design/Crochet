@@ -127,6 +127,52 @@ def remove(data, pid):
     return posts
 
 
+def import_posts(data, items):
+    """Add or update posts that came from outside (your scheduler's history): matched by their outside id,
+    so importing again only refreshes the numbers."""
+    posts = load(data)
+    by_ext = {p.get("ext_id"): p for p in posts if p.get("ext_id")}
+    added = updated = 0
+    for it in items:
+        plat = str(it.get("platform") or "").lower()
+        ext = str(it.get("ext_id") or "")
+        if plat not in PLATFORMS or not ext:
+            continue
+        p = by_ext.get(ext)
+        if p is None:
+            p = dict(id=uuid.uuid4().hex[:8], ext_id=ext, platform=plat, pid=None, style={})
+            posts.append(p)
+            by_ext[ext] = p
+            added += 1
+        else:
+            updated += 1
+        p.update(title=str(it.get("title") or p.get("title") or "post")[:80], url=str(it.get("url") or p.get("url") or ""),
+                 posted=str(it.get("posted") or p.get("posted") or "")[:16], updated=time.time(), source=it.get("source") or "import")
+        for n in NUMS:
+            p[n] = int(float(it.get(n) or 0))
+        for k in ("watch", "reach"):          # average seconds watched, people reached
+            if it.get(k) is not None:
+                p[k] = round(float(it[k]), 2)
+        if it.get("length"):
+            p.setdefault("style", {})["length"] = round(float(it["length"]), 1)
+        if it.get("kind"):
+            p["kind"] = it["kind"]
+    save(data, posts)
+    return dict(added=added, updated=updated, total=len(posts))
+
+
+def what_holds(data):
+    """Plain findings from the posts that report watch time: which ones people stayed on longest."""
+    posts = [p for p in load(data) if p.get("watch") and p.get("views", 0) > 0]
+    if len(posts) < 4:
+        return dict(count=len(posts), best=[], worst=[], median=None)
+    posts.sort(key=lambda p: -p["watch"])
+    row = lambda p: dict(title=p.get("title"), platform=p["platform"], watch=p["watch"], views=p["views"],
+                         comments=p.get("comments", 0), posted=p.get("posted"))
+    return dict(count=len(posts), median=round(statistics.median(p["watch"] for p in posts), 1),
+                best=[row(p) for p in posts[:5]], worst=[row(p) for p in posts[-3:]])
+
+
 def refresh_youtube(data, key):
     posts = load(data)
     ids = [p.get("video_id") for p in posts if p["platform"] == "youtube" and p.get("video_id")]
@@ -204,7 +250,7 @@ def compute(data):
             tips.append(f"{d['title']}: **{sure[0]['label']}** does best ({sure[0]['index']:.1f}× your usual over "
                         f"{sure[0]['n']} posts) vs {sure[-1]['label']} ({sure[-1]['index']:.1f}×).")
     top = sorted(posts, key=lambda p: -p["index"])[:5]
-    return dict(count=len(posts), medians=med, dims=dims, tips=tips,
+    return dict(count=len(posts), medians=med, dims=dims, tips=tips, holds=what_holds(data),
                 top=[dict(id=p["id"], title=p["title"], platform=p["platform"], views=p["views"],
                           index=round(p["index"], 2), hook=p["style"].get("hook"), flavor=p["style"].get("flavor"))
                      for p in top])

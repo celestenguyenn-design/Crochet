@@ -34,6 +34,11 @@
       <button class="start-card" id="ideasBtn"><span class="big">🎬</span><b>Ideas &amp; how to film</b><span id="seasonLine">What's trending, and a shot-by-shot plan for filming it.</span></button>
     </div>
   </div>
+  <div id="dropBanner" class="hidden home-note"></div>
+  <div id="outboxWrap" class="hidden">
+    <div class="section-title home-sub">Ready to post <span class="muted small">(reels you approved. Nothing is posted until they're scheduled.)</span></div>
+    <div id="outboxList" class="home-note"></div>
+  </div>
   <div id="libWrap" class="hidden">
     <div class="section-title home-sub">🎞 My finished reels <span class="muted small">(saved on this computer: watch, download, send to your phone, or delete)</span></div>
     <div id="libGrid" class="lib-grid"></div>
@@ -558,6 +563,11 @@ clay charm"></textarea>
     <div class="mg-page hidden" data-p="2">
       <h2>What did you make?</h2>
       <input id="mgTopic" class="mg-topic" placeholder="e.g. tiny crochet bee">
+      <div class="section-title">Why did you make it? <span class="muted small">(optional: one line, in your words. It becomes the hook.)</span></div>
+      <input id="mgStory" class="mg-topic" maxlength="90" placeholder="e.g. a panda package for my UPS driver">
+      <div class="section-title">Your question for viewers <span class="muted small">(optional: one they can actually answer about this piece)</span></div>
+      <input id="mgAsk" class="mg-topic" maxlength="60" placeholder="e.g. something about his face looks off… what is it?">
+      <datalist id="mgNoteIdeas"></datalist>
       <div class="section-title">Whose design is it? <span class="muted small">(leave empty if the design or pattern is yours)</span></div>
       <input id="mgDesign" class="mg-topic" maxlength="40" placeholder="someone else's? their name, e.g. yuebun">
       <div class="muted small">They get a "design by …" credit on the video and in your captions, and the reel won't offer a pattern.</div>
@@ -626,6 +636,7 @@ clay charm"></textarea>
           <div class="mg-actions">
             <a class="btn primary" id="mgDownload">⬇ Download</a>
             <button class="btn" id="mgPhone">📱 Send to phone</button>
+            <button class="btn" id="mgApprove" title="Mark this reel as approved, with its captions, so it can be scheduled">✓ Ready to post</button>
             <button class="btn" id="mgAgain">🔀 Make a different one</button>
             <button class="btn" id="mgMyVoice" title="Talk over the reel, then post it with your voice">🎙 Add my voice</button>
             <button class="btn" id="mgEdit">✏️ Fine-tune it</button>

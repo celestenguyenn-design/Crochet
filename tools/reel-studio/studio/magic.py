@@ -511,6 +511,7 @@ def build(p, r, seed=None, music_dir=None):
 
     # stickers for the editor to draw (it has the fonts and emoji): one by the hook, one on the reveal
     question = rng.choice(QUESTIONS)
+    ask = " ".join(str(r.get("ask") or "").split())[:60]
     credit = credit_line(r.get("design_by"))
     if credit:                    # not her design: credit the designer under her handle, and no pattern talk
         r["pattern"] = ""
@@ -519,6 +520,8 @@ def build(p, r, seed=None, music_dir=None):
                 c["text"] = c["text"].split("\n")[0] + "\n" + credit
     if r.get("pattern"):          # they offer a pattern: that's the comment magnet
         question = "want the free pattern?" if r["pattern"] == "free" else "want the pattern?"
+    if ask:                       # her own question about this piece beats any stock one
+        question = ask
     color = rng.choice(STICKER_COLORS)
     font = MY_FONT
     hook_end = q["shots"][0]["dur"]
@@ -552,9 +555,18 @@ def credit_copy(copy, name):
     if not line or not copy:
         return copy
     line = line[0].upper() + line[1:] + "."
+    # someone else's design isn't hers to sell: drop any "shop / link in bio / order one / pattern" sentence
+    sell = re.compile(r"\b(shop|link in (my )?bio|in my bio|on my (channel|profile) page|order|commission|custom|"
+                      r"for sale|available|buy|pattern|dm me)\b", re.I)
     for k in ("instagram", "tiktok", "youtube_description", "pinterest_description"):
-        if copy.get(k) and line.lower() not in copy[k].lower():
-            copy[k] = copy[k].rstrip() + "\n\n" + line
+        if not copy.get(k):
+            continue
+        parts = re.split(r"(?<=[.!?])\s+", copy[k].strip())
+        kept = [s for s in parts if not sell.search(s)]
+        text = " ".join(kept).strip() or copy[k].strip()
+        if line.lower() not in text.lower():
+            text = text.rstrip() + "\n\n" + line
+        copy[k] = text
     return copy
 
 

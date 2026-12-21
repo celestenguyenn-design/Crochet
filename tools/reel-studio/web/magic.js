@@ -21,7 +21,8 @@ async function openMagic(pre = {}) {
   MG.files = []; MG.pid = null; $("#mgLibBox").classList.add("hidden"); MG.last = null; MG.inbox = null; MG.removed = new Set(); clearInterval(MG.poll); $("#mgPhoneBox").classList.add("hidden"); $("#mgFiles").value = ""; renderMgFiles();
   $("#magicModal").classList.remove("hidden"); mgPage(1);
   const c = await coachData();
-  $("#mgTopic").value = pre.topic || ""; $("#mgPrompt").value = pre.prompt || ""; $("#mgDesign").value = pre.design_by || "";
+  $("#mgTopic").value = pre.topic || ""; $("#mgPrompt").value = pre.prompt || ""; $("#mgDesign").value = pre.design_by || ""; $("#mgStory").value = pre.story || ""; $("#mgAsk").value = pre.ask || "";
+  mgNoteIdeas();
   mgEyes();
   MG.count = pre.week ? 4 : 1; MG.mode = pre.week ? "week" : "one"; MG.multi = null;
   $$("#mgHowMany .chip").forEach(x => x.classList.toggle("active", x.dataset.mode === MG.mode));
@@ -57,7 +58,7 @@ function renderMgFiles() {
     el.append(d);
     // what's happening in this clip: your words become its caption (exactly as typed, never guessed)
     const last = i === MG.files.length - 1 && MG.files.length > 1;
-    const note = document.createElement("input"); note.className = "mg-note"; note.maxLength = 60; note.value = f.note || "";
+    const note = document.createElement("input"); note.className = "mg-note"; note.maxLength = 60; note.value = f.note || ""; note.setAttribute("list", "mgNoteIdeas");
     note.placeholder = last ? "ending text (optional), e.g. all done!" : "what's happening? (optional) e.g. adding resin";
     note.oninput = () => { f.note = note.value; };
     el.append(note);
@@ -106,6 +107,48 @@ function uploadWithProgress(pid, files, onp) {
 }
 const stageBar = (a, b) => (f, m) => { setBar($("#mgBar"), a + (b - a) * f, m); };
 
+// home screen: clips waiting in the drop folder, and the reels approved for posting
+async function homeExtras() {
+  const home = $("#dropBanner"); if (!home) return;
+  try {
+    const d = await api("/api/drop");
+    home.classList.toggle("hidden", !d.files.length);
+    if (d.files.length) {
+      const n = d.files.length;
+      home.innerHTML = `<b>${n} new clip${n > 1 ? "s" : ""} in your drop folder.</b> ` + (d.ready
+        ? `<button class="btn primary small-btn" id="dropGo">Make a reel from ${n > 1 ? "them" : "it"}</button>`
+        : `<span class="muted small">Still copying…</span>`) + ` <span class="muted small">${esc(d.folder)}</span>`;
+      const go = $("#dropGo"); if (go) go.onclick = dropClaim;
+    }
+  } catch (e) { /* the app is busy or closing: try again on the next tick */ }
+  try {
+    const o = await api("/api/outbox"), wrap = $("#outboxWrap");
+    wrap.classList.toggle("hidden", !o.items.length);
+    $("#outboxList").innerHTML = o.items.map(i => `<div class="outbox-row"><b>${esc(i.name || "reel")}</b> <span class="muted small">${i.seconds}s · approved ${esc((i.approved || "").replace("T", " "))}${i.scheduled ? " · scheduled " + esc(i.scheduled) : " · not scheduled yet"}</span> <button class="btn small-btn" data-unapprove="${esc(i.pid)}">Remove</button></div>`).join("");
+    $$("#outboxList [data-unapprove]").forEach(b => b.onclick = async () => { await api("/api/outbox", { method: "POST", body: JSON.stringify({ pid: b.dataset.unapprove, approve: false }) }); homeExtras(); });
+  } catch (e) { /* same */ }
+}
+async function dropClaim() {
+  try {
+    const r = await api("/api/drop/claim", { method: "POST" });
+    await openMagic({});
+    MG.inbox = r.token;
+    MG.files = r.files.map(f => ({ name: f.name, size: f.size, remote: true }));
+    renderMgFiles();
+    homeExtras();
+    if (typeof quickQuestions === "function") { MG.phoneAsked = true; quickQuestions(); }
+  } catch (e) { toast(e.message); }
+}
+window.addEventListener("load", () => { homeExtras(); setInterval(() => { if (!document.hidden) homeExtras(); }, 6000); });
+// step captions to tap instead of typing: your own past ones first, then common ones
+async function mgNoteIdeas() {
+  try {
+    const d = await api("/api/caption-ideas"), dl = $("#mgNoteIdeas");
+    if (!dl) return;
+    dl.innerHTML = "";
+    for (const t of [...new Set([...d.mine, ...d.crochet, ...d.clay])]) { const o = document.createElement("option"); o.value = t; dl.append(o); }
+  } catch (e) { console.warn("caption ideas", e); }
+}
 async function mgBuildOne(pid, opts, a, b, label) {
   // one finished reel: the recipe + edit (server), stickers + cover title (drawn here), then the export
   const say = m => (label ? `${label}: ` : "") + m;
@@ -174,7 +217,7 @@ async function mgSync() {
   renderMgFiles();
 }
 function mgDraftInfo() {
-  return { topic: $("#mgTopic").value.trim(), prompt: $("#mgPrompt").value.trim(), design_by: $("#mgDesign").value.trim(), vibe: MG.vibe, idea: $("#mgIdea").value,
+  return { topic: $("#mgTopic").value.trim(), prompt: $("#mgPrompt").value.trim(), design_by: $("#mgDesign").value.trim(), story: $("#mgStory").value.trim(), ask: $("#mgAsk").value.trim(), vibe: MG.vibe, idea: $("#mgIdea").value,
     trim: $("#mgTrimFirst").checked, mode: MG.mode, count: MG.count, template: MG.template || null,
     notes: Object.fromEntries(MG.files.filter(f => f.note).map(f => [f.name, f.note])) };
 }
@@ -201,7 +244,7 @@ async function mgSaveDraft() {
 }
 async function mgResume(pid) {
   const p = await api(`/api/projects/${pid}`), d = p.draft || {};
-  await openMagic({ topic: d.topic, prompt: d.prompt, design_by: d.design_by, vibe: d.vibe, idea: d.idea, week: d.mode === "week" });
+  await openMagic({ topic: d.topic, prompt: d.prompt, design_by: d.design_by, story: d.story, ask: d.ask, vibe: d.vibe, idea: d.idea, week: d.mode === "week" });
   MG.pid = pid;
   MG.files = p.media.filter(m => !/^(alive-|studio-)/.test(m.name)).map(m => ({ saved: true, name: m.name, size: 0 }))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
@@ -216,7 +259,7 @@ async function mgMake(again) {
   if (MG.busy) return;
   MG.busy = true; mgPage(3); $("#mgStage").textContent = "This takes a minute or two. You can leave this open.";
   const topic = again ? MG.opts.topic : $("#mgTopic").value.trim();
-  const opts = again ? (MG.optsBy[MG.pid] || MG.opts) : { topic, prompt: $("#mgPrompt").value.trim(), clips: MG.files.map(f => f.name), notes: MG.files.map(f => (f.note || "").trim()), vibe: MG.vibe, idea: $("#mgIdea").value, design_by: $("#mgDesign").value.trim(), narrate: $("#mgNarrate").checked, voice: $("#mgVoice").value,
+  const opts = again ? (MG.optsBy[MG.pid] || MG.opts) : { topic, prompt: $("#mgPrompt").value.trim(), clips: MG.files.map(f => f.name), notes: MG.files.map(f => (f.note || "").trim()), vibe: MG.vibe, idea: $("#mgIdea").value, design_by: $("#mgDesign").value.trim(), story: $("#mgStory").value.trim(), ask: $("#mgAsk").value.trim(), narrate: $("#mgNarrate").checked, voice: $("#mgVoice").value,
     template: MG.template || undefined, format: MG.format || undefined, alive: !$("#mgAliveRow").classList.contains("hidden") && $("#mgAlive").checked };
   if (!again) { MG.opts = opts; MG.optsBy = {}; MG.multi = null; }
   const count = again ? 1 : MG.count;
@@ -417,6 +460,16 @@ async function showMgResult() {
   const cp = $("#mgCopy"); cp.innerHTML = "";
   if (S.p.copy) cp.append(...copyBoxes(S.p.copy));
   $("#mgPhone").onclick = () => sendToPhone(r.files);
+  const ab = $("#mgApprove");
+  if (ab) {
+    const paint = on => { ab.dataset.on = on ? "1" : ""; ab.textContent = on ? "✓ Approved for posting (undo)" : "✓ Ready to post"; ab.classList.toggle("primary", !!on); };
+    api("/api/outbox").then(d => paint(d.items.some(i => i.pid === pid))).catch(() => paint(false));
+    ab.onclick = async () => {
+      const on = !ab.dataset.on;
+      try { await api("/api/outbox", { method: "POST", body: JSON.stringify({ pid, approve: on, files: r.files }) }); paint(on); toast(on ? "Approved. It's under Ready to post on the home screen." : "Approval removed"); homeExtras(); }
+      catch (e) { toast(e.message); }
+    };
+  }
   // you dropped clips without naming it: say what I think it is, with a quick way to fix it
   const nb = $("#mgName");
   if (nb) {

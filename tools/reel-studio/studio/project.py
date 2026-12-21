@@ -66,6 +66,12 @@ def sharp_zoom(m):
     return max(1.0, min(1.65, 1.12 * room))
 
 
+def close_zoom(m):
+    """How far a close-up goes: as far as a 4K clip stays sharp, and 1.3x on a 1080p clip (a little soft,
+    but it's the close-up she liked on the snowman reel)."""
+    return max(1.3, sharp_zoom(m))
+
+
 def keep_range(m):
     """(start, end) of the part of a clip to use: what you trimmed it to, else all of it."""
     d = float(m.get("duration") or 0)
@@ -141,11 +147,14 @@ def auto_edit(p, pace=None, max_steps=7):
     def center(w):
         return (w[0] + w[1]) / 2
 
-    def framing(m, w, base):
+    def framing(m, w, base, close=False):
         """Zoom in on the work when the clip is too wide (desk edges, the piece small in the middle)."""
         boxes = {(round(h[0], 2), round(h[1], 2)): b for h, b in zip(m.get("all_highlights") or [], m.get("boxes") or [])}
-        x, y, z = boxes.get((round(w[0], 2), round(w[1], 2)), (0.5, 0.5, 1.0)) if w else (0.5, 0.5, 1.0)
+        key = (round(w[0], 2), round(w[1], 2)) if w else None
+        x, y, z = boxes.get(key, (0.5, 0.5, 1.0)) if w else (0.5, 0.5, 1.0)
         z0 = max(base[0], min(sharp_zoom(m), z))   # zooming past the clip's own detail = blurry
+        if close and key in boxes:                 # only when we know where the work is in the frame
+            z0 = max(z0, close_zoom(m))
         return dict(zoom=(round(z0, 2), round(z0 + (base[1] - base[0]), 2)), focus=(x, y))
 
     # the finished piece: the hook and the reveal (one long recording: look near its end)
@@ -193,8 +202,14 @@ def auto_edit(p, pace=None, max_steps=7):
                 break
         picks = sorted(picks, key=lambda w: w[0]) or [None]
         for w in picks:
+            # one long recording from one angle: every other shot of the same clip is a close-up,
+            # so two shots in a row never look like the same picture
+            prev = shots[-1]
+            close = m["kind"] == "video" and prev["media"] == m["name"] and not prev.get("close") and len(shots) > 1
             shots.append(make_shot(p, m, cfg["beats"], speed=cfg["speed"], center=center(w) if w else None,
-                                   ramp=cfg["ramp"], **framing(m, w, (1.0, 1.06))))
+                                   ramp=cfg["ramp"], **framing(m, w, (1.0, 1.06), close)))
+            if close and shots[-1]["zoom"][0] >= 1.29:
+                shots[-1]["close"] = True
     shots.append(make_shot(p, finale, cfg["reveal"], speed=1.0, center=reveal_c, **framing(finale, reveal_w, (1.1, 1.3))))
     p["shots"] = shots
     b = beat(p)
