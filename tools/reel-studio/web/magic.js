@@ -21,7 +21,7 @@ async function openMagic(pre = {}) {
   MG.files = []; MG.pid = null; $("#mgLibBox").classList.add("hidden"); MG.last = null; MG.inbox = null; MG.removed = new Set(); clearInterval(MG.poll); $("#mgPhoneBox").classList.add("hidden"); $("#mgFiles").value = ""; renderMgFiles();
   $("#magicModal").classList.remove("hidden"); mgPage(1);
   const c = await coachData();
-  $("#mgTopic").value = pre.topic || ""; $("#mgPrompt").value = pre.prompt || "";
+  $("#mgTopic").value = pre.topic || ""; $("#mgPrompt").value = pre.prompt || ""; $("#mgDesign").value = pre.design_by || "";
   mgEyes();
   MG.count = pre.week ? 4 : 1; MG.mode = pre.week ? "week" : "one"; MG.multi = null;
   $$("#mgHowMany .chip").forEach(x => x.classList.toggle("active", x.dataset.mode === MG.mode));
@@ -174,7 +174,7 @@ async function mgSync() {
   renderMgFiles();
 }
 function mgDraftInfo() {
-  return { topic: $("#mgTopic").value.trim(), prompt: $("#mgPrompt").value.trim(), vibe: MG.vibe, idea: $("#mgIdea").value,
+  return { topic: $("#mgTopic").value.trim(), prompt: $("#mgPrompt").value.trim(), design_by: $("#mgDesign").value.trim(), vibe: MG.vibe, idea: $("#mgIdea").value,
     trim: $("#mgTrimFirst").checked, mode: MG.mode, count: MG.count, template: MG.template || null,
     notes: Object.fromEntries(MG.files.filter(f => f.note).map(f => [f.name, f.note])) };
 }
@@ -201,7 +201,7 @@ async function mgSaveDraft() {
 }
 async function mgResume(pid) {
   const p = await api(`/api/projects/${pid}`), d = p.draft || {};
-  await openMagic({ topic: d.topic, prompt: d.prompt, vibe: d.vibe, idea: d.idea, week: d.mode === "week" });
+  await openMagic({ topic: d.topic, prompt: d.prompt, design_by: d.design_by, vibe: d.vibe, idea: d.idea, week: d.mode === "week" });
   MG.pid = pid;
   MG.files = p.media.filter(m => !/^(alive-|studio-)/.test(m.name)).map(m => ({ saved: true, name: m.name, size: 0 }))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
@@ -216,7 +216,7 @@ async function mgMake(again) {
   if (MG.busy) return;
   MG.busy = true; mgPage(3); $("#mgStage").textContent = "This takes a minute or two. You can leave this open.";
   const topic = again ? MG.opts.topic : $("#mgTopic").value.trim();
-  const opts = again ? (MG.optsBy[MG.pid] || MG.opts) : { topic, prompt: $("#mgPrompt").value.trim(), clips: MG.files.map(f => f.name), notes: MG.files.map(f => (f.note || "").trim()), vibe: MG.vibe, idea: $("#mgIdea").value, narrate: $("#mgNarrate").checked, voice: $("#mgVoice").value,
+  const opts = again ? (MG.optsBy[MG.pid] || MG.opts) : { topic, prompt: $("#mgPrompt").value.trim(), clips: MG.files.map(f => f.name), notes: MG.files.map(f => (f.note || "").trim()), vibe: MG.vibe, idea: $("#mgIdea").value, design_by: $("#mgDesign").value.trim(), narrate: $("#mgNarrate").checked, voice: $("#mgVoice").value,
     template: MG.template || undefined, format: MG.format || undefined, alive: !$("#mgAliveRow").classList.contains("hidden") && $("#mgAlive").checked };
   if (!again) { MG.opts = opts; MG.optsBy = {}; MG.multi = null; }
   const count = again ? 1 : MG.count;
@@ -386,6 +386,7 @@ async function showMgMulti() {
     const kb = $("[data-keep]", c);
     if (kb) kb.onclick = async () => {
       if (!confirm("Keep this one and delete the other two?")) return;
+      try { await api("/api/taste", { method: "POST", body: JSON.stringify({ pid: r.pid, others: MG.multi.filter(o => o.pid !== r.pid).map(o => o.pid) }) }); } catch (e) { console.warn("taste", e); }
       for (const o of MG.multi) if (o.pid !== r.pid) await api(`/api/projects/${o.pid}`, { method: "DELETE" });
       const q = await api(`/api/projects/${r.pid}`); q.name = MG.opts.topic || q.name.split(" · ")[0];
       await api(`/api/projects/${r.pid}`, { method: "PUT", body: JSON.stringify(q) });
@@ -651,7 +652,7 @@ function checkList(d, onFix) {
 }
 async function addQuestionSticker() {
   // drawn here like any text sticker, near the end, clear of the buttons
-  const qs = ["keep it or gift it?", "rate it 1-10 👇", "what should i name it?", "would you want one?"];
+  const qs = ["keep it or gift it?", "rate it 1-10 👇", "what should i name it?", "what should i make next?"];
   const text = S.p.question || qs[Math.floor(Math.random() * qs.length)];
   const T = total(), start = +Math.max(0, T - Math.min(4, T * 0.35)).toFixed(2);
   const blob = await textPng(text, "pill", "Mali-SemiBold", "#ff7eb6");

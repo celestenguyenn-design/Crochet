@@ -1507,6 +1507,10 @@ async def make_it_for_me(pid: str, req: Request):
                     r[rk] = b[k]
             if b.get("narrate"):
                 r["narrate"] = True
+            design_by = " ".join(str(body.get("design_by") or "").split())[:40]
+            if magic.credit_line(design_by):       # someone else's design or pattern: credit them, offer nothing
+                r["design_by"] = design_by
+                r["pattern"] = ""
             if b:
                 r["brief"] = dict(prompt=prompt, understood=brief.summary(b, []))
             if body.get("label"):
@@ -1523,6 +1527,7 @@ async def make_it_for_me(pid: str, req: Request):
             prog(0.6, "Writing your hook, captions and hashtags…")
             try:
                 q["copy"] = writer.write(q, topic, seed, use_ai=True)
+                magic.credit_copy(q["copy"], r.get("design_by"))
                 q["copy"]["hooks"].insert(0, dict(text=extra["hook"], style=r["hook_style"]))
                 q["copy"]["hooks"] = q["copy"]["hooks"][:5]
             except Exception:
@@ -1642,6 +1647,25 @@ async def make_it_for_me(pid: str, req: Request):
                     guessed=guessed[0],
                     question=extra["question"])
     return job("magic", work)
+
+
+@app.post("/api/taste")
+async def taste_keep(req: Request):
+    """"Keep this one": remember what the version you kept had (and the ones you passed on), so the
+    next reels lean toward what you actually pick."""
+    from . import magic
+    body = await req.json()
+    try:
+        kept = load(str(body.get("pid") or ""))
+    except Exception:
+        raise HTTPException(404, "No such reel.")
+    rejected = []
+    for o in body.get("others") or []:
+        try:
+            rejected.append(load(str(o)).get("recipe") or {})
+        except Exception:
+            pass
+    return dict(kept=magic.remember_kept(DATA, kept, rejected))
 
 
 @app.get("/api/magic/week")

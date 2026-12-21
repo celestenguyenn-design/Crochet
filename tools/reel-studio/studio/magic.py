@@ -140,9 +140,57 @@ def recent_recipes(data_dir, skip=None, n=15):
     return out[:n]
 
 
+TASTE = {}     # what the versions you kept had in common (filled by recipe() from projects/_taste.json)
+
+
+def taste_file(data_dir):
+    return Path(data_dir) / "_taste.json"
+
+
+def load_taste(data_dir):
+    """{choice: {value: weight}} from the versions you picked with "Keep this one" (newest count most)."""
+    import json
+    try:
+        kept = json.loads(taste_file(data_dir).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for rank, r in enumerate(reversed(kept[-30:])):
+        for k in TASTE_KEYS:
+            if r.get(k) is not None:
+                d = out.setdefault(k, {})
+                d[str(r[k])] = d.get(str(r[k]), 0.0) + 1.0 / (1 + rank * 0.25)
+    return out
+
+
+TASTE_KEYS = ("format", "pace", "flavor", "anim", "transition", "reveal", "grade", "palette", "genre", "hook_style", "cc_style")
+
+
+def remember_kept(data_dir, project, rejected=()):
+    """You kept this version out of three: remember its choices (and what the other two had instead)."""
+    import json, time
+    r = project.get("recipe") or {}
+    if not r:
+        return 0
+    try:
+        kept = json.loads(taste_file(data_dir).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        kept = []
+    kept.append(dict({k: r.get(k) for k in TASTE_KEYS}, at=time.time(), thing=r.get("thing"),
+                     over=[{k: (x or {}).get(k) for k in TASTE_KEYS} for x in rejected]))
+    f = taste_file(data_dir)
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text(json.dumps(kept[-100:], indent=1), encoding="utf-8")
+    tmp.replace(f)
+    return len(kept)
+
+
 def _pick(rng, options, key, recent, prefer=None):
-    """Least-used-lately option (newest reels weigh most), with a little randomness; `prefer` first."""
+    """Least-used-lately option (newest reels weigh most), with a little randomness; `prefer` first.
+    Choices the versions you kept had in common get a head start (never so much that every reel is the same)."""
     use = {o: 0.0 for o in options}
+    for o in options:
+        use[o] -= min(0.9, 0.3 * (TASTE.get(key) or {}).get(str(o), 0.0))
     for rank, r in enumerate(recent):
         v = r.get(key)
         if v in use:
@@ -164,6 +212,8 @@ def recipe(p, data_dir, vibe="surprise", idea=None, seed=None, topic="", fmt=Non
     from . import coach
     rng = random.Random(seed)
     recent = recent_recipes(data_dir, p["id"])
+    TASTE.clear()
+    TASTE.update(load_taste(data_dir))
     if p.get("recipe"):           # "make a different one": the version you just saw counts as the newest
         recent.insert(0, p["recipe"])
     v = VIBES.get(vibe) or VIBES["surprise"]
@@ -461,6 +511,12 @@ def build(p, r, seed=None, music_dir=None):
 
     # stickers for the editor to draw (it has the fonts and emoji): one by the hook, one on the reveal
     question = rng.choice(QUESTIONS)
+    credit = credit_line(r.get("design_by"))
+    if credit:                    # not her design: credit the designer under her handle, and no pattern talk
+        r["pattern"] = ""
+        for c in q["captions"]:
+            if c.get("pos") == "bottom2" and (c.get("text") or "").strip() and credit not in c["text"]:
+                c["text"] = c["text"].split("\n")[0] + "\n" + credit
     if r.get("pattern"):          # they offer a pattern: that's the comment magnet
         question = "want the free pattern?" if r["pattern"] == "free" else "want the pattern?"
     color = rng.choice(STICKER_COLORS)
@@ -480,6 +536,26 @@ def build(p, r, seed=None, music_dir=None):
     q.setdefault("style", {})["safe"] = True     # text clear of the app's buttons and caption
     q["loop"] = True        # the end eases back into the start: people rewatch without noticing
     return q, dict(hook=hook, stickers=stickers, song=song, question=question)
+
+
+def credit_line(name):
+    """'design by yuebun' for a piece that follows someone else's design or pattern ('' if it's her own)."""
+    name = " ".join(str(name or "").split()).strip(" .")[:40]
+    if not name or name.lower() in ("me", "mine", "my own", "myself", "no", "none", "n/a"):
+        return ""
+    return f"design by {name}"
+
+
+def credit_copy(copy, name):
+    """The same credit at the end of each app's caption."""
+    line = credit_line(name)
+    if not line or not copy:
+        return copy
+    line = line[0].upper() + line[1:] + "."
+    for k in ("instagram", "tiktok", "youtube_description", "pinterest_description"):
+        if copy.get(k) and line.lower() not in copy[k].lower():
+            copy[k] = copy[k].rstrip() + "\n\n" + line
+    return copy
 
 
 def end_on_question(q, question):
