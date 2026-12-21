@@ -80,7 +80,7 @@ const taxRates = {};  // key -> rate in percent (0 = no tax)
 let taxTimer;
 function taxKey() {
   if (!s.tax_enabled || allDigital()) return null;
-  if (fulfill() === "pickup") return "pickup";
+  if (fulfill() === "pickup") return s.tax_on_pickup === false ? null : "pickup";  // owner pays pickup tax herself
   const st = (document.querySelector("[name=state]")?.value || "").trim().toUpperCase().replace(/\./g, "");
   if (!isUS() || !["NY", "NEW YORK"].includes(st)) return null;
   const zip = (document.querySelector("[name=zip]")?.value || "").replace(/\D/g, "").slice(0, 5);
