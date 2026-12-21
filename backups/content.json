@@ -218,14 +218,15 @@
     "bg_style": "easy",
     "live_shipping": true,
     "youtube_url": "https://www.youtube.com/channel/UCFEmAdgg7kEmISaexkPD2zw",
-    "tax_enabled": false,
+    "tax_enabled": true,
     "tax_pickup_county": "Kings",
     "tax_default_rate": 8,
     "pointer_style": "bear_live",
     "header_lights": false,
     "logo_santa": true,
     "holiday_mascot": "christmas",
-    "thank_you_note": "Hi! Thank you so much for your support, If you run into any issues please don't hesitate to reach out to me via instagram or email.\n\nHere's a 10% offer code for your next purchase ❤️"
+    "thank_you_note": "Hi! Thank you so much for your support, If you run into any issues please don't hesitate to reach out to me via instagram or email.\n\nHere's a 10% offer code for your next purchase ❤️",
+    "tax_on_pickup": false
    }
   ],
   "categories": [
