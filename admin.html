@@ -14,9 +14,6 @@
 <meta name="apple-mobile-web-app-title" content="Seller">
 <link rel="stylesheet" href="assets/style.css?v=20261221000356">
 <style>
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
-  .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
-  .tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
   .list > .card { margin-bottom: 14px; }
   .head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
   .pill { font-size: .8rem; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: var(--line); }
@@ -118,9 +115,62 @@
   dialog { border: 0; border-radius: var(--radius); padding: 0; width: min(760px, 95vw); background: var(--bg); color: var(--text); }
   dialog::backdrop { background: rgba(0,0,0,.4); }
   dialog form { padding: 24px; }
+
+  /* ===== Clean dashboard look (only this page; the shop keeps its cute style) ===== */
+  html body.admin { background: #f8f5f7; background-image: none; }
+  body.admin::after, body.admin::before { display: none; }
+  .admin #site-header { box-shadow: none; border-bottom: 1px solid #eee4ea; background: #fff; }
+  .admin main.container, .admin #site-header .container { max-width: 1320px; }
+  .admin main.container { padding-top: 22px; }
+  .admin .card { border: 1px solid #efe6eb; border-radius: 16px; box-shadow: 0 1px 2px rgba(91, 68, 99, .05); }
+  .admin .card::before { display: none; }
+  .admin main h2::before, .admin .section-title::before { display: none; }
+  .admin .btn { box-shadow: none; padding: 9px 18px; }
+  .admin .btn:hover, .admin .btn:active { transform: none; }
+  .admin .btn.small { padding: 6px 12px; }
+  .admin .btn.secondary { border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent); border-style: solid; }
+  .admin dialog { border-radius: 16px; }
+
+  /* Layout: menu on the left, work area on the right */
+  #app { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .admin nav.side { display: block; position: sticky; top: 92px; max-height: calc(100vh - 110px); overflow-y: auto; padding: 4px 0; }
+  .side-group { margin-bottom: 16px; }
+  .side-label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); padding: 0 12px 4px; }
+  .side button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 10px; padding: 7px 12px; font: inherit; font-weight: 600; font-size: .95rem; color: var(--text); cursor: pointer; }
+  .side button:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+  .side button.active { background: color-mix(in srgb, var(--primary) 14%, #fff); color: color-mix(in srgb, var(--primary) 75%, #000); }
+  .menu-toggle { display: none; }
+  @media (max-width: 860px) {
+    #app { display: block; }
+    .menu-toggle { display: flex; align-items: center; gap: 8px; width: 100%; background: #fff; border: 1px solid #efe6eb; border-radius: 12px; padding: 11px 14px; font: inherit; font-weight: 700; color: var(--text); cursor: pointer; margin-bottom: 14px; }
+    .menu-toggle .chev { margin-left: auto; color: var(--muted); }
+    .admin nav.side { display: none; position: static; max-height: none; background: #fff; border: 1px solid #efe6eb; border-radius: 12px; padding: 12px 8px 2px; margin: -6px 0 16px; }
+    body.menu-open nav.side { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+    .side-group { margin-bottom: 10px; }
+  }
+
+  /* Order numbers: one slim row instead of five big boxes */
+  .stat-strip { display: flex; gap: 0; background: #fff; border: 1px solid #efe6eb; border-radius: 14px; padding: 4px; overflow-x: auto; margin-bottom: 18px; }
+  .admin .stat-strip .card { flex: 1 0 auto; border: 0; box-shadow: none; border-radius: 10px; padding: 8px 14px; font-size: .85rem; color: var(--muted); }
+  .admin .stat-strip .card + .card { border-left: 1px solid #f1e9ee; border-radius: 0; }
+  .admin .stat-strip .card b { font-size: 1.15rem; color: var(--text); }
+
+  /* Orders */
+  .admin .otabs { background: none; border-radius: 0; padding: 0; }
+  .admin .paybadge { padding: 4px 12px; font-size: .8rem; }
+  .save-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px; background: color-mix(in srgb, var(--primary) 8%, #fff); border-radius: 12px; }
+  .save-row[hidden] { display: none; }
+  .save-row .muted { font-size: .88rem; }
+  @media (max-width: 600px) {
+    .stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; padding: 0; background: #f1e9ee; overflow: hidden; }
+    .admin .stat-strip .card, .admin .stat-strip .card + .card { padding: 9px 11px; font-size: .78rem; border: 0; border-radius: 0; background: #fff; }
+    .admin .stat-strip .card:last-child { grid-column: span 2; }
+    .admin .otabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .admin .otabs button { white-space: nowrap; padding: 10px 10px; }
+  }
 </style>
 </head>
-<body>
+<body class="admin">
 <header id="site-header"><div class="container header-inner"><span class="logo-text">Shop Admin</span><nav><a href="index.html" target="_blank">View site ↗</a><a href="#" id="logout" style="display:none">Log out</a></nav></div></header>
 <main class="container">
   <form id="login" class="card article" style="max-width:420px; display:none">
@@ -131,24 +181,15 @@
     <button class="btn">Log in</button>
   </form>
   <div id="app" style="display:none">
-    <div class="tabs" id="tabs">
-      <button data-tab="orders" class="active">Orders</button>
-      <button data-tab="requests">Custom Requests</button>
-      <button data-tab="messages">Messages</button>
-      <button data-tab="products">Products</button>
-      <button data-tab="homepage">Homepage</button>
-      <button data-tab="gallery">Gallery</button>
-      <button data-tab="patterns">Patterns</button>
-      <button data-tab="reviews">Reviews &amp; FAQ</button>
-      <button data-tab="pages">Pages</button>
-      <button data-tab="marketing">Marketing</button>
-      <button data-tab="posthelper">📱 Post Helper</button>
-      <button data-tab="markets">Markets</button>
-      <button data-tab="traffic">📈 Traffic</button>
-      <button data-tab="appearance">Appearance</button>
-      <button data-tab="settings">Payment &amp; Pickup</button>
-      <button data-tab="app">📱 Seller app</button>
-    </div>
+    <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="tabs">☰ <span id="menu-current">Orders</span><span class="chev">▾</span></button>
+    <nav class="side" id="tabs" aria-label="Dashboard sections">
+      <div class="side-group"><div class="side-label">Orders</div><button data-tab="orders" class="active">Orders</button><button data-tab="requests">Custom requests</button><button data-tab="messages">Messages</button><button data-tab="markets">Markets</button></div>
+      <div class="side-group"><div class="side-label">Shop</div><button data-tab="products">Products</button><button data-tab="patterns">Patterns</button><button data-tab="gallery">Gallery</button><button data-tab="reviews">Reviews &amp; FAQ</button></div>
+      <div class="side-group"><div class="side-label">Website</div><button data-tab="homepage">Homepage</button><button data-tab="pages">Pages</button><button data-tab="appearance">Appearance</button></div>
+      <div class="side-group"><div class="side-label">Grow</div><button data-tab="marketing">Marketing</button><button data-tab="posthelper">Post helper</button><button data-tab="traffic">Traffic</button></div>
+      <div class="side-group"><div class="side-label">Settings</div><button data-tab="settings">Payment &amp; pickup</button><button data-tab="app">Seller app</button></div>
+    </nav>
+    <div class="admin-main">
     <section id="tab-orders"></section>
     <section id="tab-requests" hidden></section>
     <section id="tab-messages" hidden></section>
@@ -165,6 +206,7 @@
     <section id="tab-appearance" hidden></section>
     <section id="tab-settings" hidden></section>
     <section id="tab-app" hidden></section>
+    </div>
   </div>
 </main>
 <dialog id="dlg"></dialog>
@@ -267,10 +309,17 @@ function startOrderWatch() {
 const loaders = { orders: loadOrders, requests: loadRequests, messages: loadMessages, products: loadProducts, homepage: loadHomepage, gallery: loadGallery, reviews: loadReviews, pages: loadPages, marketing: loadMarketing, posthelper: () => renderPostHelper($("tab-posthelper"), { sb, settings }), markets: loadMarkets, traffic: loadTraffic, patterns: loadPatterns, appearance: loadAppearance, settings: loadSettings, app: loadSellerApp };
 function showTab(name) {
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
-  document.querySelectorAll("#app > section").forEach((s) => (s.hidden = s.id !== "tab-" + name));
+  document.querySelectorAll(".admin-main > section").forEach((s) => (s.hidden = s.id !== "tab-" + name));
+  const btn = document.querySelector(`#tabs [data-tab="${name}"]`);
+  $("menu-current").textContent = btn ? btn.textContent : "";
+  document.body.classList.remove("menu-open"); $("menu-toggle").setAttribute("aria-expanded", "false");
   loaders[name]();
 }
-$("tabs").addEventListener("click", (e) => e.target.dataset.tab && showTab(e.target.dataset.tab));
+$("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) { showTab(b.dataset.tab); scrollTo({ top: 0 }); } });
+$("menu-toggle").addEventListener("click", () => {
+  const open = document.body.classList.toggle("menu-open");
+  $("menu-toggle").setAttribute("aria-expanded", String(open));
+});
 
 // ---------- Image upload ----------
 async function uploadImage(file) {
@@ -335,7 +384,7 @@ async function loadOrders() {
   if (orderTab === "todo") shown = [...shown].reverse();
   const empty = { todo: "🎉 Nothing to do right now!", done: "Nothing completed yet. Press <b>✓ Mark as shipped / picked up</b> on an order when it's finished.", cancelled: "No cancelled orders.", all: "No orders yet." }[orderTab];
   el.innerHTML = `
-    <div class="stats">
+    <div class="stats stat-strip">
       <div class="card"><b>${todo.length}</b>To do</div>
       <div class="card"><b>${todo.filter(CHIPS.deposit[1]).length}</b>Waiting for deposit</div>
       <div class="card"><b>${todo.filter(CHIPS.toship[1]).length}</b>To ship</div>
@@ -432,6 +481,9 @@ async function loadOrders() {
       box?.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => card.querySelector("[name=a_line1]")?.focus(), 300);
     });
     card.querySelector("[name=fulfillment]")?.addEventListener("change", (e) => { const box = card.querySelector(".ship-edit"); if (box) box.hidden = e.target.value !== "shipping"; });
+    // The Save button only shows up once something on the card was changed.
+    const showSave = (e) => { if (e.target.matches("input, select, textarea")) card.querySelector(".save-row").hidden = false; };
+    card.addEventListener("input", showSave); card.addEventListener("change", showSave);
     card.querySelector("[data-act=save]").addEventListener("click", () => {
       const v = (n) => card.querySelector(`[name=${n}]`)?.value;
       // Paid in full with no total yet: use the amount paid as the total. Paid in full always means nothing is owed.
@@ -494,7 +546,7 @@ function orderCard(o) {
         ${row("Paid so far", money(paidAmt))}
         ${row("Still owed", money(owed), owed ? "owe" : "good")}
         ${o.paid_with ? row("Paid with", `<b>${esc(o.paid_with)}</b>`) : ""}
-        <div class="muted" style="font-size:.85rem; margin-top:4px">${o.paid_with ? "Paid by" : "Paying by"} ${pm}</div>
+        ${o.paid_with || o.payment_status === "paid" ? "" : `<div class="muted" style="font-size:.85rem; margin-top:4px">Paying by ${pm}</div>`}
       </div>
       <div>
         <h4>Customer</h4>
@@ -541,8 +593,7 @@ function orderCard(o) {
     ${o.fulfillment === "digital" || o.order_items.some((i) => /\(PDF\)/.test(i.name)) ? `<p class="muted" style="font-size:.9rem">📄 Has a pattern: once you mark it <b>Paid in full</b>, the customer can download it from their order page${o.payment_status === "paid" ? " — you can send them the link:" : "."}
       ${o.payment_status === "paid" ? `<button class="btn small secondary" data-act="orderlink">📋 Copy their order-page link</button>` : ""}</p>
       ${o.payment_status === "paid" ? `<p class="dl-status" style="font-size:.9rem;margin:4px 0">${dlStatus(o)}</p>` : ""}` : ""}
-    <div class="inline"><button class="btn small" data-act="save">Save</button>
-      <a class="btn small secondary" href="mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(`Your order #${o.order_number}`)}">Email customer</a></div>
+    <div class="save-row" hidden><button class="btn small" data-act="save">Save changes</button><span class="muted">You changed something on this order</span></div>
     ${reopenBtn}
   </${done ? "details" : "div"}>`;
 }
