@@ -6,7 +6,7 @@
 <title>Order status</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261220234653">
+<link rel="stylesheet" href="assets/style.css?v=20261221000356">
 </head>
 <body>
 <header id="site-header"></header>
@@ -25,8 +25,8 @@
 </main>
 <footer id="site-footer"></footer>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, safeUrl, customerSession } from "./assets/common.js?v=20261220234653";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261220234653";
+import { sb, getSettings, renderChrome, esc, money, safeUrl, customerSession } from "./assets/common.js?v=20261221000356";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261221000356";
 const s = await getSettings();
 renderChrome(s, "");
 const STEPS = [["new", "Received", "📝"], ["in_progress", "Being made", "🧶"], ["ready", "Ready for pickup", "🎀"], ["picked_up", "Picked up", "💖"]];
@@ -99,6 +99,11 @@ document.getElementById("form").addEventListener("submit", async (e) => {
         ? `<b>📩 Your downloads are ready!</b><div class="dl-list">${downloads.map((d) => `<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener"><span>${esc(d.name)}</span><span>⬇ Download</span></a>`).join("")}</div>
            <p class="muted" style="font-size:.85rem;margin:0">Links work for 1 hour. Come back to this page anytime for fresh ones.</p>`
         : `📄 Your payment is confirmed! I'm getting your pattern file ready, so check back soon, or message me if it's been a while.`;
+      // Let the shop know the download was tapped (shows "✅ Downloaded" in the dashboard).
+      box.querySelectorAll(".dl-list a").forEach((a) => a.addEventListener("click", () => {
+        fetch(`${SUPABASE_URL}/functions/v1/download`, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+          body: JSON.stringify({ order_number: o.order_number, email: f.get("email").trim(), clicked: true }) }).catch(() => {});
+      }));
     } catch { box.textContent = "Couldn't load your download right now. Please try again in a minute."; }
   }
 });

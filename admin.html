@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261220234653">
+<link rel="stylesheet" href="assets/style.css?v=20261221000356">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
   .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
@@ -170,10 +170,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261220234653";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261220234653";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261220234653";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261220234653";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261221000356";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261221000356";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261221000356";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261221000356";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -473,7 +473,7 @@ function orderCard(o) {
   const reopenBtn = done && o.status !== "cancelled" && o.fulfillment !== "digital" ? `<div class="inline" style="margin-top:10px"><button class="btn small secondary" data-act="reopen">↩ Not done yet, move back to To do</button></div>` : "";
   // Finished orders show as one tidy line; tap to open the details.
   return `<${done ? "details" : "div"} class="card order ${done ? "order-done" : ""} ${o.status === "cancelled" ? "cancelled" : ""}" data-id="${o.id}">
-    ${done ? `<summary><h3>#${o.order_number} · ${esc(o.customer_name)} <span class="muted" style="font-weight:400;font-size:.9rem">· ${fmtDate(o.created_at)} · ${money(o.total_cents)}</span></h3><span>${pills}</span></summary>` : `
+    ${done ? `<summary><h3>#${o.order_number} · ${esc(o.customer_name)} <span class="muted" style="font-weight:400;font-size:.9rem">· ${fmtDate(o.created_at)} · ${money(o.total_cents)}</span></h3><span>${dlIcon(o)}${pills}</span></summary>` : `
     <div class="order-top">
       <div><h3 style="margin:0">#${o.order_number} · ${esc(o.customer_name)}</h3>
         <div class="muted" style="font-size:.9rem">${fmtDate(o.created_at)}</div></div>
@@ -539,11 +539,25 @@ function orderCard(o) {
       <label>Private notes</label><input name="admin_notes" value="${esc(o.admin_notes)}">
     </details>
     ${o.fulfillment === "digital" || o.order_items.some((i) => /\(PDF\)/.test(i.name)) ? `<p class="muted" style="font-size:.9rem">📄 Has a pattern: once you mark it <b>Paid in full</b>, the customer can download it from their order page${o.payment_status === "paid" ? " — you can send them the link:" : "."}
-      ${o.payment_status === "paid" ? `<button class="btn small secondary" data-act="orderlink">📋 Copy their order-page link</button>` : ""}</p>` : ""}
+      ${o.payment_status === "paid" ? `<button class="btn small secondary" data-act="orderlink">📋 Copy their order-page link</button>` : ""}</p>
+      ${o.payment_status === "paid" ? `<p class="dl-status" style="font-size:.9rem;margin:4px 0">${dlStatus(o)}</p>` : ""}` : ""}
     <div class="inline"><button class="btn small" data-act="save">Save</button>
       <a class="btn small secondary" href="mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(`Your order #${o.order_number}`)}">Email customer</a></div>
     ${reopenBtn}
   </${done ? "details" : "div"}>`;
+}
+
+const hasPattern = (o) => o.fulfillment === "digital" || (o.order_items || []).some((i) => /\(PDF\)/.test(i.name));
+const dlIcon = (o) => hasPattern(o) && o.payment_status === "paid" && (o.dl_page_at || o.downloaded_at || o.created_at >= "2026-12-21")
+  ? `<span title="${o.downloaded_at ? "Downloaded" : o.dl_page_at ? "Opened, not downloaded yet" : "Not opened yet"}" style="margin-right:6px">${o.downloaded_at ? "✅" : o.dl_page_at ? "👀" : "⏳"}</span>` : "";
+// (orders from before tracking started get no icon)
+// Pattern download status (filled in by the download function).
+function dlStatus(o) {
+  const when = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  if (o.downloaded_at) return `✅ <b>Downloaded</b> ${when(o.downloaded_at)}${o.download_count > 1 ? ` · ${o.download_count} times (last ${when(o.last_downloaded_at)})` : ""}`;
+  if (o.dl_page_at) return `👀 <b>Opened their download page</b> ${when(o.dl_page_at)}, hasn't tapped Download yet`;
+  if (o.created_at < "2026-12-21") return `<span class="muted">Download tracking started Dec 21, so there's no info for this older order.</span>`;
+  return `⏳ <b>Not opened yet</b> — they haven't visited their download page`;
 }
 
 // ---------- Pre-orders (private work queue) ----------

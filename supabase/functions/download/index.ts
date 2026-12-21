@@ -6,6 +6,9 @@
 // download, kept in pattern-files/stamped/ only while the 1-hour link is valid, then cleaned up
 // (so they don't fill your storage). If stamping ever fails, the customer still gets the
 // original file so they're never stuck.
+//
+// The order page also calls this with { clicked: true } when the buyer taps Download, so the
+// dashboard can show whether they actually downloaded it.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
 
@@ -54,12 +57,26 @@ async function stamped(filePath: string, orderNumber: number, email: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
-    const { order_number, email } = await req.json();
+    const { order_number, email, clicked } = await req.json();
     if (!Number.isInteger(order_number) || typeof email !== "string" || !email.includes("@")) {
       return Response.json({ error: "bad request" }, { status: 400, headers: cors });
     }
     const { data: files, error } = await db.rpc("order_downloads", { p_order_number: order_number, p_email: email });
     if (error) throw error;
+    // Download tracking for the dashboard ("✅ Downloaded" / "👀 Opened" / "⏳ Not opened yet").
+    // order_downloads only returns files when the order number + email match and it's paid, so
+    // nobody can mark someone else's order.
+    if ((files || []).length) {
+      const { data: o } = await db.from("orders").select("id, dl_page_at, downloaded_at, download_count").eq("order_number", order_number).single();
+      if (o) {
+        const now = new Date().toISOString();
+        const patch = clicked
+          ? { downloaded_at: o.downloaded_at || now, last_downloaded_at: now, download_count: (o.download_count || 0) + 1 }
+          : o.dl_page_at ? null : { dl_page_at: now };
+        if (patch) { const { error: tErr } = await db.from("orders").update(patch).eq("id", o.id); if (tErr) console.error("track", tErr); }
+      }
+    }
+    if (clicked) return Response.json({ ok: true }, { headers: cors });
     cleanup().catch((e) => console.error("cleanup", e));
     const out = [];
     for (const f of files || []) {
@@ -68,7 +85,10 @@ Deno.serve(async (req) => {
         try { path = await stamped(f.file_path, order_number, email); } catch (e) { console.error("stamp failed", f.file_path, e); }
       }
       const ext = /\.zip$/i.test(f.file_path) ? "zip" : "pdf";
-      const { data } = await db.storage.from(BUCKET).createSignedUrl(path, 60 * 60, { download: `${f.name.replace(/[^\w\- ()]/g, "")}.${ext}` });
+      // Saved file name, e.g. "Pikaboo Low Sew Pattern - hookedbyceleste.pdf". Brackets are left out because
+      // storage double-encodes them (the file used to save as "...%28PDF%29.pdf").
+      const base = f.name.replace(/\s*\((pdf|zip)\)\s*/gi, " ").replace(/[^\w\- ]/g, "").replace(/\s+/g, " ").trim() || "pattern";
+      const { data } = await db.storage.from(BUCKET).createSignedUrl(path, 60 * 60, { download: `${base} - hookedbyceleste.${ext}` });
       if (data?.signedUrl) out.push({ name: f.name, url: data.signedUrl });
     }
     return Response.json({ downloads: out }, { headers: cors });
