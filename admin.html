@@ -183,7 +183,7 @@
   <div id="app" style="display:none">
     <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="tabs">☰ <span id="menu-current">Orders</span><span class="chev">▾</span></button>
     <nav class="side" id="tabs" aria-label="Dashboard sections">
-      <div class="side-group"><div class="side-label">Orders</div><button data-tab="orders" class="active">Orders</button><button data-tab="requests">Custom requests</button><button data-tab="messages">Messages</button><button data-tab="markets">Markets</button><button data-tab="salestax">Sales tax report</button></div>
+      <div class="side-group"><div class="side-label">Orders</div><button data-tab="orders" class="active">Orders</button><button data-tab="requests">Custom requests</button><button data-tab="messages">Messages</button><button data-tab="markets">Markets</button><button data-tab="salestax">Sales tax report</button><button data-tab="expenses">Supplies &amp; expenses</button></div>
       <div class="side-group"><div class="side-label">Shop</div><button data-tab="products">Products</button><button data-tab="patterns">Patterns</button><button data-tab="gallery">Gallery</button><button data-tab="reviews">Reviews &amp; FAQ</button></div>
       <div class="side-group"><div class="side-label">Website</div><button data-tab="homepage">Homepage</button><button data-tab="pages">Pages</button><button data-tab="appearance">Appearance</button></div>
       <div class="side-group"><div class="side-label">Grow</div><button data-tab="marketing">Marketing</button><button data-tab="posthelper">Post helper</button><button data-tab="traffic">Traffic</button></div>
@@ -207,6 +207,7 @@
     <section id="tab-settings" hidden></section>
     <section id="tab-app" hidden></section>
     <section id="tab-salestax" hidden></section>
+    <section id="tab-expenses" hidden></section>
     </div>
   </div>
 </main>
@@ -307,7 +308,7 @@ function startOrderWatch() {
 }
 
 // ---------- Tabs ----------
-const loaders = { orders: loadOrders, requests: loadRequests, messages: loadMessages, products: loadProducts, homepage: loadHomepage, gallery: loadGallery, reviews: loadReviews, pages: loadPages, marketing: loadMarketing, posthelper: () => renderPostHelper($("tab-posthelper"), { sb, settings }), markets: loadMarkets, traffic: loadTraffic, patterns: loadPatterns, appearance: loadAppearance, settings: loadSettings, app: loadSellerApp, salestax: loadSalesTax };
+const loaders = { orders: loadOrders, requests: loadRequests, messages: loadMessages, products: loadProducts, homepage: loadHomepage, gallery: loadGallery, reviews: loadReviews, pages: loadPages, marketing: loadMarketing, posthelper: () => renderPostHelper($("tab-posthelper"), { sb, settings }), markets: loadMarkets, traffic: loadTraffic, patterns: loadPatterns, appearance: loadAppearance, settings: loadSettings, app: loadSellerApp, salestax: loadSalesTax, expenses: loadExpenses };
 function showTab(name) {
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".admin-main > section").forEach((s) => (s.hidden = s.id !== "tab-" + name));
@@ -1345,6 +1346,84 @@ async function loadSalesTax() {
     ...rows.map((r) => [r.o.order_number, nyDate(r.o.created_at), r.where, r.county || "", r.rate ?? "", dollars(r.gross), dollars(r.taxable), dollars(r.tax), dollars(r.collected), r.unpaid ? "unpaid" : "yes", r.check]),
     [], ["Total", "", "", "", "", dollars(grossAll), dollars(taxableAll), dollars(taxAll), dollars(collectedAll)],
   ]);
+}
+
+// ---------- Supplies & expenses (for income taxes) ----------
+let expYear = new Date().getFullYear();
+const EXP_CATS = ["Yarn", "Clay & craft supplies", "Stuffing, eyes & notions", "Tools", "Packaging & shipping supplies", "Postage", "Patterns", "Printing & stickers", "Software & design", "Website & fees", "Ads & marketing", "Other"];
+async function loadExpenses() {
+  const el = $("tab-expenses");
+  el.innerHTML = `<p class="muted">Loading…</p>`;
+  const { data: all, error } = await sb.from("expenses").select("*").order("spent_on", { ascending: false });
+  if (error) { el.innerHTML = `<p class="error">${esc(error.message)}</p>`; return; }
+  const years = [...new Set([new Date().getFullYear(), ...all.map((e) => +e.spent_on.slice(0, 4))])].sort((a, b) => b - a);
+  const rows = all.filter((e) => +e.spent_on.slice(0, 4) === expYear);
+  const total = rows.reduce((t, e) => t + e.amount_cents, 0);
+  const group = (k) => Object.entries(rows.reduce((m, e) => ((m[e[k] || "—"] = (m[e[k] || "—"] || 0) + e.amount_cents), m), {})).sort((a, b) => b[1] - a[1]);
+  const today = nyDate(new Date());
+  el.innerHTML = `<style>
+      #tab-expenses table{width:100%;border-collapse:collapse;font-size:.92rem}
+      #tab-expenses th,#tab-expenses td{padding:7px 8px;border-bottom:1px solid #0001;text-align:left;vertical-align:top}
+      #tab-expenses td.n,#tab-expenses th.n{text-align:right;white-space:nowrap}
+      #tab-expenses .tablewrap{overflow-x:auto}
+      #tab-expenses .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+    </style>
+    <div class="head"><p class="muted" style="margin:0">Everything you buy for the shop: yarn, clay, stuffing, packaging, postage, patterns, apps. Give the yearly total to whoever does your income taxes (or type it in yourself): it lowers the profit you pay tax on.</p>
+      <select id="exyear" style="width:auto">${years.map((y) => `<option ${y === expYear ? "selected" : ""}>${y}</option>`).join("")}</select></div>
+    <div class="stats" style="margin-top:12px">
+      <div class="card"><b>${money(total)}</b>Spent in ${expYear}</div>
+      <div class="card"><b>${rows.length}</b>Purchases</div>
+      <div class="card"><b>${rows.filter((e) => e.receipt_path).length}</b>With a receipt photo</div>
+    </div>
+    <div class="card"><h3>➕ Add a purchase</h3>
+      <form id="exform"><div class="grid2">
+        <label>Date <input type="date" name="spent_on" value="${today}" required></label>
+        <label>Store <input name="store" placeholder="Temu, AliExpress, Michaels…" list="exstores" required></label>
+        <label>Amount ($, total paid) <input name="amount" type="number" step="0.01" min="0" required></label>
+        <label>Category <select name="category">${EXP_CATS.map((c) => `<option>${c}</option>`).join("")}</select></label>
+      </div>
+      <label>What you bought <input name="description" placeholder="e.g. 10 skeins chenille yarn, pastel colors"></label>
+      <label>Receipt photo or screenshot (optional) <input type="file" name="receipt" accept="image/*,application/pdf"></label>
+      <datalist id="exstores">${[...new Set(["Temu", "AliExpress", "Michaels", "Amazon", "Joann", "Hobby Lobby", "USPS", ...all.map((e) => e.store)])].map((s) => `<option value="${esc(s)}">`).join("")}</datalist>
+      <button class="btn">Save purchase</button></form>
+      <p class="muted" style="font-size:.85rem;margin:8px 0 0">Tip: for Temu / AliExpress, open the order in the app and screenshot it: the order page shows the date and total.</p></div>
+    ${rows.length ? `<div class="card"><h3>By category</h3><div class="tablewrap"><table>${group("category").map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${money(v)}</td></tr>`).join("")}<tr><th>Total</th><th class="n">${money(total)}</th></tr></table></div></div>` : ""}
+    <div class="card"><h3>Purchases in ${expYear}</h3>
+      ${rows.length ? `<div class="tablewrap"><table><tr><th>Date</th><th>Store</th><th>What</th><th>Category</th><th class="n">Amount</th><th></th></tr>
+      ${rows.map((e) => `<tr><td>${e.spent_on}</td><td>${esc(e.store)}</td><td>${esc(e.description)}${e.source === "gmail" ? ` <span class="pill">from Gmail</span>` : ""}</td><td>${esc(e.category)}</td><td class="n">${money(e.amount_cents)}</td>
+        <td class="n">${e.receipt_path ? `<button class="btn small secondary" data-rcpt="${esc(e.receipt_path)}">🧾</button> ` : ""}<button class="btn small secondary" data-exdel="${e.id}" title="Delete">✕</button></td></tr>`).join("")}</table></div>
+      <button class="btn small secondary" id="ex-csv" style="margin-top:10px">⬇ Download ${expYear} as spreadsheet</button>` : `<p class="muted">Nothing logged for ${expYear} yet.</p>`}</div>`;
+  $("exyear").onchange = (e) => { expYear = +e.target.value; loadExpenses(); };
+  $("exform").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const f = new FormData(ev.target), btn = ev.target.querySelector("button"); btn.disabled = true;
+    let receipt_path = null;
+    const file = f.get("receipt");
+    if (file && file.size) {
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      receipt_path = `${f.get("spent_on").slice(0, 4)}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const { error: upErr } = await sb.storage.from("receipts").upload(receipt_path, file, { contentType: file.type });
+      if (upErr) { toast("Receipt upload failed: " + upErr.message); btn.disabled = false; return; }
+    }
+    const { error: insErr } = await sb.from("expenses").insert({ spent_on: f.get("spent_on"), store: f.get("store").trim(), description: (f.get("description") || "").trim(), category: f.get("category"), amount_cents: toCents(f.get("amount")), receipt_path });
+    btn.disabled = false;
+    if (insErr) { toast(insErr.message); return; }
+    toast("Saved"); expYear = +f.get("spent_on").slice(0, 4); loadExpenses();
+  };
+  el.querySelectorAll("[data-rcpt]").forEach((b) => b.onclick = async () => {
+    const { data } = await sb.storage.from("receipts").createSignedUrl(b.dataset.rcpt, 300);
+    if (data?.signedUrl) open(data.signedUrl, "_blank"); else toast("Couldn't open the receipt");
+  });
+  el.querySelectorAll("[data-exdel]").forEach((b) => b.onclick = async () => {
+    const e = all.find((x) => x.id === b.dataset.exdel);
+    if (!confirm(`Delete ${e.store} ${money(e.amount_cents)} (${e.spent_on})?`)) return;
+    if (e.receipt_path) await sb.storage.from("receipts").remove([e.receipt_path]);
+    const { error: delErr } = await sb.from("expenses").delete().eq("id", e.id);
+    toast(delErr ? delErr.message : "Deleted"); loadExpenses();
+  });
+  $("ex-csv")?.addEventListener("click", () => downloadCSV(`expenses-${expYear}`, [["Date", "Store", "What", "Category", "Amount", "Receipt photo"],
+    ...rows.slice().reverse().map((e) => [e.spent_on, e.store, e.description, e.category, dollars(e.amount_cents), e.receipt_path ? "yes" : ""]),
+    [], ["Total", "", "", "", dollars(total)]]));
 }
 
 // ---------- Spreadsheet downloads ----------
