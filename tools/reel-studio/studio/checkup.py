@@ -156,14 +156,16 @@ def fix(p, ids, data_dir, pid):
         ends = q["shots"][0]["dur"] + (q["shots"][-1]["dur"] if len(q["shots"]) > 1 else 0)
         mid = max(0.1, T - ends)
         k = max(0.3, min(3.0, (target - ends) / mid)) if len(q["shots"]) > 2 else 1
-        q, _ = apply_ops(q, [{"op": "all_shots", "length_factor": k, "speed_factor": 1 / k if k < 1 else 1}])
+        # ASMR is about the real sound: show less of each step instead of speeding it (and its sound) up
+        asmr = q.get("pace") == "asmr"
+        q, _ = apply_ops(q, [{"op": "all_shots", "length_factor": k, "speed_factor": 1 / k if k < 1 and not asmr else 1}])
         if total(q) > hi and len(q["shots"]) > 1:      # still long: shorten the reveal too
             over = total(q) - (hi - 2)
             last = q["shots"][-1]
             q, _ = apply_ops(q, [{"op": "set_shot", "index": -1, "seconds": max(2.5, last["dur"] - over)}])
         notes.append(f"Now {total(q):.0f}s long.")
     if "pace" in ids:
-        q, _ = apply_ops(q, [{"op": "all_shots", "speed_factor": 1.3, "length_factor": 0.72}])
+        q, _ = apply_ops(q, [{"op": "all_shots", "speed_factor": 1.0 if q.get("pace") == "asmr" else 1.3, "length_factor": 0.72}])
         notes.append("Steps are quicker now.")
     if "fit" in ids:
         for c in q["captions"]:

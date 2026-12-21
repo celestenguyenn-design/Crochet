@@ -17,8 +17,10 @@ PACES = {  # beats per step, source speed, ramp
 POSITIONS = ("top", "middle", "bottom", "bottom2")
 
 
-MY_TEXT = ("#ffffff", "#d0703c", 4)   # her caption colors: white letters, warm orange outline, outline width
-MY_FONT = "Mali-SemiBold"     # her chosen font: every reel uses it (still changeable per reel in the editor)
+# Her caption look (the glow snowman reel she approved): Gaegu Bold, white letters, pink outline.
+MY_TEXT = ("#ffffff", "#d0587e", 7)   # fill, outline, outline width
+MY_FONT = "Gaegu-Bold"        # every reel uses it (still changeable per reel in the editor)
+MY_SIZE = 86                  # Gaegu is a small-bodied font: it needs to be set bigger than the others
 
 def new_project(name):
     return dict(
@@ -224,7 +226,8 @@ def retime_captions(p, old_starts):
         sid = c.get("shot")
         if sid in starts:
             a, b = starts[sid]
-            c["start"], c["end"] = round(a + c.get("lead", 0), 3), round(b, 3)
+            c["start"] = round(a + c.get("lead", 0), 3)
+            c["end"] = round(min(b, c["start"] + c["hold"]) if c.get("hold") else b, 3)
         c["start"] = min(c["start"], t)
         c["end"] = min(max(c["end"], c["start"] + 0.2), t)
 

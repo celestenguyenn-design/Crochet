@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import tunes
 from .engine import FLAVORS, SFX_THEMES
-from .project import MY_FONT, MY_TEXT, apply_ops, auto_edit, beat, keep_range, link_captions, retime_captions, total
+from .project import MY_FONT, MY_SIZE, MY_TEXT, apply_ops, auto_edit, beat, keep_range, link_captions, retime_captions, total
 from .writer import fit_name, has_pattern, material, no_emoji, thing_of, wrap2
 
 ANIMS = ["fade", "pop", "words", "type", "bounce", "slide"]
@@ -107,8 +107,9 @@ SHOWCASE_LINES = ["up close", "the other side", "my new favorite", "for scale", 
 FROM_SCRATCH = re.compile(r"started as|ball of|from (yarn|clay|\w+) to|became this|start to finish|speedrun|hours in|"
                           r"in \d+ seconds|first try|magic ring|turns into|face goes on|attempt two|packing|look like much|watching for the face", re.I)
 REVEAL_LINES = ["meet the {thing}", "all done", "say hi", "finished!", "here it is", "and that's a wrap"]
+# never an offer ("would you want one?"): some pieces follow other makers' designs and aren't hers to sell
 QUESTIONS = ["keep it or gift it?", "what should i name it?", "which color next?",
-             "would you want one?", "should i make more?"]
+             "what should i make next?", "should i make more?"]
 EMOJI_FOR = [(r"bee", "🐝"), (r"frog", "🐸"), (r"bear|teddy", "🧸"), (r"bunny|rabbit", "🐰"), (r"cat|kitty", "🐱"),
              (r"panda", "🐼"), (r"duck", "🦆"), (r"octopus", "🐙"), (r"whale", "🐳"), (r"penguin", "🐧"),
              (r"flower|tulip|rose|bouquet", "🌷"), (r"sunflower", "🌻"), (r"heart|valentine", "💖"), (r"mushroom", "🍄"),
@@ -382,8 +383,9 @@ def build(p, r, seed=None, music_dir=None):
     ops = [{"op": "set_flavor", "name": r["flavor"]}]
     for k in ("font", "anim", "transition", "reveal", "grade"):
         ops.append({"op": "set_style", "key": k, "value": r[k]})
-    # her caption look on every reel: white Mali letters with a warm orange outline (the "applying resin" look)
-    ops += [{"op": "set_style", "key": "fill", "value": MY_TEXT[0]},
+    # her caption look on every reel: white Gaegu letters with a pink outline
+    ops += [{"op": "set_style", "key": "size", "value": MY_SIZE},
+            {"op": "set_style", "key": "fill", "value": MY_TEXT[0]},
             {"op": "set_style", "key": "stroke", "value": MY_TEXT[1]},
             {"op": "set_style", "key": "stroke_w", "value": MY_TEXT[2]}]
     ops.append({"op": "set_sfx", "theme": r["sfx"], "volume": 0.5 if r["pace"] == "asmr" else 0.6})
@@ -470,9 +472,7 @@ def build(p, r, seed=None, music_dir=None):
         stickers.append(dict(kind="text", text="sound on", style="pill", font=font, color=color,
                              start=round(hook_end, 2), end=round(hook_end + 2.5, 2), x=0.5, y=0.21, scale=0.4, anim="pop", rot=0))
     if not fmt.get("quick"):       # the order reel ends clean, on the piece
-        stickers.append(dict(kind="text", text=question, style=r["sticker_style"], font=font, color=color,
-                             start=round(reveal_at + 1.2, 2), end=round(T, 2), x=0.5, y=0.2,
-                             scale=min(0.68, 0.2 + 0.03 * len(question)), anim=r["sticker_anim"], rot=rng.choice([-4, 0, 4])))
+        end_on_question(q, question)
     q["overlays"] = [o for o in (q.get("overlays") or []) if not o.get("magic")]
     q["recipe"] = r
     q["cc"] = r.get("cc")
@@ -480,6 +480,27 @@ def build(p, r, seed=None, music_dir=None):
     q.setdefault("style", {})["safe"] = True     # text clear of the app's buttons and caption
     q["loop"] = True        # the end eases back into the start: people rewatch without noticing
     return q, dict(hook=hook, stickers=stickers, song=song, question=question)
+
+
+def end_on_question(q, question):
+    """The ending, the way her own edits do it: the reveal line at the top in her caption look, then the
+    question takes its place. (It used to be a rainbow / neon sticker that spun in at an angle, which is
+    the kind of thing that makes a reel look like a template app made it.)"""
+    last = q["shots"][-1]
+    a = total(q) - last["dur"]
+    rev = next((c for c in q["captions"] if c.get("shot") == last["id"] and c.get("pos") == "bottom"), None)
+    lead = 0.45
+    if rev is not None and (rev.get("text") or "").strip():
+        if last["dur"] < 3.4:          # no room for two lines one after the other: keep the reveal line
+            rev.update(pos="top", role="reveal")
+            return
+        hold = round(max(1.5, min(2.6, last["dur"] * 0.42)), 2)
+        rev.update(pos="top", role="reveal", lead=lead, hold=hold, start=round(a + lead, 3), end=round(a + lead + hold, 3))
+        lead = round(lead + hold + 0.15, 2)
+    elif rev is not None:
+        q["captions"].remove(rev)
+    q["captions"].append(dict(id=__import__("uuid").uuid4().hex[:8], start=round(a + lead, 3), end=round(total(q), 3),
+                              text=wrap2(question), pos="top", shot=last["id"], lead=lead, role="question"))
 
 
 def describe(r, song=None):

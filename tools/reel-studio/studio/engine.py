@@ -198,10 +198,13 @@ class VideoShot:
         if enhance:
             vf.append(ENHANCE_VF)
         vf.append("format=rgb24")
+        import tempfile
+        self.errlog = tempfile.TemporaryFile()      # a file, not a pipe: a chatty clip can't stall the export
         self.proc = subprocess.Popen(
             ["ffmpeg", "-v", "error", "-nostdin", "-ss", f"{shot['in']:.3f}", "-t", f"{src_len + 0.2:.3f}",
              "-i", str(path), "-vf", ",".join(vf), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            stdout=subprocess.PIPE, stderr=self.errlog)
+        self.path = Path(path)
         self.src_len, self.index, self.last = src_len, -1, Image.new("RGB", (self.w, self.h), (240, 220, 215))
 
     def frame(self, i):
@@ -211,6 +214,17 @@ class VideoShot:
             size = self.w * self.h * 3
             buf = self.proc.stdout.read(size)
             if len(buf) < size:
+                if self.index < 0:      # not one frame came out: say so instead of exporting a blank shot
+                    why = ""
+                    try:
+                        self.proc.wait(timeout=5)
+                        self.errlog.seek(0)
+                        why = self.errlog.read().decode("utf-8", "replace").strip().splitlines()[-1:]
+                        why = f" ({why[0][:200]})" if why else ""
+                    except Exception:
+                        pass
+                    raise RuntimeError(f"Couldn't read {self.path.name} at {self.shot['in']:.1f}s{why}. "
+                                       "Try importing that clip again, or remove it from the reel.")
                 break
             self.last = Image.frombytes("RGB", (self.w, self.h), buf)
             self.index += 1
@@ -219,6 +233,10 @@ class VideoShot:
     def close(self):
         try:
             self.proc.kill()
+        except Exception:
+            pass
+        try:
+            self.errlog.close()
         except Exception:
             pass
 

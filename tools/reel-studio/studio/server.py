@@ -1402,7 +1402,7 @@ def _caption_what_happens(q, pid, topic, b, prog):
         last = q["shots"][-1] if q["shots"] else None
         k = clips.index(last["media"]) + 1 if last and last["media"] in clips else None
         if k in caps and not (b or {}).get("end_text"):
-            end = [c for c in q["captions"] if c.get("shot") == last["id"] and c.get("pos") == "bottom"]
+            end = [c for c in q["captions"] if c.get("shot") == last["id"] and (c.get("role") == "reveal" or c.get("pos") == "bottom")]
             if end:
                 end[0]["text"] = wrap2(no_emoji(caps[k]))
     return q
@@ -1439,6 +1439,12 @@ async def make_it_for_me(pid: str, req: Request):
                 save(p1)
             if not topic and b.get("thing"):
                 topic = b["thing"]
+        else:       # no prompt this time: forget the clips an earlier prompt skipped / ended on / reordered
+            with LOCKS.setdefault(pid, threading.Lock()):
+                p1 = load(pid)
+                if any(k in m for m in p1["media"] for k in ("prompt_skip", "finale", "order")):
+                    brief.apply_to_media(p1, {}, [])
+                    save(p1)
         notes = body.get("notes") or []
         clip_names = [str(c) for c in (body.get("clips") or [])]
         if any(str(n).strip() for n in notes) and clip_names:
