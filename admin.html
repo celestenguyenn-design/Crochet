@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261221054902">
+<link rel="stylesheet" href="assets/style.css?v=20261221054957">
 <style>
   .list > .card { margin-bottom: 14px; }
   .head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
@@ -213,10 +213,10 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261221054902";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261221054902";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261221054902";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261221054902";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261221054957";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261221054957";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261221054957";
+import { renderPostHelper } from "./assets/post-helper.js?v=20261221054957";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -1277,7 +1277,8 @@ async function loadSalesTax() {
     const st = String(o.ship_address?.state || "").trim().toUpperCase();
     const zip = String(o.ship_address?.zip || "").slice(0, 5);
     let where, county = null, rate = null, check = "";
-    if (!phys) where = "PDF only (not taxable)";
+    if (o.payment_method === "etsy") where = "Paid on Etsy (Etsy paid the tax)";
+    else if (!phys) where = "PDF only (not taxable)";
     else if (o.fulfillment === "pickup") { where = "NY – local pickup"; county = pickupCounty; rate = countyRate[county]; }
     else if (st === "NY" || (!st && zipInfo[zip])) { where = "NY – shipped"; county = zipInfo[zip]?.county || null; rate = zipInfo[zip]?.rate ?? countyRate[county]; if (!county) check = "NY ZIP not found: pick the county by hand"; }
     else if (st) where = `Shipped to ${st} (not NY taxable)`;
@@ -1293,7 +1294,7 @@ async function loadSalesTax() {
   const nyRows = rows.filter((r) => r.where.startsWith("NY"));
   const byCounty = {};
   nyRows.forEach((r) => { const k = r.county || "(unknown county)"; (byCounty[k] ||= { county: k, rate: r.rate, taxable: 0, tax: 0, n: 0 }); byCounty[k].taxable += r.taxable; byCounty[k].tax += r.tax; byCounty[k].n++; });
-  const grossAll = sum(rows, (r) => r.gross), taxableAll = sum(nyRows, (r) => r.taxable), taxAll = sum(nyRows, (r) => r.tax), collectedAll = sum(nyRows, (r) => r.collected);
+  const grossAll = sum(rows.filter((r) => r.o.payment_method !== "etsy"), (r) => r.gross), taxableAll = sum(nyRows, (r) => r.taxable), taxAll = sum(nyRows, (r) => r.tax), collectedAll = sum(nyRows, (r) => r.collected);
   const problems = rows.filter((r) => r.check);
 
   el.innerHTML = `<style>
@@ -1304,7 +1305,7 @@ async function loadSalesTax() {
       #tab-salestax .warn{background:#fff4d6;border-radius:10px;padding:10px 12px;margin:10px 0}
       #tab-salestax ol li{margin:4px 0}
     </style>
-    <div class="head"><p class="muted" style="margin:0">Numbers for your New York sales tax return (Form ST-100), from your website orders. Etsy collects and pays NY tax on Etsy sales itself, so Etsy orders aren't in here.</p></div>
+    <div class="head"><p class="muted" style="margin:0">Numbers for your New York sales tax return (Form ST-100), from your website orders. Etsy collects and pays NY tax on Etsy sales itself, so Etsy orders aren't counted. Orders from Facebook, DMs and markets that you typed into Orders do count: they're your own sales.</p></div>
     <div class="card" style="margin-top:12px">
       <label>Tax period <select id="tq">${quarters.map((x) => `<option value="${x.key}" ${x.key === q.key ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>
       <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="tunpaid" ${taxIncludeUnpaid ? "checked" : ""} style="width:auto"> Count orders that haven't been paid yet</label>
