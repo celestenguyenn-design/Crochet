@@ -738,6 +738,46 @@ function uploadWithProgress(url, fd, onp) {
     x.onerror = () => rej(new Error("network error")); x.send(fd);
   });
 }
+// phone → this reel: scan the code, pick clips, and they land in Media (nothing is made for you)
+const PC = { run: 0 };
+function closePhoneClips() { PC.run++; $("#phoneClipsBox").classList.add("hidden"); $("#phoneClipsBox").innerHTML = ""; }
+async function phoneClips() {
+  const box = $("#phoneClipsBox");
+  if (!box.classList.contains("hidden")) return closePhoneClips();
+  const run = ++PC.run, pid = S.pid, live = () => run === PC.run && S.pid === pid && !$("#editor").classList.contains("hidden");
+  box.classList.remove("hidden"); box.innerHTML = `<p class="muted small">Making your QR code…</p>`;
+  let token;
+  try {
+    const r = await api("/api/phone/inbox", { method: "POST" });
+    if (!live()) return;
+    token = r.token;
+    box.innerHTML = `<div class="qr">${r.qr}</div><b>Scan this with your phone's camera</b>
+      <p class="muted small">Same Wi-Fi as this computer. Pick your clips and keep that page open until they all say ✓. If Windows asks about networks, allow <b>Private networks</b>.</p>
+      <p class="small pc-status">Waiting for clips…</p><button class="btn small-btn pc-close">Done</button>`;
+    $(".pc-close", box).onclick = closePhoneClips;
+  } catch (e) { if (live()) box.innerHTML = `<p class="small">Couldn't make the code: ${e.message}</p>`; return; }
+  const say = t => { const el = live() && $(".pc-status", box); if (el) el.textContent = t; };
+  let seen = 0, quiet = 0, total = 0, misses = 0;
+  while (live()) {
+    await new Promise(r => setTimeout(r, 1500));
+    if (!live()) break;
+    try {
+      const got = (await api(`/api/phone/inbox/${token}`)).files;
+      misses = 0;
+      if (got.length !== seen) { seen = got.length; quiet = 0; say(`${total + seen} received…`); continue; }
+      if (!got.length || ++quiet < 2) continue;                 // wait until nothing new has come for a moment
+      const j = await api(`/api/projects/${pid}/import-inbox`, { method: "POST", body: JSON.stringify({ token, names: got.map(f => f.name) }) });
+      const res = await watchJob(j.id, (f, m) => say(m));
+      total += res.added.length; seen = 0; quiet = 0;
+      if (S.pid === pid) await reloadProject();
+      say(`${total} clip${total === 1 ? "" : "s"} added ✓ You can send more.`);
+    } catch (e) {
+      if (++misses < 3) continue;
+      if (live()) { say("Stopped: " + e.message + " Click the button again for a new code."); PC.run++; }
+    }
+  }
+  if (run === PC.run) closePhoneClips();                        // left the reel: put the code away
+}
 function setBar(bar, f, msg) { $("div", bar).style.width = f * 100 + "%"; $("span", bar).textContent = msg; }
 async function watchJob(id, onp) {
   for (;;) {
@@ -795,6 +835,7 @@ function bind() {
   });
   // media
   $("#fileInput").onchange = e => uploadFiles(e.target.files);
+  $("#phoneClipsBtn").onclick = phoneClips;
   const dz = $("#dropZone");
   ["dragover", "dragenter"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); }));
   ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove("over")));

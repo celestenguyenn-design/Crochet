@@ -254,6 +254,8 @@ Keys: Space play/pause · ←/→ one frame (Shift: one beat) · Ctrl+Z / Ctrl+S
 - **🖼 Cover** (top bar): slide to any frame (or jump to the hook, best moment or reveal), type a title in
   one of the 6 text styles, drag it into place, and **Save JPG** (1080×1920, plus the 4:5 crop your profile
   grid shows). Covers are kept in the reel's `covers` folder.
+- **📱 Send from my phone** (editor → Media): scan the QR code, pick clips on your phone and they land in the reel
+  you have open, over your Wi-Fi. Use it with **✏️ Edit it myself** to add clips a few at a time as you film.
 - **📱 Phone** (top bar, or *Send to phone* after an export): a QR code that opens your newest export and cover
   on your phone over your Wi-Fi, with Download buttons (iPhone: Files → Downloads → Share → Save Video).
   Only those files are shared, behind a random link that expires after 24 hours or when you press

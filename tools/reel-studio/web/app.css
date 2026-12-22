@@ -252,3 +252,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lib-sfx { min-width: 0; }
 .lib-sfx .sfx-hear { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-sfx .sfx-add { flex: none; }
+
+/* phone clips into the open reel */
+#phoneClipsBtn { margin-top: 8px; }
+.phone-clips { text-align: center; background: var(--panel2); border-radius: 14px; padding: 12px; margin-top: 8px; }
+.phone-clips .qr { max-width: 220px; margin: 0 auto 10px; box-sizing: border-box; }
+.phone-clips .qr svg { width: 100%; height: auto; display: block; }
