@@ -1541,8 +1541,8 @@ async def make_it_for_me(pid: str, req: Request):
                             f"Mood: {vibe}." if vibe != "surprise" else ""]
                     plan = planner.make_plan(p0, DATA / pid, planner.CALM if r["format"] == planner.CALM else "story", topic, said,
                                              " ".join(x for x in more if x), lambda f, m: prog(0.2 + 0.3 * f, m))
-                    if not topic and not body.get("no_guess") and plan["piece"].strip():
-                        topic = guessed[0] = plan["piece"].strip().lower()[:40]
+                    if not topic and not body.get("no_guess") and plan["name"].strip():
+                        topic = guessed[0] = " ".join(plan["name"].lower().split()[:4])
                         p0["name"] = topic
                 except Exception as e:
                     traceback.print_exc()

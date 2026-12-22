@@ -34,8 +34,8 @@ SHOT = {"type": "object", "required": ["clip", "start", "seconds", "speed", "zoo
         "properties": {"clip": {"type": "integer"}, "start": NUM, "seconds": NUM, "speed": NUM, "zoom": NUM,
                        "x": NUM, "y": NUM, "caption": STR, "why": STR}}
 SCHEMA = {"type": "object",
-          "required": ["piece", "finished", "idea", "title_small", "title_big", "hook", "shots", "ending", "question", "missing"],
-          "properties": {"piece": STR, "finished": {"type": "boolean"}, "idea": STR, "title_small": STR, "title_big": STR,
+          "required": ["piece", "name", "finished", "idea", "title_small", "title_big", "hook", "shots", "ending", "question", "missing"],
+          "properties": {"piece": STR, "name": STR, "finished": {"type": "boolean"}, "idea": STR, "title_small": STR, "title_big": STR,
                          "hook": STR, "shots": {"type": "array", "items": SHOT}, "ending": STR, "question": STR,
                          "missing": {"type": "array", "items": STR}}}
 
@@ -43,12 +43,15 @@ RULES = """Rules:
 - Only say what you can see or what the maker told you. Never guess a step, a material, a time or a reason.
 - "finished" is true only if a clip shows the piece completely put together. If it isn't, never say or hint that it's done
   (no "all done", "ta-da", "finished"): end on the best view so far, with an ending line that is honest about it.
+- name is what the piece is called in 1 to 4 lowercase words ("eevee plush", "crochet critter"): use the maker's own name for it if
+  there is one, a character's name only if you are sure, and never more than you can tell.
 - Pick moments where the hands are working and the piece is in view. Skip setup, empty desk, blur, reaching for the phone.
 - The most satisfying moments are slow pull-throughs where a strand of yarn keeps getting longer. Use them at real speed if there
   are any. Quick tugs don't count.
 - Keep the making in the order it happened. Don't put two shots from the same clip and the same framing side by side unless one is closer.
 - Words: lowercase, short, plain, like a real maker texting a friend. No emoji, no hype, no em dashes, no hashtags.
   title_small is a few lowercase words that lead into the name; title_big is just the piece's name (1-3 words).
+  Captions say something a friend would, not a label of what the picture already shows.
   Write your own words: never "let's crochet a".
 - Never offer a pattern, a sale or "want one?" unless the maker's own notes say so.
 - start is in seconds inside the clip. seconds is how long the shot lasts in the reel. speed is 1 (real time) to 4.
@@ -179,6 +182,8 @@ def make_plan(p, project_dir, style="story", topic="", notes=None, extra="", pro
     base = ("You are the editor for a small handmade crochet and polymer clay shop, planning one vertical reel (Instagram, TikTok, "
             "Shorts) from the maker's own clips.\n\nClips, in filming order:\n" + "\n".join(lines)
             + (f"\n\nThe maker says the piece is: {topic}" if topic else "")
+            + (f"\n\nThe maker called this project: {p['name']}"
+               if not topic and str(p.get("name") or "").strip().lower() not in ("", "my reel", "untitled reel") else "")
             + (f"\n\nThe maker's notes: {extra}" if extra else "")
             + f"\n\nStyle: {STYLES.get(style, STYLES['story'])}\n\n{RULES}")
     pics = _look(clips, d, prog)
