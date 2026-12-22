@@ -59,7 +59,7 @@ document.getElementById("form").addEventListener("submit", async (e) => {
     ({ data: o } = await sb.rpc("lookup_order", { p_order_number: o.order_number, p_email: f.get("email") }));
   }
   const stepList = o.fulfillment === "digital" ? [STEPS[0], ["paid", "Payment confirmed", "💳"], ["dl", "Ready to download", "📄"]]
-    : o.fulfillment === "shipping" ? [STEPS[0], STEPS[1], ["shipped", "Shipped", "📦"]] : STEPS;
+    : o.fulfillment === "shipping" ? [STEPS[0], STEPS[1], ["ready", "Finished, shipping soon", "🎀"], ["shipped", "Shipped", "📦"]] : STEPS;
   const idx = o.fulfillment === "digital" ? (o.payment_status === "paid" ? 2 : 0) : stepList.findIndex(([k]) => k === o.status);
   const steps = o.status === "cancelled" ? `<p class="notice"><b>This order was cancelled.</b> Message me if that's a surprise!</p>`
     : `<div class="steps" style="grid-template-columns:repeat(${stepList.length},1fr)">${stepList.map(([k, l, ic], i) => `<div class="step ${i <= idx ? "done" : ""} ${i === idx ? "current" : ""}"><span>${ic}</span>${l}</div>`).join("")}</div>`;

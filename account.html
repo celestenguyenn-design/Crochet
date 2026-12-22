@@ -78,7 +78,7 @@ async function accountView(user) {
       <div class="card"><h2 style="margin-top:0">My orders</h2>
         ${list.length ? list.map((o) => `<a class="order-row" href="order.html?n=${o.order_number}">
           <span><b>Order #${o.order_number}</b><br><span class="muted">${new Date(o.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })} · ${esc(o.items.map((i) => (i.quantity > 1 ? i.quantity + " × " : "") + i.name).join(", "))}</span></span>
-          <span style="text-align:right;white-space:nowrap">${money(o.total_cents)}<br><span class="muted">${o.fulfillment === "digital" ? (o.payment_status === "paid" ? "Ready to download" : "Waiting for payment") : esc(STATUS[o.status] || o.status)}</span></span></a>`).join("")
+          <span style="text-align:right;white-space:nowrap">${money(o.total_cents)}<br><span class="muted">${o.fulfillment === "digital" ? (o.payment_status === "paid" ? "Ready to download" : "Waiting for payment") : esc(o.status === "ready" && o.fulfillment === "shipping" ? "Finished, shipping soon" : STATUS[o.status] || o.status)}</span></span></a>`).join("")
         : `<p class="muted">No orders yet! <a href="shop.html">Go shopping</a> 🛍️</p>`}
       </div>
       <form class="card" id="details"><h2 style="margin-top:0">My details</h2>
