@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from . import claude, kinetic, title
-from .project import beat, close_zoom, keep_range, retime_captions, total
+from .project import beat, close_zoom, film_order, keep_range, retime_captions, total
 from .vision import frame_jpeg
 from .writer import ai_made, no_emoji, wrap2
 
@@ -127,7 +127,7 @@ def _frame(m, d, t):
 
 def usable(p):
     ms = [m for m in p["media"] if not ai_made(m) and m.get("proxy") and not m.get("skip") and not m.get("prompt_skip")]
-    return sorted(ms, key=lambda m: (m.get("order", 999), m["name"]))
+    return film_order(ms)
 
 
 def _look(clips, d, prog):

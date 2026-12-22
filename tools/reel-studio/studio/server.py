@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import aivideo, cc as wordcaps, analyze, assistant, engine, music_gen, narrator, speech, trends, update, variations, writer
-from .project import PACES, apply_ops, auto_edit, new_project
+from .project import PACES, apply_ops, auto_edit, film_order, new_project
 
 ROOT = engine.ROOT
 WEB = ROOT / "web"
@@ -1194,6 +1194,40 @@ def phone_inbox():
     return phone.open_inbox(DATA / "_inbox")
 
 
+def _phone_home(new=False):
+    """The phone link you save once: anything sent to it lands in the drop folder."""
+    from . import phone
+    f, d = DATA / "_phone.json", drop_dir()
+    if d is None:
+        raise ValueError("Couldn't open the drop folder.")
+    try:
+        key = json.loads(f.read_text())["key"]
+    except (OSError, ValueError, KeyError):
+        if not new:
+            return None
+        import secrets
+        key = secrets.token_urlsafe(16)
+        f.write_text(json.dumps(dict(key=key)))
+    return phone.open_home(key, d)
+
+
+@app.post("/api/phone/home")
+def phone_home():
+    try:
+        return _phone_home(new=True)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.on_event("startup")
+def _phone_link_on():
+    """Once you've set up the phone link, it works whenever Reel Studio is open."""
+    try:
+        _phone_home()
+    except Exception as e:
+        print("phone link:", e)
+
+
 @app.get("/api/phone/inbox/{token}")
 def phone_inbox_files(token: str):
     from . import phone
@@ -1386,7 +1420,7 @@ def _caption_what_happens(q, pid, topic, b, prog):
     from .writer import no_emoji, wrap2
     caps = (b or {}).get("captions") or {}
     if caps:
-        names = [m["name"] for m in sorted((m for m in q["media"] if not writer.ai_made(m)), key=lambda m: m["name"])]
+        names = [m["name"] for m in film_order(m for m in q["media"] if not writer.ai_made(m))]
         clips = (b or {}).get("_clips") or names
         t = 0.0
         for i, s in enumerate(q["shots"]):
@@ -1430,7 +1464,7 @@ async def make_it_for_me(pid: str, req: Request):
         b = {}
         if prompt:
             prog(0.01, "Reading what you asked for…")
-            clips = [str(c) for c in (body.get("clips") or [])] or sorted(m["name"] for m in load(pid)["media"] if not writer.ai_made(m))
+            clips = [str(c) for c in (body.get("clips") or [])] or [m["name"] for m in film_order(m for m in load(pid)["media"] if not writer.ai_made(m))]
             b = brief.understand(prompt, clips)
             b["_clips"] = clips
             with LOCKS.setdefault(pid, threading.Lock()):
@@ -1710,6 +1744,8 @@ def _drop_files(d, settle=8.0):
     """Clips in the drop folder, and whether they've finished copying (untouched for a few seconds)."""
     out, ready = [], True
     now = time.time()
+    if any(now - f.stat().st_mtime < 60 for f in d.glob("*.part")):       # the phone is still sending one
+        ready = False
     for f in sorted(d.iterdir(), key=lambda f: f.name.lower()):
         try:
             if not f.is_file() or not engine.kind_of(f):

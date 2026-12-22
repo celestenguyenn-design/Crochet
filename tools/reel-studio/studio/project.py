@@ -95,6 +95,17 @@ def kept_highlights(m, window=4.0):
     return [[round(lo + i * step, 2), round(lo + (i + 1) * step, 2), 0.6] for i in range(n)]
 
 
+def film_order(media):
+    """Clips in the order they were filmed. Phones number them (IMG_5603, IMG_5604…), and that beats the order they
+    were tapped in, which is often newest first. Any clip without a number: by name. Your prompt's order wins."""
+    import re
+    media = list(media)
+    nums = {m["name"]: re.search(r"(?:IMG|DSC|DSCF|MVI|PXL|VID)_?(\d{4,})", m["name"], re.I) for m in media}
+    if media and all(nums.values()):
+        return sorted(media, key=lambda m: (m.get("order", 999), int(nums[m["name"]][1]), m["name"]))
+    return sorted(media, key=lambda m: (m.get("order", 999), m["name"]))
+
+
 def finale_of(media):
     """Which file shows the finished piece. Usually the last one, but a photo or a calm, detailed clip
     (the piece held still, turning slowly) near the end wins if it clearly looks more like a reveal."""
@@ -127,9 +138,8 @@ def auto_edit(p, pace=None, max_steps=7):
     cfg = PACES.get(pace, PACES["calm"])
     p["pace"] = pace
     # your own clips only (not the moving photos / studio backgrounds the AI tools made)
-    media = sorted((m for m in p["media"] if not str(m["name"]).startswith(("alive-", "studio-"))
-                    and not m.get("skip") and not m.get("prompt_skip")),
-                   key=lambda m: (m.get("order", 999), m["name"]))       # your prompt's order, else filming order
+    media = film_order(m for m in p["media"] if not str(m["name"]).startswith(("alive-", "studio-"))
+                    and not m.get("skip") and not m.get("prompt_skip"))       # your prompt's order, else filming order
     media = [dict(m, highlights=kept_highlights(m), all_highlights=m.get("highlights") or []) for m in media]     # only what you kept when trimming
     if not media:
         raise ValueError("Import some clips or photos first.")

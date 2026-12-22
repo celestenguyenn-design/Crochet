@@ -55,7 +55,7 @@ INBOX_TTL = 3 * 3600
 UPLOAD_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".3gp", ".jpg", ".jpeg", ".png", ".webp", ".heic"}
 MAX_UPLOAD = 6 * 1024 ** 3
 
-UPLOAD_PAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+UPLOAD_PAGE = r"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Send clips to Reel Studio</title><style>
 body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#0f0d12;color:#f3eef6;padding:20px 16px 40px}
 h1{font-size:22px;margin:4px 0 6px}p{color:#b8aec4;line-height:1.5;font-size:15px}
@@ -64,22 +64,24 @@ label.pick{display:block;text-align:center;padding:22px;border-radius:16px;backg
 .bar{height:8px;background:#2c2735;border-radius:6px;margin-top:8px;overflow:hidden}.bar div{height:100%;width:0;background:linear-gradient(135deg,#ff7eb6,#ffb37e)}
 .ok{color:#7ee0a8;font-weight:700}.err{color:#ff8a8a}#done{display:none;text-align:center;font-size:18px;margin-top:20px}
 </style></head><body><h1>✦ Send clips to Reel Studio</h1>
-<p>Pick your clips, <b>in the order you filmed them</b> if you can. Keep this page open until they all say ✓.</p>
+<p>Pick your clips in any order: they get put in the order you filmed them. Keep this page open until they all say ✓.</p>
 <label class="pick">📤 Choose videos &amp; photos<input id="f" type="file" accept="video/*,image/*" multiple hidden></label>
 <div id="list"></div><div id="done">✓ All sent! Look at your computer.</div>
 <script>
-let n=0;const list=document.getElementById('list');
+let n=0,batch='';const list=document.getElementById('list');
 document.getElementById('f').onchange=async e=>{
- const files=[...e.target.files];e.target.value='';document.getElementById('done').style.display='none';
+ const num=f=>+(/(?:IMG|DSC|DSCF|MVI|PXL|VID)_?(\d{4,})/i.exec(f.name)||[])[1];
+ const files=[...e.target.files];if(files.every(num))files.sort((a,b)=>num(a)-num(b));
+ const D=new Date(),z=x=>String(x).padStart(2,'0');batch=z(D.getMonth()+1)+z(D.getDate())+z(D.getHours())+z(D.getMinutes())+z(D.getSeconds());e.target.value='';document.getElementById('done').style.display='none';
  for(const f of files){const d=document.createElement('div');d.className='f';d.innerHTML='<b></b> <span></span><div class=bar><div></div></div>';
   d.querySelector('b').textContent=f.name;list.append(d);f._el=d;}
- for(const f of files){n++;await send(f,n);}
- document.getElementById('done').style.display='block';};
+ let bad=0;for(const f of files){n++;let ok=false;for(let k=0;k<3&&!ok;k++){if(k)await new Promise(r=>setTimeout(r,2000));ok=await send(f,n);}if(!ok)bad++;}
+ const dn=document.getElementById('done');dn.textContent=bad?bad+' didn\u2019t send. Pick just those and try again.':'✓ All sent! Look at your computer.';dn.style.display='block';};
 function send(f,i){return new Promise(res=>{const x=new XMLHttpRequest(),d=f._el,s=d.querySelector('span'),b=d.querySelector('.bar div');
- x.open('POST',location.pathname+'?n='+i+'&name='+encodeURIComponent(f.name));
+ x.open('POST',location.pathname+'?n='+i+'&b='+batch+'&name='+encodeURIComponent(f.name));
  x.upload.onprogress=e=>{if(e.lengthComputable){b.style.width=(e.loaded/e.total*100)+'%';s.textContent=Math.round(e.loaded/e.total*100)+'%';}};
- x.onload=()=>{if(x.status<300){s.className='ok';s.textContent='✓';b.style.width='100%';}else{s.className='err';s.textContent=x.responseText||'failed';}res();};
- x.onerror=()=>{s.className='err';s.textContent='failed: check the Wi-Fi';res();};x.send(f);});}
+ x.onload=()=>{if(x.status<300){s.className='ok';s.textContent='✓';b.style.width='100%';}else{s.className='err';s.textContent=x.responseText||'failed';}res(x.status<300);};
+ x.onerror=()=>{s.className='err';s.textContent='failed: is Reel Studio open, and your phone on the same Wi-Fi?';res(false);};x.send(f);});}
 </script></body></html>"""
 
 
@@ -100,6 +102,22 @@ def open_inbox(folder):
     import segno
     svg = segno.make(url, error="m").svg_inline(scale=7, border=3, dark="#2a1020", light="#ffffff", omitsize=True)
     return dict(token=token, url=url, qr=svg, ip=ip)
+
+
+def open_home(key, folder):
+    """The link you save on your phone once. It doesn't expire: it works whenever Reel Studio is open, on the same Wi-Fi,
+    and all it can do is add videos and photos to the drop folder."""
+    if not ensure_server():
+        raise ValueError(_server["error"])
+    old = INBOXES.get(key)
+    INBOXES[key] = old or dict(dir=Path(folder), made=float("inf"), files=[], home=True)
+    ip = lan_ip()
+    if not ip:
+        raise ValueError("This computer doesn't seem to be on a Wi-Fi or network right now.")
+    url = f"http://{ip}:{PORT}/u/{key}"
+    import segno
+    svg = segno.make(url, error="m").svg_inline(scale=7, border=3, dark="#2a1020", light="#ffffff", omitsize=True)
+    return dict(url=url, qr=svg, folder=str(folder))
 
 
 def inbox(token):
@@ -137,16 +155,20 @@ class Handler(BaseHTTPRequestHandler):
             return self._text(400, "Bad request")
         if size <= 0 or size > MAX_UPLOAD:
             return self._text(400, "That file is too big (6 GB max).")
-        out = b["dir"] / f"{n:02d}-{name}"          # keep the order the clips were picked in
+        batch = "".join(c for c in q.get("b", [""])[0] if c.isdigit())[:10] if b.get("home") else ""
+        out = b["dir"] / f"{batch + '-' if batch else ''}{n:02d}-{name}"          # keep the order they were sent in
         tmp = out.with_suffix(out.suffix + ".part")
         left = size
-        with open(tmp, "wb") as fh:
-            while left > 0:
-                chunk = self.rfile.read(min(1 << 20, left))
-                if not chunk:
-                    break
-                fh.write(chunk)
-                left -= len(chunk)
+        try:
+            with open(tmp, "wb") as fh:
+                while left > 0:
+                    chunk = self.rfile.read(min(1 << 20, left))
+                    if not chunk:
+                        break
+                    fh.write(chunk)
+                    left -= len(chunk)
+        except OSError:                              # the phone went away in the middle
+            pass
         if left:
             tmp.unlink(missing_ok=True)
             return self._text(400, "The upload stopped part way. Try again.")
@@ -292,7 +314,10 @@ def share(title, files):
 
 def stop():
     SHARES.clear()
-    INBOXES.clear()
+    for t in [t for t, b in INBOXES.items() if not b.get("home")]:
+        INBOXES.pop(t)
+    if INBOXES:                   # your saved phone link keeps working
+        return dict(ok=True)
     h = _server["httpd"]
     _server["httpd"] = None
     if h:

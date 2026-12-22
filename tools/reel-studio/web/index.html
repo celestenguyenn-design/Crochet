@@ -29,11 +29,13 @@
     <p>Drop in your clips and Reel Studio makes the whole reel for you: edit, look, original song, captions and hashtags. Every one comes out different.</p>
     <div class="start-cards">
       <button class="start-card magic" id="magicBtn"><span class="big">✨</span><b>Make a reel for me</b><span>Drop in your clips, say what you made. Done in a couple of minutes.</span></button>
+      <button class="start-card" id="sendBtn"><span class="big">📱</span><b>Send clips from my phone</b><span>Straight to this computer over your Wi-Fi. Set it up once, then it's one tap.</span></button>
       <button class="start-card today" id="todayBtn"><span class="big">📅</span><b>What should I film today?</b><span>One idea picked for today, with exactly what to film for the first 3 seconds.</span></button>
       <button class="start-card" id="tplBtn"><span class="big">📐</span><b>Templates</b><span>Pick a ready-made style, drop in your clips, done. 10 to choose from.</span></button>
       <button class="start-card" id="ideasBtn"><span class="big">🎬</span><b>Ideas &amp; how to film</b><span id="seasonLine">What's trending, and a shot-by-shot plan for filming it.</span></button>
     </div>
   </div>
+  <div id="sendBox" class="mg-phone hidden"></div>
   <div id="dropBanner" class="hidden home-note"></div>
   <div id="outboxWrap" class="hidden">
     <div class="section-title home-sub">Ready to post <span class="muted small">(reels you approved. Nothing is posted until they're scheduled.)</span></div>
@@ -121,6 +123,7 @@
     <div class="spacer"></div>
     <button class="icon-btn" id="undo" title="Undo (Ctrl+Z)">↶</button>
     <button class="icon-btn" id="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+    <button class="btn primary" id="makeMineBtn" title="Claude plans and makes the whole reel from the clips in here">✨ Make it for me</button>
     <button class="btn" id="varBtn" title="Make 3 versions with a different flavor, pace, hook and sound effects">✨ 3 variations</button>
     <button class="btn" id="phoneBtn" title="Open your newest export on your phone (same Wi-Fi)">📱 Phone</button>
     <button class="btn" id="checkBtn" title="Engagement check: what keeps people watching, with one-tap fixes">✅ Check</button>

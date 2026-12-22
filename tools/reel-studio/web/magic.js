@@ -10,6 +10,47 @@ async function coachData(force) {
 }
 
 // ---------------------------------------------------------------- make a reel for me
+// clips in the order they were filmed: phones number them, and that beats the order they were tapped in (like film_order in project.py)
+function filmOrder(list) {
+  const num = f => +(/(?:IMG|DSC|DSCF|MVI|PXL|VID)_?(\d{4,})/i.exec(f.name) || [])[1];
+  return list.length && list.every(f => num(f)) ? [...list].sort((a, b) => num(a) - num(b))
+    : [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+}
+// the clips already in this reel → the quick questions → a finished reel
+async function makeFromProject(pid) {
+  if (MG.busy) { $("#magicModal").classList.remove("hidden"); return; }
+  const p = await api(`/api/projects/${pid}`);
+  if (!p.media.length) return toast("Add your clips first");
+  if (p.shots.length && !confirm("Make this reel for you from its clips?\n\nIt replaces the edit that's here now. Your clips stay.")) return;
+  await openMagic({ topic: /^(my|new) reel$/i.test(p.name) ? "" : p.name });
+  MG.pid = pid;
+  MG.files = filmOrder(p.media.filter(m => !/^(alive-|studio-)/.test(m.name)).map(m => ({ saved: true, name: m.name, size: 0 })));
+  renderMgFiles(); quickQuestions();
+  $("#qkWhat").value = $("#mgTopic").value;
+}
+// one phone link, saved once: clips land in the drop folder
+async function sendBox() {
+  const box = $("#sendBox"); if (!box.classList.contains("hidden")) return box.classList.add("hidden");
+  box.classList.remove("hidden"); box.innerHTML = `<p class="muted">Getting your phone link…</p>`;
+  try {
+    const r = await api("/api/phone/home", { method: "POST" });
+    box.innerHTML = `<div class="qr">${r.qr}</div><div><b>Scan this once with your phone's camera</b>
+      <ol class="small"><li>Your phone needs to be on your <b>home Wi-Fi</b>.</li>
+      <li>On the page that opens, tap <b>Share → Add to Home Screen</b>. Next time just tap that icon, no code.</li>
+      <li>Pick your clips and keep the page open until they all say ✓.</li>
+      <li>They show up right here, ready to make a reel.</li></ol>
+      <p class="muted small">Works whenever Reel Studio is open. If the icon ever stops working, scan this code again.</p></div>`;
+  } catch (e) { box.innerHTML = `<p>Couldn't make the link: ${esc(e.message)}</p>`; }
+}
+async function dropAddTo(pid) {
+  try {
+    const r = await api("/api/drop/claim", { method: "POST" });
+    const j = await api(`/api/projects/${pid}/import-inbox`, { method: "POST", body: JSON.stringify({ token: r.token, names: r.files.map(f => f.name) }) });
+    const el = $("#dropBanner"); MG.adding = true;
+    try { await watchJob(j.id, (f, m) => { el.textContent = m || "Adding your clips…"; }); } finally { MG.adding = false; }
+    toast(`${r.files.length} clip${r.files.length > 1 ? "s" : ""} added ✓`); await openProject(pid);
+  } catch (e) { toast(e.message, 5000); homeExtras(); }
+}
 function mgPage(n) {
   $$("#magicModal .mg-page").forEach(p => p.classList.toggle("hidden", +p.dataset.p !== n));
   const step = n === 5 ? 3 : n === 6 ? 2 : n;        // trimming happens just before making; quick questions = "About it"
@@ -39,12 +80,13 @@ async function openMagic(pre = {}) {
 }
 function closeMagic() {
   $("#magicModal").classList.add("hidden"); clearInterval(MG.poll);
+  if (!MG.busy && MG.last && S.pid === MG.pid && !$("#editor").classList.contains("hidden")) openProject(S.pid);     // show the reel just made here
   if (!MG.busy && !$("#home").classList.contains("hidden")) showHome();
 }
 function addMgFiles(list) {
   const ok = [...list].filter(f => /^(video|image)\//.test(f.type) || /\.(mov|mp4|m4v|webm|mkv|jpe?g|png|webp|heic)$/i.test(f.name));
   const have = new Set(MG.files.map(f => f.name));
-  MG.files = MG.files.concat(ok.filter(f => !have.has(f.name))).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  MG.files = filmOrder(MG.files.concat(ok.filter(f => !have.has(f.name))));
   if (ok.length < list.length) toast("Skipped files that aren't videos or photos");
   renderMgFiles();
 }
@@ -85,7 +127,7 @@ async function mgPhone() {
         const got = (await api(`/api/phone/inbox/${MG.inbox}`)).files;
         const have = new Set(MG.files.map(f => f.name));
         const add = got.filter(f => !have.has(f.name) && !(MG.removed || new Set()).has(f.name)).map(f => ({ name: f.name, size: f.size, remote: true }));
-        if (add.length) { MG.files = MG.files.concat(add).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); renderMgFiles(); MG.lastArrive = Date.now(); }
+        if (add.length) { MG.files = filmOrder(MG.files.concat(add)); renderMgFiles(); MG.lastArrive = Date.now(); }
         // all sent (nothing new for 5 seconds): on to the quick questions, once
         if (!MG.phoneAsked && got.length && Date.now() - (MG.lastArrive || 0) > 5000 && !$('#magicModal .mg-page[data-p="1"]').classList.contains("hidden")) {
           MG.phoneAsked = true; quickQuestions();
@@ -109,16 +151,18 @@ const stageBar = (a, b) => (f, m) => { setBar($("#mgBar"), a + (b - a) * f, m); 
 
 // home screen: clips waiting in the drop folder, and the reels approved for posting
 async function homeExtras() {
-  const home = $("#dropBanner"); if (!home) return;
+  const home = $("#dropBanner"); if (!home || MG.adding || home.contains(document.activeElement) && document.activeElement.tagName === "SELECT") return;
   try {
     const d = await api("/api/drop");
     home.classList.toggle("hidden", !d.files.length);
     if (d.files.length) {
       const n = d.files.length;
       home.innerHTML = `<b>${n} new clip${n > 1 ? "s" : ""} in your drop folder.</b> ` + (d.ready
-        ? `<button class="btn primary small-btn" id="dropGo">Make a reel from ${n > 1 ? "them" : "it"}</button>`
+        ? `<button class="btn primary small-btn" id="dropGo">Make a reel from ${n > 1 ? "them" : "it"}</button> <select id="dropTo" class="small-btn"><option value="">…or add to a reel I started</option></select>`
         : `<span class="muted small">Still copying…</span>`) + ` <span class="muted small">${esc(d.folder)}</span>`;
       const go = $("#dropGo"); if (go) go.onclick = dropClaim;
+      const to = $("#dropTo");
+      if (to) { for (const p of await api("/api/projects")) to.add(new Option(p.name, p.id)); to.onchange = () => to.value && dropAddTo(to.value); }
     }
   } catch (e) { /* the app is busy or closing: try again on the next tick */ }
   try {
@@ -133,7 +177,7 @@ async function dropClaim() {
     const r = await api("/api/drop/claim", { method: "POST" });
     await openMagic({});
     MG.inbox = r.token;
-    MG.files = r.files.map(f => ({ name: f.name, size: f.size, remote: true }));
+    MG.files = filmOrder(r.files.map(f => ({ name: f.name, size: f.size, remote: true })));
     renderMgFiles();
     homeExtras();
     if (typeof quickQuestions === "function") { MG.phoneAsked = true; quickQuestions(); }
@@ -246,8 +290,7 @@ async function mgResume(pid) {
   const p = await api(`/api/projects/${pid}`), d = p.draft || {};
   await openMagic({ topic: d.topic, prompt: d.prompt, design_by: d.design_by, story: d.story, ask: d.ask, vibe: d.vibe, idea: d.idea, week: d.mode === "week" });
   MG.pid = pid;
-  MG.files = p.media.filter(m => !/^(alive-|studio-)/.test(m.name)).map(m => ({ saved: true, name: m.name, size: 0 }))
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  MG.files = filmOrder(p.media.filter(m => !/^(alive-|studio-)/.test(m.name)).map(m => ({ saved: true, name: m.name, size: 0 })));
   MG.files.forEach(f => { f.note = (d.notes || {})[f.name] || ""; });
   if (d.mode) { MG.mode = d.mode; MG.count = d.count || 1; $$("#mgHowMany .chip").forEach(x => x.classList.toggle("active", x.dataset.mode === MG.mode)); }
   $("#mgTrimFirst").checked = !!d.trim;
@@ -646,6 +689,8 @@ async function qkGo() {
 // ---------------------------------------------------------------- wiring
 (function initMagic() {
   $("#magicBtn").onclick = () => openMagic();
+  $("#sendBtn").onclick = sendBox;
+  $("#makeMineBtn").onclick = () => makeFromProject(S.pid);
   $("#ideasBtn").onclick = showIdeas; $("#ideasBack").onclick = hideIdeas;
   $("#ideasWeek").onclick = () => openMagic({ topic: $("#ifThing").value.trim(), week: true });
   $("#ideasMagic").onclick = () => openMagic({ topic: $("#ifThing").value.trim(), idea: IF.idea });

@@ -201,7 +201,8 @@ def pick_moments(p, project_dir, craft="crochet", topic="", progress=lambda f, m
         m["fin_highlights"] = [[a, b, 1.0] for _, (a, b) in fin]       # best view of the finished piece first
     # the finished piece: the clip that most clearly shows it done (unless you chose one)
     if not any(m.get("finale") for m in p["media"]) and best_fin:
-        order = {m["name"]: k for k, m in enumerate(sorted(vids, key=lambda m: (m.get("order", 999), m["name"])))}
+        from .project import film_order
+        order = {m["name"]: k for k, m in enumerate(film_order(vids))}
         score = {n: v + 3.0 * order.get(n, 0) / max(1, len(vids) - 1) for n, v in best_fin.items()}   # later clips win ties
         top = max(score, key=score.get)
         for m in p["media"]:

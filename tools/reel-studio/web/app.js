@@ -128,7 +128,7 @@ function renderAll() {
 function renderMedia() {
   const g = $("#mediaGrid"); g.innerHTML = "";
   const used = new Set(S.p.shots.map(s => s.media));
-  for (const m of [...S.p.media].sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const m of filmOrder(S.p.media)) {
     const d = document.createElement("div"); d.className = "mitem"; d.draggable = true; d.title = m.name;
     d.style.backgroundImage = `url('${m.kind === "video" ? thumbUrl(m) : proxyUrl(m)}')`;
     if (m.kind === "video") d.style.backgroundSize = "1200% 100%", d.style.backgroundPosition = "45% 0";

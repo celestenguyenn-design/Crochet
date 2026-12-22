@@ -408,7 +408,7 @@ window.shotInspectorExtras = function (el, i, s) {
     setLay(l => {
       l.mode = mode;
       if (mode && !l.media2) { // default: the finished piece (or another clip) as the "after"
-        const others = S.p.media.filter(m => m.name !== s.media), fin = [...S.p.media].sort((a, b) => a.name.localeCompare(b.name)).pop();
+        const others = S.p.media.filter(m => m.name !== s.media), fin = filmOrder(S.p.media).pop();
         const pick = fin && fin.name !== s.media ? fin : others[0] || media(s.media);
         l.media2 = pick.name; l.in2 = pick.highlights?.length ? Math.max(0, (pick.highlights[0][0] + pick.highlights[0][1]) / 2 - (s.out - s.in) / 2) : 0;
       }
