@@ -342,7 +342,8 @@
 <div class="modal hidden" id="aiModal">
   <div class="modal-card">
     <h2>Turn on the free AI</h2>
-    <p>Reel Studio's AI runs on your own computer with <b>Ollama</b>: free, private, no subscription.</p>
+    <p><b>Best: Claude.</b> If you have a paid Claude plan, install Claude Code, then sign in once: open PowerShell and run <code>claude auth login</code>. It counts toward your plan's limits, and small still pictures from your clips are sent to Claude.</p>
+    <p><b>Or free:</b> an AI on your own computer with <b>Ollama</b>: private, no subscription, less clever.</p>
     <ol>
       <li>Install Ollama from <b>ollama.com</b> and open it.</li>
       <li>Open a terminal (Windows: PowerShell) and run:<pre>ollama pull qwen2.5:7b</pre>(a one-time ~4.7 GB download)</li>
@@ -604,6 +605,7 @@ clay charm"></textarea>
         <div id="qkKind" class="chips qk-kind">
           <button class="chip active" data-k="">✨ You decide</button>
           <button class="chip" data-k="reveal">👀 Finished piece first, then how I made it</button>
+          <button class="chip" data-k="title">🔠 Big title, calm shots</button>
           <button class="chip" data-k="order">🛍 Make an order with me</button>
           <button class="chip" data-k="process">⏩ The making, start to finish</button>
           <button class="chip" data-k="calm">🫧 Calm and satisfying</button>
@@ -635,6 +637,7 @@ clay charm"></textarea>
           <div class="section-title">What makes this one yours</div>
           <div id="mgAbout" class="about-chips"></div>
           <div id="mgBrief" class="mg-brief hidden"></div>
+        <div id="mgPlan" class="mg-brief hidden"></div>
           <div class="mg-actions">
             <a class="btn primary" id="mgDownload">⬇ Download</a>
             <button class="btn" id="mgPhone">📱 Send to phone</button>

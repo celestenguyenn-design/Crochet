@@ -116,7 +116,7 @@ def inspect(p, video, project_dir=None, craft="crochet"):
     try:
         from . import vision
         vs = vision.status()
-        if vs["ready"]:
+        if vs["ready"] and not p.get("plan"):          # Claude already checked each planned moment
             for i, s in enumerate(shots[1:-1], start=1):
                 if s.get("kind") != "video":
                     continue
@@ -182,6 +182,8 @@ def fix(p, findings):
         i = fx.get("step")
         s = q["shots"][i] if i is not None and i < len(q["shots"]) else None
         op, done = fx["op"], False
+        if op == "next_moment" and s and q.get("plan"):
+            continue                     # planned moments go with the words: don't swap them for a guess
         if op == "next_moment" and s:
             used[s["media"]] = [u for u in used.get(s["media"], []) if abs(u - s["in"]) > 1e-3]
             done = _move_to_next_moment(q, i, used)

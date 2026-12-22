@@ -457,6 +457,10 @@ async function showMgResult() {
   bx.classList.toggle("hidden", !br);
   if (br) bx.innerHTML = `<b>✍️ From what you asked:</b> ${br.understood.length ? br.understood.map(esc).join(" · ")
     : "I couldn't pick out anything specific, so I chose for you. Try naming clips by number, a vibe, or a hook in quotes."}`;
+  const pb = $("#mgPlan"), pl = r.plan;
+  pb.classList.toggle("hidden", !pl && !r.plan_error);
+  if (pl) pb.innerHTML = `<b>🧠 Claude's plan:</b> ${esc(pl.idea)}` + ((pl.missing || []).length ? `<br><b>Would make it even better:</b> ${pl.missing.map(esc).join(" · ")}` : "");
+  else if (r.plan_error) pb.innerHTML = `Claude couldn't plan this one, so the built-in rules made it. (${esc(r.plan_error)})`;
   const cp = $("#mgCopy"); cp.innerHTML = "";
   if (S.p.copy) cp.append(...copyBoxes(S.p.copy));
   $("#mgPhone").onclick = () => sendToPhone(r.files);
@@ -583,7 +587,7 @@ function hideAllScreens() { ["#ideas", "#templates"].forEach(s => { const e = $(
 // Your answers tell it what it's looking at; only if you leave "What is this?" empty does it look and guess.
 const QK_KIND = {
   reveal: { format: "end-first" }, process: { format: "speedrun" }, order: { format: "order-with-me" },
-  calm: { vibe: "asmr" }, cute: { vibe: "cute" }, cozy: { vibe: "cozy" },
+  title: { format: "calm-title" }, calm: { vibe: "asmr" }, cute: { vibe: "cute" }, cozy: { vibe: "cozy" },
 };
 function homeShowing() { return !$("#home").classList.contains("hidden") && $("#magicModal").classList.contains("hidden"); }
 function qkCount() {
@@ -943,6 +947,7 @@ loadLibrary();
 async function mgEyes() {
   const el = $("#mgEyes"); if (!el) return;
   let v; try { v = await api("/api/vision"); } catch { el.textContent = ""; return; }
+  if (v.claude) { el.innerHTML = "🧠 Claude will look through your clips, plan the reel and check it. Small still pictures from your clips are sent to Claude; it counts toward your Claude plan."; return; }
   if (v.ready) { el.innerHTML = `👀 Reel Studio will watch your clips to pick the best moments and the finished-piece shot (${esc(v.model)}). Step captions come from the "what's happening?" boxes on the clips page.`; return; }
   if (!v.running) { el.innerHTML = `👀 Want Reel Studio to watch your clips and pick the best moments (skipping setup and dead time)? Install the free <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama app ↗</a>, open it, then come back. Step captions come from the "what's happening?" boxes on the clips page.`; return; }
   el.innerHTML = `👀 Let Reel Studio watch your clips to pick the best moments and the finished-piece shot. <button class="btn small-btn" id="mgEyesGo">Set up (one-time ~3 GB)</button>`;

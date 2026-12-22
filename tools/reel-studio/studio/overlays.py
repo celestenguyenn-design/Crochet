@@ -14,7 +14,8 @@ from pathlib import Path
 from PIL import Image
 
 ANIMS = {"none": "None", "pop": "Pop in", "bounce": "Bounce in", "spin": "Spin in", "slide": "Slide up",
-         "wipe": "Type on (wipe)", "float": "Float", "wiggle": "Wiggle", "pulse": "Pulse", "shake": "Shake"}
+         "wipe": "Type on (wipe)", "float": "Float", "wiggle": "Wiggle", "pulse": "Pulse", "shake": "Shake",
+         "fade": "Fade"}
 
 
 def anim_state(o, t):
@@ -23,7 +24,9 @@ def anim_state(o, t):
     k, kind = t - a, o.get("anim", "pop")
     s, dx, dy, rot, wipe = 1.0, 0.0, 0.0, 0.0, 1.0
     alpha = min(1.0, k / 0.12) * min(1.0, (b - t) / 0.12)
-    if kind == "pop":
+    if kind == "fade":
+        alpha = min(1.0, k / 0.2) * min(1.0, (b - t) / 0.45)
+    elif kind == "pop":
         p = min(1.0, k / 0.25)
         s = 0.4 + 0.6 * (1 - (1 - p) ** 3) + 0.08 * math.sin(math.pi * p)
     elif kind == "bounce":

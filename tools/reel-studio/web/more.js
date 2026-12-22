@@ -98,7 +98,8 @@ function ovImg(file) {
 function ovAnim(o, t) {
   const a = +o.start || 0, b = +o.end || 0, k = t - a, kind = o.anim || "pop";
   let s = 1, dx = 0, dy = 0, rot = 0, wipe = 1, alpha = Math.min(1, k / 0.12) * Math.min(1, (b - t) / 0.12);
-  if (kind === "pop") { const p = Math.min(1, k / 0.25); s = 0.4 + 0.6 * (1 - (1 - p) ** 3) + 0.08 * Math.sin(Math.PI * p); }
+  if (kind === "fade") alpha = Math.min(1, k / 0.2) * Math.min(1, (b - t) / 0.45);
+  else if (kind === "pop") { const p = Math.min(1, k / 0.25); s = 0.4 + 0.6 * (1 - (1 - p) ** 3) + 0.08 * Math.sin(Math.PI * p); }
   else if (kind === "bounce") { const p = Math.min(1, k / 0.5); s = 1 + 0.25 * Math.exp(-5 * p) * Math.cos(12 * p) - 0.25 * (1 - p) ** 6; }
   else if (kind === "spin") { const p = Math.min(1, k / 0.6), e = 1 - (1 - p) ** 3; s = 0.3 + 0.7 * e; rot = -360 * (1 - e); }
   else if (kind === "slide") { const p = Math.min(1, k / 0.4); dy = 0.25 * (1 - p) ** 3; alpha *= p; }

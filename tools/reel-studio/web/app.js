@@ -714,7 +714,7 @@ async function sendChat(text) {
 async function refreshAi() {
   try { S.meta.ai = (await api("/api/meta")).ai; } catch (e) {}
   const a = S.meta.ai, el = $("#aiStatus");
-  el.innerHTML = a.ready ? `<span class="dot on"></span> Free AI on · ${a.model}` : a.running ? `<span class="dot"></span> Ollama is running. Run <b>ollama pull ${a.model}</b> to finish setup` : `<span class="dot"></span> Built-in commands · <u>turn on the free AI</u>`;
+  el.innerHTML = a.claude ? `<span class="dot on"></span> Claude is on` : a.ready ? `<span class="dot on"></span> Free AI on · ${a.model}` : a.running ? `<span class="dot"></span> Ollama is running. Run <b>ollama pull ${a.model}</b> to finish setup` : `<span class="dot"></span> Built-in commands · <u>turn on the free AI</u>`;
   el.onclick = () => $("#aiModal").classList.remove("hidden");
 }
 

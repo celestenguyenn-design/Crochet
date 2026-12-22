@@ -52,6 +52,8 @@ VIBES = {
 }
 # reel ideas (studio/coach.py) -> how the edit is built
 FORMATS = {
+    # one huge title, then a few long calm shots and no other words (planned by Claude: studio/planner.py)
+    "calm-title": dict(name="Big title, calm shots", hook_styles=["show"], pace="calm"),
     "end-first": dict(name="Finished piece first", hook_styles=["wait", "story", "question"]),
     "asmr": dict(name="Satisfying ASMR", hook_styles=["asmr"], pace="asmr"),
     "speedrun": dict(name="Speedrun", hook_styles=["speed"], pace="snappy"),
@@ -393,6 +395,18 @@ def stacked(text):
     return rows[1] if len(rows) == 3 else None
 
 
+def write_song(q, r, music_dir):
+    """An original song, written to this reel: soft intro, groove, lift on the reveal."""
+    T = total(q)
+    Path(music_dir).mkdir(parents=True, exist_ok=True)
+    name = f"original-{r['genre']}-{r['song_seed']}.wav"
+    song = tunes.make(Path(music_dir) / name, r["genre"], T, T - q["shots"][-1]["dur"], seed=r["song_seed"], bpm=q["bpm"])
+    vol = 0.3 if r["pace"] == "asmr" else 0.5 if r["format"] == "tutorial" else 0.8
+    q["music"] = dict(file=name, offset=0.0, near=0.0, volume=vol, resolved=0.0)
+    song["file"] = name
+    return song
+
+
 def build(p, r, seed=None, music_dir=None):
     """Apply a recipe to the project (a new copy). Returns (project, extras for the editor/stickers)."""
     rng = random.Random(seed if seed is not None else r.get("song_seed"))
@@ -497,17 +511,7 @@ def build(p, r, seed=None, music_dir=None):
     elif r["format"] in ("small-biz", "tutorial"):
         q["clay_audio"] = 0.7
 
-    # an original song, written to this reel: soft intro, groove, lift on the reveal
-    T = total(q)
-    reveal_at = T - q["shots"][-1]["dur"]
-    song = None
-    if music_dir is not None:
-        Path(music_dir).mkdir(parents=True, exist_ok=True)
-        name = f"original-{r['genre']}-{r['song_seed']}.wav"
-        song = tunes.make(Path(music_dir) / name, r["genre"], T, reveal_at, seed=r["song_seed"], bpm=bpm)
-        vol = 0.3 if r["pace"] == "asmr" else 0.5 if r["format"] == "tutorial" else 0.8
-        q["music"] = dict(file=name, offset=0.0, near=0.0, volume=vol, resolved=0.0)
-        song["file"] = name
+    song = write_song(q, r, music_dir) if music_dir is not None else None
 
     # stickers for the editor to draw (it has the fonts and emoji): one by the hook, one on the reveal
     question = rng.choice(QUESTIONS)

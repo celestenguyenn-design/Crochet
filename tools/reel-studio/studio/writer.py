@@ -9,6 +9,7 @@ import random
 import re
 import urllib.request
 
+from . import claude
 from .assistant import OLLAMA, model, ollama_status
 
 STYLES = {"wait": "Wait for it", "pov": "POV", "question": "Question", "speed": "Speedrun / time",
@@ -187,6 +188,8 @@ def template_hooks(p, n=5, topic="", seed=None, avoid=()):
 
 
 def _ollama(prompt):
+    if claude.ready():
+        return claude.ask(prompt, {"type": "object"})
     body = json.dumps(dict(model=model(), messages=[dict(role="user", content=prompt)], stream=False, format="json",
                            options=dict(temperature=0.9))).encode()
     req = urllib.request.Request(f"{OLLAMA}/api/chat", body, {"Content-Type": "application/json"})

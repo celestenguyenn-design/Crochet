@@ -13,6 +13,7 @@ import os
 import re
 import urllib.request
 
+from . import claude
 from .engine import FLAVORS, RAMP_LABELS, SFX_THEMES
 from .project import PACES, apply_ops, beat
 
@@ -117,6 +118,14 @@ def label(p, i):
 
 
 def ollama_status():
+    """The AI that answers: Claude when it's signed in, else the free local one."""
+    c = claude.status()
+    if c["ready"]:
+        return dict(running=True, models=[], model="Claude", ready=True, claude=True, installed=True)
+    return dict(_local_status(), claude=False, installed=c["installed"])
+
+
+def _local_status():
     try:
         with urllib.request.urlopen(f"{OLLAMA}/api/tags", timeout=1.5) as r:
             models = [m["name"] for m in json.load(r).get("models", [])]
@@ -135,12 +144,16 @@ def ask_ollama(p, message, history, songs):
     for h in (history or [])[-6:]:
         msgs.append(dict(role=h["role"], content=h["content"]))
     msgs.append(dict(role="user", content=f"Current project:\n{summarize(p)}\n\nRequest: {message}{hints(p, message)}"))
-    body = json.dumps(dict(model=model(), messages=msgs, stream=False, format="json",
-                           options=dict(temperature=0.1))).encode()
-    req = urllib.request.Request(f"{OLLAMA}/api/chat", body, {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=180) as r:
-        content = json.load(r)["message"]["content"]
-    data = json.loads(content)
+    if claude.ready():
+        data = claude.ask("\n\n".join(f"[{m['role']}]\n{m['content']}" for m in msgs),
+                          {"type": "object", "required": ["reply", "ops"], "properties": {
+                              "reply": {"type": "string"}, "ops": {"type": "array", "items": {"type": "object"}}}})
+    else:
+        body = json.dumps(dict(model=model(), messages=msgs, stream=False, format="json",
+                               options=dict(temperature=0.1))).encode()
+        req = urllib.request.Request(f"{OLLAMA}/api/chat", body, {"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=180) as r:
+            data = json.loads(json.load(r)["message"]["content"])
     ops = data.get("ops") or []
     if isinstance(ops, dict):
         ops = [ops]

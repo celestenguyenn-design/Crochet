@@ -3,6 +3,16 @@
 Your own free reel editor: CapCut-style timeline plus a Captions-style "tell it what you want" box.
 It runs on your computer and opens in your browser. Your clips never leave your PC.
 
+
+## Claude as the brain (optional, best results)
+
+With a paid Claude plan, Reel Studio can use Claude instead of the small local AI. Install Claude Code, run
+`claude auth login` once, and the badge says **Claude is on**. Claude looks through every clip, plans the reel
+(title, moments, words, ending), then looks again at each moment it picked. It never says a piece is done when the
+clips don't show it finished. Pick **Big title, calm shots** for one huge title and long quiet shots.
+It counts toward your plan's normal limits. Small still pictures from your clips are sent to Claude; the videos stay
+on your computer. Not signed in: Ollama or the built-in rules are used, as before.
+
 ## Start it (Windows)
 
 1. Get this folder onto your PC: on GitHub, open the repository, switch to this branch,

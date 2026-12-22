@@ -1019,8 +1019,8 @@ def narrator_status():
 
 @app.get("/api/vision")
 def vision_status():
-    from . import vision
-    return vision.status()
+    from . import claude, vision
+    return dict(vision.status(), claude=claude.status()["ready"])
 
 
 @app.post("/api/vision/setup")
@@ -1476,8 +1476,8 @@ async def make_it_for_me(pid: str, req: Request):
             if any([analyze.rescore(m, DATA / pid) for m in p0["media"]]):
                 save(p0)          # older imports: re-pick their best moments and framing with the current rules
             try:                  # the clip-reading AI watches each candidate moment and re-ranks them
-                from . import vision
-                if vision.status()["ready"]:
+                from . import claude, vision
+                if not claude.ready() and vision.status()["ready"]:      # Claude does its own looking, below
                     if vision.pick_moments(p0, DATA / pid, _craft(p0, topic), topic,
                                            lambda f, m: prog(0.06 + 0.13 * f, m), careful=True):
                         save(p0)
@@ -1527,11 +1527,39 @@ async def make_it_for_me(pid: str, req: Request):
                 p0["name"] = f"{writer.thing_of(p0, topic)} · {label}"[:70]
                 r["label"] = label
             prog(0.2, "Finding the best moments and writing an original song…")
-            q, extra = magic.build(p0, r, seed, DATA / pid / "music")
+            from . import claude, planner
+            plan, plan_error = None, None
+            if claude.ready() and not talking and not body.get("template") and not magic.FORMATS[r["format"]].get("quick") \
+                    and not magic.photos_only(p0) and r["format"] != "before-after":
+                try:
+                    names = b.get("_clips") or []
+                    said = {names[k - 1]: v for k, v in (b.get("captions") or {}).items() if k <= len(names)}
+                    more = [prompt, f"Why they made it: {story}" if story else "",
+                            f"The design or pattern is by {design_by}, not the maker." if magic.credit_line(design_by) else "",
+                            f"They asked for about {b['length']} seconds." if b.get("length") else "",
+                            f"They like this kind of reel: {r['format_name']}." if body.get("format") else "",
+                            f"Mood: {vibe}." if vibe != "surprise" else ""]
+                    plan = planner.make_plan(p0, DATA / pid, planner.CALM if r["format"] == planner.CALM else "story", topic, said,
+                                             " ".join(x for x in more if x), lambda f, m: prog(0.2 + 0.3 * f, m))
+                    if not topic and not body.get("no_guess") and plan["piece"].strip():
+                        topic = guessed[0] = plan["piece"].strip().lower()[:40]
+                        p0["name"] = topic
+                except Exception as e:
+                    traceback.print_exc()
+                    plan_error = str(e)[:200]
+            q, extra = magic.build(p0, r, seed, None if plan else DATA / pid / "music")
+            q.pop("plan", None)
+            if plan:
+                q = planner.apply(q, plan, DATA / pid, hook=r.get("hook_text") or "", ending=r.get("end_text") or "",
+                                  ask=r.get("ask") or "", credit=magic.credit_line(r.get("design_by")))
+                extra.update(hook=r.get("hook_text") or (f"{plan['title_small']} {plan['title_big']}" if plan["style"] == planner.CALM
+                                                         else plan["hook"]), question=q["question"], stickers=[])
+                prog(0.52, "Writing an original song to fit…")
+                extra["song"] = magic.write_song(q, r, DATA / pid / "music")
             if b.get("music") is False:          # "no music": just the clips' own sounds (and your voice)
                 q["music"]["file"] = None
                 q["clay_audio"] = max(float(q.get("clay_audio") or 0), 0.9)
-            if not q.get("no_step_captions"):
+            if not plan and not q.get("no_step_captions"):
                 q = _caption_what_happens(q, pid, topic, b, prog)
             prog(0.6, "Writing your hook, captions and hashtags…")
             try:
@@ -1558,14 +1586,15 @@ async def make_it_for_me(pid: str, req: Request):
                            and 2 <= len(writer.no_emoji(h["text"]).split()) <= 7]
                     if fit:
                         opener.set_hook(q, fit[0])
-            opener.auto(q, "talk" if r.get("talking") else r["format"], rng, depth_ok=depth.ready())
+            if not plan:
+                opener.auto(q, "talk" if r.get("talking") else r["format"], rng, depth_ok=depth.ready())
             from . import checkup     # run the engagement fixes it can do on its own
             bad = [c["id"] for c in checkup.checks(q, DATA / pid / "stickers") if not c["ok"] and c["how"] == "server"
                    and c["id"] != "sound" and not (r.get("talking") and c["id"] in ("pace", "length", "hook_fast"))
                    and not (b.get("length") and c["id"] in ("length", "pace"))       # you asked for this length
                    and not ((b.get("hook") or r.get("story")) and c["id"] == "hook_text")               # and this hook
                    and not (q.get("fast") and c["id"] in ("pace", "length", "hook_fast", "hook_text", "question"))]
-            if bad:
+            if bad and not plan:          # a planned reel was already looked at, shot by shot
                 q, _ = checkup.fix(q, bad, DATA, pid)
             from . import templates as _tp      # fast & bold templates: beat cuts, punches, big words
             _tpl = _tp.BY_ID.get(r.get("template") or "")
@@ -1653,7 +1682,7 @@ async def make_it_for_me(pid: str, req: Request):
                 save(q)
         prog(1.0, "Done")
         return dict(recipe=r, about=magic.describe(r, extra["song"]), stickers=extra["stickers"], hook=extra["hook"],
-                    guessed=guessed[0],
+                    guessed=guessed[0], plan=load(pid).get("plan"), plan_error=plan_error,
                     question=extra["question"])
     return job("magic", work)
 
