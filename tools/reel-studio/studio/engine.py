@@ -26,7 +26,7 @@ SOUNDS = BUILDER / "sounds"
 sys.path.insert(0, str(BUILDER))
 from flavor import FLAVORS, GRADES, Look  # noqa: E402
 
-from . import cc as wordcaps, layouts, overlays  # noqa: E402
+from . import cc as wordcaps, kinetic, layouts, overlays  # noqa: E402
 
 ENHANCE_VF = "hqdn3d=1.2:1.2:4:4,eq=contrast=1.06:brightness=0.025:saturation=1.14,unsharp=5:5:0.55"
 
@@ -153,7 +153,7 @@ def detail_factor(shot, w, h):
     """How much bigger than the reel to decode a shot, so zooming in crops real pixels instead of
     enlarging a 1080-wide picture (that's what made zoomed shots blurry). Never above the clip's own detail."""
     z0, z1 = shot.get("zoom") or (1.0, 1.0)
-    want = max(1.0, z0, z1) * (1.22 if shot.get("punch") else 1.0)
+    want = max(1.0, z0, z1) * (1.22 if shot.get("punch") else 1.0) * (1 + kinetic.SNAP if (shot.get("hit") or {}).get("snap") else 1.0)
     room = min(w / W, h / H)                  # 4K portrait = 2.0, 1080p portrait = 1.0
     return max(1.0, min(want, room, 2.2))
 
@@ -291,7 +291,7 @@ def punch_at(shot, u):
 
 def apply_zoom(img, shot, u):
     z0, z1 = shot.get("zoom") or (1.0, 1.0)
-    pz = punch_at(shot, u)
+    pz = punch_at(shot, u) * kinetic.snap_at(shot, u * float(shot.get("dur", 1)))
     iw, ih = img.size                    # may be bigger than the reel: extra detail for zooming
     if z0 == z1 == 1 and pz == 1:
         return img if (iw, ih) == (W, H) else img.resize((W, H), Image.BICUBIC)
@@ -332,6 +332,8 @@ def render_video(project, media_dir, path, progress=None, draft=False):
         deep = depth.Depth(look.fontpath, (project.get("style") or {}).get("fill") or "#ffffff")
     mask_cache = {}
     label_font = look.font(46)
+    moving = kinetic.Words(look)
+    swipes = {}
 
     def src(idx):
         if idx not in sources:
@@ -391,7 +393,10 @@ def render_video(project, media_dir, path, progress=None, draft=False):
                 if idx == len(tl) - 1 and reveal_at is not None and k < FINAL_CROSSFADE:
                     img = Image.blend(frame_at(idx - 1, t), img, k / FINAL_CROSSFADE)
                 elif k < 0.3:
-                    img = look.transition(frame_at(idx - 1, t), img, k)
+                    kind = tl[idx][2].get("enter")       # this shot can swipe or zoom in, whatever the rest of the reel does
+                    if kind and kind not in swipes:
+                        swipes[kind] = Look(project.get("flavor", "classic"), BUILDER, dict(project.get("style") or {}, transition=kind))
+                    img = swipes.get(kind, look).transition(frame_at(idx - 1, t), img, k)
             img = img.convert("RGBA")
             if reveal_at is not None:
                 look.reveal(img, t - reveal_at, spots)
@@ -406,11 +411,19 @@ def render_video(project, media_dir, path, progress=None, draft=False):
                     base = img.copy()
                     for c in live:
                         deep.draw(img, base, mask_cache[key], c, t)
+            if tl[idx][2].get("hit"):
+                s, k = tl[idx][2], t - tl[idx][0]
+                u = k / s["dur"]
+                z0, z1 = s.get("zoom") or (1.0, 1.0)
+                z = max(1.0, z0 + (z1 - z0) * (0.5 - 0.5 * math.cos(math.pi * min(max(u, 0), 1))))
+                kinetic.doodle(img, s, k, z * punch_at(s, u) * kinetic.snap_at(s, k))
             for c in project.get("captions", []):
                 if c.get("behind") and deep is not None:
                     continue
                 if c["start"] <= t < c["end"] and c.get("text", "").strip():
-                    if words is not None and c.get("words"):
+                    if c.get("fx") and c.get("pos") != "bottom2":
+                        moving.draw(img, c, t, total)   # words that land one at a time
+                    elif words is not None and c.get("words"):
                         words.draw(img, c, t)           # AI captions: the spoken word lights up
                     else:
                         look.draw_caption(img, c["text"], c.get("pos", "top"), t, c["start"], c["end"], total,

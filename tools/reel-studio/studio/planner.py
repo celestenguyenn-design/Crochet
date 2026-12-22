@@ -11,14 +11,14 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from . import claude, title
+from . import claude, kinetic, title
 from .project import beat, close_zoom, keep_range, retime_captions, total
 from .vision import frame_jpeg
 from .writer import ai_made, no_emoji, wrap2
 
 COLS, ROWS, TW, TH = 5, 3, 200, 356
 MAX_FRAMES, PER_CLIP = 150, 45
-CALM = "calm-title"
+CALM, FUN = "calm-title", "fun-edit"
 
 STYLES = {
     CALM: ("CALM BIG TITLE. 15-25 seconds. Only the opening title, then no other words on screen at all. 5-8 shots, "
@@ -29,6 +29,27 @@ STYLES = {
               "4-7 second last shot with an ending line and a question about this exact piece."),
 }
 
+STYLES[FUN] = """FUN EDIT. 18-28 seconds, 7-11 shots of 1.5-3.5 seconds, last shot 4-6. Open on the best view of the piece with a hook of
+2 to 6 words. This is a lively edit like the good ones on Captions or CapCut, but it still looks handmade. You have these effects:
+- star: the one word of that shot's caption that gets big and yellow (copy it exactly from the caption, or "").
+- move: how the words land: pop, drop (fall in), wave (gently float), wiggle (the star word wiggles). Mostly keep to one or two.
+- hit_at: the one moment in the shot, in seconds after the shot starts in the reel, when something happens. sound, doodle and snap all land there.
+- sound: none, pop, snip, sparkle, boing, ding, scribble, shutter, rise. snip only when scissors really close at that moment.
+  boing for something cute or squishy. sparkle for the best view.
+- doodle: none, circle, arrow, burst, sparkles, hearts: drawn by hand next to the piece for 1.5 seconds. circle and arrow point at a small detail
+  the caption talks about. mark_x and mark_y are where that detail is in the clip's frame at hit_at. The piece must hold still there.
+- snap: true for a quick zoom in at hit_at.
+- enter: how the shot comes in: cut, whip (swipe), zoom.
+The first seconds decide if people stay: give the opening shot a star word and a hit in its first second. After that leave room: at most 4
+doodles, 3 snaps and 2 whips or zooms in the whole reel, never everything at once, and at least two plain shots. Give 4 to 7 shots
+a caption of 2 to 6 words, and leave the most satisfying hand work with no words."""
+
+
+def style_for(fmt, vibe):
+    """Quiet moods stay quiet; everything else gets the moving words, sounds and doodles."""
+    return CALM if fmt == CALM else FUN if fmt == FUN or vibe in ("surprise", "cute", "upbeat") and fmt != "asmr" else "story"
+
+
 STR, NUM = {"type": "string"}, {"type": "number"}
 SHOT = {"type": "object", "required": ["clip", "start", "seconds", "speed", "zoom", "x", "y", "caption", "why"],
         "properties": {"clip": {"type": "integer"}, "start": NUM, "seconds": NUM, "speed": NUM, "zoom": NUM,
@@ -38,6 +59,13 @@ SCHEMA = {"type": "object",
           "properties": {"piece": STR, "name": STR, "finished": {"type": "boolean"}, "idea": STR, "title_small": STR, "title_big": STR,
                          "hook": STR, "shots": {"type": "array", "items": SHOT}, "ending": STR, "question": STR,
                          "missing": {"type": "array", "items": STR}}}
+
+ENTERS, SOUNDS = ("cut", "whip", "zoom"), ("none", "pop", "snip", "sparkle", "boing", "ding", "scribble", "shutter", "rise")
+_FX = {"star": STR, "move": {"type": "string", "enum": list(kinetic.MOVES)}, "hit_at": NUM, "sound": {"type": "string", "enum": list(SOUNDS)},
+       "doodle": {"type": "string", "enum": list(kinetic.DOODLES)}, "mark_x": NUM, "mark_y": NUM, "snap": {"type": "boolean"},
+       "enter": {"type": "string", "enum": list(ENTERS)}}
+FUN_SCHEMA = json.loads(json.dumps(SCHEMA))
+FUN_SCHEMA["properties"]["shots"]["items"] = dict(SHOT, required=SHOT["required"] + list(_FX), properties=dict(SHOT["properties"], **_FX))
 
 RULES = """Rules:
 - Only say what you can see or what the maker told you. Never guess a step, a material, a time or a reason.
@@ -147,6 +175,15 @@ def _clean(plan, clips, style):
                           zoom=max(1.0, min(close_zoom(m), float(s["zoom"]))),
                           x=max(0.0, min(1.0, float(s["x"]))), y=max(0.0, min(1.0, float(s["y"]))),
                           caption="" if style == CALM else no_emoji(str(s["caption"])).strip()[:60]))
+    if style == FUN:
+        left = dict(doodle=4, snap=3, enter=2)
+        for i, s in enumerate(shots):
+            s["hit_at"] = round(max(0.1, min(s["seconds"] - 0.5, float(s.get("hit_at") or 0))), 2)
+            s["mark_x"], s["mark_y"] = (max(0.0, min(1.0, float(s.get(k, 0.5)))) for k in ("mark_x", "mark_y"))
+            for k, off, ok in (("doodle", "none", kinetic.DOODLES), ("enter", "cut", ENTERS), ("snap", False, (True, False))):
+                if s.get(k) not in ok or s[k] != off and (left[k] <= 0 or k == "enter" and i == 0):
+                    s[k] = off
+                left[k] -= s[k] != off
     if len(shots) < min(3, len(clips)):
         raise claude.ClaudeError("Claude's plan didn't have enough usable shots.")
     return dict(plan, shots=shots[:14])
@@ -161,11 +198,20 @@ def _review(plan, clips, d, base, prog):
         for x in ((0.5,) if m["kind"] == "photo" else (0.05, 0.35, 0.65, 0.95)):
             t = s["start"] + s["seconds"] * s["speed"] * x
             tiles.append(_tile(_frame(m, d, t), f"shot {n}  {t:.1f}s"))
+        if s.get("doodle", "none") != "none" or s.get("sound", "none") != "none":        # the exact moment, with a circle on the spot
+            t = s["start"] + s["hit_at"] * s["speed"]
+            tile = _tile(_frame(m, d, t) if m["kind"] == "video" else _frame(m, d, 0), f"shot {n} HIT {t:.1f}s")
+            x, y, dr = s["mark_x"] * TW, s["mark_y"] * TH, ImageDraw.Draw(tile)
+            r = kinetic.R / kinetic.W * TW * 1.1 / s["zoom"]            # as big as the doodle will really be
+            dr.ellipse((x - r, y - r, x + r, y + r), outline="red", width=3)
+            dr.ellipse((x - 3, y - 3, x + 3, y + 3), fill="red")
+            tiles.append(tile)
     return claude.ask(base + "\n\nThis is the plan so far:\n" + json.dumps(plan)
                       + "\n\nThe pictures now show what each planned shot really contains. Return the whole corrected plan. Replace or "
                         "move shots that are blurry, empty, hidden by hands, or not what the words say. Aim x, y and zoom at the "
-                        "piece. Make sure every word is true of what is on screen. Keep whatever is already good.",
-                      SCHEMA, _sheets(tiles, "check"))
+                        "piece. HIT pictures show the moment of a sound or doodle, with a red circle where the doodle goes: the detail "
+                        "must be right in the middle of it, so move mark_x, mark_y or hit_at if it is off center, or if the sound doesn't fit. Make sure every word is true of what is on screen. Keep whatever is already good.",
+                      FUN_SCHEMA if plan["shots"][0].get("move") else SCHEMA, _sheets(tiles, "check"))
 
 
 def make_plan(p, project_dir, style="story", topic="", notes=None, extra="", prog=lambda f, m: None):
@@ -189,7 +235,7 @@ def make_plan(p, project_dir, style="story", topic="", notes=None, extra="", pro
     pics = _look(clips, d, prog)
     prog(0.2, "Claude is planning your reel…")
     plan = _clean(claude.ask(base + "\n\nThe pictures are frames from the clips with their times. Plan the best reel you can.",
-                             SCHEMA, pics, 420), clips, style)
+                             FUN_SCHEMA if style == FUN else SCHEMA, pics, 420), clips, style)
     try:
         plan = _clean(_review(plan, clips, d, base, prog), clips, style)
         plan["checked"] = True
@@ -198,6 +244,11 @@ def make_plan(p, project_dir, style="story", topic="", notes=None, extra="", pro
     plan["style"] = style
     plan["clips"] = [m["name"] for m in clips]
     return plan
+
+
+def magic_word(text):
+    from .magic import pick_accent
+    return pick_accent(text) or ""
 
 
 def _title_y(s):
@@ -210,7 +261,7 @@ def _title_y(s):
 def apply(q, plan, project_dir, hook="", ending="", ask="", credit=""):
     """Turn the plan into the reel's shots, words and title. Her own words (hook, ending, ask) always win."""
     media = {m["name"]: m for m in q["media"]}
-    b, calm = beat(q), plan["style"] == CALM
+    b, calm, fun = beat(q), plan["style"] == CALM, plan["style"] == FUN
     shots, caps, t = [], [], 0.0
     sid = lambda: uuid.uuid4().hex[:8]           # noqa: E731
     n = len(plan["shots"])
@@ -226,6 +277,13 @@ def apply(q, plan, project_dir, hook="", ending="", ask="", credit=""):
             e = a + dur * s["speed"]
         x = dict(id=sid(), media=m["name"], kind=m["kind"], **{"in": round(a, 3), "out": round(e, 3)}, dur=round(dur, 4),
                  ramp="none", zoom=[z, round(z + 0.05, 2)], focus=[s["x"], s["y"]], gains=None)
+        if fun:
+            if any(s[k] not in ("none", False) for k in ("sound", "doodle", "snap")):
+                x["hit"] = dict(at=round(max(0.0, min(s["hit_at"], dur - 0.4)), 2), sound=s["sound"], doodle=s["doodle"],
+                                x=round(s["mark_x"], 3), y=round(s["mark_y"], 3), snap=s["snap"])
+            if s["enter"] != "cut":
+                x["enter"] = s["enter"]
+            x["punch"] = i == 0
         shots.append(x)
 
         def cap(text, pos="top", lead=0.0, hold=None, **k):
@@ -235,6 +293,8 @@ def apply(q, plan, project_dir, hook="", ending="", ask="", credit=""):
                          pos=pos, shot=x["id"], lead=lead, **k)
                 if hold:
                     c["hold"] = hold
+                if fun and pos != "bottom2":
+                    c["fx"] = dict(move=s["move"], star=s["star"].strip() if text and s["star"].strip() and kinetic.norm(s["star"]) in map(kinetic.norm, text.split()) else magic_word(text))
                 caps.append(c)
         if not calm:
             if i == 0:
@@ -262,6 +322,12 @@ def apply(q, plan, project_dir, hook="", ending="", ask="", credit=""):
         q["no_step_captions"] = True
         q["style"].update(transition="cut", reveal="none")
         q["sfx"].update(cuts=False, reveal=False)
+    if fun:
+        q["style"].update(transition="cut", anim="fade")
+        if q["style"].get("grade") == "film":       # bright and clear, so the drawings and colors pop
+            q["style"]["grade"] = "clean"
+        q["sfx"].update(cuts=False)
+        q["opener"] = dict(q.get("opener") or {}, punch=True)
     q["reveal"] = bool(q.get("reveal")) and plan["finished"] and not calm
     q["question"] = ask or plan["question"]
     q["plan"] = {k: plan.get(k) for k in ("piece", "finished", "idea", "missing", "style", "checked")}

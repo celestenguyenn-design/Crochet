@@ -1539,7 +1539,7 @@ async def make_it_for_me(pid: str, req: Request):
                             f"They asked for about {b['length']} seconds." if b.get("length") else "",
                             f"They like this kind of reel: {r['format_name']}." if body.get("format") else "",
                             f"Mood: {vibe}." if vibe != "surprise" else ""]
-                    plan = planner.make_plan(p0, DATA / pid, planner.CALM if r["format"] == planner.CALM else "story", topic, said,
+                    plan = planner.make_plan(p0, DATA / pid, planner.style_for(r["format"], vibe), topic, said,
                                              " ".join(x for x in more if x), lambda f, m: prog(0.2 + 0.3 * f, m))
                     if not topic and not body.get("no_guess") and plan["name"].strip():
                         topic = guessed[0] = " ".join(plan["name"].lower().split()[:4])

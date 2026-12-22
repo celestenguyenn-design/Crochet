@@ -178,6 +178,22 @@ def rise():
     return (tone + air) * (t / 0.9) ** 2 * np.minimum(1, (0.9 - t) / 0.03 + 0.001)
 
 
+def boing():
+    """A springy cartoon boing, for something cute."""
+    t = _t(0.5)
+    f = 210 + 90 * np.sin(2 * np.pi * 11 * t) * np.exp(-t / 0.18) + 120 * t
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR)
+    return (x + 0.25 * np.sin(4 * np.pi * np.cumsum(f) / SR)) * np.exp(-t / 0.16) * np.minimum(1, t / 0.004)
+
+
+def scribble():
+    """A pencil making a quick circle on paper: three soft strokes."""
+    rng = _rng(101)
+    t = _t(0.42)
+    n = _lp(_hp(rng.standard_normal(len(t))), 5)
+    return n * (0.25 + np.abs(np.sin(2 * np.pi * 3.6 * t)) ** 1.5) * np.minimum(1, t / 0.02) * np.minimum(1, (0.42 - t) / 0.06)
+
+
 # key → (label shown in the editor, file, maker)
 LIBRARY = {
     "typing": ("⌨️ Typing", "typing.wav", typing),
@@ -192,6 +208,8 @@ LIBRARY = {
     "boom": ("💥 Boom", "boom.wav", boom),
     "sparkle": ("✨ Sparkle", "sparkle.wav", sparkle),
     "rise": ("📈 Riser", "riser.wav", rise),
+    "boing": ("🪀 Boing", "boing.wav", boing),
+    "scribble": ("✏️ Pencil scribble", "scribble.wav", scribble),
     "switch": ("💡 Light switch", "light-switch.wav", None),
     "uv": ("🔦 UV lamp hum", "uv-lamp.wav", None),
     "snip": ("✂️ Scissor snip", "scissor-snip.wav", None),

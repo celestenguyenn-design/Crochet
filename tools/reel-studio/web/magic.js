@@ -587,7 +587,7 @@ function hideAllScreens() { ["#ideas", "#templates"].forEach(s => { const e = $(
 // Your answers tell it what it's looking at; only if you leave "What is this?" empty does it look and guess.
 const QK_KIND = {
   reveal: { format: "end-first" }, process: { format: "speedrun" }, order: { format: "order-with-me" },
-  title: { format: "calm-title" }, calm: { vibe: "asmr" }, cute: { vibe: "cute" }, cozy: { vibe: "cozy" },
+  fun: { format: "fun-edit" }, title: { format: "calm-title" }, calm: { vibe: "asmr" }, cute: { vibe: "cute" }, cozy: { vibe: "cozy" },
 };
 function homeShowing() { return !$("#home").classList.contains("hidden") && $("#magicModal").classList.contains("hidden"); }
 function qkCount() {

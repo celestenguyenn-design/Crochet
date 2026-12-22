@@ -191,7 +191,11 @@ def plan(project, video, cuts=(), tl=None):
         events.append(dict(t=t, sound=str(switch_click()), volume=0.9, dip=kind == "off"))
         notes.append(f"The lights {'go off' if kind == 'off' else 'come on'} at {t:.1f}s: added a light-switch click"
                      + (" and let the music drop for a beat so the glow lands" if kind == "off" else ""))
-    from . import sfxlib
+    from . import kinetic, sfxlib
+    for t, key, vol in kinetic.sounds(project, tl):       # swipes, doodles and big words Claude planned
+        f = sfxlib.path(key)
+        if f and all(abs(t - e["t"]) > 0.12 for e in events):
+            events.append(dict(t=round(t, 3), sound=str(f), volume=vol, dip=False))
     # text that types itself out: a key for every letter (one sound file per caption)
     style = project.get("style") or {}
     caps = [c for c in project.get("captions") or [] if (c.get("text") or "").strip()]

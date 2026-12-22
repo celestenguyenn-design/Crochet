@@ -651,7 +651,7 @@ function placedSounds(t) {      // your library sounds, as the playhead passes t
   if (!S.playing) { lastSfxT = t; return; }
   if (t < lastSfxT) lastSfxT = t - 0.001;
   const lib = (S.meta && S.meta.library) || [];
-  for (const pl of (S.p.sfx.placed || [])) {
+  for (const pl of (S.p.sfx.placed || []).concat(window.momentSounds ? momentSounds() : [])) {
     if (pl.t > lastSfxT && pl.t <= t) { const x = lib.find(y => y.key === pl.key); if (x) playFile(x.file, pl.volume ?? 0.8); }
   }
   lastSfxT = t;

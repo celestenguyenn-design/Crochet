@@ -54,6 +54,8 @@ VIBES = {
 FORMATS = {
     # one huge title, then a few long calm shots and no other words (planned by Claude: studio/planner.py)
     "calm-title": dict(name="Big title, calm shots", hook_styles=["show"], pace="calm"),
+    # moving words, doodles, sounds and quick zooms (planned by Claude; the look is in studio/kinetic.py)
+    "fun-edit": dict(name="Moving words, sounds & doodles", hook_styles=["show"], pace="snappy"),
     "end-first": dict(name="Finished piece first", hook_styles=["wait", "story", "question"]),
     "asmr": dict(name="Satisfying ASMR", hook_styles=["asmr"], pace="asmr"),
     "speedrun": dict(name="Speedrun", hook_styles=["speed"], pace="snappy"),

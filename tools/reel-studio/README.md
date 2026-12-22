@@ -322,3 +322,9 @@ Meta Business Suite (Instagram + Facebook), TikTok's desktop scheduler, YouTube 
   `studio/aivideo.py`: cutout, photos to video, studio backgrounds, smart framing.
   `studio/templates.py`: the templates. `web/ai.js`: the AI tools panel and the templates screen.
 - Projects (copied clips, previews, exports) live in `projects/`, which is not uploaded to GitHub.
+
+### Moving words, sounds and doodles
+
+"🎉 Moving words, sounds & doodles" (and "You decide", when Claude is on) makes a livelier edit: words that land one at
+a time with one big yellow word, hand-drawn circles, arrows, sparkles and hearts, quick zooms and swipes, and a sound on
+the moment it belongs to. The drawing is in `studio/kinetic.py`, with the same math in `web/kinetic.js` for the preview.
