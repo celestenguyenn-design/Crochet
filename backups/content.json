@@ -31,7 +31,7 @@
     "bestsellers_title": "Best Sellers",
     "gallery_title": "Recent Makes",
     "announcement_enabled": true,
-    "announcement_text": "🌸 Taking orders till Dec 21! Will start making them Dec 21 - Jan 4th. Please allow for 2 weeks of shipping ty! :)",
+    "announcement_text": "🌸 Orders are open! Please allow up to 2 weeks for shipping, ty! :)",
     "announcement_link": "",
     "home_sections": [
      {
@@ -1229,9 +1229,9 @@
    {
     "id": "94a62516-c335-4d9e-b66b-8d5a0090f3fb",
     "name": "Brown Fox Crochet Keychain",
-    "description": "⭐ Handmade Brown Fox Crochet Keychain\nA cute little fox charm, hand-crocheted with soft, high-quality yarn. 🦊 The perfect accessory for backpacks, keys or purses, or a sweet gift for the animal lover in your life.\n\nEach fox is made to order, so every one has its own little personality.\n\n🎁 Perfect For\n- Fox and animal lovers\n- Anime and gamer gifts\n- Stocking stuffers\n- Backpack charms\n- Cute desk buddies\n- Birthday gifts for her or him\n\nPattern: yuvals.crochet",
+    "description": "⭐ Handmade Brown Fox Crochet Keychain\nA cute little fox charm, hand-crocheted with soft, high-quality yarn. 🦊 The perfect accessory for backpacks, keys or purses, or a sweet gift for the animal lover in your life.\n\nEach fox is made to order, so every one has its own little personality.\n\n🎁 Perfect For\n- Fox and animal lovers\n- Anime and gamer gifts\n- Stocking stuffers\n- Backpack charms\n- Cute desk buddies\n- Birthday gifts for her or him\n\nPattern by @yuvalscrochet",
     "price_cents": 2500,
-    "image_url": "https://i.etsystatic.com/51191243/r/il/ba5985/7548159657/il_fullxfull.7548159657_1cb0.jpg",
+    "image_url": "https://hookedbyceleste.com/assets/products/crochet/eevee-keychain-photo.jpg",
     "stock": null,
     "active": true,
     "sort_order": 2,
@@ -1239,6 +1239,7 @@
     "featured": false,
     "category_id": "ec3424f8-d1f8-4c6f-8f9b-d263fa102761",
     "images": [
+     "https://i.etsystatic.com/51191243/r/il/ba5985/7548159657/il_fullxfull.7548159657_1cb0.jpg",
      "https://i.etsystatic.com/51191243/r/il/d39010/7500223626/il_fullxfull.7500223626_nmbb.jpg"
     ],
     "options": [],
@@ -1253,8 +1254,8 @@
     "allow_shipping": true,
     "no_deposit": false,
     "ship_box": "small",
-    "video_url": "",
-    "video_poster": "",
+    "video_url": "https://hookedbyceleste.com/assets/videos/eevee-keychain.mp4",
+    "video_poster": "https://hookedbyceleste.com/assets/videos/eevee-keychain-poster.jpg",
     "suggest_first": false
    },
    {
