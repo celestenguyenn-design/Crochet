@@ -258,7 +258,7 @@ def _title_y(s):
     return 0.24 if (s["y"] - top) * z >= 0.44 else 0.62
 
 
-def apply(q, plan, project_dir, hook="", ending="", ask="", credit=""):
+def apply(q, plan, project_dir, hook="", ending="", ask=""):
     """Turn the plan into the reel's shots, words and title. Her own words (hook, ending, ask) always win."""
     media = {m["name"]: m for m in q["media"]}
     b, calm, fun = beat(q), plan["style"] == CALM, plan["style"] == FUN
@@ -310,7 +310,7 @@ def apply(q, plan, project_dir, hook="", ending="", ask="", credit=""):
                 else:
                     cap(q_ or end, lead=0.3, role="question")
         if i == n - 1 and q.get("handle"):
-            cap(q["handle"] + (f"\n{credit}" if credit else ""), pos="bottom2", lead=min(1.0, round(dur * 0.3, 2)))
+            cap(q["handle"], pos="bottom2", lead=min(1.0, round(dur * 0.3, 2)))
         t += dur
     q["shots"], q["captions"] = shots, caps
     retime_captions(q, None)

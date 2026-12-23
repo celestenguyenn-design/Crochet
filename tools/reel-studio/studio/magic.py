@@ -518,12 +518,11 @@ def build(p, r, seed=None, music_dir=None):
     # stickers for the editor to draw (it has the fonts and emoji): one by the hook, one on the reveal
     question = rng.choice(QUESTIONS)
     ask = " ".join(str(r.get("ask") or "").split())[:60]
-    credit = credit_line(r.get("design_by"))
-    if credit:                    # not her design: credit the designer under her handle, and no pattern talk
+    if credit_line(r.get("design_by")):     # not her pattern: don't offer it (the credit goes in the captions, not on the video)
         r["pattern"] = ""
-        for c in q["captions"]:
-            if c.get("pos") == "bottom2" and (c.get("text") or "").strip() and credit not in c["text"]:
-                c["text"] = c["text"].split("\n")[0] + "\n" + credit
+    for c in q["captions"]:                 # reels made before this had the credit under her handle
+        if c.get("pos") == "bottom2":
+            c["text"] = re.sub(r"\n(?:design|pattern) by .*$", "", c.get("text") or "", flags=re.S)
     if r.get("pattern"):          # they offer a pattern: that's the comment magnet
         question = "want the free pattern?" if r["pattern"] == "free" else "want the pattern?"
     if ask:                       # her own question about this piece beats any stock one
@@ -547,31 +546,51 @@ def build(p, r, seed=None, music_dir=None):
     return q, dict(hook=hook, stickers=stickers, song=song, question=question)
 
 
+OWN = ("me", "mine", "my own", "myself", "no", "none", "n/a", "hookedbyceleste")
+_BY = re.compile(r"(?:\b(?:the|a|this|it'?s|it is|is)\s+)*\b(?:(?:free\s+)?(?:pattern|design)\s*(?:(?:is|was)\s+)?(?:made\s+)?(?:by|from|:)|"
+                 r"designed\s+by|credits?\s*(?:to|:))\s*"
+                 r"(@[\w.]+|[a-z][\w'&.-]*(?:\s+[\w'&.-]+){0,3}?(?=\s*(?:[,;·!?\n(]|\.(?:\s|$)|$|\s-\s|"
+                 r"\s(?:and|but|it|its|it's|with|about|under|for|on|in|make|use|no)\b)))", re.I)
+
+
+def split_credit(text):
+    """'glows in the dark · pattern by @bunny' -> ('glows in the dark', '@bunny'). Her own pattern is left alone."""
+    text = str(text or "")
+    m = _BY.search(text)
+    if not m or not credit_line(m.group(1)):
+        return text, ""
+    left, right = text[:m.start()].rstrip(" ,;·-(\n"), text[m.end():].lstrip(" ,;·-).!\n")
+    return (f"{left}, {right}" if left and right else left or right), m.group(1).strip(" .")[:40]
+
+
 def credit_line(name):
-    """'design by yuebun' for a piece that follows someone else's design or pattern ('' if it's her own)."""
-    name = " ".join(str(name or "").split()).strip(" .")[:40]
-    if not name or name.lower() in ("me", "mine", "my own", "myself", "no", "none", "n/a"):
+    """'pattern by yuebun' for a piece that follows someone else's pattern ('' if it's her own)."""
+    name = re.sub(r"^(?:(?:pattern|design(?:ed)?)\s+)?by\s+", "", " ".join(str(name or "").split()), flags=re.I).strip(" .")[:40]
+    if not name or name.lower().lstrip("@") in OWN:
         return ""
-    return f"design by {name}"
+    return f"pattern by {name}"
 
 
 def credit_copy(copy, name):
-    """The same credit at the end of each app's caption."""
+    """Credit the designer in each app's caption (never on the video). The piece itself is still hers to sell,
+    so the shop lines stay; only an offer of the pattern goes, because that isn't hers to give."""
     line = credit_line(name)
     if not line or not copy:
         return copy
-    line = line[0].upper() + line[1:] + "."
-    # someone else's design isn't hers to sell: drop any "shop / link in bio / order one / pattern" sentence
-    sell = re.compile(r"\b(shop|link in (my )?bio|in my bio|on my (channel|profile) page|order|commission|custom|"
-                      r"for sale|available|buy|pattern|dm me)\b", re.I)
     for k in ("instagram", "tiktok", "youtube_description", "pinterest_description"):
-        if not copy.get(k):
+        text = (copy.get(k) or "").strip()
+        if not text:
             continue
-        parts = re.split(r"(?<=[.!?])\s+", copy[k].strip())
-        kept = [s for s in parts if not sell.search(s)]
-        text = " ".join(kept).strip() or copy[k].strip()
+        text = text.replace("pattern + shop linked", "shop is linked")
         if line.lower() not in text.lower():
-            text = text.rstrip() + "\n\n" + line
+            text = re.sub(r"[^.!?\n]*\bpattern\b[^.!?\n]*[.!?]*", "", text, flags=re.I)
+            text = re.sub(r"\n{3,}", "\n\n", re.sub(r"(?m)^[ \t]+", "", text)).strip()
+            m = re.search(r"(?:^|\s)(#\w+(?:\s+#\w+)*)$", text)      # above the hashtags, where people see it
+            body, tags = (text[:m.start()].rstrip(), m.group(1)) if m else (text, "")
+            end = "\n\n" + line + ("\n\n" + tags if tags else "")
+            if k == "pinterest_description":
+                body = body[:500 - len(end)].rstrip()
+            text = (body + end).strip()
         copy[k] = text
     return copy
 

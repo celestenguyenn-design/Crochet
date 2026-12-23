@@ -1330,10 +1330,15 @@ async def write_copy(pid: str, req: Request):
     body = await req.json()
     p = load(pid)
     topic = (body.get("topic") if body.get("topic") is not None else p.get("topic")) or ""
-    out = writer.write(p, topic, body.get("seed"), use_ai=body.get("ai", True))
+    from . import magic
+    topic, by = magic.split_credit(topic)
+    by = by or (p.get("recipe") or {}).get("design_by") or ""
+    out = magic.credit_copy(writer.write(p, topic, body.get("seed"), use_ai=body.get("ai", True)), by)
     with LOCKS.setdefault(pid, threading.Lock()):
         q = load(pid)
         q["topic"], q["copy"] = topic, out
+        if magic.credit_line(by):
+            q["recipe"] = dict(q.get("recipe") or {}, design_by=by)
         save(q)
     return out
 
@@ -1452,6 +1457,10 @@ async def make_it_for_me(pid: str, req: Request):
         raise HTTPException(400, "Add your clips first.")
     topic = str(body.get("topic") or "").strip()
     prompt = str(body.get("prompt") or "").strip()[:1000]
+    # "pattern by @someone" typed in the notes or the name counts the same as the "Whose pattern is it?" box
+    prompt, by_prompt = magic.split_credit(prompt)
+    topic, by_topic = magic.split_credit(topic)
+    design_by = " ".join(str(body.get("design_by") or by_prompt or by_topic).split())[:40]
 
     guessed = [None]
 
@@ -1550,10 +1559,11 @@ async def make_it_for_me(pid: str, req: Request):
             ask = " ".join(str(body.get("ask") or "").split())[:60]
             if ask:
                 r["ask"] = ask
-            design_by = " ".join(str(body.get("design_by") or "").split())[:40]
-            if magic.credit_line(design_by):       # someone else's design or pattern: credit them, offer nothing
+            if magic.credit_line(design_by):       # someone else's pattern: credit them in the captions, don't offer it
                 r["design_by"] = design_by
                 r["pattern"] = ""
+                if r.get("hook_style") == "pattern":     # no "free pattern below" on someone else's
+                    r["hook_style"] = "story"
             if b:
                 r["brief"] = dict(prompt=prompt, understood=brief.summary(b, []))
             if body.get("label"):
@@ -1569,7 +1579,7 @@ async def make_it_for_me(pid: str, req: Request):
                     names = b.get("_clips") or []
                     said = {names[k - 1]: v for k, v in (b.get("captions") or {}).items() if k <= len(names)}
                     more = [prompt, f"Why they made it: {story}" if story else "",
-                            f"The design or pattern is by {design_by}, not the maker." if magic.credit_line(design_by) else "",
+                            "The pattern is by another designer: never offer the pattern or mention a designer on screen." if magic.credit_line(design_by) else "",
                             f"They asked for about {b['length']} seconds." if b.get("length") else "",
                             f"They like this kind of reel: {r['format_name']}." if body.get("format") else "",
                             f"Mood: {vibe}." if vibe != "surprise" else ""]
@@ -1585,7 +1595,7 @@ async def make_it_for_me(pid: str, req: Request):
             q.pop("plan", None)
             if plan:
                 q = planner.apply(q, plan, DATA / pid, hook=r.get("hook_text") or "", ending=r.get("end_text") or "",
-                                  ask=r.get("ask") or "", credit=magic.credit_line(r.get("design_by")))
+                                  ask=r.get("ask") or "")
                 extra.update(hook=r.get("hook_text") or (f"{plan['title_small']} {plan['title_big']}" if plan["style"] == planner.CALM
                                                          else plan["hook"]), question=q["question"], stickers=[])
                 prog(0.52, "Writing an original song to fit…")
