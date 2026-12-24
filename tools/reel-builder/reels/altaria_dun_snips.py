@@ -103,7 +103,7 @@ for n in range(REVEAL, END):
 for i in range(9):
     frames[REVEAL + i] = push(photo, 1.02 + .5 * (1 - (i + 1) / 9) ** 3, .52, .5)
 
-for n in range(451, 488): frames[n] = push(first, 1.32 + .04 * (n - 451) / 37, .5, 0)      # one more look up close
+for n in range(451, 488): frames[n] = push(first, 1.0, .5, .5)      # the other photo, whole bird, no zoom (she asked)
 K.step_of = lambda n, a, b: .07                  # words land fast, so they stay up longer
 sec = lambda n: n / FPS
 cap = lambda a, b, text, star, move="pop": dict(start=sec(a), end=sec(b), text=text, pos="top", fx=dict(move=move, star=star))
