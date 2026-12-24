@@ -45,7 +45,7 @@ song, sr = sf.read(SONG); assert sr == 44100
 L = END * sr // FPS; song = song[:L]; fx = np.zeros(L)
 for t, sn in zip(DUNS, SNIPS): x, pk = real_snap(sn[0], sn[1]); i = int(t * sr) - pk; fx[i:i + len(x)] += x
 fade = np.ones(L); fade[-sr // 5:] = np.linspace(1, 0, sr // 5)
-sf.write(OUT / "mix.wav", np.clip((song * .66 + fx * .62) * fade, -.98, .98), sr); sf.write(OUT / "fx.wav", fx * .45, sr)
+sf.write(OUT / "mix.wav", np.clip((song * .54 + fx * .5) * fade, -.98, .98), sr); sf.write(OUT / "fx.wav", fx * .45, sr)
 
 def take(clip, start, n, z, f):
     """n frames from the 4K clip, already cropped to the zoom, a little bigger than the reel so it can push in."""
