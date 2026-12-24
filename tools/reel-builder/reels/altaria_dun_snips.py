@@ -2,7 +2,7 @@
 
   python altaria_dun_snips.py CLIPS_DIR SONG.wav REEL_STUDIO_DIR GAEGU_BOLD.ttf OUT_DIR
 
-CLIPS_DIR has 56xx.mov (the iPhone clips) and 5684.jpg. SONG.wav is the screen recording's sound from 0.925 s on
+CLIPS_DIR has 56xx.mov (the iPhone clips), 5684.jpg and alt1.jpg (finished photos). SONG.wav is the screen recording's sound from 0.925 s on
 (44.1 kHz mono), never cut. The scissors' snap in each clip was found from the clip's own sound,
 and that real snap is what plays on the dun. Words, doodles and font are Reel Studio's (studio/kinetic.py, Gaegu Bold).
 """
@@ -22,8 +22,9 @@ HIT = [round(t * FPS) for t in DUNS]
 SNIPS = [("5652", 2.37, 5, 1.25, (.40, .56)), ("5655", 5.75, 5, 1.25, (.40, .56)), ("5657", 4.03, 5, 1.2, (.42, .55)),
          ("5656", 4.02, 3, 1.15, (.44, .43)), ("5654", 7.61, 5, 1.25, (.40, .56)), ("5658", 3.47, 3, 1.25, (.40, .56)),
          ("5664", 4.36, 3, 1.2, (.45, .50))]
+OPEN = 41                                # the finished bird comes first (3 beats), then the pulls
 # (clip, start second, zoom from, zoom to, focus, first frame, last frame + 1)
-PULLS = [("5662", 2.90, 1.10, 1.18, (.48, .42), 0, 91), ("5660", 42.20, 1.20, 1.27, (.5, .4), 91, HIT[0] - 5),
+PULLS = [("5662", 2.85, 1.10, 1.18, (.48, .42), OPEN, 103), ("5660", 42.15, 1.20, 1.27, (.5, .4), 103, HIT[0] - 5),
          ("5663", 2.80, 1.30, 1.38, (.55, .42), 218, 303), ("5666", 4.05, 1.25, 1.32, (.5, .45), 303, HIT[4] - 5)]
 REVEAL = 418
 XF = 3                                   # soft fade between two pulls: this many frames each side of the cut
@@ -69,7 +70,7 @@ WORDS = K.Words(Look); K.PINK = BLUE            # doodles get the same blue outl
 
 frames = [None] * END
 for c, st, z0, z1, fo, a, b in PULLS:
-    pre = XF if a in (91, 303) else 0; post = XF if b in (91, 303) else 0
+    pre = XF if a in (103, 303) else 0; post = XF if b in (103, 303) else 0
     clip = take(c, st - pre / FPS, b - a + pre + post, z0, fo)
     for i, im in enumerate(clip):
         n = a - pre + i; im = push(im, 1 + (z1 / z0 - 1) * i / len(clip), fo[0], fo[1])
@@ -79,6 +80,8 @@ for k, (c, snap, lead, z, fo) in enumerate(SNIPS):
     a = HIT[k] - lead; b = {3: 218, 6: REVEAL}.get(k) or HIT[k + 1] - SNIPS[k + 1][2]
     for i, im in enumerate(take(c, snap - lead / FPS, b - a, z, fo)): frames[a + i] = push(im, 1)
 photo = np.asarray(Image.open(CLIPS / "5684.jpg").convert("RGB"))
+first = np.asarray(Image.open(CLIPS / "alt1.jpg").convert("RGB"))         # watermarked-photos/altaria-1.jpg
+for n in range(OPEN): frames[n] = push(first, 1.02 + .2 * (1 - (1 - min(1, n / 8)) ** 3) + .03 * n / OPEN, .5, 0)
 for n in range(REVEAL, END):
     t = (n - REVEAL) / (END - REVEAL); frames[n] = push(photo, 1.02 + .08 * t, .52, .5)
 
@@ -88,7 +91,7 @@ for i in range(9):
 
 sec = lambda n: n / FPS
 cap = lambda a, b, text, star, move="pop": dict(start=sec(a), end=sec(b), text=text, pos="top", fx=dict(move=move, star=star))
-CAPS = [cap(0, 47, "pick the best\nyarn pull", "best"), cap(47, 91, "number 1", "1"), cap(91, HIT[0] - 5, "number 2", "2"),
+CAPS = [cap(0, OPEN, "pick the best\nyarn pull", "best"), cap(OPEN, 103, "number 1", "1"), cap(103, HIT[0] - 5, "number 2", "2"),
         cap(218, 303, "number 3", "3"), cap(303, HIT[4] - 5, "number 4", "4"),
         cap(REVEAL + 3, 488, "all for\nthis fluffball", "fluffball"), cap(488, END, "so... 1, 2,\n3 or 4?", "4?", "wiggle")]
 # where the blades meet on screen (0-1), for the shots that show them: a little burst goes off there
