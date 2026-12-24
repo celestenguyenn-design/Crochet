@@ -23,13 +23,14 @@ SNIPS = [("5652", 2.37, 5, 1.25, (.40, .56)), ("5655", 5.75, 5, 1.25, (.40, .56)
          ("5656", 4.02, 3, 1.15, (.44, .43)), ("5654", 7.61, 5, 1.25, (.40, .56)), ("5658", 3.47, 3, 1.25, (.40, .56)),
          ("5664", 4.36, 3, 1.2, (.45, .50))]
 OPEN = 54                                # the finished bird comes first (4 beats: wide, then her face), then the pulls
-# One steady pull each: (clip, start second, label's place across, zoom, crop focus, point it leans toward, first frame, lean-in frame, end)
-# The pull a first viewer noticed most (5663) goes first. Just a small, smooth zoom in: v4's tight close-ups were too much for her.
-PULLS = [("5663", 2.80, .27, 1.30, (.55, .42), (.55, .45), OPEN, 72, 116),
-         ("5660", 42.20, .27, 1.20, (.5, .4), (.5, .35), 116, 134, HIT[0] - 5),
-         ("5666", 4.05, .27, 1.25, (.5, .45), (.5, .35), 218, 236, 303),
-         ("5662", 2.85, .72, 1.10, (.48, .42), (.48, .35), 303, 322, HIT[4] - 5)]
-LEAN = .25
+# One steady pull each: (clip, start second, label's place across, zoom, crop focus, point it leans toward, first frame, [cut closer, cut back], end)
+# The pull a first viewer noticed most (5663) goes first. Quick cuts on the beat to a medium close-up: v4's (2.5x) was too tight for her,
+# v5's smooth zoom lost the cut that held a viewer's attention.
+PULLS = [("5663", 2.80, .27, 1.30, (.55, .42), (.55, .45), OPEN, [79], 116),
+         ("5660", 42.20, .27, 1.20, (.5, .4), (.5, .35), 116, [141], HIT[0] - 5),
+         ("5666", 4.05, .27, 1.25, (.5, .45), (.5, .35), 218, [240, 277], 303),
+         ("5662", 2.85, .72, 1.10, (.48, .42), (.48, .35), 303, [327, 364], HIT[4] - 5)]
+CLOSER, BACK = 1.42, 1.08
 ease = lambda x: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, x)))
 REVEAL = 418
 XF = 3                                   # soft fade between two pulls: this many frames each side of the cut
@@ -83,10 +84,10 @@ class Look:
 WORDS = K.Words(Look); K.PINK = BLUE            # doodles get the same blue outline
 
 frames = [None] * END
-for c, st, _, z, fo, to, a, lean, end in PULLS:
+for c, st, _, z, fo, to, a, cuts, end in PULLS:
     pre = XF if a in (116, 303) else 0; post = XF if end in (116, 303) else 0
-    for i, im in enumerate(take(c, st - pre / FPS, end - a + pre + post, z, fo, 1.35)):
-        n = a - pre + i; im = push(im, 1 + LEAN * ease((n - lean) / 14) + .03 * (n - a + pre) / (end - a), *to)
+    for i, im in enumerate(take(c, st - pre / FPS, end - a + pre + post, z, fo, 1.5)):
+        n = a - pre + i; im = push(im, (1, CLOSER, BACK)[sum(n >= k for k in cuts)] + .03 * (n - a + pre) / (end - a), *to)
         if frames[n] is None: frames[n] = im
         else: frames[n] = cv2.addWeighted(im, (i + .5) / (2 * XF), frames[n], 1 - (i + .5) / (2 * XF), 0)
 for k, (c, snap, lead, z, fo) in enumerate(SNIPS):
