@@ -1,16 +1,20 @@
 """Altaria yarn pulls + a scissor snip on every "dun" (timing approved by Celeste 2026-12-23).
 
-  python altaria_dun_snips.py CLIPS_DIR SONG.wav SNIP.wav FONT.ttf OUT_DIR
+  python altaria_dun_snips.py CLIPS_DIR SONG.wav REEL_STUDIO_DIR GAEGU_BOLD.ttf OUT_DIR
 
 CLIPS_DIR has 56xx.mov (the iPhone clips) and 5684.jpg. SONG.wav is the screen recording's sound from 0.925 s on
-(44.1 kHz mono), never cut. The scissors' snap in each clip was found from the clip's own sound.
+(44.1 kHz mono), never cut. The scissors' snap in each clip was found from the clip's own sound,
+and that real snap is what plays on the dun. Words, doodles and font are Reel Studio's (studio/kinetic.py, Gaegu Bold).
 """
 import subprocess, sys
 from pathlib import Path
 import cv2, numpy as np, soundfile as sf
+from scipy.signal import butter, sosfiltfilt
 from PIL import Image, ImageDraw, ImageFont
 
-CLIPS, SONG, SNIP, FONT, OUT = map(Path, sys.argv[1:6])
+CLIPS, SONG, STUDIO, FONT, OUT = map(Path, sys.argv[1:6])
+sys.path.insert(0, str(STUDIO / "studio"))
+import kinetic as K
 FPS, W, H, END = 30, 1080, 1920, 563
 DUNS = [5.925, 6.345, 6.755, 6.955, 12.955, 13.155, 13.365]
 HIT = [round(t * FPS) for t in DUNS]
@@ -23,7 +27,25 @@ PULLS = [("5662", 2.90, 1.10, 1.18, (.48, .42), 0, 91), ("5660", 42.20, 1.20, 1.
          ("5663", 2.80, 1.30, 1.38, (.55, .42), 218, 303), ("5666", 4.05, 1.25, 1.32, (.5, .45), 303, HIT[4] - 5)]
 REVEAL = 418
 XF = 3                                   # soft fade between two pulls: this many frames each side of the cut
-CREAM, BLUE = (255, 246, 229), (44, 98, 156)
+BLUE = (44, 98, 156)
+
+OUT.mkdir(parents=True, exist_ok=True)
+def real_snap(clip, at):
+    """The scissors closing in this clip, cleaned of room noise. Returns it with its peak's position."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{at - .3:.3f}", "-t", "0.6", "-i", str(CLIPS / f"{clip}.mov"), "-vn", "-ac", "1",
+                          "-ar", "44100", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    y = sosfiltfilt(butter(3, 1400, "high", fs=44100, output="sos"), np.frombuffer(raw, np.int16) / 32768)
+    # the snap is the sharpest broadband click, so look for it above 9 kHz
+    z = np.abs(sosfiltfilt(butter(3, 9000, "high", fs=44100, output="sos"), y)); c = 13230; i = c - 2646 + int(np.argmax(z[c - 2646:c + 2646]))
+    a, b = i - 660, i + 2400; y = y[a:b] / np.abs(y[i - 200:i + 200]).max()
+    env = np.ones(len(y)); env[:440] = np.linspace(0, 1, 440); env[900:] = np.exp(-np.arange(len(y) - 900) / 500)
+    y = np.tanh(2.2 * y) * env                                      # a bit denser, so it carries over the song
+    print(clip, "snap at %.3f s" % (at - .3 + i / 44100)); return y / np.abs(y).max(), 660
+song, sr = sf.read(SONG); assert sr == 44100
+L = END * sr // FPS; song = song[:L]; fx = np.zeros(L)
+for t, sn in zip(DUNS, SNIPS): x, pk = real_snap(sn[0], sn[1]); i = int(t * sr) - pk; fx[i:i + len(x)] += x
+fade = np.ones(L); fade[-sr // 5:] = np.linspace(1, 0, sr // 5)
+sf.write(OUT / "mix.wav", np.clip((song * .66 + fx * .62) * fade, -.98, .98), sr); sf.write(OUT / "fx.wav", fx * .45, sr)
 
 def take(clip, start, n, z, f):
     """n frames from the 4K clip, already cropped to the zoom, a little bigger than the reel so it can push in."""
@@ -41,11 +63,9 @@ def push(img, s, cx=.5, cy=.5):
     M = np.float32([[k, 0, -(w * k - W) * cx], [0, k, -(h * k - H) * cy]])
     return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
-def text(img, s, size, top, age):
-    grow = [.82, 1.05, 1.0][min(age, 2)]                                     # one small pop
-    p = Image.fromarray(img); d = ImageDraw.Draw(p); f = ImageFont.truetype(str(FONT), round(size * grow))
-    d.multiline_text((W / 2, top), s, font=f, fill=CREAM, stroke_width=9, stroke_fill=BLUE, anchor="ma", align="center", spacing=-14)
-    return np.asarray(p)
+class Look:
+    fontpath, s = str(FONT), dict(size=86, fill=(255, 255, 255), stroke=BLUE, stroke_w=7, safe=True)
+WORDS = K.Words(Look); K.PINK = BLUE            # doodles get the same blue outline
 
 frames = [None] * END
 for c, st, z0, z1, fo, a, b in PULLS:
@@ -62,21 +82,45 @@ photo = np.asarray(Image.open(CLIPS / "5684.jpg").convert("RGB"))
 for n in range(REVEAL, END):
     t = (n - REVEAL) / (END - REVEAL); frames[n] = push(photo, 1.02 + .08 * t, .52, .5)
 
-CAP = [(0, 47, "pick the best\nyarn pull", 112, 230), (47, 91, "number 1", 124, 240), (91, HIT[0] - 5, "number 2", 124, 240),
-       (218, 303, "number 3", 124, 240), (303, HIT[4] - 5, "number 4", 124, 240),
-       (REVEAL + 2, 488, "all for\nthis fluffball", 112, 215), (488, END, "so... 1, 2,\n3 or 4?", 112, 215)]
-for g, end in ((HIT[:4], 218), (HIT[4:], REVEAL)):
-    CAP += [(h, g[i + 1] if i + 1 < len(g) else end, " ".join(["snip"] * (i + 1)), 104, 245) for i, h in enumerate(g)]
-for a, b, s, size, top in CAP:
-    for n in range(a, b): frames[n] = text(frames[n], s, size, top, n - a)
+# the finished bird zooms in, like the other theme song reel
+for i in range(9):
+    frames[REVEAL + i] = push(photo, 1.02 + .5 * (1 - (i + 1) / 9) ** 3, .52, .5)
 
-OUT.mkdir(parents=True, exist_ok=True)
-song, sr = sf.read(SONG); x, r2 = sf.read(SNIP); assert sr == r2 == 44100
-x = x if x.ndim == 1 else x.mean(1)
-L = END * sr // FPS; song = song[:L]; fx = np.zeros(L); pk = int(np.argmax(np.abs(x))); x = x / np.abs(x).max()
-for t in DUNS: i = int(t * sr) - pk; fx[i:i + len(x)] += x
-fade = np.ones(L); fade[-sr // 5:] = np.linspace(1, 0, sr // 5)
-sf.write(OUT / "mix.wav", np.clip((song * .75 + fx * .55) * fade, -.98, .98), sr); sf.write(OUT / "fx.wav", fx * .45, sr)
+sec = lambda n: n / FPS
+cap = lambda a, b, text, star, move="pop": dict(start=sec(a), end=sec(b), text=text, pos="top", fx=dict(move=move, star=star))
+CAPS = [cap(0, 47, "pick the best\nyarn pull", "best"), cap(47, 91, "number 1", "1"), cap(91, HIT[0] - 5, "number 2", "2"),
+        cap(218, 303, "number 3", "3"), cap(303, HIT[4] - 5, "number 4", "4"),
+        cap(REVEAL + 3, 488, "all for\nthis fluffball", "fluffball"), cap(488, END, "so... 1, 2,\n3 or 4?", "4?", "wiggle")]
+# where the blades meet on screen (0-1), for the shots that show them: a little burst goes off there
+BLADES = {2: (.17, .72), 3: (.09, .745), 5: (.09, .68), 6: (.27, .68)}
+def burst(im, k, x, y):
+    lines = [[(x * W + px * 105, y * H + py * 105) for px, py in ln] for ln in K.shape("burst", k + .1, False)[0]]
+    K._strokes(im, lines, K.STAR, BLUE, 9, max(0.0, min(1.0, (.3 - k) / .1)))
+def snips(im, t, g):
+    """One word per dun, each in its own place, popping in on the hit; the newest is yellow."""
+    names = " ".join(["snip"] * len(g)); places = WORDS.layout(names, "", "top"); hit = [i for i, h in enumerate(g) if t >= sec(h) - 1e-6]
+    for i in hit:
+        hot = i == hit[-1]; w = WORDS.word("snip", hot)[0]; s, dy, rot, al = K.word_state("pop", i, hot, t - sec(g[i]) + .06)
+        w = w.rotate(-rot, resample=Image.BICUBIC, expand=True); s *= .78 if hot else 1
+        w = w.resize((int(w.width * s), int(w.height * s)), Image.BICUBIC)
+        K._paste(im, w, places[i][2] - w.width / 2, places[i][3] + dy - w.height / 2, al)
+small = ImageFont.truetype(str(FONT), 66)
+for n in range(END):
+    t = sec(n); im = Image.fromarray(frames[n]).convert("RGBA")
+    if n >= REVEAL: K.doodle(im, dict(focus=(.5, .5), hit=dict(at=.25, doodle="hearts", x=.5, y=.40)), t - sec(REVEAL), 1.0)
+    for k, h in enumerate(HIT):
+        if k in BLADES and 0 <= n - h < min(9, ({3: 218, 6: REVEAL}.get(k) or HIT[k + 1] - SNIPS[k + 1][2]) - h): burst(im, (n - h) / FPS, *BLADES[k])
+    for c in CAPS:
+        if c["start"] <= t < c["end"] - 1e-6: WORDS.draw(im, c, t, sec(END))
+    for g, a, b in ((HIT[:4], HIT[0], 218), (HIT[4:], HIT[4], REVEAL)):
+        if a <= n < b: snips(im, t, g)
+    if n >= 500:
+        lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(lay).multiline_text((W / 2, H * .80), "made by\nhookedbyceleste", font=small, fill=(255, 255, 255, 255), stroke_width=6,
+                                           stroke_fill=BLUE + (255,), anchor="ma", align="center", spacing=0)
+        K._paste(im, lay, 0, 0, min(1.0, (n - 499) / 9))
+    frames[n] = np.asarray(im.convert("RGB"))
+
 v = OUT / "video.mp4"
 p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
      "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "fast", "-crf", "17",
