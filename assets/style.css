@@ -1019,3 +1019,20 @@ html:is(.bg-winter, .bg-crochet, .bg-clouds) body::after { display: none; }
 .thumbs .vid-thumb span { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 1.4rem; text-shadow: 0 1px 6px rgba(0,0,0,.6); background: rgba(0,0,0,.18); }
 video.pdp-main { object-fit: contain; background: #000; }
 .pdp-photos [hidden] { display: none !important; }
+
+/* How ordering works: numbered steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.steps li { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 16px; text-align: center; font-weight: 600; line-height: 1.4; }
+.step-n { display: grid; place-items: center; width: 36px; height: 36px; margin: 0 auto 10px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; }
+@media (max-width: 800px) {
+  .steps { grid-template-columns: 1fr; gap: 10px; }
+  .steps li { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; }
+  .step-n { margin: 0; flex: none; }
+}
+/* Phones: zoom the banner in on the shop name, and keep the mascot off it */
+@media (max-width: 640px) {
+  .banner-img { aspect-ratio: 2 / 1; object-fit: cover; object-position: 100% 50%; }
+  .banner-mascot { right: auto; left: -4px; }
+}
+/* Homepage favorites: four across on computers, so none sits alone on a second row */
+@media (min-width: 1000px) { .home-section[data-type=products] .grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } }

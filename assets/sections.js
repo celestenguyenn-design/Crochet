@@ -61,6 +61,13 @@ export const SECTION_TYPES = {
       { key: "items", label: "One perk per line: emoji, then text", type: "textarea", default: "🧶 Handmade with love\n📦 Ships in up to 2 weeks\n📍 Local pickup available\n💌 Custom orders welcome" },
     ],
   },
+  steps: {
+    label: "How ordering works", icon: "🪡", desc: "Short numbered steps that explain how buying works",
+    fields: [
+      { key: "title", label: "Title", type: "text", default: "How ordering works" },
+      { key: "items", label: "One step per line (up to 4)", type: "textarea", default: "Pick something you like and add it to your cart\nCheck out and choose shipping or local pickup\nI make it by hand, just for you\nI ship it, or message you when it's ready to pick up" },
+    ],
+  },
   preorders: {
     label: "Pre-orders", icon: "🧸", desc: "Your pre-order items (mark them in Products → Edit)",
     fields: [
@@ -69,10 +76,10 @@ export const SECTION_TYPES = {
     ],
   },
   products: {
-    label: "Featured products", icon: "⭐", desc: "A row of best sellers, a category, or newest items",
+    label: "Featured products", icon: "⭐", desc: "A row of your favorites, a category, or newest items",
     fields: [
       { key: "title", label: "Title", type: "text", default: "Best Sellers" },
-      { key: "source", label: "Which products", type: "select", default: "bestsellers", options: [["bestsellers", "Best sellers (★)"], ["newest", "Newest"], ["category", "One category"]] },
+      { key: "source", label: "Which products", type: "select", default: "bestsellers", options: [["bestsellers", "Favorites (★)"], ["newest", "Newest"], ["category", "One category"]] },
       { key: "category_id", label: "Category (if 'One category')", type: "category", default: "" },
       { key: "limit", label: "How many", type: "number", default: 8 },
     ],
@@ -90,6 +97,8 @@ export const SECTION_TYPES = {
     fields: [
       { key: "title", label: "Title", type: "text", default: "Recent Makes" },
       { key: "limit", label: "How many photos", type: "number", default: 12 },
+      { key: "button_label", label: "Button text (optional)", type: "text", default: "" },
+      { key: "button_link", label: "Button link", type: "text", default: "shop.html" },
     ],
   },
   image_text: {
@@ -218,7 +227,7 @@ export function productCard(p) {
     : photos.length ? `<img class="img" src="${esc(photos[0])}" alt="${esc(p.name)}" loading="lazy">` : `<div class="img"></div>`;
   const hasOptions = (p.options || []).some((o) => o.values?.length);
   const from = hasOptions && p.options.some((o) => o.values.some((v) => v.price_delta_cents)) ? "From " : "";
-  return `<div class="product">${p.preorder ? `<span class="ribbon pre">PRE-ORDER</span>` : p.featured ? `<span class="ribbon">★ Best seller</span>` : ""}
+  return `<div class="product">${p.preorder ? `<span class="ribbon pre">PRE-ORDER</span>` : p.featured ? `<span class="ribbon">★ Favorite</span>` : ""}
     <a href="product.html?id=${p.id}" class="img-link">${img}</a><div class="body">
     <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3><div class="price">${from}${price(p.price_cents)}</div>
     ${isLocked(p) ? `<div class="drop-tag">🔒 Drops ${esc(dropLabel(p.drop_at))}</div><div class="countdown" data-countdown="${esc(p.drop_at)}"></div><button class="btn" disabled>Coming soon</button>` : `
@@ -254,7 +263,7 @@ export const RENDER = {
     else if (s.source === "category") list = list.filter((p) => p.category_id === s.category_id);
     else list = [...list].sort((a, b) => b.created_at.localeCompare(a.created_at));
     list = list.slice(0, Number(s.limit) || 8);
-    if (!list.length) return d.preview ? `<section>${head(s.title)}<p class="muted">(No products match yet. Mark some as ★ Best seller or pick a category.)</p></section>` : "";
+    if (!list.length) return d.preview ? `<section>${head(s.title)}<p class="muted">(No products match yet. Mark some as ★ Favorite or pick a category.)</p></section>` : "";
     return `<section>${head(s.title)}<div class="grid">${list.map(productCard).join("")}</div></section>`;
   },
   shop(s, d) {
@@ -274,7 +283,7 @@ export const RENDER = {
     // One tidy row of polaroids that slowly slides sideways (pauses on hover, swipeable on phones).
     const fig = (g, dup) => `<figure data-full="${esc(g.image_url)}" data-caption="${esc(g.caption)}"${dup ? ' aria-hidden="true"' : ""}>
       <img src="${esc(/^assets\/photos\/[^/]+\.jpg$/.test(g.image_url) ? g.image_url.replace("assets/photos/", "assets/photos/thumbs/") : g.image_url)}" alt="${dup ? "" : esc(g.caption || "Crochet photo")}" loading="lazy" decoding="async" width="200" height="250">${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ""}</figure>`;
-    return `<section>${head(s.title)}<div class="gallery-strip"><div class="gallery-track" style="--n:${photos.length}">${photos.map((g) => fig(g)).join("")}${photos.map((g) => fig(g, true)).join("")}</div></div></section>`;
+    return `<section>${head(s.title)}<div class="gallery-strip"><div class="gallery-track" style="--n:${photos.length}">${photos.map((g) => fig(g)).join("")}${photos.map((g) => fig(g, true)).join("")}</div></div>${s.button_label && linkOk(s.button_link) ? `<p class="center"><a class="btn" href="${esc(s.button_link)}">${esc(s.button_label)}</a></p>` : ""}</section>`;
   },
   image_text(s) {
     const img = safeUrl(s.image);
@@ -291,7 +300,7 @@ export const RENDER = {
     const vids = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
       const v = videoEmbed(s[`video${n}`], s[`poster${n}`]); if (!v) return "";
       const link = safeUrl(s[`link${n}`]) || (/^[\w-]+\.html(\?[^\s"'<>]*)?$/.test(s[`link${n}`] || "") ? s[`link${n}`] : "");
-      return link ? `<div class="vid-wrap">${v}<a class="btn small vid-shop" href="${esc(link)}">${/custom\.html/.test(link) ? "💌 Request one like this" : "🛒 Shop this"}</a></div>` : `<div class="vid-wrap">${v}</div>`;
+      return link ? `<div class="vid-wrap">${v}<a class="btn small vid-shop" href="${esc(link)}">${/custom\.html/.test(link) ? "💌 Ask me to make one" : "🛒 Shop this"}</a></div>` : `<div class="vid-wrap">${v}</div>`;
     }).filter(Boolean);
     if (!vids.length) return d.preview ? `<section>${head(s.title)}<p class="muted">(Paste an Instagram reel link or upload a video.)</p></section>` : "";
     const row = vids.length > 2;  // 3+ videos: one row you can swipe / scroll sideways
@@ -325,6 +334,11 @@ export const RENDER = {
     if (!items.length) return "";
     return `<section class="perks">${items.map((l) => { const [ic, ...rest] = l.split(" "); const isIcon = /\p{Extended_Pictographic}/u.test(ic);
       return `<div class="perk"><span class="perk-ic">${isIcon ? esc(ic) : "✨"}</span><span>${esc(isIcon ? rest.join(" ") : l)}</span></div>`; }).join("")}</section>`;
+  },
+  steps(s) {
+    const items = String(s.items || "").split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 4);
+    if (!items.length) return "";
+    return `<section>${head(s.title)}<ol class="steps">${items.map((l, i) => `<li><span class="step-n" aria-hidden="true">${i + 1}</span><span>${esc(l)}</span></li>`).join("")}</ol></section>`;
   },
   preorders(s, d) {
     const list = d.products.filter((p) => p.preorder && p.stock !== 0);

@@ -563,7 +563,7 @@ function setupSignupPopup(s) {
   if (joined || /(cart|order)\.html$/.test(location.pathname)) return;
   const seen = Number(localStorage.getItem("signup_popup_seen") || 0);
   if (Date.now() - seen < 14 * 864e5) return; // auto-open at most once every 2 weeks
-  setTimeout(() => { if (!document.querySelector("dialog[open]")) openSignupPopup(s, paintTab); }, 6000);
+  setTimeout(() => { if (!document.querySelector("dialog[open]")) openSignupPopup(s, paintTab); }, 45000);
 }
 const offerShort = (s) => (s.signup_offer_title || "").match(/\d+\s*%\s*off/i)?.[0] || "Get a discount";
 function openSignupPopup(s, paintTab) {
