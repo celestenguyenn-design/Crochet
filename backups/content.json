@@ -48,25 +48,29 @@
       }
      },
      {
-      "id": "sshowc01",
-      "type": "showcase",
-      "enabled": true,
-      "settings": {
-       "link1": "category.html?c=crochet",
-       "link2": "category.html?c=flowers",
-       "link3": "category.html?c=clay",
-       "title": "✨ fresh off my hook ✨",
-       "where": "phones",
-       "image1": "assets/photos/thumbs/orange-dragon-plush.jpg",
-       "image2": "assets/photos/thumbs/showcase-flower-pots.jpg",
-       "image3": "assets/photos/thumbs/showcase-clay-penguin-duck.jpg"
-      }
-     },
-     {
       "id": "spreord1",
       "type": "preorders",
       "enabled": true,
       "settings": {}
+     },
+     {
+      "id": "s2",
+      "type": "products",
+      "enabled": true,
+      "settings": {
+       "limit": 8,
+       "title": "Shop my favorites",
+       "source": "bestsellers"
+      }
+     },
+     {
+      "id": "ssteps01",
+      "type": "steps",
+      "enabled": true,
+      "settings": {
+       "items": "Pick something you like and add it to your cart\nCheck out and choose shipping or local pickup\nI make it by hand, just for you\nI ship it, or message you when it's ready to pick up",
+       "title": "How ordering works"
+      }
      },
      {
       "id": "perk1",
@@ -83,11 +87,26 @@
       "settings": {}
      },
      {
+      "id": "sshowc01",
+      "type": "showcase",
+      "enabled": true,
+      "settings": {
+       "link1": "category.html?c=crochet",
+       "link2": "category.html?c=flowers",
+       "link3": "category.html?c=clay",
+       "title": "✨ fresh off my hook ✨",
+       "where": "phones",
+       "image1": "assets/photos/thumbs/orange-dragon-plush.jpg",
+       "image2": "assets/photos/thumbs/showcase-flower-pots.jpg",
+       "image3": "assets/photos/thumbs/showcase-clay-penguin-duck.jpg"
+      }
+     },
+     {
       "id": "svideo01",
       "type": "videos",
       "enabled": true,
       "settings": {
-       "body": "",
+       "body": "Want one of these? Tap the button under the video and tell me what you'd like. I'll email you a price before you pay anything.",
        "link1": "custom.html",
        "link2": "product.html?id=1144715f-af9c-4397-a651-9e8e16c54f62",
        "link3": "custom.html",
@@ -104,6 +123,27 @@
       }
      },
      {
+      "id": "s3",
+      "type": "gallery",
+      "enabled": true,
+      "settings": {
+       "limit": 24,
+       "title": "Things I've made",
+       "button_link": "shop.html",
+       "button_label": "See what’s for sale"
+      }
+     },
+     {
+      "id": "sig",
+      "type": "instagram",
+      "enabled": true,
+      "settings": {
+       "feed": "https://feeds.behold.so/L0hmb82jRkgUrK3E9HWE",
+       "limit": 6,
+       "title": "On my Instagram"
+      }
+     },
+     {
       "id": "s1",
       "type": "hero",
       "enabled": false,
@@ -115,35 +155,6 @@
        "button2_link": "custom.html",
        "button1_label": "Shop now",
        "button2_label": "Request a custom piece"
-      }
-     },
-     {
-      "id": "s2",
-      "type": "products",
-      "enabled": true,
-      "settings": {
-       "limit": 8,
-       "title": "Best Sellers",
-       "source": "bestsellers"
-      }
-     },
-     {
-      "id": "s3",
-      "type": "gallery",
-      "enabled": true,
-      "settings": {
-       "limit": 24,
-       "title": "Recent Makes"
-      }
-     },
-     {
-      "id": "sig",
-      "type": "instagram",
-      "enabled": true,
-      "settings": {
-       "feed": "https://feeds.behold.so/L0hmb82jRkgUrK3E9HWE",
-       "limit": 6,
-       "title": "On my Instagram"
       }
      },
      {
@@ -675,17 +686,31 @@
    {
     "id": "4c4402f1-ac51-43c3-9ae2-743e96052616",
     "name": "Leafy Fox Crochet Keychain",
-    "description": "A chubby little leaf fox, crocheted by hand in soft velvet yarn, with leaf-shaped ears, a leaf tail and a tiny leaf curl on top of its head. 🍃\n\n- Handmade to order, just for you\n- Soft velvet (chenille) yarn with stitched face details\n- Comes ready to clip on your bag, keys or backpack\n\nEach piece is made by hand, so yours may look a little different from the photos. Press play on the video to see it up close!\n\nPattern: pandas_crochet",
-    "price_cents": 4000,
+    "description": "A chubby little leaf fox, crocheted by hand in soft velvet yarn, with leaf-shaped ears, a leaf tail and a tiny leaf curl on top of its head. 🍃\n\n- Handmade to order, just for you\n- Soft velvet (chenille) yarn with stitched face details\n- Choose small or large (photos show the small, keychain size)\n- Small comes ready to clip on your bag, keys or backpack\n\nEach piece is made by hand, so yours may look a little different from the photos. Press play on the video to see it up close!\n\nPattern: pandas_crochet",
+    "price_cents": 3500,
     "image_url": "https://hookedbyceleste.com/assets/products/crochet/leafy-fox-keychain-photo.jpg",
     "stock": null,
     "active": true,
-    "sort_order": 2,
+    "sort_order": -1,
     "created_at": "2026-12-07T15:48:21.187471+00:00",
-    "featured": false,
+    "featured": true,
     "category_id": "ec3424f8-d1f8-4c6f-8f9b-d263fa102761",
     "images": [],
-    "options": [],
+    "options": [
+     {
+      "name": "Size",
+      "values": [
+       {
+        "label": "Small (keychain size)",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Large",
+        "price_delta_cents": 3500
+       }
+      ]
+     }
+    ],
     "drop_at": null,
     "external_url": "",
     "external_label": "",
@@ -696,7 +721,7 @@
     "allow_pickup": true,
     "allow_shipping": true,
     "no_deposit": false,
-    "ship_box": "small",
+    "ship_box": "plush",
     "video_url": "https://hookedbyceleste.com/assets/videos/leafeon.mp4",
     "video_poster": "https://hookedbyceleste.com/assets/videos/leafeon-poster.jpg",
     "suggest_first": false
@@ -1651,6 +1676,49 @@
     "suggest_first": false
    },
    {
+    "id": "e21e89d8-9ccc-4364-b508-438ed5004ae8",
+    "name": "Pink Ribbon Fox Crochet Plush",
+    "description": "A sweet little pink and white fox, crocheted by hand in soft, fuzzy yarn, with a big bow on the chest, a matching bow by the ear and long, flowing ribbons. 🎀\n\n- Handmade to order, just for you\n- Soft, fuzzy yarn with stitched eyes and rosy cheeks\n- Choose small or large: the small is keychain sized (shown in the photo)\n\nEach piece is made by hand, so yours may look a little different from the photo.\n\nPattern: mein.haekelzauber",
+    "price_cents": 4500,
+    "image_url": "https://hookedbyceleste.com/assets/products/crochet/pink-ribbon-fox-photo.jpg",
+    "stock": null,
+    "active": true,
+    "sort_order": -1,
+    "created_at": "2026-12-25T04:10:17.704506+00:00",
+    "featured": true,
+    "category_id": "ec3424f8-d1f8-4c6f-8f9b-d263fa102761",
+    "images": [],
+    "options": [
+     {
+      "name": "Size",
+      "values": [
+       {
+        "label": "Small (keychain size)",
+        "price_delta_cents": 0
+       },
+       {
+        "label": "Large",
+        "price_delta_cents": 4500
+       }
+      ]
+     }
+    ],
+    "drop_at": null,
+    "external_url": "",
+    "external_label": "",
+    "digital": false,
+    "file_path": "",
+    "preorder": false,
+    "ships_by": "",
+    "allow_pickup": true,
+    "allow_shipping": true,
+    "no_deposit": false,
+    "ship_box": "plush",
+    "video_url": "",
+    "video_poster": "",
+    "suggest_first": false
+   },
+   {
     "id": "f3f2ed88-3564-46a4-83eb-aefcb2395b6c",
     "name": "Mascot Sticker Pack (Printable + Digital)",
     "description": "**This is a digital download, not physical stickers.** Your download unlocks on your order page as soon as your payment is confirmed. 💌\n\n9 cute stickers of my little crochet mascot and friends:\n- 🖨️ **Printable sheet (PDF):** print on letter-size sticker paper and cut them out\n- 📱 **Digital stickers (PNG):** see-through backgrounds for GoodNotes, Notability, Canva, wallpapers and more\n\n✏️ **How to use in GoodNotes**\n1. Download the zip from your order page, open the **Files** app and tap the zip once to unzip it.\n2. In GoodNotes, tap the **Elements** tool (⭐ icon) → **+** → **Import** → **Import from Files**.\n3. Open the unzipped folder, tap **Select**, choose all the stickers and tap **Open**. They're saved as a sticker collection in every notebook!\n\nA step-by-step guide (plus Notability, Procreate and Canva tips) is included in the download.\n\nFor personal use only. Please don't resell or share the files. 💕",
@@ -1695,7 +1763,7 @@
     "active": true,
     "sort_order": 0,
     "created_at": "2026-11-27T08:17:34.021174+00:00",
-    "featured": true,
+    "featured": false,
     "category_id": "ec3424f8-d1f8-4c6f-8f9b-d263fa102761",
     "images": [],
     "options": [],
@@ -2104,7 +2172,7 @@
    },
    {
     "id": "290291e5-c210-47a5-95c0-9d64c35db2e2",
-    "image_url": "assets/photos/pink-ribbon-fox.jpg",
+    "image_url": "https://hookedbyceleste.com/assets/products/crochet/pink-ribbon-fox-photo.jpg",
     "caption": "",
     "sort_order": 40,
     "created_at": "2026-11-26T21:15:41.357099+00:00"
