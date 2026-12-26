@@ -1,4 +1,4 @@
--- Run when Celeste says "publish": "Shop my favorites" becomes "Best Sellers" with the four she picked:
+-- Applied 2026-12-26: "Shop my favorites" becomes "Best Sellers" with the four she picked:
 -- Kissing Bears, Orange Dragon, Leafy Fox, Brown Fox.
 -- Before: featured = Leafy Fox, Pink Ribbon Fox, Package Panda, Orange Dragon; sort_order = Bears 1, Dragon 0, Leafy Fox -1.
 update public.products p set featured = false where featured;
