@@ -83,10 +83,10 @@ export const SECTION_TYPES = {
     ],
   },
   products: {
-    label: "Featured products", icon: "⭐", desc: "A row of your favorites, a category, or newest items",
+    label: "Featured products", icon: "⭐", desc: "A row of your best sellers, a category, or newest items",
     fields: [
       { key: "title", label: "Title", type: "text", default: "Best Sellers" },
-      { key: "source", label: "Which products", type: "select", default: "bestsellers", options: [["bestsellers", "Favorites (★)"], ["newest", "Newest"], ["category", "One category"]] },
+      { key: "source", label: "Which products", type: "select", default: "bestsellers", options: [["bestsellers", "Best sellers (★)"], ["newest", "Newest"], ["category", "One category"]] },
       { key: "category_id", label: "Category (if 'One category')", type: "category", default: "" },
       { key: "limit", label: "How many", type: "number", default: 8 },
     ],
@@ -234,7 +234,7 @@ export function productCard(p) {
     : photos.length ? `<img class="img" src="${esc(photos[0])}" alt="${esc(p.name)}" loading="lazy">` : `<div class="img"></div>`;
   const hasOptions = (p.options || []).some((o) => o.values?.length);
   const from = hasOptions && p.options.some((o) => o.values.some((v) => v.price_delta_cents)) ? "From " : "";
-  return `<div class="product">${p.preorder ? `<span class="ribbon pre">PRE-ORDER</span>` : p.featured ? `<span class="ribbon">★ Favorite</span>` : ""}
+  return `<div class="product">${p.preorder ? `<span class="ribbon pre">PRE-ORDER</span>` : p.featured ? `<span class="ribbon">★ Best seller</span>` : ""}
     <a href="product.html?id=${p.id}" class="img-link">${img}</a><div class="body">
     <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3><div class="price">${from}${price(p.price_cents)}</div>
     ${isLocked(p) ? `<div class="drop-tag">🔒 Drops ${esc(dropLabel(p.drop_at))}</div><div class="countdown" data-countdown="${esc(p.drop_at)}"></div><button class="btn" disabled>Coming soon</button>` : `
@@ -270,7 +270,7 @@ export const RENDER = {
     else if (s.source === "category") list = list.filter((p) => p.category_id === s.category_id);
     else list = [...list].sort((a, b) => b.created_at.localeCompare(a.created_at));
     list = list.slice(0, Number(s.limit) || 8);
-    if (!list.length) return d.preview ? `<section>${head(s.title)}<p class="muted">(No products match yet. Mark some as ★ Favorite or pick a category.)</p></section>` : "";
+    if (!list.length) return d.preview ? `<section>${head(s.title)}<p class="muted">(No products match yet. Mark some as ★ Best seller or pick a category.)</p></section>` : "";
     return `<section>${head(s.title)}<div class="grid">${list.map(productCard).join("")}</div></section>`;
   },
   shop(s, d) {

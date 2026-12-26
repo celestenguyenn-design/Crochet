@@ -1052,3 +1052,6 @@ video.pdp-main { object-fit: contain; background: #000; }
 @media (max-width: 640px) { .scene.scene-photo { padding: 10px 10px 16px; } }
 .scenes.three { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 960px; margin: 0 auto; }
 @media (max-width: 640px) { .scenes.three { gap: 8px; } .scenes.three .scene-photo { padding: 7px 7px 13px; } .scenes.three .scene::before { inset: 3px; } .scenes.three .scene-photo img { border-radius: 14px; } }
+/* Kissing Bears card: soft blue frame to match the blue bear */
+.scenes .scene-photo:nth-child(1) { background: color-mix(in srgb, #a9d6f0 70%, var(--card)); box-shadow: 0 6px 0 color-mix(in srgb, #8fc3e3 55%, var(--card)); }
+.scenes .scene-photo:nth-child(1)::before { border-color: #5fa3cc; opacity: .6; }
