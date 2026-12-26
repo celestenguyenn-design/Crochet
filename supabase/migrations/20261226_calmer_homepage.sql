@@ -1,4 +1,4 @@
--- Run when Celeste says "publish": calmer homepage. Old look: backups/calmer-before-2026-12-26.json
+-- Applied 2026-12-26: calmer homepage. Old look: backups/calmer-before-2026-12-26.json
 update public.settings set cursor_style = 'off', cursor_sparkles = false, pointer_style = 'off', holiday_mascot = '', logo_santa = false,
   home_sections = (select jsonb_agg(case e->>'type'
     when 'image_banner' then jsonb_set(e, '{settings,mascot}', '"hide"')
