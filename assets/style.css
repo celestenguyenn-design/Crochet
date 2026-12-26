@@ -1052,9 +1052,13 @@ video.pdp-main { object-fit: contain; background: #000; }
 @media (max-width: 640px) { .scene.scene-photo { padding: 10px 10px 16px; } }
 .scenes.three { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 960px; margin: 0 auto; }
 @media (max-width: 640px) { .scenes.three { gap: 8px; } .scenes.three .scene-photo { padding: 7px 7px 13px; } .scenes.three .scene::before { inset: 3px; } .scenes.three .scene-photo img { border-radius: 14px; } }
-/* Kissing Bears card: soft blue frame to match the blue bear */
-.scenes .scene-photo:nth-child(1) { background: color-mix(in srgb, #a9d6f0 70%, var(--card)); box-shadow: 0 6px 0 color-mix(in srgb, #8fc3e3 55%, var(--card)); }
-.scenes .scene-photo:nth-child(1)::before { border-color: #5fa3cc; opacity: .6; }
+/* "What I make" photo cards: plain, only the photo and its button */
+.scenes .scene.scene-photo { background: none; box-shadow: none; padding: 0; }
+.scenes .scene.scene-photo::before { display: none; }
+.scenes .scene.scene-photo img { border-radius: 20px; box-shadow: 0 6px 18px rgba(90, 60, 90, .12); }
+.scenes .scene.scene-photo span { margin-top: 14px; }
+.scenes .scene.scene-photo:hover { transform: translateY(-4px); }
+@media (max-width: 640px) { .scenes.three { gap: 10px; } .scenes .scene.scene-photo img { border-radius: 14px; } .scenes .scene.scene-photo span { margin-top: 10px; } }
 /* Perks as one small line under the banner */
 #home > .home-section[data-type=perks]:has(> .perks-slim) { margin: -26px 0 30px; }
 #home > .home-section[data-type=perks] > section.perks-slim { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
