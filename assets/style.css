@@ -1050,3 +1050,5 @@ video.pdp-main { object-fit: contain; background: #000; }
 .review-more { display: block; position: relative; z-index: 1; background: none; border: 0; padding: 0 0 8px; font: inherit; font-weight: 700; color: var(--primary); text-decoration: underline; cursor: pointer; }
 .scene.scene-photo { padding: 14px 14px 20px; } .scene-photo img { max-width: none; object-fit: cover; border-radius: calc(var(--radius) - 10px); }
 @media (max-width: 640px) { .scene.scene-photo { padding: 10px 10px 16px; } }
+.scenes.three { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 960px; margin: 0 auto; }
+@media (max-width: 640px) { .scenes.three { gap: 8px; } .scenes.three .scene-photo { padding: 7px 7px 13px; } .scenes.three .scene::before { inset: 3px; } .scenes.three .scene-photo img { border-radius: 14px; } }

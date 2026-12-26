@@ -30,7 +30,7 @@ const tagline = "Handmade crochet plushies, pipe cleaner flower bouquets and pol
 
 const [allProducts, categories, patterns, pages] = await Promise.all([
   get("products?active=eq.true&select=id,name,description,price_cents,image_url,images,stock,drop_at,preorder"),
-  get("categories?slug=not.is.null&select=name,slug,description,image_url,emoji"),
+  get("categories?slug=not.is.null&show_in_menu=is.true&select=name,slug,description,image_url,emoji"),
   get("patterns?published=eq.true&select=slug,title,summary,cover_image_url,body,updated_at"),
   get("pages?published=eq.true&select=slug,title,body,updated_at"),
 ]);
@@ -98,7 +98,7 @@ for (const dir of ["p", "pt", "c"]) {
 const main = {
   "index.html": [shop, tagline],
   "patterns.html": [`Free crochet patterns | ${shop}`, "Free crochet patterns with step-by-step photos."],
-  "shop.html": [`Shop All | ${shop}`, "Handmade crochet plushies, pipe cleaner flowers, polymer clay, crochet patterns and stickers."],
+  "shop.html": [`Shop All | ${shop}`, "Handmade crochet plushies, pipe cleaner flowers, polymer clay and crochet patterns."],
   "custom.html": [`Custom orders | ${shop}`, "Request a custom crochet plushie, flower bouquet or polymer clay piece."],
   "contact.html": [`Contact | ${shop}`, `Questions about an order or a custom piece? Get in touch with ${shop}.`],
   "faq.html": [`FAQ | ${shop}`, "Pickup, shipping, payments and custom orders, all answered."],

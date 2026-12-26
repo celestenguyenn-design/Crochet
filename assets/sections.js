@@ -36,13 +36,13 @@ export const SECTION_TYPES = {
     ],
   },
   scenes: {
-    label: "What I make", icon: "🎀", desc: "4 cards linking to each shop. Add a photo to a card, or leave it empty to show the animated character",
+    label: "What I make", icon: "🎀", desc: "Cards linking to each shop. Add a photo to a card, or leave it empty to show the animated character",
     fields: [
       { key: "title", label: "Title", type: "text", default: "What I make" },
       { key: "cap1", label: "Kitty caption (Crochet)", type: "text", default: "Crochet plushies" },
       { key: "cap2", label: "Flower gift caption (Flowers)", type: "text", default: "Forever flowers" },
       { key: "cap3", label: "Baker caption (Clay)", type: "text", default: "Polymer clay" },
-      { key: "cap4", label: "Sheep caption (Stickers)", type: "text", default: "Funny stickers" },
+      { key: "cap4", label: "Sheep caption (Stickers). Leave empty to hide this card", type: "text", default: "Funny stickers" },
       { key: "photo1", label: "Crochet photo (square works best)", type: "image", default: "" },
       { key: "photo2", label: "Flowers photo", type: "image", default: "" },
       { key: "photo3", label: "Clay photo", type: "image", default: "" },
@@ -321,7 +321,7 @@ export const RENDER = {
   scenes(s) {
     const art = (f) => new URL(`art/${f}.webp`, import.meta.url).href;
     const card = (f, cap, href, photo) => safeUrl(photo) ? `<a class="scene scene-photo" href="${href}"><img src="${esc(photo)}" alt="" loading="lazy"><span>${esc(cap)} →</span></a>` : `<a class="scene" href="${href}"><img src="${art(f)}" data-fb="${new URL(`art/apng/${f}.png`, import.meta.url).href}" alt="" loading="lazy"><span>${esc(cap)} →</span></a>`;
-    return `<section class="scenes-section">${head(s.title)}<div class="scenes">
+    return `<section class="scenes-section">${head(s.title)}<div class="scenes${s.cap4 ? "" : " three"}">
       ${card("girl-crochet-anim", s.cap1, "category.html?c=crochet", s.photo1)}
       ${card("flower-gift", s.cap2, "category.html?c=flowers", s.photo2)}
       ${card("clay-baker", s.cap3, "category.html?c=clay", s.photo3)}
