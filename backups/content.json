@@ -66,7 +66,7 @@
      {
       "id": "ssteps01",
       "type": "steps",
-      "enabled": true,
+      "enabled": false,
       "settings": {
        "items": "Pick something you like and add it to your cart\nCheck out and choose shipping or local pickup\nI make it by hand, just for you\nI ship it, or message you when it's ready to pick up",
        "title": "How ordering works"

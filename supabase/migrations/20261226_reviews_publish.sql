@@ -1,5 +1,5 @@
--- Run only when Celeste says "publish": shows the imported Etsy + Facebook reviews and moves them up the homepage.
-update public.reviews set visible = true where source = 'Etsy' or (source = 'Facebook Marketplace' and sort_order < 200); -- 200 = review doesn't say it's handmade, waiting for her OK
+-- Applied 2026-12-26 when Celeste said "publish": shows the imported Etsy + Facebook reviews and moves them up the homepage.
+update public.reviews set visible = true where source in ('Etsy', 'Facebook Marketplace');
 update public.settings set home_sections = (
   select jsonb_agg(sec order by pos) from (
     select case when e->>'type' = 'image_banner'

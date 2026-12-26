@@ -1,7 +1,7 @@
 // Homepage sections: what each section type is, what settings it has, and how it looks.
 // The admin "Homepage" tab builds its editor from SECTION_TYPES, and index.html renders them.
-import { esc, safeUrl, money, price, isLocked, dropLabel, holidayArt } from "./common.js?v=20261225052439";
-import { marked, DOMPurify } from "./vendor/markdown.js?v=20261225052439";
+import { esc, safeUrl, money, price, isLocked, dropLabel, holidayArt } from "./common.js?v=20261226144518";
+import { marked, DOMPurify } from "./vendor/markdown.js?v=20261226144518";
 
 export const md = (text) => DOMPurify.sanitize(marked.parse(text || ""));
 export const linkOk = (u) => /^(https?:\/\/|#|[a-z0-9_-]+\.html)/i.test(u || "");
@@ -315,12 +315,12 @@ export const RENDER = {
   },
   scenes(s) {
     const art = (f) => new URL(`art/${f}.webp`, import.meta.url).href;
-    const card = (f, cap, href, sub) => `<a class="scene" href="${href}"><img src="${art(f)}" data-fb="${new URL(`art/apng/${f}.png`, import.meta.url).href}" alt="" loading="lazy"><b>${esc(cap)}</b><span>${sub} →</span></a>`;
+    const card = (f, cap, href) => `<a class="scene" href="${href}"><img src="${art(f)}" data-fb="${new URL(`art/apng/${f}.png`, import.meta.url).href}" alt="" loading="lazy"><span>${esc(cap)} →</span></a>`;
     return `<section class="scenes-section">${head(s.title)}<div class="scenes">
-      ${card("girl-crochet-anim", s.cap1, "category.html?c=crochet", "Shop crochet")}
-      ${card("flower-gift", s.cap2, "category.html?c=flowers", "Shop flowers")}
-      ${card("clay-baker", s.cap3, "category.html?c=clay", "Shop clay")}
-      ${s.cap4 ? card("sheep-snacks-anim", s.cap4, "category.html?c=stickers", "Shop stickers") : ""}</div></section>`;
+      ${card("girl-crochet-anim", s.cap1, "category.html?c=crochet")}
+      ${card("flower-gift", s.cap2, "category.html?c=flowers")}
+      ${card("clay-baker", s.cap3, "category.html?c=clay")}
+      ${s.cap4 ? card("sheep-snacks-anim", s.cap4, "category.html?c=stickers") : ""}</div></section>`;
   },
   showcase(s) {
     const pics = [1, 2, 3].map((i) => [s["image" + i], s["link" + i]]).filter(([u]) => safeUrl(u));
