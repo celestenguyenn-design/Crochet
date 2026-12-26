@@ -45,7 +45,7 @@ const [products, categories, gallery, reviews, faqs, patterns, events] = await P
   q("products").eq("active", true).order("sort_order").order("created_at", { ascending: false }),
   q("categories").order("sort_order").order("name"),
   q("gallery").order("sort_order").order("created_at", { ascending: false }),
-  q("reviews").eq("visible", true).order("sort_order").order("created_at", { ascending: false }),
+  q("reviews").eq("visible", true).order("sort_order").order("created_at", { ascending: false }).limit(24),
   q("faqs").order("sort_order"),
   q("patterns", "slug,title,summary,cover_image_url,difficulty,published_at").eq("published", true).order("published_at", { ascending: false }).limit(12),
   q("events").or(`ends_on.gte.${today},and(ends_on.is.null,starts_on.gte.${today})`).order("starts_on").limit(20),

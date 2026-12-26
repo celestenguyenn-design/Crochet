@@ -1036,3 +1036,8 @@ video.pdp-main { object-fit: contain; background: #000; }
 }
 /* Homepage favorites: four across on computers, so none sits alone on a second row */
 @media (min-width: 1000px) { .home-section[data-type=products] .grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } }
+
+/* ===== Reviews ===== */
+.rating-line { text-align: center; margin: 14px 0 0; font-weight: 700; }
+.review-from { display: block; opacity: .75; font-size: .85rem; margin-top: 2px; }
+.item-reviews { margin-top: 36px; }

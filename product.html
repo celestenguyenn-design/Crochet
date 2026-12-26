@@ -13,7 +13,7 @@
 <main class="container"><div id="product"><p class="muted">Loading…</p></div></main>
 <script type="module">
 import { sb, getSettings, renderChrome, esc, money, price as showPrice, currency, safeUrl, cart, toast, isLocked, dropLabel, startCountdowns, wireSignup , addedPopup, pickSuggestions} from "./assets/common.js?v=20261225052439";
-import { md, productCard, wireCarousels } from "./assets/sections.js?v=20261225052439";
+import { md, productCard, wireCarousels, reviewCard } from "./assets/sections.js?v=20261225052439";
 const s = await getSettings();
 const id = new URLSearchParams(location.search).get("id");
 const { data: p } = id ? await sb.from("products").select("*, categories(name, slug)").eq("id", id).maybeSingle() : { data: null };
@@ -186,6 +186,22 @@ else {
   document.getElementById("add").onclick = () => { if (addToCart()) addedPopup(p, lastLabel); };
   const buy = document.getElementById("buy-now");
   if (buy) buy.onclick = () => { if (addToCart()) location.href = "cart.html"; };
+
+  // Reviews for this item: ones linked to it, plus reviews left here by customers who bought it.
+  const rq = () => sb.from("reviews").select("*").eq("visible", true);
+  const [linked, bought] = await Promise.all([rq().eq("product_id", p.id), rq().is("product_id", null).ilike("product_names", `%${p.name}%`)]);
+  const revs = [...(bought.data || []), ...(linked.data || [])].sort((a, b) => a.product_sort - b.product_sort || (b.reviewed_on || b.created_at).localeCompare(a.reviewed_on || a.created_at));
+  if (revs.length) {
+    const sec = document.createElement("section");
+    sec.className = "item-reviews";
+    sec.innerHTML = `<h2 class="section-title">Reviews for this item (${revs.length})</h2><div class="reviews">${revs.slice(0, 6).map((r) => reviewCard({ ...r, product_names: "" })).join("")}</div>
+      ${revs.length > 6 ? `<p class="center"><button class="btn secondary" type="button">Show all ${revs.length} reviews</button></p>` : ""}`;
+    sec.querySelector("button")?.addEventListener("click", (e) => {
+      sec.querySelector(".reviews").insertAdjacentHTML("beforeend", revs.slice(6).map((r) => reviewCard({ ...r, product_names: "" })).join(""));
+      e.target.parentElement.remove();
+    });
+    document.querySelector("main").appendChild(sec);
+  }
 
   // "You might also like": 4 items from other categories ("Suggest first" items lead).
   const { data: all } = await sb.from("products").select("*").eq("active", true);

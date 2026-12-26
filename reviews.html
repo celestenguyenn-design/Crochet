@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reviews</title>
+<link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
+<link rel="stylesheet" href="assets/style.css?v=20261225052439">
+<!--og-->
+<meta name="description" content="What customers say about their handmade crochet, flowers and keychains.">
+<link rel="canonical" href="https://hookedbyceleste.com/reviews.html">
+<meta property="og:site_name" content="hookedbyceleste">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Reviews | hookedbyceleste">
+<meta property="og:description" content="What customers say about their handmade crochet, flowers and keychains.">
+<meta property="og:url" content="https://hookedbyceleste.com/reviews.html">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image" content="https://hookedbyceleste.com/assets/share-cover.jpg">
+<meta name="twitter:image" content="https://hookedbyceleste.com/assets/share-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reviews | hookedbyceleste">
+<meta name="twitter:description" content="What customers say about their handmade crochet, flowers and keychains.">
+
+<!--/og-->
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container"><h1>Reviews</h1><p class="muted" id="rv-sum"></p><div id="rv"><p class="muted">Loading…</p></div></main>
+<script type="module">
+import { sb, getSettings, renderChrome } from "./assets/common.js?v=20261225052439";
+import { reviewCard } from "./assets/sections.js?v=20261225052439";
+renderChrome(await getSettings(), "reviews");
+const { data } = await sb.from("reviews").select("*").eq("visible", true);
+const list = (data || []).sort((a, b) => (b.reviewed_on || b.created_at).localeCompare(a.reviewed_on || a.created_at));
+const box = document.getElementById("rv");
+if (!list.length) box.innerHTML = `<p class="muted">No reviews yet.</p>`;
+else {
+  const etsy = list.filter((r) => r.source === "Etsy").length;
+  document.getElementById("rv-sum").textContent = `${list.length} reviews, newest first.${etsy ? " Reviews marked Etsy were left by buyers in my Etsy shop and are copied here word for word." : ""}`;
+  box.innerHTML = `<div class="reviews"></div><p class="center"><button class="btn secondary" type="button">Show more</button></p>`;
+  let shown = 0;
+  const more = () => {
+    box.querySelector(".reviews").insertAdjacentHTML("beforeend", list.slice(shown, shown + 24).map(reviewCard).join(""));
+    shown += 24;
+    if (shown >= list.length) box.querySelector("button").parentElement.remove();
+  };
+  box.querySelector("button").onclick = more; more();
+}
+</script>
+<footer id="site-footer"></footer>
+</body>
+</html>

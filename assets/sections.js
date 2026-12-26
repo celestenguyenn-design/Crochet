@@ -30,6 +30,8 @@ export const SECTION_TYPES = {
       { key: "button1_link", label: "Button 1 link", type: "text", default: "#shop" },
       { key: "button2_label", label: "Button 2 text (optional)", type: "text", default: "Request a custom piece" },
       { key: "button2_link", label: "Button 2 link", type: "text", default: "custom.html" },
+      { key: "note", label: "Reviews line under the buttons (optional)", type: "text", default: "" },
+      { key: "note_link", label: "Reviews line link", type: "text", default: "" },
     ],
   },
   scenes: {
@@ -255,7 +257,7 @@ export const RENDER = {
     if (!img) return d.preview ? `<section class="banner-img ph" style="aspect-ratio:4/1; display:grid; place-items:center"><p class="muted">(Upload your banner picture)</p></section>` : "";
     const btn = (l, h, cls) => (l && linkOk(h) ? `<a class="btn ${cls}" href="${esc(h)}">${esc(l)}</a>` : "");
     const btns = btn(s.button1_label, s.button1_link, "") + " " + btn(s.button2_label, s.button2_link, "secondary");
-    return `<section><div class="banner-wrap"><img class="banner-img" src="${esc(img)}" alt="${esc(s.alt)}"><img class="banner-mascot" src="${holidayArt("full") || new URL("art/mascot-anim.webp", import.meta.url).href}" ${holidayArt("full") ? "" : `data-fb="${new URL("art/apng/mascot-anim.png", import.meta.url).href}"`} alt="" aria-hidden="true"></div>${btns.trim() ? `<div class="hero-btns banner-btns">${btns}</div>` : ""}</section>`;
+    return `<section><div class="banner-wrap"><img class="banner-img" src="${esc(img)}" alt="${esc(s.alt)}"><img class="banner-mascot" src="${holidayArt("full") || new URL("art/mascot-anim.webp", import.meta.url).href}" ${holidayArt("full") ? "" : `data-fb="${new URL("art/apng/mascot-anim.png", import.meta.url).href}"`} alt="" aria-hidden="true"></div>${btns.trim() ? `<div class="hero-btns banner-btns">${btns}</div>` : ""}${s.note ? `<p class="rating-line"><span class="stars" aria-hidden="true">★★★★★</span> ${linkOk(s.note_link) ? `<a href="${esc(s.note_link)}"${/^https:/.test(s.note_link) ? ` target="_blank" rel="noopener"` : ""}>${esc(s.note)}</a>` : esc(s.note)}</p>` : ""}</section>`;
   },
   products(s, d) {
     let list = d.products;
@@ -368,11 +370,8 @@ export const RENDER = {
   testimonials(s, d) {
     const list = d.reviews.slice(0, Number(s.limit) || 6);
     if (!list.length) return d.preview ? `<section>${head(s.title)}<p class="muted">(Add reviews in the Reviews & FAQ tab.)</p></section>` : "";
-    return `<section>${head(s.title)}<div class="reviews">${list.map((r) => `<div class="review card">
-      ${safeUrl(r.photo_url) ? `<img src="${esc(r.photo_url)}" alt="" loading="lazy">` : ""}
-      <div class="stars" aria-label="${r.rating} out of 5">${stars(r.rating)}</div><p>“${esc(r.body)}”</p>
-      ${(r.photos || []).filter(safeUrl).length ? `<div class="review-pics">${r.photos.filter(safeUrl).map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Customer photo" loading="lazy"></a>`).join("")}</div>` : ""}
-      <b>♡ ${esc(r.name)}</b></div>`).join("")}</div></section>`;
+    return `<section>${head(s.title)}<div class="reviews">${list.map(reviewCard).join("")}</div>
+      <p class="center"><a class="btn secondary" href="reviews.html">Read more reviews</a></p></section>`;
   },
   faq(s, d) {
     const list = d.faqs.slice(0, Number(s.limit) || 5);
@@ -467,6 +466,17 @@ export function wireAutoplay(root = document) {
 export function signupForm(button = "Sign me up", source = "") {
   return `<form class="signup-form" data-source="${esc(source)}"><input type="email" required placeholder="you@email.com" aria-label="Email">
     <button class="btn">${esc(button || "Sign me up")}</button></form>`;
+}
+// One review. Reviews from Etsy / Facebook say so, with the month they were written.
+export function reviewCard(r) {
+  const when = r.reviewed_on ? new Date(r.reviewed_on + "T12:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "";
+  const from = r.source ? `${r.source} review${when ? ", " + when : ""}` : "";
+  const pics = (r.photos || []).filter(safeUrl);
+  return `<div class="review card">
+    ${safeUrl(r.photo_url) ? `<img src="${esc(r.photo_url)}" alt="" loading="lazy">` : ""}
+    <div class="stars" role="img" aria-label="${r.rating} out of 5 stars">${stars(r.rating)}</div><p>“${esc(r.body)}”</p>
+    ${pics.length ? `<div class="review-pics">${pics.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Customer photo" loading="lazy"></a>`).join("")}</div>` : ""}
+    <b>${esc(r.name)}</b>${from ? `<small class="review-from">${esc(from)}</small>` : ""}${r.product_names ? `<small class="review-from">${esc(r.product_names)}</small>` : ""}</div>`;
 }
 export function faqList(list) {
   return `<div class="faq">${list.map((f) => `<details class="card"><summary>${esc(f.question)}</summary><div>${md(f.answer)}</div></details>`).join("")}</div>`;

@@ -1106,9 +1106,9 @@ async function loadReviews() {
     sb.from("faqs").select("*").order("sort_order"),
   ]);
   el.innerHTML = `<div class="card" style="margin-bottom:22px"><div class="head"><h2>💬 Reviews</h2><button class="btn small secondary" id="new-review">+ Add one myself</button></div>
-    <p class="muted">Customers can leave a review on their order page once their order is paid. New reviews wait here, hidden, until you tap <b>Approve</b>. Approved reviews show in the "Happy Customers" section on your homepage.</p>
+    <p class="muted">Customers can leave a review on their order page once their order is paid. New reviews wait here, hidden, until you tap <b>Approve</b>. Approved reviews show on your Reviews page. The ones with the lowest Order number show in the "Happy Customers" section on your homepage.</p>
     <div class="list">${(reviews || []).map((r) => `<div class="card head" style="align-items:center; box-shadow:none; border:1px solid var(--line)">
-      <div><b>${esc(r.name)}</b> <span class="stars">${"★".repeat(r.rating)}</span> ${r.visible ? "" : `<span class="pill">${r.order_id ? "New, waiting for you" : "Hidden"}</span>`}${r.product_names ? `<br><small class="muted">Bought: ${esc(r.product_names)}</small>` : ""}<br><span class="muted">${esc(r.body.slice(0, 90))}${r.body.length > 90 ? "…" : ""}</span>
+      <div><b>${esc(r.name)}</b> <span class="stars">${"★".repeat(r.rating)}</span> ${r.visible ? "" : `<span class="pill">${r.order_id ? "New, waiting for you" : "Hidden"}</span>`}${r.source ? ` <span class="pill">${esc(r.source)}</span>` : ""}${r.product_names ? `<br><small class="muted">Bought: ${esc(r.product_names)}</small>` : ""}<br><span class="muted">${esc(r.body.slice(0, 90))}${r.body.length > 90 ? "…" : ""}</span>
       ${r.pending_photos?.length ? `<div class="review-pics" data-pending="${r.id}"><small class="muted">📷 ${r.pending_photos.length} photo${r.pending_photos.length > 1 ? "s" : ""} waiting (loading…)</small></div>` : ""}
       ${r.photos?.length ? `<div class="review-pics">${r.photos.map((u) => `<img src="${esc(u)}" alt="">`).join("")}</div>` : ""}</div>
       <div class="inline" style="margin:0">${r.visible && !r.pending_photos?.length ? "" : `<button class="btn small" data-approve-review="${r.id}">Approve</button>`}

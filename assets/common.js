@@ -140,7 +140,7 @@ export function renderChrome(s, active, pages = null) {
     safeUrl(s.youtube_url) && `<a href="${esc(s.youtube_url)}" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube">${ICONS.youtube}</a>`,
   ].filter(Boolean).join("");
   const ann = annText || icons ? `<div class="announcement"><div class="ann-text">${annText}</div>${icons ? `<div class="ann-social">${icons}</div>` : ""}</div>` : "";
-  const infoActive = ["about", "contact", "faq", "order"].includes(active) ? "active" : "";
+  const infoActive = ["about", "contact", "faq", "reviews", "order"].includes(active) ? "active" : "";
   const centered = (s.header_style || "centered") === "centered";
   document.getElementById("site-header").innerHTML = `${ann}
     <div class="container header-inner ${centered ? "centered" : ""}">
@@ -163,12 +163,12 @@ export function renderChrome(s, active, pages = null) {
         <div class="nav-drop">
           <a href="page.html?p=about" class="${infoActive}">Info <span class="caret">▾</span></a>
           <div class="drop drop-info">
-            <a href="page.html?p=about">💕 About me</a><a href="faq.html">❓ FAQ</a>
+            <a href="page.html?p=about">💕 About me</a><a href="reviews.html">💬 Reviews</a><a href="faq.html">❓ FAQ</a>
             <a href="contact.html">💌 Contact</a><a href="order.html">📦 Check my order</a>
           </div>
         </div>
         <span class="nav-info-mobile">
-          ${link("page.html?p=about", "About me", "about")}${link("faq.html", "FAQ", "faq")}
+          ${link("page.html?p=about", "About me", "about")}${link("reviews.html", "Reviews", "reviews")}${link("faq.html", "FAQ", "faq")}
           ${link("contact.html", "Contact", "contact")}${link("order.html", "Check my order", "order")}
         </span>
         <span class="cur-slot cur-menu-slot" data-cls="cur-menu"></span>
@@ -197,7 +197,7 @@ export function renderChrome(s, active, pages = null) {
   ].filter(Boolean).join(" · ");
   const footer = document.getElementById("site-footer");
   const paint = (pg) => {
-    const links = [`<a href="order.html">Order status</a>`, `<a href="faq.html">FAQ</a>`, ...(pg || []).map((p) => `<a href="page.html?p=${encodeURIComponent(p.slug)}">${esc(p.title)}</a>`)].join(" · ");
+    const links = [`<a href="order.html">Order status</a>`, `<a href="reviews.html">Reviews</a>`, `<a href="faq.html">FAQ</a>`, ...(pg || []).map((p) => `<a href="page.html?p=${encodeURIComponent(p.slug)}">${esc(p.title)}</a>`)].join(" · ");
     footer.innerHTML = `<img class="footer-mascot" src="${new URL("art/girl-goodbye-anim.webp", import.meta.url).href}" data-fb="${new URL("art/apng/girl-goodbye-anim.png", import.meta.url).href}" alt="" aria-hidden="true">
       <div class="footer-tag">made with love, one stitch at a time ♡</div>
       <div class="container footer-inner">
