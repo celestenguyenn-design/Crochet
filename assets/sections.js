@@ -30,18 +30,23 @@ export const SECTION_TYPES = {
       { key: "button1_link", label: "Button 1 link", type: "text", default: "#shop" },
       { key: "button2_label", label: "Button 2 text (optional)", type: "text", default: "Request a custom piece" },
       { key: "button2_link", label: "Button 2 link", type: "text", default: "custom.html" },
+      { key: "mascot", label: "Moving girl on the corner", type: "select", options: [["show", "Show her"], ["hide", "Hide her"]], default: "show" },
       { key: "note", label: "Reviews line under the buttons (optional)", type: "text", default: "" },
       { key: "note_link", label: "Reviews line link", type: "text", default: "" },
     ],
   },
   scenes: {
-    label: "Animated scenes", icon: "🎀", desc: "Your 4 animated characters (crochet girl, flower gift, clay baker, snacking sheep) linking to each shop",
+    label: "What I make", icon: "🎀", desc: "4 cards linking to each shop. Add a photo to a card, or leave it empty to show the animated character",
     fields: [
       { key: "title", label: "Title", type: "text", default: "What I make" },
       { key: "cap1", label: "Kitty caption (Crochet)", type: "text", default: "Crochet plushies" },
       { key: "cap2", label: "Flower gift caption (Flowers)", type: "text", default: "Forever flowers" },
       { key: "cap3", label: "Baker caption (Clay)", type: "text", default: "Polymer clay" },
       { key: "cap4", label: "Sheep caption (Stickers)", type: "text", default: "Funny stickers" },
+      { key: "photo1", label: "Crochet photo (square works best)", type: "image", default: "" },
+      { key: "photo2", label: "Flowers photo", type: "image", default: "" },
+      { key: "photo3", label: "Clay photo", type: "image", default: "" },
+      { key: "photo4", label: "Stickers picture", type: "image", default: "" },
     ],
   },
   showcase: {
@@ -257,7 +262,7 @@ export const RENDER = {
     if (!img) return d.preview ? `<section class="banner-img ph" style="aspect-ratio:4/1; display:grid; place-items:center"><p class="muted">(Upload your banner picture)</p></section>` : "";
     const btn = (l, h, cls) => (l && linkOk(h) ? `<a class="btn ${cls}" href="${esc(h)}">${esc(l)}</a>` : "");
     const btns = btn(s.button1_label, s.button1_link, "") + " " + btn(s.button2_label, s.button2_link, "secondary");
-    return `<section><div class="banner-wrap"><img class="banner-img" src="${esc(img)}" alt="${esc(s.alt)}"><img class="banner-mascot" src="${holidayArt("full") || new URL("art/mascot-anim.webp", import.meta.url).href}" ${holidayArt("full") ? "" : `data-fb="${new URL("art/apng/mascot-anim.png", import.meta.url).href}"`} alt="" aria-hidden="true"></div>${btns.trim() ? `<div class="hero-btns banner-btns">${btns}</div>` : ""}${s.note ? `<p class="rating-line"><span class="stars" aria-hidden="true">★★★★★</span> ${linkOk(s.note_link) ? `<a href="${esc(s.note_link)}"${/^https:/.test(s.note_link) ? ` target="_blank" rel="noopener"` : ""}>${esc(s.note)}</a>` : esc(s.note)}</p>` : ""}</section>`;
+    return `<section><div class="banner-wrap"><img class="banner-img" src="${esc(img)}" alt="${esc(s.alt)}">${s.mascot === "hide" ? "" : `<img class="banner-mascot" src="${holidayArt("full") || new URL("art/mascot-anim.webp", import.meta.url).href}" ${holidayArt("full") ? "" : `data-fb="${new URL("art/apng/mascot-anim.png", import.meta.url).href}"`} alt="" aria-hidden="true">`}</div>${btns.trim() ? `<div class="hero-btns banner-btns">${btns}</div>` : ""}${s.note ? `<p class="rating-line"><span class="stars" aria-hidden="true">★★★★★</span> ${linkOk(s.note_link) ? `<a href="${esc(s.note_link)}"${/^https:/.test(s.note_link) ? ` target="_blank" rel="noopener"` : ""}>${esc(s.note)}</a>` : esc(s.note)}</p>` : ""}</section>`;
   },
   products(s, d) {
     let list = d.products;
@@ -315,12 +320,12 @@ export const RENDER = {
   },
   scenes(s) {
     const art = (f) => new URL(`art/${f}.webp`, import.meta.url).href;
-    const card = (f, cap, href) => `<a class="scene" href="${href}"><img src="${art(f)}" data-fb="${new URL(`art/apng/${f}.png`, import.meta.url).href}" alt="" loading="lazy"><span>${esc(cap)} →</span></a>`;
+    const card = (f, cap, href, photo) => safeUrl(photo) ? `<a class="scene scene-photo" href="${href}"><img src="${esc(photo)}" alt="" loading="lazy"><span>${esc(cap)} →</span></a>` : `<a class="scene" href="${href}"><img src="${art(f)}" data-fb="${new URL(`art/apng/${f}.png`, import.meta.url).href}" alt="" loading="lazy"><span>${esc(cap)} →</span></a>`;
     return `<section class="scenes-section">${head(s.title)}<div class="scenes">
-      ${card("girl-crochet-anim", s.cap1, "category.html?c=crochet")}
-      ${card("flower-gift", s.cap2, "category.html?c=flowers")}
-      ${card("clay-baker", s.cap3, "category.html?c=clay")}
-      ${s.cap4 ? card("sheep-snacks-anim", s.cap4, "category.html?c=stickers") : ""}</div></section>`;
+      ${card("girl-crochet-anim", s.cap1, "category.html?c=crochet", s.photo1)}
+      ${card("flower-gift", s.cap2, "category.html?c=flowers", s.photo2)}
+      ${card("clay-baker", s.cap3, "category.html?c=clay", s.photo3)}
+      ${s.cap4 ? card("sheep-snacks-anim", s.cap4, "category.html?c=stickers", s.photo4) : ""}</div></section>`;
   },
   showcase(s) {
     const pics = [1, 2, 3].map((i) => [s["image" + i], s["link" + i]]).filter(([u]) => safeUrl(u));
