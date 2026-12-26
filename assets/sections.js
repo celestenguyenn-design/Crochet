@@ -66,6 +66,7 @@ export const SECTION_TYPES = {
     label: "Perks row", icon: "🚚", desc: "Little icons that build trust: shipping, handmade, payments…",
     fields: [
       { key: "items", label: "One perk per line: emoji, then text", type: "textarea", default: "🧶 Handmade with love\n📦 Ships in up to 2 weeks\n📍 Local pickup available\n💌 Custom orders welcome" },
+      { key: "size", label: "Size", type: "select", options: [["cards", "Big cards"], ["slim", "One small line"]], default: "cards" },
     ],
   },
   steps: {
@@ -339,6 +340,7 @@ export const RENDER = {
   perks(s) {
     const items = String(s.items || "").split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 6);
     if (!items.length) return "";
+    if (s.size === "slim") return `<section class="perks-slim">${items.map((l) => `<span>${esc(l.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, ""))}</span>`).join("")}</section>`;
     return `<section class="perks">${items.map((l) => { const [ic, ...rest] = l.split(" "); const isIcon = /\p{Extended_Pictographic}/u.test(ic);
       return `<div class="perk"><span class="perk-ic">${isIcon ? esc(ic) : "✨"}</span><span>${esc(isIcon ? rest.join(" ") : l)}</span></div>`; }).join("")}</section>`;
   },

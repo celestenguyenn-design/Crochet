@@ -1055,3 +1055,10 @@ video.pdp-main { object-fit: contain; background: #000; }
 /* Kissing Bears card: soft blue frame to match the blue bear */
 .scenes .scene-photo:nth-child(1) { background: color-mix(in srgb, #a9d6f0 70%, var(--card)); box-shadow: 0 6px 0 color-mix(in srgb, #8fc3e3 55%, var(--card)); }
 .scenes .scene-photo:nth-child(1)::before { border-color: #5fa3cc; opacity: .6; }
+/* Perks as one small line under the banner */
+#home > .home-section[data-type=perks]:has(> .perks-slim) { margin: -26px 0 30px; }
+#home > .home-section[data-type=perks] > section.perks-slim { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+@media (max-width: 640px) { #home > .home-section[data-type=perks]:has(> .perks-slim) { margin: -4px 0 20px; } }
+.perks-slim { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; margin: 0; font-size: .92rem; font-weight: 600; color: var(--text); }
+.perks-slim span + span { position: relative; } .perks-slim span + span::before { content: "·"; position: absolute; left: -16px; color: var(--primary); font-weight: 700; }
+@media (max-width: 640px) { .perks-slim { display: grid; grid-template-columns: auto auto; gap: 2px 26px; font-size: .8rem; text-align: center; } .perks-slim span:nth-child(odd)::before { display: none; } }
