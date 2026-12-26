@@ -37,8 +37,8 @@ const list = (data || []).sort((a, b) => (b.reviewed_on || b.created_at).localeC
 const box = document.getElementById("rv");
 if (!list.length) box.innerHTML = `<p class="muted">No reviews yet.</p>`;
 else {
-  const etsy = list.filter((r) => r.source === "Etsy").length;
-  document.getElementById("rv-sum").textContent = `${list.length} reviews, newest first.${etsy ? " Reviews marked Etsy were left by buyers in my Etsy shop and are copied here word for word." : ""}`;
+  const outside = list.some((r) => r.source);
+  document.getElementById("rv-sum").textContent = `${list.length} reviews, newest first.${outside ? " The ones marked Etsy or Facebook Marketplace were left there by buyers and are copied here word for word. The Facebook ones are my reviews for handmade pieces." : ""}`;
   box.innerHTML = `<div class="reviews"></div><p class="center"><button class="btn secondary" type="button">Show more</button></p>`;
   let shown = 0;
   const more = () => {
