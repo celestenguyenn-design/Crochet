@@ -370,8 +370,8 @@ export const RENDER = {
   testimonials(s, d) {
     const list = d.reviews.slice(0, Number(s.limit) || 6);
     if (!list.length) return d.preview ? `<section>${head(s.title)}<p class="muted">(Add reviews in the Reviews & FAQ tab.)</p></section>` : "";
-    return `<section>${head(s.title)}<div class="reviews">${list.map(reviewCard).join("")}</div>
-      <p class="center"><a class="btn secondary" href="reviews.html">Read more reviews</a></p></section>`;
+    return `<section>${head(s.title)}<div class="review-row" role="region" aria-label="Customer reviews" tabindex="0">${list.map(reviewCard).join("")}</div>
+      <p class="center"><a class="btn secondary" href="reviews.html">See all reviews</a></p></section>`;
   },
   faq(s, d) {
     const list = d.faqs.slice(0, Number(s.limit) || 5);
@@ -468,6 +468,48 @@ export function signupForm(button = "Sign me up", source = "") {
     <button class="btn">${esc(button || "Sign me up")}</button></form>`;
 }
 // One review. Reviews from Etsy / Facebook say so, with the month they were written.
+// Homepage reviews: one row that drifts left to right by itself. It stops while someone touches, hovers
+// or opens a long review, can be swiped, and stays still for people who turned animations off.
+export function wireReviewRow(root = document) {
+  root.querySelectorAll(".review-row").forEach((row) => {
+    row.querySelectorAll(".review").forEach((c) => {
+      const p = c.querySelector("p");
+      if (p.scrollHeight > p.clientHeight + 2) p.insertAdjacentHTML("afterend", `<button type="button" class="review-more" aria-expanded="false">Read more</button>`);
+    });
+    const cards = [...row.children];
+    let hold = 0, open = false, over = false, seen = false, pos = 0, last = 0;
+    const moving = row.scrollWidth > row.clientWidth + 10 && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.addEventListener("click", (e) => {
+      const b = e.target.closest(".review-more"); if (!b) return;
+      const on = b.closest(".review").classList.toggle("open");
+      b.textContent = on ? "Show less" : "Read more"; b.setAttribute("aria-expanded", on);
+      open = !!row.querySelector(".review.open");
+    });
+    if (!moving) return;
+    // A second copy makes the loop seamless.
+    cards.forEach((c) => { const d = c.cloneNode(true); d.setAttribute("aria-hidden", "true"); d.querySelectorAll("a, button").forEach((x) => (x.tabIndex = -1)); row.appendChild(d); });
+    const loop = () => row.children[cards.length].offsetLeft - row.children[0].offsetLeft;
+    pos = row.scrollLeft = loop();
+    const wait = (ms) => (hold = performance.now() + ms);
+    row.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") over = true; });
+    row.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") over = false; });
+    ["touchstart", "touchmove", "touchend", "wheel", "keydown"].forEach((t) => row.addEventListener(t, () => wait(4000), { passive: true }));
+    new IntersectionObserver((es) => (seen = es[es.length - 1].isIntersecting)).observe(row);
+    const step = (now) => {
+      if (!row.isConnected) return;
+      const dt = Math.min(50, now - last); last = now;
+      if (!seen || over || open || now < hold || row.matches(":focus-visible")) pos = row.scrollLeft;
+      else {
+        const w = loop();
+        pos -= dt * 0.03; // about 30 pixels a second
+        if (pos <= 0) pos += w; else if (pos > w) pos -= w;
+        row.scrollLeft = pos;
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
 export function reviewCard(r) {
   const when = r.reviewed_on ? new Date(r.reviewed_on + "T12:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "";
   const from = r.source ? `${r.source} review${when ? ", " + when : ""}` : "";
