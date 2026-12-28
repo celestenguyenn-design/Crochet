@@ -1066,3 +1066,40 @@ video.pdp-main { object-fit: contain; background: #000; }
 .perks-slim { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; margin: 0; font-size: .92rem; font-weight: 600; color: var(--text); }
 .perks-slim span + span { position: relative; } .perks-slim span + span::before { content: "·"; position: absolute; left: -16px; color: var(--primary); font-weight: 700; }
 @media (max-width: 640px) { .perks-slim { display: grid; grid-template-columns: auto auto; gap: 2px 26px; font-size: .8rem; text-align: center; } .perks-slim span:nth-child(odd)::before { display: none; } }
+
+/* ======================================================================
+   TIDY LAYER (2026-12-28): fewer outlines and decorations, neater cards.
+   Delete this block to go back to the earlier look.
+   ====================================================================== */
+/* Section titles: keep the wavy line, drop the sparkles above it */
+main > h2::before, .section-title::before { content: none; }
+/* No dashed stitching around cards, and one soft shadow instead of a thick pink edge */
+.product::before, .pattern-card::before, .card::before, .event::before { display: none; }
+.card, .product, .pattern-card, .event, .review { box-shadow: 0 4px 16px color-mix(in srgb, var(--primary) 12%, transparent); }
+.product:hover, .pattern-card:hover { transform: translateY(-3px); }
+.banner-img { outline: 0; }
+/* Product cards: plain price, straight ribbon, buttons lined up along the bottom of each row */
+.product .price { background: none; padding: 0; }
+.product .body { padding: 6px 16px 18px; }
+.product .body > .btn { margin-top: auto; }
+.product .stock { margin-bottom: 6px; }
+html.readable .product .stock { font-size: .92rem; font-weight: 500; }
+.ribbon { transform: none; box-shadow: none; }
+/* Outlined buttons: a solid thin line instead of dashes */
+.btn.secondary { border-style: solid; }
+.hero-btns { align-items: center; }
+/* Flat buttons, without the thick darker edge underneath */
+.btn, .btn:active, .scene span { box-shadow: none; }
+/* Product page: "Add to cart" is the main pink button, "Buy it now" the outlined one */
+.buy-row .btn.secondary { background: var(--primary); color: #fff; }
+.buy-row .btn.buy-now { background: var(--card); color: var(--primary); border: 2px solid var(--primary); box-shadow: none; }
+@media (min-width: 1000px) {
+  #shop-page .grid, .also-like .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .product .body { padding: 4px 12px 14px; }
+  /* Shop filters: one row to swipe instead of three stacked rows */
+  main:is(#shop-page, #home) .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -14px !important; margin-right: -14px !important; padding: 0 14px; }
+  main:is(#shop-page, #home) .chips::-webkit-scrollbar { display: none; }
+  main:is(#shop-page, #home) .chip { flex: none; }
+}

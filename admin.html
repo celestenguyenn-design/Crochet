@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261226213001">
+<link rel="stylesheet" href="assets/style.css?v=20261228174217">
 <style>
   .list > .card { margin-bottom: 14px; }
   .head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
@@ -186,7 +186,7 @@
       <div class="side-group"><div class="side-label">Orders</div><button data-tab="orders" class="active">Orders</button><button data-tab="requests">Custom requests</button><button data-tab="messages">Messages</button><button data-tab="markets">Markets</button><button data-tab="salestax">Sales tax report</button><button data-tab="expenses">Supplies &amp; expenses</button></div>
       <div class="side-group"><div class="side-label">Shop</div><button data-tab="products">Products</button><button data-tab="patterns">Patterns</button><button data-tab="gallery">Gallery</button><button data-tab="reviews">Reviews &amp; FAQ</button></div>
       <div class="side-group"><div class="side-label">Website</div><button data-tab="homepage">Homepage</button><button data-tab="pages">Pages</button><button data-tab="appearance">Appearance</button></div>
-      <div class="side-group"><div class="side-label">Grow</div><button data-tab="marketing">Marketing</button><button data-tab="posthelper">Post helper</button><button data-tab="traffic">Traffic</button></div>
+      <div class="side-group"><div class="side-label">Grow</div><button data-tab="marketing">Marketing</button><button data-tab="traffic">Traffic</button></div>
       <div class="side-group"><div class="side-label">Settings</div><button data-tab="settings">Payment &amp; pickup</button><button data-tab="app">Seller app</button></div>
     </nav>
     <div class="admin-main">
@@ -199,7 +199,6 @@
     <section id="tab-reviews" hidden></section>
     <section id="tab-pages" hidden></section>
     <section id="tab-marketing" hidden></section>
-    <section id="tab-posthelper" hidden></section>
     <section id="tab-markets" hidden></section>
     <section id="tab-traffic" hidden></section>
     <section id="tab-patterns" hidden></section>
@@ -214,10 +213,9 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261226213001";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261226213001";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261226213001";
-import { renderPostHelper } from "./assets/post-helper.js?v=20261226213001";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261228174217";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261228174217";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261228174217";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -308,7 +306,7 @@ function startOrderWatch() {
 }
 
 // ---------- Tabs ----------
-const loaders = { orders: loadOrders, requests: loadRequests, messages: loadMessages, products: loadProducts, homepage: loadHomepage, gallery: loadGallery, reviews: loadReviews, pages: loadPages, marketing: loadMarketing, posthelper: () => renderPostHelper($("tab-posthelper"), { sb, settings }), markets: loadMarkets, traffic: loadTraffic, patterns: loadPatterns, appearance: loadAppearance, settings: loadSettings, app: loadSellerApp, salestax: loadSalesTax, expenses: loadExpenses };
+const loaders = { orders: loadOrders, requests: loadRequests, messages: loadMessages, products: loadProducts, homepage: loadHomepage, gallery: loadGallery, reviews: loadReviews, pages: loadPages, marketing: loadMarketing, markets: loadMarkets, traffic: loadTraffic, patterns: loadPatterns, appearance: loadAppearance, settings: loadSettings, app: loadSellerApp, salestax: loadSalesTax, expenses: loadExpenses };
 function showTab(name) {
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".admin-main > section").forEach((s) => (s.hidden = s.id !== "tab-" + name));
