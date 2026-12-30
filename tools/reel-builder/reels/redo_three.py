@@ -18,10 +18,11 @@ SONGS, PH = TOOLS / "reel-builder/sounds", REPO / "assets/photos"
 # caption: (first beat, last beat, text, yellow word, place)
 R = dict(
  leaf=dict(song="cubone-ai-song-2.mp3", t0=.779, beat=.74971, edge=(38, 92, 58), clip="leafeon", bright=1.12, theme="pluck",
-  shots=[(0, 3, "v", .1, .97, 1.29, (.38, 1), .05), (3, 6, "v", 2.85, 1, 1.12, (.45, .5), .05), (6, 9, "v", 7.9, 1, 1.12, (.4, .5), .05),
-         (9, 11, "v", 10.75, 1, 1.25, (.45, .42), .05), (11, 13, "v", 12.4, .88, 1.25, (.42, .42), .04), (13, 18, "v", 14.1, 1, 1.29, (.5, 1), .04)],
-  caps=[(0, 3, "every leaf is\nsewn on by hand", "leaf", "middle"), (3, 6, "would you have\nthe patience?", "patience", "top"), (6, 9, "tiny paws", "paws", "top"),
-        (9, 11, "his sleepy eyes", "sleepy", "top"), (11, 13, "and a bit of blush", "blush", "top"), (13, 18, "so... yes or no?", "no", "middle")],
+  # filmed close already, so no crop (she found v1's 1.29 zoom too close); "words" = clip with old words to paint out
+  shots=[(0, 3, "words", .1, .97, 1.0, (.5, .455), .02), (3, 6, "v", 2.85, 1, 1.0, (.5, .5), .03), (6, 9, "v", 7.9, 1, 1.0, (.5, .5), .03),
+         (9, 11, "v", 10.75, 1, 1.0, (.5, .5), .03), (11, 13, "v", 12.4, .88, 1.0, (.5, .5), .03), (13, 18, "words", 14.1, 1, 1.0, (.5, .455), .02)],
+  caps=[(0, 3, "every leaf is\nsewn on by hand", "leaf", "top"), (3, 6, "would you have\nthe patience?", "patience", "top"), (6, 9, "tiny paws", "paws", "top"),
+        (9, 11, "his sleepy eyes", "sleepy", "top"), (11, 13, "and a bit of blush", "blush", "top"), (13, 18, "so...\nyes or no?", "no", "top")],
   inset=(3, 13), fx=[("whoosh", 3, .22, 1), ("pluck", 6, .3, 1), ("scribble", 9, .3, 1), ("scribble", 11, .25, 1.2), ("reveal", 13, .4, 1), ("ding", 15, .25, 1)]),
  mud=dict(song="panda-ai-song.mp3", t0=1.01206 + 3 * .631486, beat=.631486, edge=(28, 66, 150), clip="mudkip", bright=1.06, theme="bubble",
   shots=[(0, 2, "blue-mudfish-mini.jpg", 0, 1, 1.55, (.5, .42), .08), (2, 4, "v", 22.0, 1, 1.15, (.5, .4), .04), (4, 6, "v", 4.7, 1, 1.0, (.45, .4), .04),
@@ -31,20 +32,21 @@ R = dict(
         (12, 16, "squishy cheeks", "squishy", "top"), (16, 23, "so what's\nyour guess?", "guess", "top")],
   fx=[("bubble", 2, .3, 1), ("whoosh", 4, .2, 1.1), ("bubble", 8, .3, 1.2), ("pop", 10, .2, .8), ("boing", 12, .3, 1), ("boing", 14, .22, 1.2), ("reveal", 16, .35, 1)]),
  pick=dict(song="panda-ai-song-2.mp3", t0=1.42138 + .68179, beat=.68179, edge=(150, 74, 40), bright=1.0, theme=None,
-  shots=[(0, 2, "purple-ghost-plush.jpg", 0, 1, 1.0, (.51, .5), .07), (2, 4, "grid", 0, 1, 1, (.5, .5), 0),
-         (4, 6, "yellow-duck-plush-large.jpg", 0, 1, 1.0, (.5, .5), .05), (6, 8, "orange-dragon-mini.jpg", 0, 1, 1.12, (.5, .45), .05),
-         (8, 10, "snow-fox-mini.jpg", 0, 1, 1.15, (.47, .5), .05), (10, 12, "blue-penguin-mini.jpg", 0, 1, 1.3, (.56, .45), .05),
-         (12, 14, "orange-dragon-plush.jpg", 0, 1, 1.0, (.5, .5), .05), (14, 16, "purple-ghost-plush.jpg", 0, 1, 1.0, (.51, .5), .05), (16, 23, "grid", 0, 1, 1, (.5, .5), 0)],
+  shots=[(0, 2, "purple-ghost-plush.jpg", 0, 1, 1.0, (0.52, 0.478), .03), (2, 4, "grid", 0, 1, 1, (.5, .5), 0),
+         (4, 6, "yellow-duck-plush-large.jpg", 0, 1, 1.0, (0.517, 0.515), .03), (6, 8, "orange-dragon-mini.jpg", 0, 1, 1.12, (0.505, 0.465), .03),
+         (8, 10, "snow-fox-mini.jpg", 0, 1, 1.15, (0.518, 0.5), .03), (10, 12, "blue-penguin-mini.jpg", 0, 1, 1.3, (0.52, 0.49), .03),
+         (12, 14, "orange-dragon-plush.jpg", 0, 1, 1.0, (0.51, 0.448), .03), (14, 16, "purple-ghost-plush.jpg", 0, 1, 1.0, (0.52, 0.478), .03), (16, 23, "grid", 0, 1, 1, (.5, .5), 0)],
   caps=[(0, 4, "pick one to\ntake home", "one", "top")] + [(4 + 2 * i, 6 + 2 * i, f"number {i + 1}", str(i + 1), "top") for i in range(6)] + [(16, 23, "which one's yours?", "yours", "top")],
   fx=[("shutter", 2, .3, 1), ("shutter", 4, .22, 1.1), ("whoosh", 6, .2, 1.1), ("shutter", 8, .22, .95), ("whoosh", 10, .2, .9), ("shutter", 12, .22, 1.15), ("whoosh", 14, .2, 1.2), ("ding", 16, .3, 1)]),
 )[WHICH]
 B = R["beat"]; fr = lambda b: round(b * B * FPS); END = fr(R["shots"][-1][1]); EDGE = R["edge"]
 
-def view(img, z, f):
+def view(img, z, f, center=False):
     """9:16 window of the picture, z times closer than the widest one, around the focus point."""
     h, w = img.shape[:2]; ch = min(h, w * H / W) / z; cw = ch * W / H
     x = min(max(f[0] * w - cw / 2, 0), w - cw); y = min(max(f[1] * h - ch / 2, 0), h - ch); k = H / ch
-    return cv2.warpAffine(img, np.float32([[k, 0, -x * k], [0, k, -y * k]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    if center: x, y = f[0] * w - cw / 2, f[1] * h - ch / 2          # the piece lands exactly in the middle; soft background mirrors past the edge
+    return cv2.warpAffine(img, np.float32([[k, 0, -x * k], [0, k, -y * k]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101 if center else cv2.BORDER_REPLICATE)
 def finish(im):
     im = cv2.addWeighted(im, 1.35, cv2.GaussianBlur(im, (0, 0), 1.2), -.35, 0)          # the clips are 720p: bring the yarn's edge back
     if R["bright"] != 1: im = (255 * (im / 255.) ** (1 / R["bright"])).astype(np.uint8)
@@ -53,9 +55,15 @@ def clip(t, n, speed):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", str(REPO / f"assets/videos/{R['clip']}.mp4"), "-frames:v", str(n),
         "-vf", f"setpts=PTS/{speed},fps={FPS}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
     a = np.frombuffer(raw, np.uint8).reshape(-1, 1280, 720, 3); assert len(a) == n, (t, len(a), n); return a
+def no_words(pics):
+    """Paint out the old white words at the top of the website clip (they never move, the desk does)."""
+    top = np.stack([q[60:290] for q in pics[::4]]).min(3) > 215; m = np.zeros((1280, 720), np.uint8); m[60:290][top.mean(0) > .9] = 255
+    m = cv2.dilate(m, np.ones((23, 23), np.uint8)); out = []
+    for q in pics: z = q.copy(); z[:330] = cv2.inpaint(q[:330], m[:330], 5, cv2.INPAINT_TELEA); out.append(z)
+    return out
 photo = lambda n: np.asarray(Image.open(PH / n).convert("RGB"))
 PICKS = [(s[2], s[6]) for s in R["shots"][2:8]] if WHICH == "pick" else []
-CROP = [(.5, .5, .62), (.48, .47, .46), (.48, .52, .50), (.51, .49, .32), (.5, .47, .70), (.52, .5, .68)]     # middle and width of each piece
+CROP = [(.517, .515, .70), (.505, .465, .52), (.518, .50, .50), (.52, .49, .31), (.51, .448, .72), (.52, .478, .72)]     # middle and width of each piece
 GX, GY, GW = (310, 770), (715, 1135, 1555), 400
 def grid(hot=None, grow=0.0):
     """All six with their numbers; the hot one swells a little with a yellow edge."""
@@ -74,15 +82,15 @@ def grid(hot=None, grow=0.0):
 frames = []
 for a, b, src, t, sp, z, f, more in R["shots"]:
     n = fr(b) - fr(a)
-    pics = clip(t, n, sp) if src == "v" else [grid() if src == "grid" else finish(photo(src))] * n
+    pics = clip(t, n, sp) if src == "v" else no_words(clip(t, n, sp)) if src == "words" else [grid() if src == "grid" else finish(photo(src))] * n
     if src == "grid" and a > 2:                          # a beat on each one, 1 to 6
         for j in range(6):
             for k in range(fr(a + j + 1) - fr(a), fr(a + j) - fr(a), -1):
                 q = (k - 1 - (fr(a + j) - fr(a))) / FPS; g = min(1, q / .12) * min(1, max(0, (B - q) / .12)); pics[k - 1] = grid(j, g)
     for i, p in enumerate(pics):
         if src == "grid": frames.append(p); continue
-        punch = .12 * (1 - min(1, i / 7)) ** 3 if a == 0 or src != "v" else 0          # photos land with a small settle
-        frames.append((view(finish(p) if src == "v" else p, z * (1 + more * i / n + punch), f)))
+        punch = .12 * (1 - min(1, i / 7)) ** 3 if src.endswith("jpg") else 0          # photos land with a small settle
+        frames.append((view(finish(p) if src in ("v", "words") else p, z * (1 + more * i / n + punch), f, WHICH == "pick" or src == "words")))
 assert len(frames) == END
 if WHICH == "leaf":                                     # the finished face stays in a corner while she's making him
     face = Image.fromarray(finish(clip(14.2, 1, 1)[0])).crop((60, 270, 540, 750)).resize((250, 250), Image.LANCZOS)
