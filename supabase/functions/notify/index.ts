@@ -15,6 +15,9 @@
 //
 // Paid card orders also get the owner's thank-you note (settings.thank_you_note) and, when paid
 // in full, the past-customers-only code (private_settings.thank_you_code) in their email.
+//
+// Customer order emails show the order number in big letters and a live tracker picture that
+// changes when the owner updates the order (see the order-tracker function).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -160,9 +163,16 @@ Deno.serve(async (req) => {
         if (paidCard) pay = `Your card payment of <b>${money(o.amount_paid_cents || 0)}</b> went through. Thank you!`;
         else if (o.payment_method === "card") pay = `If your card payment didn't finish, you can pay your <b>${money(due)} ${what}</b> by card anytime from your order page (order #${o.order_number}).`;
         if (o.payment_method === "venmo") pay = `Please send your <b>${money(due)} ${what}</b> by Venmo to <b>@${esc(String(h.venmo_handle || "").replace(/^@/, ""))}</b> with <b>Order #${o.order_number}</b> in the note.`;
+        const left = o.total_cents - (o.amount_paid_cents || 0);
+        const color = esc(s.color_primary);
+        const tracker = o.fulfillment === "digital" ? "" : `<a href="${esc(orderLink)}"><img src="${Deno.env.get("SUPABASE_URL")}/functions/v1/order-tracker?o=${o.id}" width="512" alt="Tap to see where your order is" style="display:block;width:100%;height:auto;border:0;border-radius:16px"></a>
+          <p style="text-align:center;font-size:14px;margin:8px 0 18px">Keep this email! The picture updates as I work on your order, so open it again anytime.</p>`;
         await send(o.email, `Your order #${o.order_number} from ${s.shop_name}`, wrap(s, `
           <p>Hi ${esc(o.customer_name)}, thank you for your order! 💕</p>
+          <p style="text-align:center;font-size:26px;font-weight:bold;color:${color};margin:18px 0 10px">Order #${o.order_number}</p>
+          ${tracker}
           ${moneyTable}
+          ${paidCard ? `<p style="background:#dff5e3;color:#1e6b34;padding:8px 12px;border-radius:10px;font-weight:bold">${o.payment_status === "paid" || left <= 0 ? "✅ Paid in full" : `✅ Deposit paid · ${money(left)} left to pay ${ship ? "before it ships" : "before pickup"}`}</p>` : ""}
           ${o.deposit_cents && !paidCard ? `<p style="background:#fff3cd;padding:8px 12px;border-radius:10px"><b>Your order isn't confirmed until your ${what} is received.</b></p>` : ""}
           <p>${pay}</p>
           ${o.fulfillment === "digital" ? `<p>📄 Your pattern download will appear on your order page (order #${o.order_number}) as soon as your payment is confirmed.</p>` : ship ? addr : `<p><b>📍 Pickup:</b> the address and details are on <a href="${esc(orderLink)}">your order page</a> (sign in with this email).</p>`}
@@ -170,6 +180,8 @@ Deno.serve(async (req) => {
           ${paidCard && s.thank_you_note ? `<div style="background:#fff;border:2px dashed ${esc(s.color_primary)};border-radius:14px;padding:12px 16px;margin:14px 0">
             <p style="margin:0 0 6px"><b>💌 A note from me</b></p><p style="white-space:pre-wrap;margin:0">${esc(s.thank_you_note)}</p>
             ${o.payment_status === "paid" && h.thank_you_code ? `<p style="margin:10px 0 0">Your code: <b style="font-size:18px;letter-spacing:1px;color:${esc(s.color_primary)}">${esc(h.thank_you_code)}</b></p>` : ""}</div>` : ""}
+          <p style="text-align:center;margin:18px 0 6px"><a href="${esc(orderLink)}" style="display:inline-block;background:${color};color:#fff;font-weight:bold;text-decoration:none;padding:12px 24px;border-radius:999px">See my order live</a></p>
+          <p style="text-align:center;font-size:14px;margin:0 0 16px">It will ask for your order number, <b>#${o.order_number}</b>, and this email address.</p>
           <p>Just reply to this email if you have questions!</p>`), OWNER_EMAIL);
       }
       return Response.json({ ok: true });
