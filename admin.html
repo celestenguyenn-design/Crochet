@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261228174346">
+<link rel="stylesheet" href="assets/style.css?v=20261231003841">
 <style>
   .list > .card { margin-bottom: 14px; }
   .head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
@@ -213,9 +213,9 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261228174346";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261228174346";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261228174346";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261231003841";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261231003841";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261231003841";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -439,6 +439,40 @@ async function loadOrders() {
       if (owedOf(o) > 0 && o.payment_status !== "refunded" && !confirm(`They still owe ${money(owedOf(o))}. Mark it ${doneLabel(o).toLowerCase()} anyway?`)) return;
       save(o.id, { status: o.fulfillment === "shipping" ? "shipped" : "picked_up" });
     });
+    card.querySelector("[data-act=unstart]")?.addEventListener("click", () => save(o.id, { status: "new" })); // clicked "I started it" by accident
+    // "I started it" / "It's ready for pickup": shows the email first. Nothing is sent or changed until you pick a button.
+    card.querySelectorAll("[data-ask]").forEach((b) => b.onclick = () => {
+      const status = b.dataset.ask, name = (o.customer_name || "").split(" ")[0] || "there", owed = owedOf(o);
+      const link = `${(settings.site_url || location.href.replace(/[^/]*$/, "")).replace(/\/?$/, "/")}order.html?n=${o.order_number}`;
+      const [subject, msg] = {
+        in_progress: [`I started your order #${o.order_number}! 🧶`, `Hi ${name}! Just letting you know I've started making your order #${o.order_number} 🧶 I'll message you again when it's ready. You can check on it anytime here: ${link}\n\nThank you so much! 💕\nCeleste, ${settings.shop_name}`],
+        ready: [`Your order #${o.order_number} is ready! 🎉`, `Hi ${name}! Your order #${o.order_number} is ready for pickup 🎉\n\n📍 Pickup address and details are on your order page: ${link}${owed > 0 ? `\n\nThe remaining balance is ${money(owed)}.` : ""}\n\nThank you so much! 💕\nCeleste, ${settings.shop_name}`],
+      }[status];
+      const box = card.querySelector(".ask-box"); box.hidden = false;
+      box.innerHTML = o.email ? `<p style="margin:6px 0">Send this email to <b>${esc(o.email)}</b>? You can change the words first.</p>
+        <textarea style="min-height:150px" data-ask-msg>${esc(msg)}</textarea>
+        <div class="inline"><button class="btn small" data-ask-send>📧 Email them</button>
+        <button class="btn small secondary" data-ask-skip>Just change the status</button>
+        <button class="btn small secondary" data-ask-cancel>Cancel</button></div>`
+        : `<p style="margin:6px 0">This order has no email address, so nothing will be sent.</p>
+        <div class="inline"><button class="btn small" data-ask-skip>Just change the status</button>
+        <button class="btn small secondary" data-ask-cancel>Cancel</button></div>`;
+      box.querySelector("[data-ask-msg]")?.addEventListener("input", (e) => e.stopPropagation()); // not an order change: keep the Save button hidden
+      box.querySelector("[data-ask-msg]")?.addEventListener("change", (e) => e.stopPropagation());
+      box.querySelector("[data-ask-cancel]").onclick = () => { box.hidden = true; box.innerHTML = ""; };
+      box.querySelector("[data-ask-skip]").onclick = () => save(o.id, { status });
+      box.querySelector("[data-ask-send]")?.addEventListener("click", async (e) => {
+        const btns = box.querySelectorAll("button"); btns.forEach((x) => x.disabled = true); e.target.textContent = "Sending…"; // no double sends
+        const { error } = await sb.functions.invoke("order-update", { body: { order_id: o.id, subject, message: box.querySelector("[data-ask-msg]").value } });
+        if (error) {
+          const why = await error.context?.json?.().catch(() => null);
+          btns.forEach((x) => x.disabled = false); e.target.textContent = "📧 Email them";
+          return toast(why?.error || "The email didn't send. Nothing was changed.");
+        }
+        const { error: bad } = await sb.from("orders").update({ status }).eq("id", o.id);
+        toast(bad ? `Email sent, but the status didn't change: ${bad.message}` : "Email sent"); loadOrders();
+      });
+    });
     card.querySelector("[data-act=made]")?.addEventListener("click", () => save(o.id, { status: "ready" }));
     card.querySelector("[data-act=unmade]")?.addEventListener("click", () => save(o.id, { status: "in_progress" }));
     card.querySelector("[data-act=reopen]")?.addEventListener("click", () => save(o.id, { status: "in_progress" }));
@@ -450,19 +484,17 @@ async function loadOrders() {
     card.querySelector("[data-act=copy]")?.addEventListener("click", async () => { await navigator.clipboard.writeText(addrText(o.ship_address)); toast("Address copied — paste it into Pirate Ship"); });
     // "Let them know" buttons: update the status, then open a ready-to-send email or text.
     card.querySelectorAll("[data-tell]").forEach((b) => b.onclick = async () => {
-      const kind = b.dataset.tell, first = (o.customer_name || "").split(" ")[0] || "there";
+      const kind = b.dataset.tell, first = (o.customer_name || "").split(" ")[0] || "there", before = o.status;
       const site = (settings.site_url || location.href.replace(/[^/]*$/, "")).replace(/\/?$/, "/");
-      const link = `${site}order.html?n=${o.order_number}`, owed = owedOf(o);
+      const link = `${site}order.html?n=${o.order_number}`;
       const trk = (card.querySelector("[name=tracking]")?.value || o.tracking_number || "").trim();
       if (kind === "shipped" && !trk && !confirm("No tracking number yet. Send the message without one?")) return;
       const msg = {
-        in_progress: `Hi ${first}! Just letting you know I've started making your order #${o.order_number} 🧶 I'll message you again when it's ready. You can check on it anytime here: ${link}\n\nThank you so much! 💕\nCeleste, ${settings.shop_name}`,
-        ready: `Hi ${first}! Your order #${o.order_number} is ready for pickup 🎉\n\n📍 Pickup address and details are on your order page: ${link}${owed > 0 ? `\n\nThe remaining balance is ${money(owed)}.` : ""}\n\nThank you so much! 💕\nCeleste, ${settings.shop_name}`,
         shipped: `Hi ${first}! Your order #${o.order_number} just shipped 📦${trk ? `\n\nTracking number: ${trk}\nhttps://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(trk)}` : ""}\n\nThank you so much for supporting my small shop! 💕\nCeleste, ${settings.shop_name}`,
         thanks: `Hi ${first}! Thank you so much for your order #${o.order_number} 💕 I hope you love it! If you have a minute, I'd really appreciate a little review. You can leave one here: ${link}\n\nCeleste, ${settings.shop_name}`,
       }[kind];
-      const subject = { in_progress: `I started your order #${o.order_number}! 🧶`, ready: `Your order #${o.order_number} is ready! 🎉`, shipped: `Your order #${o.order_number} shipped! 📦`, thanks: `Thank you for your order! 💕` }[kind];
-      const newStatus = { in_progress: "in_progress", ready: "ready", shipped: "shipped" }[kind];
+      const subject = { shipped: `Your order #${o.order_number} shipped! 📦`, thanks: `Thank you for your order! 💕` }[kind];
+      const newStatus = { shipped: "shipped" }[kind];
       if (newStatus) {
         const patch = { status: newStatus, ...(kind === "shipped" && trk ? { tracking_number: trk } : {}) };
         const { error } = await sb.from("orders").update(patch).eq("id", o.id);
@@ -476,8 +508,10 @@ async function loadOrders() {
         <div class="inline">${o.email ? `<a class="btn small" href="mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}">📧 Email it</a>` : ""}
         ${phone ? `<a class="btn small secondary" href="sms:${phone}?&body=${encodeURIComponent(msg)}">💬 Text it</a>` : ""}
         <button class="btn small secondary" data-copy-msg>📋 Copy</button>
-        ${newStatus ? `<button class="btn small secondary" data-done-tell>Done</button>` : ""}</div>`;
+        ${newStatus ? `<button class="btn small secondary" data-done-tell>Done</button>` : ""}
+        ${newStatus && newStatus !== before ? `<button class="btn small secondary" data-undo-tell>↩ Undo, back to ${statusLabel(o, before)}</button>` : ""}</div>`;
       box.querySelector("[data-copy-msg]").onclick = async () => { await navigator.clipboard.writeText(msg); toast("Copied!"); };
+      box.querySelector("[data-undo-tell]")?.addEventListener("click", () => save(o.id, { status: before }));
       box.querySelector("[data-done-tell]")?.addEventListener("click", () => loadOrders());
     });
     // ✏️ Add / Edit address: open the edit box with the address form showing.
@@ -576,9 +610,14 @@ function orderCard(o) {
       ${o.payment_status === "unpaid" && o.fulfillment !== "digital" && (o.deposit_waived || (o.deposit_cents && o.deposit_cents < o.total_cents))
         ? `<label class="waive-tick" title="Only you can do this. For close friends: no deposit, they pay it all later."><input type="checkbox" data-act="waive" ${o.deposit_waived ? "checked" : ""}> 🤝 Waive deposit (friend)</label>` : ""}
       <button class="btn small" data-act="full">✓ Paid in full (${money(o.total_cents)})</button></div>` : ""}
-    ${o.status !== "cancelled" ? `<div class="notify-row"><b>Let them know:</b>
-      ${o.status === "new" ? `<button class="btn small secondary" data-tell="in_progress">🧶 I started it</button>` : ""}
-      ${["new", "in_progress"].includes(o.status) && !ship && o.fulfillment !== "digital" ? `<button class="btn small secondary" data-tell="ready">✅ It's ready for pickup</button>` : ""}
+    ${!done ? `<div class="notify-row"><b>Progress:</b>
+      ${o.status === "new" ? `<button class="btn small secondary" data-ask="in_progress">🧶 I started it</button>` : ""}
+      ${o.status === "in_progress" ? `<button class="btn small secondary" data-act="unstart">↩ Not started yet</button>` : ""}
+      ${["new", "in_progress"].includes(o.status) && !ship && o.fulfillment !== "digital" ? `<button class="btn small secondary" data-ask="ready">✅ It's ready for pickup</button>` : ""}
+      ${o.status === "ready" && !ship ? `<button class="btn small secondary" data-act="unmade">↩ Not finished yet</button>` : ""}
+      <span class="muted" style="font-size:.85rem">${o.status === "new" || (o.status === "in_progress" && !ship && o.fulfillment !== "digital") ? "You'll see the email before it sends." : "Undoing doesn't email anyone."}</span>
+      <div class="ask-box" hidden></div></div>` : ""}
+    ${ship && !done || ["shipped", "picked_up"].includes(o.status) || (o.status === "ready" && !ship) ? `<div class="notify-row"><b>Send them a message:</b>
       ${["new", "in_progress", "ready"].includes(o.status) && ship ? `<button class="btn small secondary" data-tell="shipped">📦 It shipped</button>` : ""}
       ${["shipped", "picked_up"].includes(o.status) || (o.status === "ready" && !ship) ? `<button class="btn small secondary" data-tell="thanks">💕 Thank you + review</button>` : ""}
       <div class="tell-box" hidden></div></div>` : ""}
