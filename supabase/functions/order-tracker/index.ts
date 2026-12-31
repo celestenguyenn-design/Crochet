@@ -58,8 +58,10 @@ async function sendTest() {
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#5b4463"><div style="background:#fff6fa;border-radius:20px;padding:24px">
     <h2 style="color:#e27aa8;margin-top:0">hookedbyceleste</h2>
     <p>Hi Celeste, thank you for your order! 💕</p>
+    <p style="text-align:center;font-size:26px;font-weight:bold;color:#c9558a;margin:18px 0 10px">Order #${o.order_number}</p>
     <a href="${link}"><img src="${img}" width="512" alt="Tap to see where your order is" style="display:block;width:100%;height:auto;border:0;border-radius:16px"></a>
     <p style="text-align:center;margin:16px 0"><a href="${link}" style="display:inline-block;background:#c9558a;color:#fff;font-weight:bold;text-decoration:none;padding:12px 24px;border-radius:999px">See my order live</a></p>
+    <p style="text-align:center;font-size:15px;margin:0 0 16px">It will ask for your order number, <b>#${o.order_number}</b>, and this email address.</p>
     <p style="font-size:14px">Keep this email! Open it again anytime to see where your order is. If the picture looks out of date, tap the button.</p>
     <table style="width:100%;border-collapse:collapse;font-size:15px"><tr><td><b>1 ×</b> Test plushie</td><td style="text-align:right">$0.00</td></tr></table>
     <p>Just reply to this email if you have questions!</p></div></div>`;
