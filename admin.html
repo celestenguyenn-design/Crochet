@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261231003841">
+<link rel="stylesheet" href="assets/style.css?v=20261231004709">
 <style>
   .list > .card { margin-bottom: 14px; }
   .head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
@@ -98,6 +98,25 @@
   details.order-done[open] > summary { margin-bottom: 8px; }
   .done-btn { background: #2e8b57 !important; border-color: #2e8b57 !important; color: #fff !important; }
   .quick { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  /* Order cards: one color per kind of button. Purple = making it, pink = finish the order, green = money, blue = messages, grey = undo. */
+  .admin .order .btn { --c: #6b7280; background: var(--c); color: #fff; border: 1.5px solid var(--c); }
+  .admin .order .btn.line { background: #fff; color: var(--c); }
+  .admin .order .btn.c-make { --c: #7a4fc4; } .admin .order .btn.c-finish { --c: #c2417c; } .admin .order .btn.c-pay { --c: #23794a; }
+  .admin .order .btn.c-msg { --c: #2467b3; } .admin .order .btn.c-undo { --c: #5f6470; border-style: dashed; margin-left: auto; }
+  .admin .order .btn.c-tool { --c: #5f6470; border-color: #d5d3da; padding: 4px 10px; font-size: .82rem; } .admin .order .btn.pirate { --c: #1e4f86; }
+  .admin .order:not(.order-done) { border-left: 6px solid #b9b3c4; } .admin .order.s-in_progress { border-left-color: #7a4fc4; } .admin .order.s-ready { border-left-color: #c2417c; }
+  .osteps { display: flex; list-style: none; margin: 16px 0 4px; padding: 0; }
+  .osteps li { flex: 1; text-align: center; font-size: .82rem; font-weight: 600; color: var(--muted); position: relative; padding-top: 24px; }
+  .osteps li::before { content: ""; position: absolute; top: 9px; left: -50%; width: 100%; height: 3px; background: #e6e1ea; } .osteps li:first-child::before { display: none; }
+  .osteps li::after { content: ""; position: absolute; top: 2px; z-index: 1; left: calc(50% - 8px); width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; background: #fff; border: 3px solid #e0dae6; }
+  .osteps li.past::before, .osteps li.now::before { background: #7a4fc4; } .osteps li.past::after { background: #7a4fc4; border-color: #7a4fc4; }
+  .osteps li.now { color: #5c35a3; font-weight: 800; } .osteps li.now::after { border-color: #7a4fc4; box-shadow: 0 0 0 4px #ece4f9; }
+  .orow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
+  .orow > b { min-width: 82px; font-size: .92rem; } .orow > .note { flex-basis: 100%; font-size: .85rem; } .orow > .ask-box, .orow > .tell-box { flex-basis: 100%; }
+  .orow.make { background: #f5f1fc; } .orow.pay { background: #eef8f1; } .orow.msg { background: #eef4fb; }
+  .orow .waive-tick { margin: 0; font-weight: 600; font-size: .9rem; } .orow .owes { color: #a32020; font-weight: 800; }
+  .order-money { margin-top: 10px; } .order-money summary { font-weight: 600; font-size: .9rem; color: var(--muted); }
+  @media (max-width: 760px) { .admin .order .btn.c-undo { margin-left: 0; } .orow > b { flex-basis: 100%; } .order-top > div + div { text-align: left !important; } }
   .order-edit { margin-top: 12px; } .order-edit summary { font-weight: 700; color: var(--primary); }
   .btn.pirate { background: #1e4f86; box-shadow: none; }
   .pre-table { width: 100%; }
@@ -213,9 +232,9 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261231003841";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261231003841";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261231003841";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261231004709";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261231004709";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261231004709";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -451,12 +470,12 @@ async function loadOrders() {
       const box = card.querySelector(".ask-box"); box.hidden = false;
       box.innerHTML = o.email ? `<p style="margin:6px 0">Send this email to <b>${esc(o.email)}</b>? You can change the words first.</p>
         <textarea style="min-height:150px" data-ask-msg>${esc(msg)}</textarea>
-        <div class="inline"><button class="btn small" data-ask-send>📧 Email them</button>
-        <button class="btn small secondary" data-ask-skip>Just change the status</button>
-        <button class="btn small secondary" data-ask-cancel>Cancel</button></div>`
+        <div class="inline"><button class="btn small c-msg" data-ask-send>📧 Email them</button>
+        <button class="btn small c-make line" data-ask-skip>Just change the status</button>
+        <button class="btn small c-tool line" data-ask-cancel>Cancel</button></div>`
         : `<p style="margin:6px 0">This order has no email address, so nothing will be sent.</p>
-        <div class="inline"><button class="btn small" data-ask-skip>Just change the status</button>
-        <button class="btn small secondary" data-ask-cancel>Cancel</button></div>`;
+        <div class="inline"><button class="btn small c-make" data-ask-skip>Just change the status</button>
+        <button class="btn small c-tool line" data-ask-cancel>Cancel</button></div>`;
       box.querySelector("[data-ask-msg]")?.addEventListener("input", (e) => e.stopPropagation()); // not an order change: keep the Save button hidden
       box.querySelector("[data-ask-msg]")?.addEventListener("change", (e) => e.stopPropagation());
       box.querySelector("[data-ask-cancel]").onclick = () => { box.hidden = true; box.innerHTML = ""; };
@@ -488,7 +507,8 @@ async function loadOrders() {
       const site = (settings.site_url || location.href.replace(/[^/]*$/, "")).replace(/\/?$/, "/");
       const link = `${site}order.html?n=${o.order_number}`;
       const trk = (card.querySelector("[name=tracking]")?.value || o.tracking_number || "").trim();
-      if (kind === "shipped" && !trk && !confirm("No tracking number yet. Send the message without one?")) return;
+      if (kind === "shipped" && owedOf(o) > 0 && o.payment_status !== "refunded" && !confirm(`They still owe ${money(owedOf(o))}. Mark it shipped anyway?`)) return;
+      if (kind === "shipped" && !trk && !confirm("No tracking number yet. Mark it shipped without one?")) return;
       const msg = {
         shipped: `Hi ${first}! Your order #${o.order_number} just shipped 📦${trk ? `\n\nTracking number: ${trk}\nhttps://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(trk)}` : ""}\n\nThank you so much for supporting my small shop! 💕\nCeleste, ${settings.shop_name}`,
         thanks: `Hi ${first}! Thank you so much for your order #${o.order_number} 💕 I hope you love it! If you have a minute, I'd really appreciate a little review. You can leave one here: ${link}\n\nCeleste, ${settings.shop_name}`,
@@ -505,11 +525,11 @@ async function loadOrders() {
       const phone = (o.phone || "").replace(/[^\d+]/g, "");
       box.innerHTML = `<p class="muted" style="margin:6px 0">${newStatus ? `Status changed to <b>${STATUS_LABEL[newStatus]}</b>. ` : ""}Now send them this message:</p>
         <textarea readonly style="min-height:120px">${esc(msg)}</textarea>
-        <div class="inline">${o.email ? `<a class="btn small" href="mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}">📧 Email it</a>` : ""}
-        ${phone ? `<a class="btn small secondary" href="sms:${phone}?&body=${encodeURIComponent(msg)}">💬 Text it</a>` : ""}
-        <button class="btn small secondary" data-copy-msg>📋 Copy</button>
-        ${newStatus ? `<button class="btn small secondary" data-done-tell>Done</button>` : ""}
-        ${newStatus && newStatus !== before ? `<button class="btn small secondary" data-undo-tell>↩ Undo, back to ${statusLabel(o, before)}</button>` : ""}</div>`;
+        <div class="inline">${o.email ? `<a class="btn small c-msg" href="mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}">📧 Email it</a>` : ""}
+        ${phone ? `<a class="btn small c-msg line" href="sms:${phone}?&body=${encodeURIComponent(msg)}">💬 Text it</a>` : ""}
+        <button class="btn small c-msg line" data-copy-msg>📋 Copy</button>
+        ${newStatus ? `<button class="btn small c-tool line" data-done-tell>Done</button>` : ""}
+        ${newStatus && newStatus !== before ? `<button class="btn small c-undo line" data-undo-tell>↩ Undo, back to ${statusLabel(o, before)}</button>` : ""}</div>`;
       box.querySelector("[data-copy-msg]").onclick = async () => { await navigator.clipboard.writeText(msg); toast("Copied!"); };
       box.querySelector("[data-undo-tell]")?.addEventListener("click", () => save(o.id, { status: before }));
       box.querySelector("[data-done-tell]")?.addEventListener("click", () => loadOrders());
@@ -560,26 +580,42 @@ function orderCard(o) {
   const ship = o.fulfillment === "shipping";
   const done = isDone(o);
   const statusTxt = o.fulfillment === "digital" && done && o.status !== "cancelled" ? "Completed" : statusLabel(o);
-  const made = ship && o.status === "ready"; // finished making it, still has to be shipped
-  const pills = `<span class="pill">${o.fulfillment === "digital" ? "📄 Digital" : ship ? "📦 Ship" : "📍 Pickup"}</span> <span class="pill"${made ? ' style="background:#dff5e3;color:#1e6b34;font-weight:700"' : ""}>${made ? "🎀 " : ""}${statusTxt}</span>`;
-  const madeBtn = !ship || done ? "" : made ? `<button class="btn small secondary" data-act="unmade" style="margin-top:8px">↩ Not finished yet</button> `
-    : `<button class="btn small secondary" data-act="made" title="Stays in To do until you ship it" style="margin-top:8px">🎀 Finished making it</button> `;
-  const doneBtn = !done ? `<button class="btn small done-btn" data-act="done" title="Moves it to the Completed tab" style="margin-top:8px">✓ Mark as ${doneLabel(o).toLowerCase()}</button>` : "";
-  const reopenBtn = done && o.status !== "cancelled" && o.fulfillment !== "digital" ? `<div class="inline" style="margin-top:10px"><button class="btn small secondary" data-act="reopen">↩ Not done yet, move back to To do</button></div>` : "";
+  const pills = `<span class="pill">${o.fulfillment === "digital" ? "📄 Digital" : ship ? "📦 Ship" : "📍 Pickup"}</span> ${done ? `<span class="pill">${statusTxt}</span>` : ""}`;
+  const digital = o.fulfillment === "digital", making = ["new", "in_progress"].includes(o.status);
+  const B = (cls, attr, text, title = "") => `<button class="btn small ${cls}" ${attr}${title ? ` title="${title}"` : ""}>${text}</button>`;
+  // The solid button is the usual next step. Outlined ones skip ahead. The grey dashed one goes back.
+  const finish = (cls) => ship ? B(cls, 'data-tell="shipped"', "📦 It shipped", "Marks it shipped, then shows a message you can send") : B(cls, 'data-act="done"', digital ? "✓ Completed" : "✓ They picked it up", "Moves it to the Completed tab");
+  const readyBtn = (cls) => ship ? B(cls, 'data-act="made"', "🎀 Finished making it", "Stays in To do until you ship it") : B(cls, 'data-ask="ready"', "🎀 Ready for pickup");
+  const steps = [["new", "New"], ["in_progress", "Being made"], ["ready", ship ? "Finished" : "Ready"], ["end", ship ? "Shipped" : "Picked up"]], at = steps.findIndex(([k]) => k === o.status);
+  const stepBar = done || digital ? "" : `<ol class="osteps">${steps.map(([k, l], i) => `<li class="${i < at ? "past" : i === at ? "now" : ""}"${i === at ? ' aria-current="step"' : ""}>${l}</li>`).join("")}</ol>`;
+  const makeRow = done ? "" : `<div class="orow make"><b>${digital ? "Order" : "Next step"}</b>
+      ${digital ? finish("c-finish line") : o.status === "new" ? B("c-make", 'data-ask="in_progress"', "🧶 I started it") + readyBtn("c-make line") + finish("c-finish line")
+        : o.status === "in_progress" ? readyBtn("c-make") + finish("c-finish line") + B("c-undo line", 'data-act="unstart"', "↩ Undo: not started yet")
+        : finish("c-finish") + B("c-undo line", 'data-act="unmade"', "↩ Undo: not finished yet")}
+      ${making && !digital ? `<span class="muted note">${o.status === "new" ? `“I started it”${ship ? "" : " and “Ready for pickup”"} can email the customer. You'll` : ship ? "" : "“Ready for pickup” can email the customer. You'll"}${o.status === "new" || !ship ? " see the email first." : ""}</span>` : ""}
+      <div class="ask-box" hidden></div>${ship ? `<div class="tell-box" hidden></div>` : ""}</div>`;
+  const canDeposit = o.deposit_cents && o.deposit_cents < o.total_cents;
+  const payRow = o.payment_status === "paid" || o.payment_status === "refunded" || o.status === "cancelled" ? "" : `<div class="orow pay"><b>Payment</b>
+      ${o.payment_status === "unpaid" && canDeposit ? B("c-pay line", 'data-act="deposit"', `$ Got the deposit (${money(o.deposit_cents)})`) : ""}
+      ${B("c-pay", 'data-act="full"', `$ Paid in full (${money(o.total_cents)})`)}
+      ${o.payment_status === "unpaid" && !digital && (o.deposit_waived || canDeposit)
+        ? `<label class="waive-tick" title="Only you can do this. For close friends: no deposit, they pay it all later."><input type="checkbox" data-act="waive" ${o.deposit_waived ? "checked" : ""}> 🤝 Waive deposit (friend)</label>` : ""}</div>`;
+  const msgRow = ["shipped", "picked_up"].includes(o.status) || (o.status === "ready" && !ship) ? `<div class="orow msg"><b>Message</b>${B("c-msg", 'data-tell="thanks"', "💕 Thank you + review")}<div class="tell-box" hidden></div></div>` : "";
+  const reopenBtn = done && o.status !== "cancelled" && !digital ? `<div class="inline" style="margin-top:10px">${B("c-undo line", 'data-act="reopen"', "↩ Undo: move back to To do")}</div>` : "";
   // Finished orders show as one tidy line; tap to open the details.
-  return `<${done ? "details" : "div"} class="card order ${done ? "order-done" : ""} ${o.status === "cancelled" ? "cancelled" : ""}" data-id="${o.id}">
+  return `<${done ? "details" : "div"} class="card order s-${o.status} ${done ? "order-done" : ""} ${o.status === "cancelled" ? "cancelled" : ""}" data-id="${o.id}">
     ${done ? `<summary><h3>#${o.order_number} · ${esc(o.customer_name)} <span class="muted" style="font-weight:400;font-size:.9rem">· ${fmtDate(o.created_at)} · ${money(o.total_cents)}</span></h3><span>${dlIcon(o)}${pills}</span></summary>` : `
     <div class="order-top">
       <div><h3 style="margin:0">#${o.order_number} · ${esc(o.customer_name)}</h3>
         <div class="muted" style="font-size:.9rem">${fmtDate(o.created_at)}</div></div>
-      <div style="text-align:right">${pills}<br>${madeBtn}${doneBtn}</div>
-    </div>`}
-    ${badge}
+      <div style="text-align:right">${pills}<br>${badge}</div>
+    </div>${stepBar}`}
+    ${done ? badge : ""}
     <div class="order-grid">
       <div>
         <h4>Items</h4>
         <div class="order-items">${o.order_items.map((i) => row(`<b>${i.quantity} ×</b> ${esc(i.name)}`, i.price_cents ? money(i.price_cents * i.quantity) : "")).join("")}</div>
-        <h4>Money</h4>
+        <details class="order-money"><summary>${money(o.total_cents)} total · ${owed && o.payment_status !== "refunded" ? `<span style="color:#a32020;font-weight:800">owes ${money(owed)}</span>` : "nothing owed"} · see breakdown</summary>
         ${row("Subtotal", money(o.subtotal_cents ?? o.total_cents))}
         ${o.discount_cents ? row(`Discount code <b>${esc(o.discount_code)}</b>`, "−" + money(o.discount_cents), "good") : ""}
         ${ship && o.shipping_service ? row("Shipping method", esc(o.shipping_service)) : ""}
@@ -590,7 +626,7 @@ function orderCard(o) {
         ${row("Paid so far", money(paidAmt))}
         ${row("Still owed", money(owed), owed ? "owe" : "good")}
         ${o.paid_with ? row("Paid with", `<b>${esc(o.paid_with)}</b>`) : ""}
-        ${o.paid_with || o.payment_status === "paid" ? "" : `<div class="muted" style="font-size:.85rem; margin-top:4px">Paying by ${pm}</div>`}
+        ${o.paid_with || o.payment_status === "paid" ? "" : `<div class="muted" style="font-size:.85rem; margin-top:4px">Paying by ${pm}</div>`}</details>
       </div>
       <div>
         <h4>Customer</h4>
@@ -599,29 +635,14 @@ function orderCard(o) {
         ${o.phone ? `<div><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>` : ""}
         ${o.customer_notes ? `<p class="cust-note">💬 ${esc(o.customer_notes)}</p>` : ""}
         ${ship ? `<h4>Ship to</h4>${o.ship_address?.line1 ? `<div class="addr">${esc(addrText(o.ship_address))}</div>` : `<div class="muted">No address yet.</div>`}
-          <div class="inline" style="margin-top:8px"><button class="btn small ${o.ship_address?.line1 ? "secondary" : ""}" data-act="edit-addr">✏️ ${o.ship_address?.line1 ? "Edit address" : "Add address"}</button>
-          ${o.ship_address?.line1 ? `<button class="btn small secondary" data-act="copy">📋 Copy address</button>` : ""}
-          <a class="btn small pirate" href="https://ship.pirateship.com/" target="_blank" rel="noopener">🏴‍☠️ Open Pirate Ship</a></div>
+          <div class="inline" style="margin-top:8px"><button class="btn small ${o.ship_address?.line1 ? "c-tool line" : "c-finish"}" data-act="edit-addr">✏️ ${o.ship_address?.line1 ? "Edit address" : "Add address"}</button>
+          ${o.ship_address?.line1 ? `<button class="btn small c-tool line" data-act="copy">📋 Copy address</button>` : ""}
+          <a class="btn small c-tool line" href="https://ship.pirateship.com/" target="_blank" rel="noopener">🏴‍☠️ Open Pirate Ship</a></div>
           <label>Tracking number</label><input name="tracking" value="${esc(o.tracking_number)}" placeholder="Paste from Pirate Ship">` : ""}
       </div>
     </div>
-    ${o.payment_status !== "paid" && o.status !== "cancelled" ? `<div class="inline quick">
-      ${o.payment_status === "unpaid" && o.deposit_cents && o.deposit_cents < o.total_cents ? `<button class="btn small" data-act="deposit">✓ Deposit received (${money(o.deposit_cents)})</button>` : ""}
-      ${o.payment_status === "unpaid" && o.fulfillment !== "digital" && (o.deposit_waived || (o.deposit_cents && o.deposit_cents < o.total_cents))
-        ? `<label class="waive-tick" title="Only you can do this. For close friends: no deposit, they pay it all later."><input type="checkbox" data-act="waive" ${o.deposit_waived ? "checked" : ""}> 🤝 Waive deposit (friend)</label>` : ""}
-      <button class="btn small" data-act="full">✓ Paid in full (${money(o.total_cents)})</button></div>` : ""}
-    ${!done ? `<div class="notify-row"><b>Progress:</b>
-      ${o.status === "new" ? `<button class="btn small secondary" data-ask="in_progress">🧶 I started it</button>` : ""}
-      ${o.status === "in_progress" ? `<button class="btn small secondary" data-act="unstart">↩ Not started yet</button>` : ""}
-      ${["new", "in_progress"].includes(o.status) && !ship && o.fulfillment !== "digital" ? `<button class="btn small secondary" data-ask="ready">✅ It's ready for pickup</button>` : ""}
-      ${o.status === "ready" && !ship ? `<button class="btn small secondary" data-act="unmade">↩ Not finished yet</button>` : ""}
-      <span class="muted" style="font-size:.85rem">${o.status === "new" || (o.status === "in_progress" && !ship && o.fulfillment !== "digital") ? "You'll see the email before it sends." : "Undoing doesn't email anyone."}</span>
-      <div class="ask-box" hidden></div></div>` : ""}
-    ${ship && !done || ["shipped", "picked_up"].includes(o.status) || (o.status === "ready" && !ship) ? `<div class="notify-row"><b>Send them a message:</b>
-      ${["new", "in_progress", "ready"].includes(o.status) && ship ? `<button class="btn small secondary" data-tell="shipped">📦 It shipped</button>` : ""}
-      ${["shipped", "picked_up"].includes(o.status) || (o.status === "ready" && !ship) ? `<button class="btn small secondary" data-tell="thanks">💕 Thank you + review</button>` : ""}
-      <div class="tell-box" hidden></div></div>` : ""}
-    <details class="order-edit"><summary>Update status, payment, pickup/shipping & notes</summary>
+    ${makeRow}${payRow}${msgRow}
+    <details class="order-edit"><summary>✏️ Edit anything else (status, prices, pickup/shipping, private notes)</summary>
       <div class="inline">
         <div><label>Order status</label><select name="status">${ORDER_STATUSES.map((s) => `<option value="${s}" ${s === o.status ? "selected" : ""}>${statusLabel(o, s)}</option>`).join("")}</select></div>
         <div><label>Payment</label><select name="payment_status">${Object.entries(PAY_LABEL).map(([k, l]) => `<option value="${k}" ${k === o.payment_status ? "selected" : ""}>${l}</option>`).join("")}</select></div>
@@ -640,9 +661,9 @@ function orderCard(o) {
       <label>Private notes</label><input name="admin_notes" value="${esc(o.admin_notes)}">
     </details>
     ${o.fulfillment === "digital" || o.order_items.some((i) => /\(PDF\)/.test(i.name)) ? `<p class="muted" style="font-size:.9rem">📄 Has a pattern: once you mark it <b>Paid in full</b>, the customer can download it from their order page${o.payment_status === "paid" ? " — you can send them the link:" : "."}
-      ${o.payment_status === "paid" ? `<button class="btn small secondary" data-act="orderlink">📋 Copy their order-page link</button>` : ""}</p>
+      ${o.payment_status === "paid" ? `<button class="btn small c-tool line" data-act="orderlink">📋 Copy their order-page link</button>` : ""}</p>
       ${o.payment_status === "paid" ? `<p class="dl-status" style="font-size:.9rem;margin:4px 0">${dlStatus(o)}</p>` : ""}` : ""}
-    <div class="save-row" hidden><button class="btn small" data-act="save">Save changes</button><span class="muted">You changed something on this order</span></div>
+    <div class="save-row" hidden><button class="btn small c-finish" data-act="save">Save changes</button><span class="muted">You changed something on this order</span></div>
     ${reopenBtn}
   </${done ? "details" : "div"}>`;
 }
@@ -691,13 +712,13 @@ async function loadPreorders() {
         <div><h4>Payment</h4><div>${esc(p.payment_note)}</div>
           ${p.contact ? `<h4>Contact</h4><div><a href="${/@/.test(p.contact) ? "mailto:" : "tel:"}${esc(p.contact)}">${esc(p.contact)}</a></div>` : ""}
           ${p.needs_shipping && p.shipping_address ? `<h4>Ship to</h4><div class="addr">${esc(p.customer_name)}\n${esc(p.shipping_address)}</div>
-            <div class="inline" style="margin-top:8px"><button class="btn small secondary" data-copy>📋 Copy address</button>
-            <a class="btn small pirate" href="https://ship.pirateship.com/" target="_blank" rel="noopener">🏴‍☠️ Pirate Ship</a></div>` : ""}</div>
+            <div class="inline" style="margin-top:8px"><button class="btn small c-tool line" data-copy>📋 Copy address</button>
+            <a class="btn small c-tool line" href="https://ship.pirateship.com/" target="_blank" rel="noopener">🏴‍☠️ Pirate Ship</a></div>` : ""}</div>
       </div>
       <div class="inline quick">
         <select data-status style="max-width:180px">${Object.entries(PRE_STATUS).map(([k, l]) => `<option value="${k}" ${k === p.status ? "selected" : ""}>${l}</option>`).join("")}</select>
-        ${!p.paid_in_full ? `<button class="btn small" data-paid>✓ Paid in full</button>` : ""}
-        <button class="btn small secondary" data-edit>Edit</button></div>
+        ${!p.paid_in_full ? `<button class="btn small c-pay" data-paid>$ Paid in full</button>` : ""}
+        <button class="btn small c-tool line" data-edit>✏️ Edit</button></div>
     </div>`).join("") || `<p class="muted">No pre-orders.</p>`}</div>`;
   $("pre-done").onchange = (e) => { preShowDone = e.target.checked; loadPreorders(); };
   $("pre-csv").onclick = () => downloadCSV("pre-orders", [["#", "Customer", "From", "Contact", "Items", "Pattern notes", "Total", "Paid", "Paid in full", "Payment note", "Needs shipping", "Shipping paid", "Address", "Status", "Notes"],
