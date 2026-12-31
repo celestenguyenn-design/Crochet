@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261231222625">
+<link rel="stylesheet" href="assets/style.css?v=20261231223220">
 <style>
   .list > .card { margin-bottom: 14px; }
   .head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
@@ -232,9 +232,9 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261231222625";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261231222625";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261231222625";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261231223220";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261231223220";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261231223220";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -477,12 +477,10 @@ async function loadOrders() {
         // Celeste's own wording (2026-12-30). The code comes from Settings (private), never typed in here: this file is public.
         thanks: [`Thank you for your order!`, `Hi ${name}!\nThank you so much for your order #${o.order_number} 💕\nI hope you love it! If you have a minute, I'd really appreciate a little review. You can leave one here: ${link}${privateSettings.thank_you_code ? `\n\nHere's an extra 10% off your next order: ${privateSettings.thank_you_code}` : ""}\n\nThank you,\nCeleste, ${settings.shop_name}`],
       }[status];
-      const phone = (o.phone || "").replace(/[^\d+]/g, "");
       const box = b.closest(".orow").querySelector(".ask-box"); box.hidden = false;
       box.innerHTML = o.email ? `<p style="margin:6px 0">Send this email to <b>${esc(o.email)}</b>? You can change the words first.</p>
         <textarea style="min-height:150px" data-ask-msg>${esc(msg)}</textarea>
         <div class="inline"><button class="btn small c-msg" data-ask-send>📧 Email them</button>
-        ${phone ? `<button class="btn small c-msg line" data-ask-text>💬 Text it instead</button>` : ""}
         ${patch ? `<button class="btn small c-make line" data-ask-skip>Change status, send nothing</button>` : ""}
         <button class="btn small c-tool line" data-ask-cancel>Cancel</button></div>`
         : `<p style="margin:6px 0">This order has no email address, so nothing will be sent.</p>
@@ -492,7 +490,6 @@ async function loadOrders() {
       box.querySelector("[data-ask-msg]")?.addEventListener("change", (e) => e.stopPropagation());
       box.querySelector("[data-ask-cancel]").onclick = () => { box.hidden = true; box.innerHTML = ""; };
       box.querySelector("[data-ask-skip]")?.addEventListener("click", () => save(o.id, patch));
-      box.querySelector("[data-ask-text]")?.addEventListener("click", () => { location.href = `sms:${phone}?&body=${encodeURIComponent(box.querySelector("[data-ask-msg]").value)}`; if (patch) save(o.id, patch); }); // opens your texting app
       box.querySelector("[data-ask-send]")?.addEventListener("click", async (e) => {
         const btns = box.querySelectorAll("button"); btns.forEach((x) => x.disabled = true); e.target.textContent = "Sending…"; // no double sends
         const { error } = await sb.functions.invoke("order-update", { body: { order_id: o.id, subject, message: box.querySelector("[data-ask-msg]").value } });
