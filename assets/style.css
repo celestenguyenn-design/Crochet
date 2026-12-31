@@ -285,6 +285,9 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--p
 .step.done { background: color-mix(in srgb, var(--accent) 45%, var(--card)); color: var(--text); }
 .step.done span { filter: none; opacity: 1; }
 .step.current { outline: 2px solid var(--primary); }
+.step.current span { animation: step-bob 2s ease-in-out infinite; }
+@keyframes step-bob { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-4px) rotate(10deg); } 75% { transform: translateY(-4px) rotate(-10deg); } }
+@media (prefers-reduced-motion: reduce) { .step.current span { animation: none; } }
 
 /* ===== Printing patterns ===== */
 @media print {
