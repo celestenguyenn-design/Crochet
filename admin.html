@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261231010311">
+<link rel="stylesheet" href="assets/style.css?v=20261231011745">
 <style>
   .list > .card { margin-bottom: 14px; }
   .head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
@@ -112,7 +112,7 @@
   .osteps li.past::before, .osteps li.now::before { background: #7a4fc4; } .osteps li.past::after { background: #7a4fc4; border-color: #7a4fc4; }
   .osteps li.now { color: #5c35a3; font-weight: 800; } .osteps li.now::after { border-color: #7a4fc4; box-shadow: 0 0 0 4px #ece4f9; }
   .orow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
-  .orow > b { min-width: 82px; font-size: .92rem; } .orow > .note { flex-basis: 100%; font-size: .85rem; } .orow > .ask-box, .orow > .tell-box { flex-basis: 100%; }
+  .orow > b { min-width: 82px; font-size: .92rem; } .orow > .note { flex-basis: 100%; font-size: .85rem; } .orow > .ask-box { flex-basis: 100%; }
   .orow.make { background: #f5f1fc; } .orow.pay { background: #eef8f1; } .orow.msg { background: #eef4fb; }
   .orow .waive-tick { margin: 0; font-weight: 600; font-size: .9rem; } .orow .owes { color: #a32020; font-weight: 800; }
   .order-money { margin-top: 10px; } .order-money summary { font-weight: 600; font-size: .9rem; color: var(--muted); }
@@ -232,9 +232,9 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261231010311";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261231010311";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261231010311";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261231011745";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261231011745";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261231011745";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -464,30 +464,31 @@ async function loadOrders() {
       const trk = (card.querySelector("[name=tracking]")?.value || o.tracking_number || "").trim(), ships = o.fulfillment === "shipping";
       if (b.dataset.ask === "shipped" && owedOf(o) > 0 && o.payment_status !== "refunded" && !confirm(`They still owe ${money(owedOf(o))}. Mark it shipped anyway?`)) return;
       if (b.dataset.ask === "shipped" && !trk && !confirm("No tracking number yet. Mark it shipped without one?")) return;
-      const status = b.dataset.ask, patch = { status, ...(status === "shipped" && trk ? { tracking_number: trk } : {}) }, name = (o.customer_name || "").split(" ")[0] || "there", owed = owedOf(o);
+      const status = b.dataset.ask, patch = status === "thanks" ? null : { status, ...(status === "shipped" && trk ? { tracking_number: trk } : {}) } /* the thank-you changes nothing on the order */, name = (o.customer_name || "").split(" ")[0] || "there", owed = owedOf(o);
       const link = `${(settings.site_url || location.href.replace(/[^/]*$/, "")).replace(/\/?$/, "/")}order.html?n=${o.order_number}`;
       const [subject, msg] = {
         in_progress: [`I started your order #${o.order_number}! 🧶`, `Hi ${name}! Just letting you know I've started making your order #${o.order_number} 🧶 I'll message you again when it's ready. You can check on it anytime here: ${link}\n\nThank you so much! 💕\nCeleste, ${settings.shop_name}`],
         shipped: [`Your order #${o.order_number} shipped! 📦`, `Hi ${name}! Your order #${o.order_number} just shipped 📦${trk ? `\n\nTracking number: ${trk}\nhttps://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(trk)}` : ""}\n\nThank you so much for supporting my small shop! 💕\nCeleste, ${settings.shop_name}`],
         ready: ships ? [`Your order #${o.order_number} is finished! 🎉`, `Hi ${name}! I just finished making your order #${o.order_number} 🎉 I'll message you again when it ships.${owed > 0 ? `\n\nThe remaining balance is ${money(owed)}.` : ""}\n\nYou can check on it anytime here: ${link}\n\nThank you so much! 💕\nCeleste, ${settings.shop_name}`]
           : [`Your order #${o.order_number} is ready! 🎉`, `Hi ${name}! Your order #${o.order_number} is ready for pickup 🎉\n\n📍 Pickup address and details are on your order page: ${link}${owed > 0 ? `\n\nThe remaining balance is ${money(owed)}.` : ""}\n\nThank you so much! 💕\nCeleste, ${settings.shop_name}`],
+        thanks: [`Thank you for your order! 💕`, `Hi ${name}! Thank you so much for your order #${o.order_number} 💕 I hope you love it! If you have a minute, I'd really appreciate a little review. You can leave one here: ${link}\n\nCeleste, ${settings.shop_name}`],
       }[status];
       const phone = (o.phone || "").replace(/[^\d+]/g, "");
-      const box = card.querySelector(".ask-box"); box.hidden = false;
+      const box = b.closest(".orow").querySelector(".ask-box"); box.hidden = false;
       box.innerHTML = o.email ? `<p style="margin:6px 0">Send this email to <b>${esc(o.email)}</b>? You can change the words first.</p>
         <textarea style="min-height:150px" data-ask-msg>${esc(msg)}</textarea>
         <div class="inline"><button class="btn small c-msg" data-ask-send>📧 Email them</button>
         ${phone ? `<button class="btn small c-msg line" data-ask-text>💬 Text it instead</button>` : ""}
-        <button class="btn small c-make line" data-ask-skip>Just change the status</button>
+        ${patch ? `<button class="btn small c-make line" data-ask-skip>Just change the status</button>` : ""}
         <button class="btn small c-tool line" data-ask-cancel>Cancel</button></div>`
         : `<p style="margin:6px 0">This order has no email address, so nothing will be sent.</p>
-        <div class="inline"><button class="btn small c-make" data-ask-skip>Just change the status</button>
+        <div class="inline">${patch ? `<button class="btn small c-make" data-ask-skip>Just change the status</button>` : ""}
         <button class="btn small c-tool line" data-ask-cancel>Cancel</button></div>`;
       box.querySelector("[data-ask-msg]")?.addEventListener("input", (e) => e.stopPropagation()); // not an order change: keep the Save button hidden
       box.querySelector("[data-ask-msg]")?.addEventListener("change", (e) => e.stopPropagation());
       box.querySelector("[data-ask-cancel]").onclick = () => { box.hidden = true; box.innerHTML = ""; };
-      box.querySelector("[data-ask-skip]").onclick = () => save(o.id, patch);
-      box.querySelector("[data-ask-text]")?.addEventListener("click", () => { location.href = `sms:${phone}?&body=${encodeURIComponent(box.querySelector("[data-ask-msg]").value)}`; save(o.id, patch); }); // opens your texting app
+      box.querySelector("[data-ask-skip]")?.addEventListener("click", () => save(o.id, patch));
+      box.querySelector("[data-ask-text]")?.addEventListener("click", () => { location.href = `sms:${phone}?&body=${encodeURIComponent(box.querySelector("[data-ask-msg]").value)}`; if (patch) save(o.id, patch); }); // opens your texting app
       box.querySelector("[data-ask-send]")?.addEventListener("click", async (e) => {
         const btns = box.querySelectorAll("button"); btns.forEach((x) => x.disabled = true); e.target.textContent = "Sending…"; // no double sends
         const { error } = await sb.functions.invoke("order-update", { body: { order_id: o.id, subject, message: box.querySelector("[data-ask-msg]").value } });
@@ -496,7 +497,7 @@ async function loadOrders() {
           btns.forEach((x) => x.disabled = false); e.target.textContent = "📧 Email them";
           return toast(why?.error || "The email didn't send. Nothing was changed.");
         }
-        const { error: bad } = await sb.from("orders").update(patch).eq("id", o.id);
+        const { error: bad } = patch ? await sb.from("orders").update(patch).eq("id", o.id) : {};
         toast(bad ? `Email sent, but the status didn't change: ${bad.message}` : "Email sent"); loadOrders();
       });
     });
@@ -509,24 +510,6 @@ async function loadOrders() {
       toast("Copied! They enter their email there to download.");
     });
     card.querySelector("[data-act=copy]")?.addEventListener("click", async () => { await navigator.clipboard.writeText(addrText(o.ship_address)); toast("Address copied — paste it into Pirate Ship"); });
-    // "Let them know" buttons: update the status, then open a ready-to-send email or text.
-    card.querySelectorAll("[data-tell]").forEach((b) => b.onclick = async () => {
-      const kind = b.dataset.tell, first = (o.customer_name || "").split(" ")[0] || "there";
-      const site = (settings.site_url || location.href.replace(/[^/]*$/, "")).replace(/\/?$/, "/");
-      const link = `${site}order.html?n=${o.order_number}`;
-      const msg = {
-        thanks: `Hi ${first}! Thank you so much for your order #${o.order_number} 💕 I hope you love it! If you have a minute, I'd really appreciate a little review. You can leave one here: ${link}\n\nCeleste, ${settings.shop_name}`,
-      }[kind];
-      const subject = { thanks: `Thank you for your order! 💕` }[kind];
-      const box = card.querySelector(".tell-box"); box.hidden = false;
-      const phone = (o.phone || "").replace(/[^\d+]/g, "");
-      box.innerHTML = `<p class="muted" style="margin:6px 0">Send them this message:</p>
-        <textarea readonly style="min-height:120px">${esc(msg)}</textarea>
-        <div class="inline">${o.email ? `<a class="btn small c-msg" href="mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}">📧 Email it</a>` : ""}
-        ${phone ? `<a class="btn small c-msg line" href="sms:${phone}?&body=${encodeURIComponent(msg)}">💬 Text it</a>` : ""}
-        <button class="btn small c-msg line" data-copy-msg>📋 Copy</button></div>`;
-      box.querySelector("[data-copy-msg]").onclick = async () => { await navigator.clipboard.writeText(msg); toast("Copied!"); };
-    });
     // ✏️ Add / Edit address: open the edit box with the address form showing.
     card.querySelector("[data-act=edit-addr]")?.addEventListener("click", () => {
       const det = card.querySelector(".order-edit"), box = card.querySelector(".ship-edit"), f = card.querySelector("[name=fulfillment]");
@@ -593,7 +576,7 @@ function orderCard(o) {
       ${B("c-pay", 'data-act="full"', `$ Paid in full (${money(o.total_cents)})`)}
       ${o.payment_status === "unpaid" && !digital && (o.deposit_waived || canDeposit)
         ? `<label class="waive-tick" title="Only you can do this. For close friends: no deposit, they pay it all later."><input type="checkbox" data-act="waive" ${o.deposit_waived ? "checked" : ""}> 🤝 Waive deposit (friend)</label>` : ""}</div>`;
-  const msgRow = ["shipped", "picked_up"].includes(o.status) || (o.status === "ready" && !ship) ? `<div class="orow msg"><b>Message</b>${B("c-msg", 'data-tell="thanks"', "💕 Thank you + review")}<div class="tell-box" hidden></div></div>` : "";
+  const msgRow = ["shipped", "picked_up"].includes(o.status) || (o.status === "ready" && !ship) ? `<div class="orow msg"><b>Message</b>${B("c-msg", 'data-ask="thanks"', "💕 Thank you + review")}<div class="ask-box" hidden></div></div>` : "";
   const reopenBtn = done && o.status !== "cancelled" && !digital ? `<div class="inline" style="margin-top:10px">${B("c-undo line", 'data-act="reopen"', "↩ Undo: move back to To do")}</div>` : "";
   // Finished orders show as one tidy line; tap to open the details.
   return `<${done ? "details" : "div"} class="card order s-${o.status} ${done ? "order-done" : ""} ${o.status === "cancelled" ? "cancelled" : ""}" data-id="${o.id}">
