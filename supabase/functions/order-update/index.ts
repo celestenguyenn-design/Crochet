@@ -1,4 +1,4 @@
-// Emails a customer an update about their order ("I started it", "It's ready for pickup").
+// Emails a customer an update about their order (started, finished or ready for pickup, shipped).
 // Called only from the dashboard. The caller must be logged in as the shop owner (is_admin),
 // and the email always goes to the address saved on that order, never to one sent by the caller.
 // Uses the same secrets as notify: RESEND_API_KEY, FROM_EMAIL, OWNER_EMAIL.
