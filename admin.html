@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20261231051956">
+<link rel="stylesheet" href="assets/style.css?v=20261231222625">
 <style>
   .list > .card { margin-bottom: 14px; }
   .head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
@@ -232,9 +232,9 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261231051956";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261231051956";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261231051956";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20261231222625";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261231222625";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20261231222625";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -462,15 +462,18 @@ async function loadOrders() {
     // Started / finished / shipped: shows the email first. Nothing is sent or changed until you pick a button.
     card.querySelectorAll("[data-ask]").forEach((b) => b.onclick = () => {
       const trk = (card.querySelector("[name=tracking]")?.value || o.tracking_number || "").trim(), ships = o.fulfillment === "shipping";
-      if (b.dataset.ask === "shipped" && owedOf(o) > 0 && o.payment_status !== "refunded" && !confirm(`They still owe ${money(owedOf(o))}. Mark it shipped anyway?`)) return;
-      if (b.dataset.ask === "shipped" && !trk && !confirm("No tracking number yet. Mark it shipped without one?")) return;
-      const status = b.dataset.ask, patch = status === "thanks" ? null : { status, ...(status === "shipped" && trk ? { tracking_number: trk } : {}) } /* the thank-you changes nothing on the order */, name = (o.customer_name || "").split(" ")[0] || "there", owed = owedOf(o);
+      const again = "again" in b.dataset; // the order already has this status: only send the email
+      if (!again && b.dataset.ask === "shipped" && owedOf(o) > 0 && o.payment_status !== "refunded" && !confirm(`They still owe ${money(owedOf(o))}. Mark it shipped anyway?`)) return;
+      if (!again && b.dataset.ask === "shipped" && !trk && !confirm("No tracking number yet. Mark it shipped without one?")) return;
+      const status = b.dataset.ask, patch = again || status === "thanks" ? null : { status, ...(status === "shipped" && trk ? { tracking_number: trk } : {}) } /* the thank-you changes nothing on the order */, name = (o.customer_name || "").split(" ")[0] || "there", owed = owedOf(o);
       const link = `${(settings.site_url || location.href.replace(/[^/]*$/, "")).replace(/\/?$/, "/")}order.html?n=${o.order_number}`;
+      // Shipped and ready-for-pickup emails also ask for a review and give the past-customer code (from Settings, private).
+      const review = `I hope you love it! Once you have it, I'd really appreciate a little review. You can leave one here: ${link}${privateSettings.thank_you_code ? `\n\nHere's an extra 10% off your next order: ${privateSettings.thank_you_code}` : ""}\n\nThank you so much for your order! 💕\nCeleste, ${settings.shop_name}`;
       const [subject, msg] = {
         in_progress: [`I started your order #${o.order_number}! 🧶`, `Hi ${name}! Just letting you know I've started making your order #${o.order_number} 🧶 I'll message you again when it's ready. You can check on it anytime here: ${link}\n\nThank you so much! 💕\nCeleste, ${settings.shop_name}`],
-        shipped: [`Your order #${o.order_number} shipped! 📦`, `Hi ${name}! Your order #${o.order_number} just shipped 📦${trk ? `\n\nTracking number: ${trk}\nhttps://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(trk)}` : ""}\n\nThank you so much for supporting my small shop! 💕\nCeleste, ${settings.shop_name}`],
+        shipped: [`Your order #${o.order_number} shipped! 📦`, `Hi ${name}! Your order #${o.order_number} just shipped 📦${trk ? `\n\nTracking number: ${trk}\nhttps://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(trk)}` : ""}\n\n${review}`],
         ready: ships ? [`Your order #${o.order_number} is finished! 🎉`, `Hi ${name}! I just finished making your order #${o.order_number} 🎉 I'll message you again when it ships.${owed > 0 ? `\n\nThe remaining balance is ${money(owed)}.` : ""}\n\nYou can check on it anytime here: ${link}\n\nThank you so much! 💕\nCeleste, ${settings.shop_name}`]
-          : [`Your order #${o.order_number} is ready! 🎉`, `Hi ${name}! Your order #${o.order_number} is ready for pickup 🎉\n\n📍 Pickup address and details are on your order page: ${link}${owed > 0 ? `\n\nThe remaining balance is ${money(owed)}.` : ""}\n\nThank you so much! 💕\nCeleste, ${settings.shop_name}`],
+          : [`Your order #${o.order_number} is ready! 🎉`, `Hi ${name}! Your order #${o.order_number} is ready for pickup 🎉\n\n📍 Pickup address and details are on your order page: ${link}${owed > 0 ? `\n\nThe remaining balance is ${money(owed)}.` : ""}\n\n${review}`],
         // Celeste's own wording (2026-12-30). The code comes from Settings (private), never typed in here: this file is public.
         thanks: [`Thank you for your order!`, `Hi ${name}!\nThank you so much for your order #${o.order_number} 💕\nI hope you love it! If you have a minute, I'd really appreciate a little review. You can leave one here: ${link}${privateSettings.thank_you_code ? `\n\nHere's an extra 10% off your next order: ${privateSettings.thank_you_code}` : ""}\n\nThank you,\nCeleste, ${settings.shop_name}`],
       }[status];
@@ -480,7 +483,7 @@ async function loadOrders() {
         <textarea style="min-height:150px" data-ask-msg>${esc(msg)}</textarea>
         <div class="inline"><button class="btn small c-msg" data-ask-send>📧 Email them</button>
         ${phone ? `<button class="btn small c-msg line" data-ask-text>💬 Text it instead</button>` : ""}
-        ${patch ? `<button class="btn small c-make line" data-ask-skip>Just change the status</button>` : ""}
+        ${patch ? `<button class="btn small c-make line" data-ask-skip>Change status, send nothing</button>` : ""}
         <button class="btn small c-tool line" data-ask-cancel>Cancel</button></div>`
         : `<p style="margin:6px 0">This order has no email address, so nothing will be sent.</p>
         <div class="inline">${patch ? `<button class="btn small c-make" data-ask-skip>Just change the status</button>` : ""}
@@ -577,7 +580,9 @@ function orderCard(o) {
       ${B("c-pay", 'data-act="full"', `$ Paid in full (${money(o.total_cents)})`)}
       ${o.payment_status === "unpaid" && !digital && (o.deposit_waived || canDeposit)
         ? `<label class="waive-tick" title="Only you can do this. For close friends: no deposit, they pay it all later."><input type="checkbox" data-act="waive" ${o.deposit_waived ? "checked" : ""}> 🤝 Waive deposit (friend)</label>` : ""}</div>`;
-  const msgRow = ["shipped", "picked_up"].includes(o.status) || (o.status === "ready" && !ship) ? `<div class="orow msg"><b>Message</b>${B("c-msg", 'data-ask="thanks"', "💕 Thank you + review")}<div class="ask-box" hidden></div></div>` : "";
+  // Send (or resend) the email for where the order is now, without changing anything on the order.
+  const [againAsk, againTxt] = o.status === "picked_up" ? ["thanks", "💕 Thank you + review"] : o.status === "shipped" ? ["shipped", "📧 Send the shipped email"] : o.status === "ready" ? ["ready", ship ? "📧 Send the finished email" : "📧 Send the ready for pickup email"] : [];
+  const msgRow = againAsk && (!digital || againAsk === "thanks") ? `<div class="orow msg"><b>Message</b>${B("c-msg", `data-ask="${againAsk}" data-again`, againTxt)}<div class="ask-box" hidden></div></div>` : "";
   const reopenBtn = done && o.status !== "cancelled" && !digital ? `<div class="inline" style="margin-top:10px">${B("c-undo line", 'data-act="reopen"', "↩ Undo: move back to To do")}</div>` : "";
   // Finished orders show as one tidy line; tap to open the details.
   return `<${done ? "details" : "div"} class="card order s-${o.status} ${done ? "order-done" : ""} ${o.status === "cancelled" ? "cancelled" : ""}" data-id="${o.id}">
