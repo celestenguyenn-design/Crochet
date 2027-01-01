@@ -1,7 +1,7 @@
 // Express checkout buttons (Apple Pay, Google Pay, Link) at the top of the cart form.
 // The server (supabase/functions/express-pay) decides whether they show, and re-checks every price before charging.
 // Always pays in full. Ships within the US (other countries use the form), or PDF-only orders. Pickup uses the form.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101052157";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101054744";
 
 const TEST = new URLSearchParams(location.search).get("express") || undefined;
 export async function expressPay(action, body = {}) {
@@ -26,9 +26,9 @@ export function taxCents(phys, sub, off, ship, rate) {
 // ctx: { items(), discount() -> {code, off}, freeShip(cents), taxFor(state, zip) -> rate, canShip(), notes(), rates(address), onPaid(order), box, err }
 export async function setupExpress(ctx) {
   const cfg = await expressPay("config").catch(() => null);
-  if (!cfg?.enabled) return null;
-  const Stripe = await loadStripe();
-  const stripe = Stripe(cfg.key);
+  if (!cfg?.enabled) { if (TEST) say(ctx, PROBLEMS[cfg?.problem] || "the payment server didn't answer. Please refresh."); return null; }
+  let stripe;
+  try { stripe = (await loadStripe())(cfg.key); } catch (e) { console.error(e); say(ctx, "Stripe itself didn't load. An ad blocker or content blocker may be stopping it."); return null; }
 
   let now = null, busy = false;  // `now` = the order as shown in the payment window
   const digital = (items) => items.every((i) => i.digital);
@@ -60,8 +60,18 @@ export async function setupExpress(ctx) {
     ctx.box.hidden = !show;
     if (show && !now) elements.update({ amount: total(o) });
   }
-  el.on("ready", (e) => { available = !!e.availablePaymentMethods && Object.values(e.availablePaymentMethods).some(Boolean); refresh(); });
-  el.on("loaderror", () => { available = false; refresh(); });
+  const explain = async (why) => {  // private test link only
+    if (!TEST) return;
+    const d = await expressPay("diagnose").catch(() => null);
+    say(ctx, `${why} ${!d ? "" : d.secret_ok === false ? `Stripe says: ${d.message}`
+      : `Website ${d.domain}: ${d.added ? "just registered, please refresh. " : ""}Apple Pay ${d.apple_pay}, Google Pay ${d.google_pay}, Link ${d.link}.`}`);
+  };
+  el.on("ready", (e) => {
+    available = !!e.availablePaymentMethods && Object.values(e.availablePaymentMethods).some(Boolean); refresh();
+    if (!available) explain("Stripe loaded but has no buttons for this phone or browser.");
+    else if (ctx.box.hidden) say(ctx, "the buttons are ready, but something in this cart can't be shipped or the cart is empty.");
+  });
+  el.on("loaderror", (e) => { available = false; refresh(); explain(`Stripe couldn't load the buttons: ${e?.error?.message || "unknown reason"}.`); });
 
   el.on("click", (e) => {
     if (busy) return e.reject();
@@ -145,4 +155,14 @@ export async function setupExpress(ctx) {
   el.mount(ctx.box.querySelector("[data-express]"));
   return { refresh, mode: cfg.mode };
 }
+const say = (ctx, msg) => { if (TEST) ctx.err.textContent = "Test link: " + msg; };
+const PROBLEMS = {
+  no_code: "EXPRESS_TEST_CODE isn't saved in Supabase secrets (check the spelling of its name).",
+  short_code: "the code saved in EXPRESS_TEST_CODE is shorter than 16 characters.",
+  wrong_code: "the code in this link doesn't match the one saved in EXPRESS_TEST_CODE (capital letters matter).",
+  no_sk: "STRIPE_TEST_SECRET_KEY isn't saved in Supabase secrets (check the spelling of its name).",
+  bad_sk: "the key in STRIPE_TEST_SECRET_KEY doesn't start with sk_test_.",
+  no_pk: "STRIPE_TEST_PUBLISHABLE_KEY isn't saved in Supabase secrets (check the spelling of its name).",
+  bad_pk: "the key in STRIPE_TEST_PUBLISHABLE_KEY doesn't start with pk_test_.",
+};
 const PENDING = { id: "pending", amount: 0, displayName: "Shipping (pick your address first)" };

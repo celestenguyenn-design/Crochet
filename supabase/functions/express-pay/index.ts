@@ -31,6 +31,32 @@ function keysFor(code: unknown): Keys | null {
   return env("EXPRESS_LIVE") === "on" && k.secret && k.pub.startsWith("pk_live_") ? k : null;
 }
 
+// Setup help for the private test link: says what's missing, never any values. Key details only with the right code.
+function testProblem(code: unknown): string {
+  const want = env("EXPRESS_TEST_CODE");
+  if (!want) return "no_code";
+  if (want.length < 16) return "short_code";
+  if (code !== want) return "wrong_code";
+  const sk = env("STRIPE_TEST_SECRET_KEY"), pk = env("STRIPE_TEST_PUBLISHABLE_KEY");
+  if (!sk) return "no_sk";
+  if (!/^(sk|rk)_test_/.test(sk)) return "bad_sk";
+  return pk ? "bad_pk" : "no_pk";
+}
+// Test mode only: does the secret key work, and is the website's domain registered for wallets in test mode? Registers it if not.
+async function diagnose(secret: string) {
+  const { data: s } = await db.from("settings").select("site_url").eq("id", 1).single();
+  const domain = new URL(s!.site_url).hostname;
+  try {
+    const list = await stripe(secret, `payment_method_domains?domain_name=${encodeURIComponent(domain)}`);
+    let d = list.data?.[0];
+    const added = !d;
+    if (!d) d = await stripe(secret, "payment_method_domains", { domain_name: domain });
+    else if (d.apple_pay?.status !== "active") d = await stripe(secret, `payment_method_domains/${d.id}/validate`, {});
+    const st = (x: any) => x?.status === "active" ? "active" : x?.status_details?.error_message || x?.status || "unknown";
+    return { secret_ok: true, domain, added, enabled: d.enabled, apple_pay: st(d.apple_pay), google_pay: st(d.google_pay), link: st(d.link) };
+  } catch (e) { return { secret_ok: false, message: String((e as Error).message).replace(/(sk|rk|pk)_\w+\S*/g, "[key]") }; }
+}
+
 async function stripe(secret: string, path: string, form?: Record<string, string>, idem?: string) {
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {
     method: form ? "POST" : "GET",
@@ -80,7 +106,8 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json();
     const k = keysFor(body.test);
-    if (body.action === "config") return json(k ? { enabled: true, key: k.pub, mode: k.mode } : { enabled: false });
+    if (body.action === "config") return json(k ? { enabled: true, key: k.pub, mode: k.mode } : { enabled: false, ...(body.test ? { problem: testProblem(body.test) } : {}) });
+    if (body.action === "diagnose") return k?.mode === "test" ? json(await diagnose(k.secret)) : json({ error: "bad request" }, 400);
 
     // These two must keep working for payments already made, even if the buttons get switched off.
     const secret = k?.secret || (body.test ? "" : env("STRIPE_SECRET_KEY"));
