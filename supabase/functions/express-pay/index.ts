@@ -109,6 +109,15 @@ Deno.serve(async (req) => {
     if (body.action === "config") return json(k ? { enabled: true, key: k.pub, mode: k.mode } : { enabled: false, ...(body.test ? { problem: testProblem(body.test) } : {}) });
     if (body.action === "diagnose") return k?.mode === "test" ? json(await diagnose(k.secret)) : json({ error: "bad request" }, 400);
 
+    // Read-only: is the shop's own domain set up for Apple Pay etc. in the real Stripe account? Nothing private in the answer.
+    if (body.action === "domain") {
+      const { data: s } = await db.from("settings").select("site_url").eq("id", 1).single();
+      const domain = new URL(s!.site_url).hostname;
+      const list = await stripe(env("STRIPE_SECRET_KEY"), `payment_method_domains?domain_name=${encodeURIComponent(domain)}`);
+      const d = list.data?.[0];
+      return json(d ? { domain, registered: true, enabled: d.enabled, apple_pay: d.apple_pay?.status, google_pay: d.google_pay?.status, link: d.link?.status } : { domain, registered: false });
+    }
+
     // These two must keep working for payments already made, even if the buttons get switched off.
     const secret = k?.secret || (body.test ? "" : env("STRIPE_SECRET_KEY"));
     if (!secret) return json({ error: "Express checkout isn't available." }, 503);
