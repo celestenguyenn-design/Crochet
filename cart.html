@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
 <script async src="https://js.stripe.com/v3/" onerror="this.dataset.failed=1"></script>
 <link rel="preconnect" href="https://vujfyzsbuagarlhtyebs.supabase.co" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=20270101063311">
+<link rel="stylesheet" href="assets/style.css?v=20270101063724">
 </head>
 <body>
 <header id="site-header"></header>
@@ -63,9 +63,9 @@
   <div id="done-view" class="article" style="display:none"></div>
 </main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession, pickSuggestions } from "./assets/common.js?v=20270101063311";
-import { setupExpress } from "./assets/express.js?v=20270101063311";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20270101063311";
+import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession, pickSuggestions } from "./assets/common.js?v=20270101063724";
+import { setupExpress } from "./assets/express.js?v=20270101063724";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20270101063724";
 // Express buttons (assets/express.js): start drawing them now, while the rest of the page loads. Live once `ex.live` is set below.
 const ex = { live: false, off: false, box: document.getElementById("express-box"), err: document.getElementById("express-err"),
   items: () => cart.get(), discount: () => ({ off: 0 }), canShip: () => true };
@@ -337,6 +337,11 @@ function render() {
 }
 onFulfill();
 
+// Thank-you page: all order updates come by email (Celeste sends them from the dashboard: started, finished, shipped / ready).
+function emailNote(email, ship) {
+  return `<p class="digital-box">📧 <b>Please check your email for updates!</b> I'll email ${email ? `<b>${esc(email)}</b>` : "you"} when I start your order and when it ${ship ? "ships, with your tracking number" : "is ready for pickup"}. If you don't see anything from me, check your spam folder.</p>`;
+}
+
 // ----- Express checkout: Apple Pay, Google Pay, Link. Started at the top of this script; here it gets the real prices -----
 if (s.card_enabled && cart.get().length && !Number(s.card_fee_percent) && !Number(s.card_fee_fixed_cents) && (allDigital() || (LIVE && s.allow_shipping))) {
   Object.assign(ex, {
@@ -358,7 +363,7 @@ if (s.card_enabled && cart.get().length && !Number(s.card_fee_percent) && !Numbe
       done.innerHTML = `<img class="thanks-mascot" src="assets/art/girl-thanks-anim.webp" data-fb="assets/art/apng/girl-thanks-anim.png" alt="" width="180" height="230"><h1>Thank you! 🧶</h1>
         <div class="notice"><h2>Order #${o.order_number} is paid</h2><p>✅ <b>${money(o.total)}</b> received.</p>
         ${o.has_digital ? `<p class="digital-box">📩 <b>Your download</b> is on your <a href="order.html?n=${o.order_number}">order page</a>. Use the email <b>${esc(o.email || "")}</b> to open it.</p>` : ""}
-        ${o.digital ? "" : `<p><b>Shipping:</b> I'll email you tracking when it ships.</p>`}
+        ${o.digital ? "" : emailNote(o.email, true)}
         <p class="muted">Save your order number. <a href="order.html?n=${o.order_number}">Check your order status</a> anytime.</p></div>`;
       window.scrollTo(0, 0);
     },
@@ -452,8 +457,8 @@ $("form").addEventListener("submit", async (e) => {
     ${payMsg}
     ${rest > 0 && data.deposit_cents ? `<p>The remaining <b>${money(rest)}</b> is due ${data.fulfillment === "shipping" ? "before your order ships" : "at pickup"}.</p>` : ""}
     ${hadDigital ? `<p class="digital-box">📩 <b>Your download</b> will appear on your <a href="order.html?n=${n}">order page</a> as soon as I confirm your payment. Bookmark it!</p>` : ""}
-    ${data.fulfillment === "digital" ? "" : data.fulfillment === "shipping" ? `<p><b>Shipping:</b> I'll email you tracking when it ships.</p>`
-      : `<p><b>Pickup:</b> ${esc(s.pickup_location)}</p>${data.pickup_instructions ? `<p style="white-space:pre-wrap">${esc(data.pickup_instructions)}</p>` : ""}`}
+    ${data.fulfillment === "digital" ? "" : data.fulfillment === "shipping" ? emailNote(f.get("email").trim(), true)
+      : `<p><b>Pickup:</b> ${esc(s.pickup_location)}</p>${data.pickup_instructions ? `<p style="white-space:pre-wrap">${esc(data.pickup_instructions)}</p>` : ""}` + emailNote(f.get("email").trim(), false)}
     ${data.discount_cents ? `<p>You saved ${money(data.discount_cents)}! 🎉</p>` : ""}
     <p class="muted">Save your order number. <a href="order.html?n=${n}">Check your order status</a> anytime.</p></div>`;
 });
