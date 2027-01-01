@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20270101063311">
+<link rel="stylesheet" href="assets/style.css?v=20270101063724">
 <style>
   .list > .card { margin-bottom: 14px; }
   .head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
@@ -232,9 +232,9 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20270101063311";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20270101063311";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20270101063311";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20270101063724";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20270101063724";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20270101063724";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -346,6 +346,17 @@ async function uploadImage(file) {
   const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await sb.storage.from("images").upload(path, file, { contentType: file.type });
   if (error) { toast("Upload failed: " + error.message); return null; }
+  return sb.storage.from("images").getPublicUrl(path).data.publicUrl;
+}
+// Photos for a customer's email: made smaller so they load fast, which also removes hidden details like where it was taken.
+async function uploadUpdatePhoto(file) {
+  const img = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85));
+  const path = `updates/${crypto.randomUUID()}.jpg`;
+  const { error } = await sb.storage.from("images").upload(path, blob, { contentType: "image/jpeg" });
+  if (error) throw error;
   return sb.storage.from("images").getPublicUrl(path).data.publicUrl;
 }
 // Wire up: <input type=file data-target="fieldName"> fills the text input with that name.
@@ -478,12 +489,14 @@ async function loadOrders() {
         shipped: [`Your order #${o.order_number} shipped! 📦`, `Hi ${name}! Your order #${o.order_number} just shipped 📦${trk ? `\n\nTracking number: ${trk}\nhttps://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(trk)}` : ""}\n\n${review}`],
         ready: ships ? [`Your order #${o.order_number} is finished! 🎉`, `Hi ${name}! I just finished making your order #${o.order_number} 🎉 I'll message you again when it ships.${owed > 0 ? `\n\nThe remaining balance is ${money(owed)}.` : ""}\n\nYou can check on it anytime here: ${link}\n\nThank you so much! 💕\nCeleste, ${settings.shop_name}`]
           : [`Your order #${o.order_number} is ready! 🎉`, `Hi ${name}! Your order #${o.order_number} is ready for pickup 🎉\n\n📍 Pickup address and details are on your order page: ${link}${owed > 0 ? `\n\nThe remaining balance is ${money(owed)}.` : ""}\n\n${review}`],
+        photo: [`A peek at your order #${o.order_number} 🧶`, `Hi ${name}! Here's a little peek at your order #${o.order_number} 🧶\n\nThank you so much! 💕\nCeleste, ${settings.shop_name}`],
         // Celeste's own wording (2026-12-30). The code comes from Settings (private), never typed in here: this file is public.
         thanks: [`Thank you for your order!`, `Hi ${name}!\nThank you so much for your order #${o.order_number} 💕\nI hope you love it! If you have a minute, I'd really appreciate a little review. You can leave one here: ${link}${privateSettings.thank_you_code ? `\n\nHere's an extra 10% off your next order: ${privateSettings.thank_you_code}` : ""}\n\nThank you,\nCeleste, ${settings.shop_name}`],
       }[status];
       const box = b.closest(".orow").querySelector(".ask-box"); box.hidden = false;
       box.innerHTML = o.email ? `<p style="margin:6px 0">Send this email to <b>${esc(o.email)}</b>? You can change the words first.</p>
         <textarea style="min-height:150px" data-ask-msg>${esc(msg)}</textarea>
+        <label>📷 Add photos <span class="muted" style="font-weight:400">(optional, up to 4)</span></label><input type="file" accept="image/*" multiple data-ask-photos style="margin-bottom:10px">
         <div class="inline"><button class="btn small c-msg" data-ask-send>📧 Email them</button>
         ${patch ? `<button class="btn small c-make line" data-ask-skip>Change status, send nothing</button>` : ""}
         <button class="btn small c-tool line" data-ask-cancel>Cancel</button></div>`
@@ -492,11 +505,15 @@ async function loadOrders() {
         <button class="btn small c-tool line" data-ask-cancel>Cancel</button></div>`;
       box.querySelector("[data-ask-msg]")?.addEventListener("input", (e) => e.stopPropagation()); // not an order change: keep the Save button hidden
       box.querySelector("[data-ask-msg]")?.addEventListener("change", (e) => e.stopPropagation());
+      for (const ev of ["input", "change"]) box.querySelector("[data-ask-photos]")?.addEventListener(ev, (e) => { e.stopPropagation(); if (e.target.files.length > 4) { toast("Up to 4 photos, please"); e.target.value = ""; } });
       box.querySelector("[data-ask-cancel]").onclick = () => { box.hidden = true; box.innerHTML = ""; };
       box.querySelector("[data-ask-skip]")?.addEventListener("click", () => save(o.id, patch));
       box.querySelector("[data-ask-send]")?.addEventListener("click", async (e) => {
         const btns = box.querySelectorAll("button"); btns.forEach((x) => x.disabled = true); e.target.textContent = "Sending…"; // no double sends
-        const { error } = await sb.functions.invoke("order-update", { body: { order_id: o.id, subject, message: box.querySelector("[data-ask-msg]").value } });
+        let photos = [];
+        try { photos = await Promise.all([...box.querySelector("[data-ask-photos]").files].map(uploadUpdatePhoto)); }
+        catch (x) { console.error(x); toast("That photo didn't upload, so nothing was sent. Try a different photo."); btns.forEach((y) => y.disabled = false); e.target.textContent = "📧 Email them"; return; }
+        const { error } = await sb.functions.invoke("order-update", { body: { order_id: o.id, subject, message: box.querySelector("[data-ask-msg]").value, photos } });
         if (error) {
           const why = await error.context?.json?.().catch(() => null);
           btns.forEach((x) => x.disabled = false); e.target.textContent = "📧 Email them";
@@ -582,7 +599,7 @@ function orderCard(o) {
       ${o.payment_status === "unpaid" && !digital && (o.deposit_waived || canDeposit)
         ? `<label class="waive-tick" title="Only you can do this. For close friends: no deposit, they pay it all later."><input type="checkbox" data-act="waive" ${o.deposit_waived ? "checked" : ""}> 🤝 Waive deposit (friend)</label>` : ""}</div>`;
   // Send (or resend) the email for where the order is now, without changing anything on the order.
-  const [againAsk, againTxt] = o.status === "picked_up" ? ["thanks", "💕 Thank you + review"] : o.status === "shipped" ? ["shipped", "📧 Send the shipped email"] : o.status === "ready" ? ["ready", ship ? "📧 Send the finished email" : "📧 Send the ready for pickup email"] : [];
+  const [againAsk, againTxt] = o.status === "picked_up" ? ["thanks", "💕 Thank you + review"] : o.status === "shipped" ? ["shipped", "📧 Send the shipped email"] : o.status === "ready" ? ["ready", ship ? "📧 Send the finished email" : "📧 Send the ready for pickup email"] : o.status === "in_progress" ? ["photo", "📷 Send a photo update"] : [];
   const msgRow = againAsk && (!digital || againAsk === "thanks") ? `<div class="orow msg"><b>Message</b>${B("c-msg", `data-ask="${againAsk}" data-again`, againTxt)}<div class="ask-box" hidden></div></div>` : "";
   const reopenBtn = done && o.status !== "cancelled" && !digital ? `<div class="inline" style="margin-top:10px">${B("c-undo line", 'data-act="reopen"', "↩ Undo: move back to To do")}</div>` : "";
   // Finished orders show as one tidy line; tap to open the details.

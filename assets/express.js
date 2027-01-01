@@ -1,7 +1,7 @@
 // Express checkout buttons (Apple Pay, Google Pay, Link) at the top of the cart form.
 // The server (supabase/functions/express-pay) decides whether they show, and re-checks every price before charging.
 // Always pays in full. Ships within the US (other countries use the form), or PDF-only orders. Pickup uses the form.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101063311";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101063724";
 
 const TEST = new URLSearchParams(location.search).get("express") || undefined;
 export async function expressPay(action, body = {}) {
