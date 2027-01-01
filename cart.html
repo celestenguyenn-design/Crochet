@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
 <script async src="https://js.stripe.com/v3/" onerror="this.dataset.failed=1"></script>
 <link rel="preconnect" href="https://vujfyzsbuagarlhtyebs.supabase.co" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=20270101061632">
+<link rel="stylesheet" href="assets/style.css?v=20270101061944">
 </head>
 <body>
 <header id="site-header"></header>
@@ -63,9 +63,9 @@
   <div id="done-view" class="article" style="display:none"></div>
 </main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession, pickSuggestions } from "./assets/common.js?v=20270101061632";
-import { setupExpress } from "./assets/express.js?v=20270101061632";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20270101061632";
+import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession, pickSuggestions } from "./assets/common.js?v=20270101061944";
+import { setupExpress } from "./assets/express.js?v=20270101061944";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20270101061944";
 // Express buttons (assets/express.js): start drawing them now, while the rest of the page loads. Live once `ex.live` is set below.
 const ex = { live: false, off: false, box: document.getElementById("express-box"), err: document.getElementById("express-err"),
   items: () => cart.get(), discount: () => ({ off: 0 }), canShip: () => true };

@@ -1,7 +1,7 @@
 // Express checkout buttons (Apple Pay, Google Pay, Link) at the top of the cart form.
 // The server (supabase/functions/express-pay) decides whether they show, and re-checks every price before charging.
 // Always pays in full. Ships within the US (other countries use the form), or PDF-only orders. Pickup uses the form.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101061632";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101061944";
 
 const TEST = new URLSearchParams(location.search).get("express") || undefined;
 export async function expressPay(action, body = {}) {
@@ -70,12 +70,13 @@ export async function setupExpress(ctx) {
 
   const first = snapshot();
   const elements = stripe.elements({ mode: "payment", amount: Math.max(50, total(first)), currency: "usd",
-    appearance: { variables: { borderRadius: "14px" } } });
+    appearance: { variables: { borderRadius: "10px" } } });
   const el = elements.create("expressCheckout", {
     emailRequired: true, shippingAddressRequired: !first.dig, ...(first.dig ? {} : { allowedShippingCountries: ["US"], shippingRates: [PENDING] }),
     // Wallets show even when they aren't set up yet: Apple Pay in Chrome on a Mac, Google Pay on Windows and Android.
     paymentMethods: { applePay: "always", googlePay: /iPhone|iPad/.test(navigator.userAgent) ? "auto" : "always", link: "auto", amazonPay: "never", paypal: "never", klarna: "never" },
-    buttonType: { applePay: "check-out", googlePay: "checkout" }, buttonHeight: 48,
+    // Small logo-only buttons side by side, all of them showing (no "See more" menu). 40 is Stripe's smallest height.
+    buttonType: { applePay: "plain", googlePay: "plain" }, buttonHeight: 40, layout: { maxColumns: 3, overflow: "never" },
   });
   let available = false, ready = false;
   ctx.box.classList.add("loading"); ctx.box.hidden = false;  // hold the space while Stripe draws the buttons
@@ -96,6 +97,8 @@ export async function setupExpress(ctx) {
   };
   el.on("ready", (e) => {
     ready = true;
+    const n = Object.values(e?.availablePaymentMethods || {}).filter(Boolean).length;
+    if (n) ctx.box.querySelector("[data-express]").style.maxWidth = `${n * 170}px`;  // keeps one or two buttons small too
     available = !!e.availablePaymentMethods && Object.values(e.availablePaymentMethods).some(Boolean); refresh();
     if (!available) explain("Stripe loaded but has no buttons for this phone or browser.");
     else if (ctx.box.hidden) say(ctx, "the buttons are ready, but something in this cart can't be shipped or the cart is empty.");
