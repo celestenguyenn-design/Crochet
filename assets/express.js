@@ -1,7 +1,7 @@
 // Express checkout buttons (Apple Pay, Google Pay, Link) at the top of the cart form.
 // The server (supabase/functions/express-pay) decides whether they show, and re-checks every price before charging.
 // Always pays in full. Ships within the US (other countries use the form), or PDF-only orders. Pickup uses the form.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101054744";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101060301";
 
 const TEST = new URLSearchParams(location.search).get("express") || undefined;
 export async function expressPay(action, body = {}) {
@@ -46,7 +46,7 @@ export async function setupExpress(ctx) {
   const retax = (o) => { o.tax = taxCents(o.phys, o.sub, o.off, o.ship?.amount || 0, o.taxRate || 0); };
 
   const first = snapshot();
-  const elements = stripe.elements({ mode: "payment", amount: Math.max(50, total(first)), currency: "usd", paymentMethodTypes: ["card", "link"],
+  const elements = stripe.elements({ mode: "payment", amount: Math.max(50, total(first)), currency: "usd",
     appearance: { variables: { borderRadius: "14px" } } });
   const el = elements.create("expressCheckout", {
     emailRequired: true, shippingAddressRequired: !first.dig, ...(first.dig ? {} : { allowedShippingCountries: ["US"], shippingRates: [PENDING] }),

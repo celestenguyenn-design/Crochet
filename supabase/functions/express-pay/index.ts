@@ -157,7 +157,7 @@ Deno.serve(async (req) => {
         const { data: s } = await db.from("settings").select("shop_name").eq("id", 1).single();
         const pi = await stripe(k.secret, "payment_intents", {
           amount: String(o!.total_cents), currency: "usd",
-          "payment_method_types[0]": "card", "payment_method_types[1]": "link",
+          "automatic_payment_methods[enabled]": "true",  // card + Link, as switched on in Stripe (the old types list is gone from Stripe)
           description: `${s?.shop_name || "Order"} · Order #${placed.order_number}`,
           receipt_email: o!.email,
           "metadata[order_id]": o!.id, "metadata[order_number]": String(placed.order_number),
