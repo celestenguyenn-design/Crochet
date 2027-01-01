@@ -1,0 +1,148 @@
+// Express checkout buttons (Apple Pay, Google Pay, Link) at the top of the cart form.
+// The server (supabase/functions/express-pay) decides whether they show, and re-checks every price before charging.
+// Always pays in full. Ships within the US (other countries use the form), or PDF-only orders. Pickup uses the form.
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
+
+const TEST = new URLSearchParams(location.search).get("express") || undefined;
+export async function expressPay(action, body = {}) {
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/express-pay`, { method: "POST", keepalive: true,
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY }, body: JSON.stringify({ action, test: TEST, ...body }) });
+  return res.json();
+}
+const loadStripe = () => new Promise((ok, no) => {
+  if (window.Stripe) return ok(window.Stripe);
+  const t = document.createElement("script"); t.src = "https://js.stripe.com/v3/";
+  t.onload = () => ok(window.Stripe); t.onerror = no; document.head.append(t);
+});
+
+// Same rounding as the database: physical items after their share of the discount, plus shipping.
+export function taxCents(phys, sub, off, ship, rate) {
+  if (!rate || !phys || !sub) return 0;
+  const [p, s, o, h, r] = [phys, sub, off, ship, Math.round(rate * 1000)].map(BigInt);
+  const num = (p * s - o * p + h * s) * r, den = s * 100000n;
+  return Number((2n * num + den) / (2n * den));
+}
+
+// ctx: { items(), discount() -> {code, off}, freeShip(cents), taxFor(state, zip) -> rate, canShip(), notes(), rates(address), onPaid(order), box, err }
+export async function setupExpress(ctx) {
+  const cfg = await expressPay("config").catch(() => null);
+  if (!cfg?.enabled) return null;
+  const Stripe = await loadStripe();
+  const stripe = Stripe(cfg.key);
+
+  let now = null, busy = false;  // `now` = the order as shown in the payment window
+  const digital = (items) => items.every((i) => i.digital);
+  const sum = (items) => items.reduce((t, i) => t + i.price_cents * i.quantity, 0);
+  function snapshot() {
+    const items = ctx.items().map((i) => ({ ...i })), sub = sum(items), d = ctx.discount();
+    return { items, sub, off: d.off, code: d.off ? d.code : null, dig: digital(items), phys: sum(items.filter((i) => !i.digital)), ship: null, tax: 0, rates: [] };
+  }
+  const total = (o) => o.sub - o.off + (o.ship?.amount || 0) + o.tax;
+  const lines = (o) => [
+    { name: o.code ? `Items (code ${o.code} applied)` : "Items", amount: o.sub - o.off },
+    ...(o.ship ? [{ name: "Shipping", amount: o.ship.amount }] : []),
+    ...(o.tax ? [{ name: "NY sales tax", amount: o.tax }] : []),
+  ];
+  const retax = (o) => { o.tax = taxCents(o.phys, o.sub, o.off, o.ship?.amount || 0, o.taxRate || 0); };
+
+  const first = snapshot();
+  const elements = stripe.elements({ mode: "payment", amount: Math.max(50, total(first)), currency: "usd", paymentMethodTypes: ["card", "link"],
+    appearance: { variables: { borderRadius: "14px" } } });
+  const el = elements.create("expressCheckout", {
+    emailRequired: true, shippingAddressRequired: !first.dig, ...(first.dig ? {} : { allowedShippingCountries: ["US"], shippingRates: [PENDING] }),
+    paymentMethods: { amazonPay: "never", paypal: "never", klarna: "never" },
+    buttonType: { applePay: "check-out", googlePay: "checkout" }, buttonHeight: 48,
+  });
+  let available = false;
+  function refresh() {  // called whenever the cart changes
+    const o = snapshot();
+    const show = available && o.items.length > 0 && total(o) >= 50 && (o.dig || ctx.canShip()) && o.dig === first.dig;
+    ctx.box.hidden = !show;
+    if (show && !now) elements.update({ amount: total(o) });
+  }
+  el.on("ready", (e) => { available = !!e.availablePaymentMethods && Object.values(e.availablePaymentMethods).some(Boolean); refresh(); });
+  el.on("loaderror", () => { available = false; refresh(); });
+
+  el.on("click", (e) => {
+    if (busy) return e.reject();
+    ctx.err.textContent = "";
+    now = snapshot();
+    elements.update({ amount: total(now) });
+    e.resolve({ lineItems: lines(now), ...(now.dig ? {} : { shippingRates: [PENDING] }) });
+  });
+  el.on("cancel", () => { if (!busy) { now = null; refresh(); } });
+
+  el.on("shippingaddresschange", async (e) => {
+    const o = now, a = e.address;
+    try {
+      if (o) { o.ship = null; o.zip = null; }  // until this address has its own prices
+      if (!o || a.country !== "US") return e.reject();
+      const zip = String(a.postal_code || "").slice(0, 5);
+      const [list, rate] = await Promise.all([
+        ctx.freeShip(o.sub - o.off) ? [{ id: "free", amount: 0, displayName: "Free shipping" }]
+          : ctx.rates({ city: a.city, state: a.state, zip, country: "US" }).then((r) => r.map((x) => ({ id: x.id, amount: x.amount_cents, displayName: x.label,
+            ...(x.days ? { deliveryEstimate: `About ${x.days} business day${x.days > 1 ? "s" : ""} after it ships` } : {}) }))),
+        ctx.taxFor(a.state, zip),
+      ]);
+      if (o !== now) return;
+      if (!list.length) return e.reject();
+      Object.assign(o, { rates: list, ship: list[0], taxRate: rate, zip });
+      retax(o);
+      elements.update({ amount: total(o) });
+      e.resolve({ shippingRates: list, lineItems: lines(o) });
+    } catch (x) { console.error(x); e.reject(); }
+  });
+  el.on("shippingratechange", (e) => {
+    const r = now?.rates.find((x) => x.id === e.shippingRate.id);
+    if (!r) return e.reject();
+    now.ship = r; retax(now);
+    elements.update({ amount: total(now) });
+    e.resolve({ lineItems: lines(now) });
+  });
+
+  el.on("confirm", async (e) => {
+    if (busy) return;
+    busy = true;
+    const o = now, b = e.billingDetails || {}, sa = e.shippingAddress, ad = sa?.address;
+    let pay = null;
+    const fail = (msg, reason = "fail") => { e.paymentFailed({ reason }); ctx.err.textContent = msg; };
+    try {
+      if (!o) return fail("Please try again.");
+      const zip = String(ad?.postal_code || "").slice(0, 5);
+      if (!o.dig && (!ad?.line1 || !o.ship || zip !== o.zip)) return fail("Please choose your shipping address again.", "invalid_shipping_address");
+      const { error: bad } = await elements.submit();
+      if (bad) return fail(bad.message);
+      pay = await expressPay("create", { expected_cents: total(o), order: {
+        name: sa?.name || b.name || b.email, email: b.email, notes: ctx.notes(), discount_code: o.code,
+        items: o.items.map((i) => ({ product_id: i.product_id, quantity: i.quantity, options: i.options || {} })),
+        address: o.dig ? null : { name: sa.name, line1: ad.line1, line2: ad.line2 || "", city: ad.city, state: ad.state, zip, country: ad.country },
+        ship_quote: o.ship && o.ship.id !== "free" ? o.ship.id : null } });
+      if (!pay.client_secret) return fail(pay.error || "Express checkout didn't work. Please use the form below.");
+      const back = new URL("order.html", location.href); back.searchParams.set("n", pay.order_number); if (TEST) back.searchParams.set("express", TEST);
+      const { error, paymentIntent } = await stripe.confirmPayment({ elements, clientSecret: pay.client_secret, confirmParams: { return_url: back.href }, redirect: "if_required" });
+      if (error || !["succeeded", "processing"].includes(paymentIntent?.status)) {
+        // Close this payment and its order so the customer can safely try again. If it did go through after all, treat it as paid.
+        const c = await expressPay("cancel", { payment_intent: pay.payment_intent, client_secret: pay.client_secret }).catch(() => null);
+        if (!c?.payment_status) {
+          return fail(c?.cancelled ? (error?.message || "That payment didn't go through. You weren't charged.")
+            : `We couldn't confirm your payment. Please check order #${pay.order_number} on the order page before trying again.`);
+        }
+      }
+      // Paid. Recording it can be retried later by the order page, so never show an error here.
+      for (let i = 0; i < 3; i++) {
+        const r = await expressPay("confirm", { payment_intent: pay.payment_intent }).catch(() => null);
+        if (r?.payment_status) break;
+        await new Promise((ok) => setTimeout(ok, 1200));
+      }
+      ctx.onPaid({ order_number: pay.order_number, total: total(o), digital: o.dig, has_digital: o.items.some((i) => i.digital), email: b.email });
+    } catch (x) {
+      console.error(x);
+      // Lost connection part-way: don't invite a second payment when the first may have worked.
+      fail(pay?.order_number ? `We lost the connection. Please check order #${pay.order_number} on the order page before trying again.`
+        : "We lost the connection, and you weren't charged. Please try again, or use the form below.");
+    } finally { busy = false; now = null; refresh(); }
+  });
+  el.mount(ctx.box.querySelector("[data-express]"));
+  return { refresh, mode: cfg.mode };
+}
+const PENDING = { id: "pending", amount: 0, displayName: "Shipping (pick your address first)" };
