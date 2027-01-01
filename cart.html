@@ -6,9 +6,9 @@
 <title>Cart</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="preconnect" href="https://js.stripe.com">
+<script async src="https://js.stripe.com/v3/" onerror="this.dataset.failed=1"></script>
 <link rel="preconnect" href="https://vujfyzsbuagarlhtyebs.supabase.co" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=20270101061055">
+<link rel="stylesheet" href="assets/style.css?v=20270101061632">
 </head>
 <body>
 <header id="site-header"></header>
@@ -63,10 +63,14 @@
   <div id="done-view" class="article" style="display:none"></div>
 </main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession, pickSuggestions } from "./assets/common.js?v=20270101061055";
-import { setupExpress, warmExpress } from "./assets/express.js?v=20270101061055";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20270101061055";
-if (cart.get().length) warmExpress();  // get the express buttons going while the page loads
+import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession, pickSuggestions } from "./assets/common.js?v=20270101061632";
+import { setupExpress } from "./assets/express.js?v=20270101061632";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20270101061632";
+// Express buttons (assets/express.js): start drawing them now, while the rest of the page loads. Live once `ex.live` is set below.
+const ex = { live: false, off: false, box: document.getElementById("express-box"), err: document.getElementById("express-err"),
+  items: () => cart.get(), discount: () => ({ off: 0 }), canShip: () => true };
+document.getElementById("express-note").textContent = cart.get().every((i) => i.digital) ? "Digital download: unlocks on your order page once paid." : "Ships to you in the US · pays in full";
+const exReady = cart.get().length ? setupExpress(ex).catch((e) => { console.error(e); ex.box.hidden = true; return null; }) : Promise.resolve(null);
 const s = await getSettings();
 renderChrome(s, "cart");
 const $ = (id) => document.getElementById(id);
@@ -333,13 +337,10 @@ function render() {
 }
 onFulfill();
 
-// ----- Express checkout: Apple Pay, Google Pay, Link (hidden until it's switched on) -----
+// ----- Express checkout: Apple Pay, Google Pay, Link. Started at the top of this script; here it gets the real prices -----
 if (s.card_enabled && cart.get().length && !Number(s.card_fee_percent) && !Number(s.card_fee_fixed_cents) && (allDigital() || (LIVE && s.allow_shipping))) {
-  const dig = allDigital();
-  $("express-note").textContent = dig ? "Digital download: unlocks on your order page once paid." : "Ships to you in the US · pays in full";
-  setupExpress({
-    box: $("express-box"), err: $("express-err"),
-    items: () => cart.get(),
+  Object.assign(ex, {
+    live: true,
     discount: () => ({ code: discount?.code, off: discountFor(cart.get().reduce((t, i) => t + i.price_cents * i.quantity, 0)) }),
     canShip: () => cart.get().filter((i) => !i.digital).every((i) => flags[i.product_id] && flags[i.product_id].allow_shipping !== false),
     freeShip: (c) => s.free_shipping_over_cents != null && c >= s.free_shipping_over_cents,
@@ -361,8 +362,9 @@ if (s.card_enabled && cart.get().length && !Number(s.card_fee_percent) && !Numbe
         <p class="muted">Save your order number. <a href="order.html?n=${o.order_number}">Check your order status</a> anytime.</p></div>`;
       window.scrollTo(0, 0);
     },
-  }).then((x) => { express = x; x?.refresh(); if (x?.mode === "test") $("express-note").textContent += " · TEST MODE"; }).catch((e) => console.error(e));
-}
+  });
+} else ex.off = true;
+exReady.then((x) => { express = x; if (x) x.refresh(); else if (ex.off) ex.box.hidden = true; if (x?.mode === "test") $("express-note").textContent += " · TEST MODE"; });
 
 // ----- Signed-in customers: fill in saved details -----
 const session = await customerSession(s);
