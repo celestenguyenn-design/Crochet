@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seller">
-<link rel="stylesheet" href="assets/style.css?v=20270101062259">
+<link rel="stylesheet" href="assets/style.css?v=20270101063311">
 <style>
   .list > .card { margin-bottom: 14px; }
   .head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
@@ -232,9 +232,9 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20270101062259";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20270101062259";
-import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20270101062259";
+import { sb, getSettings, applyTheme, esc, money, safeUrl, toast, FONTS, TRAILS, POINTERS, BG_STYLES, HOLIDAYS, holidayOf } from "./assets/common.js?v=20270101063311";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20270101063311";
+import { SECTION_TYPES, newSection } from "./assets/sections.js?v=20270101063311";
 
 let settings = await getSettings();
 let privateSettings = { pickup_instructions: "" };
@@ -405,6 +405,9 @@ async function loadOrders() {
   if (orderTab === "todo") shown = shown.filter(CHIPS[orderChip][1]);
   // To do: oldest first, so the next one to make is on top. Others: newest first.
   if (orderTab === "todo") shown = [...shown].reverse();
+  // One click opens USPS with every recent package filled in (free; USPS takes 35 at a time). Older than 90 days drops off by itself.
+  const packages = [...new Set(orders.filter((o) => o.status === "shipped" && Date.now() - new Date(o.created_at) < 90 * 864e5)
+    .map((o) => String(o.tracking_number || "").replace(/[\s-]/g, "").toUpperCase()).filter((n) => /^[A-Z0-9]{10,34}$/.test(n)))].slice(0, 35);
   const empty = { todo: "🎉 Nothing to do right now!", done: "Nothing completed yet. Press <b>✓ Mark as shipped / picked up</b> on an order when it's finished.", cancelled: "No cancelled orders.", all: "No orders yet." }[orderTab];
   el.innerHTML = `
     <div class="stats stat-strip">
@@ -416,6 +419,7 @@ async function loadOrders() {
     </div>
     <div class="otabs">${Object.entries(TABS).map(([k, [l, f]]) => `<button data-otab="${k}" class="${k === orderTab ? "on" : ""}">${l}<span class="n">${orders.filter(f).length}</span></button>`).join("")}</div>
     ${orderTab === "todo" ? `<div class="chips">${Object.entries(CHIPS).map(([k, [l, f]]) => { const n = todo.filter(f).length; return k === "all" || n ? `<button data-chip="${k}" class="${k === orderChip ? "on" : ""}">${l} (${n})</button>` : ""; }).join("")}</div>` : ""}
+    ${orderTab === "done" && packages.length ? `<div style="margin:0 0 14px"><a class="btn small" href="https://tools.usps.com/go/TrackConfirmAction?tLabels=${packages.join("%2C")}" target="_blank" rel="noopener" title="Opens USPS with your tracking numbers filled in">📦 Check my packages (${packages.length})</a></div>` : ""}
     <div class="list">${shown.length ? shown.map(orderCard).join("") : `<p class="muted">${empty}</p>`}</div>
     <div class="order-tools"><button class="btn small secondary" id="orders-csv">⬇ Download spreadsheet</button><button class="btn small secondary" id="pirate-csv" title="Orders waiting to ship, ready to upload to Pirate Ship">🏴‍☠️ Export for Pirate Ship</button></div>`;
   el.querySelectorAll("[data-otab]").forEach((b) => b.onclick = () => { orderTab = b.dataset.otab; orderChip = "all"; loadOrders(); });
