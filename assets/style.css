@@ -1113,5 +1113,7 @@ html.readable .product .stock { font-size: .92rem; font-weight: 500; }
 .express-title .muted { font-size: .88rem; }
 .express-or { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--muted, #777); font-size: .88rem; }
 .express-or::before, .express-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
-.express-box [data-express] { min-height: 40px; }
+.express-box [data-express] { min-height: 40px; display: flex; flex-wrap: wrap; gap: 8px; }
+.express-btn { flex: 0 1 112px; min-width: 88px; }
+.express-btn[hidden] { display: none; }
 .express-box.loading [data-express] { border-radius: 10px; background: color-mix(in srgb, var(--line) 45%, transparent); }

@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20270101061944";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101061944";
+import { createClient } from "./vendor/supabase.js?v=20270101062259";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101062259";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -683,7 +683,7 @@ export const cart = {
 // Something in the cart: get the express checkout buttons ready in the background, so they're quick when the cart opens.
 function warmCart() {
   if (/(cart|admin)\.html$/.test(location.pathname) || !cart.get().length) return;
-  import("./express.js?v=20270101061944").then((m) => m.prefetchExpress()).catch(() => {});
+  import("./express.js?v=20270101062259").then((m) => m.prefetchExpress()).catch(() => {});
 }
 if (document.readyState === "complete") setTimeout(warmCart, 1500); else addEventListener("load", () => setTimeout(warmCart, 1500));
 export function updateCartCount() {
