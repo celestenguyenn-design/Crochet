@@ -1,7 +1,7 @@
 // Express checkout buttons (Apple Pay, Google Pay, Link) at the top of the cart form.
 // The server (supabase/functions/express-pay) decides whether they show, and re-checks every price before charging.
 // Always pays in full. Ships within the US (other countries use the form), or PDF-only orders. Pickup uses the form.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101060301";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101061055";
 
 const TEST = new URLSearchParams(location.search).get("express") || undefined;
 export async function expressPay(action, body = {}) {
@@ -15,6 +15,19 @@ const loadStripe = () => new Promise((ok, no) => {
   t.onload = () => ok(window.Stripe); t.onerror = no; document.head.append(t);
 });
 
+// Speed: ask the server and load Stripe at the same time, as soon as the cart page starts (not after the rest of it).
+// The last answer is remembered, so returning visitors see the space for the buttons right away. The server still decides.
+const KEEP = "express_cfg";
+const remembered = () => { try { return !TEST && localStorage.getItem(KEEP) === "on"; } catch { return false; } };
+let warm = null;
+export function warmExpress() {
+  if (warm) return warm;
+  const cfg = expressPay("config").catch(() => null).then((c) => { try { if (!TEST && c) localStorage.setItem(KEEP, c.enabled ? "on" : "off"); } catch {} return c; });
+  const js = remembered() ? loadStripe() : cfg.then((c) => (c?.enabled ? loadStripe() : null));
+  js.catch(() => {});  // reported where it's used
+  return (warm = { cfg, js });
+}
+
 // Same rounding as the database: physical items after their share of the discount, plus shipping.
 export function taxCents(phys, sub, off, ship, rate) {
   if (!rate || !phys || !sub) return 0;
@@ -25,10 +38,13 @@ export function taxCents(phys, sub, off, ship, rate) {
 
 // ctx: { items(), discount() -> {code, off}, freeShip(cents), taxFor(state, zip) -> rate, canShip(), notes(), rates(address), onPaid(order), box, err }
 export async function setupExpress(ctx) {
-  const cfg = await expressPay("config").catch(() => null);
-  if (!cfg?.enabled) { if (TEST) say(ctx, PROBLEMS[cfg?.problem] || "the payment server didn't answer. Please refresh."); return null; }
+  const w = warmExpress();
+  if (remembered()) { ctx.box.classList.add("loading"); ctx.box.hidden = false; }
+  const done = () => { ctx.box.classList.remove("loading"); ctx.box.hidden = true; };
+  const cfg = await w.cfg;
+  if (!cfg?.enabled) { done(); if (TEST) say(ctx, PROBLEMS[cfg?.problem] || "the payment server didn't answer. Please refresh."); return null; }
   let stripe;
-  try { stripe = (await loadStripe())(cfg.key); } catch (e) { console.error(e); say(ctx, "Stripe itself didn't load. An ad blocker or content blocker may be stopping it."); return null; }
+  try { stripe = (await w.js)(cfg.key); } catch (e) { console.error(e); done(); say(ctx, "Stripe itself didn't load. An ad blocker or content blocker may be stopping it."); return null; }
 
   let now = null, busy = false;  // `now` = the order as shown in the payment window
   const digital = (items) => items.every((i) => i.digital);
@@ -53,11 +69,13 @@ export async function setupExpress(ctx) {
     paymentMethods: { amazonPay: "never", paypal: "never", klarna: "never" },
     buttonType: { applePay: "check-out", googlePay: "checkout" }, buttonHeight: 48,
   });
-  let available = false;
+  let available = false, ready = false;
+  ctx.box.classList.add("loading"); ctx.box.hidden = false;  // hold the space while Stripe draws the buttons
+  setTimeout(() => { if (!ready) { ready = true; refresh(); } }, 8000);
   function refresh() {  // called whenever the cart changes
     const o = snapshot();
     const show = available && o.items.length > 0 && total(o) >= 50 && (o.dig || ctx.canShip()) && o.dig === first.dig;
-    ctx.box.hidden = !show;
+    if (ready) { ctx.box.classList.remove("loading"); ctx.box.hidden = !show; }
     if (show && !now) elements.update({ amount: total(o) });
   }
   const explain = async (why) => {  // private test link only
@@ -67,11 +85,12 @@ export async function setupExpress(ctx) {
       : `Website ${d.domain}: ${d.added ? "just registered, please refresh. " : ""}Apple Pay ${d.apple_pay}, Google Pay ${d.google_pay}, Link ${d.link}.`}`);
   };
   el.on("ready", (e) => {
+    ready = true;
     available = !!e.availablePaymentMethods && Object.values(e.availablePaymentMethods).some(Boolean); refresh();
     if (!available) explain("Stripe loaded but has no buttons for this phone or browser.");
     else if (ctx.box.hidden) say(ctx, "the buttons are ready, but something in this cart can't be shipped or the cart is empty.");
   });
-  el.on("loaderror", (e) => { available = false; refresh(); explain(`Stripe couldn't load the buttons: ${e?.error?.message || "unknown reason"}.`); });
+  el.on("loaderror", (e) => { ready = true; available = false; refresh(); explain(`Stripe couldn't load the buttons: ${e?.error?.message || "unknown reason"}.`); });
 
   el.on("click", (e) => {
     if (busy) return e.reject();

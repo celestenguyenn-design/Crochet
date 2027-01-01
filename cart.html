@@ -6,7 +6,9 @@
 <title>Cart</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20270101060301">
+<link rel="preconnect" href="https://js.stripe.com">
+<link rel="preconnect" href="https://vujfyzsbuagarlhtyebs.supabase.co" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=20270101061055">
 </head>
 <body>
 <header id="site-header"></header>
@@ -61,9 +63,10 @@
   <div id="done-view" class="article" style="display:none"></div>
 </main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession, pickSuggestions } from "./assets/common.js?v=20270101060301";
-import { setupExpress } from "./assets/express.js?v=20270101060301";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20270101060301";
+import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession, pickSuggestions } from "./assets/common.js?v=20270101061055";
+import { setupExpress, warmExpress } from "./assets/express.js?v=20270101061055";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20270101061055";
+if (cart.get().length) warmExpress();  // get the express buttons going while the page loads
 const s = await getSettings();
 renderChrome(s, "cart");
 const $ = (id) => document.getElementById(id);
@@ -330,29 +333,6 @@ function render() {
 }
 onFulfill();
 
-// ----- Signed-in customers: fill in saved details -----
-const session = await customerSession(s);
-if (session) {
-  const form = $("form"), set = (n, v) => { const el = form.querySelector(`[name=${n}]`); if (el && !el.value && v) el.value = v; };
-  set("email", session.user.email);
-  const { data: prof } = await sb.from("customer_profiles").select("*").eq("user_id", session.user.id).maybeSingle();
-  if (prof) {
-    set("name", prof.name);
-    const a = prof.address || {};
-    ["line1", "line2", "city", "state", "zip"].forEach((k) => set(k, a[k]));
-    if (a.country) { $("country").value = a.country; paintAddressLabels(); }
-    queueRates();
-  }
-}
-$("items").addEventListener("change", (e) => {
-  const idx = e.target.dataset.idx; if (idx === undefined) return;
-  const items = cart.get(); items[idx].quantity = Math.max(1, Math.min(100, parseInt(e.target.value) || 1)); cart.save(items); render(); queueRates();
-});
-$("items").addEventListener("click", (e) => {
-  const idx = e.target.dataset.remove; if (idx === undefined) return;
-  const items = cart.get(); items.splice(idx, 1); cart.save(items); paintFulfillOptions(); onFulfill();
-});
-
 // ----- Express checkout: Apple Pay, Google Pay, Link (hidden until it's switched on) -----
 if (s.card_enabled && cart.get().length && !Number(s.card_fee_percent) && !Number(s.card_fee_fixed_cents) && (allDigital() || (LIVE && s.allow_shipping))) {
   const dig = allDigital();
@@ -383,6 +363,29 @@ if (s.card_enabled && cart.get().length && !Number(s.card_fee_percent) && !Numbe
     },
   }).then((x) => { express = x; x?.refresh(); if (x?.mode === "test") $("express-note").textContent += " · TEST MODE"; }).catch((e) => console.error(e));
 }
+
+// ----- Signed-in customers: fill in saved details -----
+const session = await customerSession(s);
+if (session) {
+  const form = $("form"), set = (n, v) => { const el = form.querySelector(`[name=${n}]`); if (el && !el.value && v) el.value = v; };
+  set("email", session.user.email);
+  const { data: prof } = await sb.from("customer_profiles").select("*").eq("user_id", session.user.id).maybeSingle();
+  if (prof) {
+    set("name", prof.name);
+    const a = prof.address || {};
+    ["line1", "line2", "city", "state", "zip"].forEach((k) => set(k, a[k]));
+    if (a.country) { $("country").value = a.country; paintAddressLabels(); }
+    queueRates();
+  }
+}
+$("items").addEventListener("change", (e) => {
+  const idx = e.target.dataset.idx; if (idx === undefined) return;
+  const items = cart.get(); items[idx].quantity = Math.max(1, Math.min(100, parseInt(e.target.value) || 1)); cart.save(items); render(); queueRates();
+});
+$("items").addEventListener("click", (e) => {
+  const idx = e.target.dataset.remove; if (idx === undefined) return;
+  const items = cart.get(); items.splice(idx, 1); cart.save(items); paintFulfillOptions(); onFulfill();
+});
 
 // ----- Place order -----
 $("form").addEventListener("submit", async (e) => {
