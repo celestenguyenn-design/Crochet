@@ -1,7 +1,7 @@
 // Express checkout buttons (Apple Pay, Google Pay, Link) at the top of the cart form.
 // The server (supabase/functions/express-pay) decides whether they show, and re-checks every price before charging.
 // Always pays in full. Ships within the US (other countries use the form), or PDF-only orders. Pickup uses the form.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101061944";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101062259";
 
 const TEST = new URLSearchParams(location.search).get("express") || undefined;
 export async function expressPay(action, body = {}) {
@@ -69,16 +69,12 @@ export async function setupExpress(ctx) {
   const retax = (o) => { o.tax = taxCents(o.phys, o.sub, o.off, o.ship?.amount || 0, o.taxRate || 0); };
 
   const first = snapshot();
-  const elements = stripe.elements({ mode: "payment", amount: Math.max(50, total(first)), currency: "usd",
-    appearance: { variables: { borderRadius: "10px" } } });
-  const el = elements.create("expressCheckout", {
-    emailRequired: true, shippingAddressRequired: !first.dig, ...(first.dig ? {} : { allowedShippingCountries: ["US"], shippingRates: [PENDING] }),
-    // Wallets show even when they aren't set up yet: Apple Pay in Chrome on a Mac, Google Pay on Windows and Android.
-    paymentMethods: { applePay: "always", googlePay: /iPhone|iPad/.test(navigator.userAgent) ? "auto" : "always", link: "auto", amazonPay: "never", paypal: "never", klarna: "never" },
-    // Small logo-only buttons side by side, all of them showing (no "See more" menu). 40 is Stripe's smallest height.
-    buttonType: { applePay: "plain", googlePay: "plain" }, buttonHeight: 40, layout: { maxColumns: 3, overflow: "never" },
-  });
-  let available = false, ready = false;
+  // One little Stripe element per button, each in its own small box: in a shared one Stripe stretches them and stacks them.
+  const row = ctx.box.querySelector("[data-express]"), slots = [];
+  // Wallets show even when they aren't set up yet: Apple Pay on computers, Google Pay on Windows and Android.
+  const KINDS = { applePay: "always", googlePay: /iPhone|iPad/.test(navigator.userAgent) ? "auto" : "always", link: "auto" };
+  const NONE = { applePay: "never", googlePay: "never", link: "never", amazonPay: "never", paypal: "never", klarna: "never" };
+  let available = false, ready = false, soon = 0;
   ctx.box.classList.add("loading"); ctx.box.hidden = false;  // hold the space while Stripe draws the buttons
   setTimeout(() => { if (!ready) { ready = true; refresh(); } }, 8000);
   function refresh() {  // called whenever the cart changes
@@ -87,7 +83,7 @@ export async function setupExpress(ctx) {
     const o = snapshot();
     const show = available && o.items.length > 0 && total(o) >= 50 && (o.dig || ctx.canShip()) && o.dig === first.dig;
     if (ready) { ctx.box.classList.remove("loading"); ctx.box.hidden = !show; }
-    if (show && !now) elements.update({ amount: total(o) });
+    if (show && !now) for (const x of slots) x.elements.update({ amount: total(o) });
   }
   const explain = async (why) => {  // private test link only
     if (!TEST) return;
@@ -95,27 +91,44 @@ export async function setupExpress(ctx) {
     say(ctx, `${why} ${!d ? "" : d.secret_ok === false ? `Stripe says: ${d.message}`
       : `Website ${d.domain}: ${d.added ? "just registered, please refresh. " : ""}Apple Pay ${d.apple_pay}, Google Pay ${d.google_pay}, Link ${d.link}.`}`);
   };
-  el.on("ready", (e) => {
-    ready = true;
-    const n = Object.values(e?.availablePaymentMethods || {}).filter(Boolean).length;
-    if (n) ctx.box.querySelector("[data-express]").style.maxWidth = `${n * 170}px`;  // keeps one or two buttons small too
-    available = !!e.availablePaymentMethods && Object.values(e.availablePaymentMethods).some(Boolean); refresh();
-    if (!available) explain("Stripe loaded but has no buttons for this phone or browser.");
-    else if (ctx.box.hidden) say(ctx, "the buttons are ready, but something in this cart can't be shipped or the cart is empty.");
+  // Show the row once every button has answered, or shortly after the first one (a late button just joins the row).
+  function settle(slot, ok, why) {
+    slot.ok = ok; slot.box.hidden = !ok;
+    if (why) slot.why = why;
+    available = slots.some((x) => x.ok);
+    const all = slots.every((x) => x.ok !== undefined), finish = () => { ready = true; refresh(); };
+    if (all || ready) { clearTimeout(soon); finish(); } else if (ok && !soon) soon = setTimeout(finish, 700);
+    if (!all) return;
+    if (!available) explain(slots.find((x) => x.why)?.why || "Stripe loaded but has no buttons for this phone or browser.");
+    else if (ctx.live && ctx.box.hidden) say(ctx, "the buttons are ready, but something in this cart can't be shipped or the cart is empty.");
+  }
+
+  for (const kind of Object.keys(KINDS)) addButton(kind);
+  function addButton(kind) {
+  const box = document.createElement("div"); box.className = "express-btn"; row.append(box);
+  const elements = stripe.elements({ mode: "payment", amount: Math.max(50, total(first)), currency: "usd",
+    appearance: { variables: { borderRadius: "10px" } } });
+  const el = elements.create("expressCheckout", {
+    emailRequired: true, shippingAddressRequired: !first.dig, ...(first.dig ? {} : { allowedShippingCountries: ["US"], shippingRates: [PENDING] }),
+    paymentMethods: { ...NONE, [kind]: KINDS[kind] },
+    buttonType: { applePay: "plain", googlePay: "plain" }, buttonHeight: 40, layout: { maxColumns: 1, overflow: "never" },
   });
-  el.on("loaderror", (e) => { ready = true; available = false; refresh(); explain(`Stripe couldn't load the buttons: ${e?.error?.message || "unknown reason"}.`); });
+  const slot = { kind, box, elements }; slots.push(slot);
+  const mine = () => now?.by === kind;  // only the button that opened the payment window may change or pay this order
+  el.on("ready", (e) => settle(slot, !!e?.availablePaymentMethods?.[kind]));
+  el.on("loaderror", (e) => settle(slot, false, `Stripe couldn't load the buttons: ${e?.error?.message || "unknown reason"}.`));
 
   el.on("click", (e) => {
     if (busy || !ctx.live || ctx.off) return e.reject();
     ctx.err.textContent = "";
-    now = snapshot();
+    now = { ...snapshot(), by: kind };
     elements.update({ amount: total(now) });
     e.resolve({ lineItems: lines(now), ...(now.dig ? {} : { shippingRates: [PENDING] }) });
   });
-  el.on("cancel", () => { if (!busy) { now = null; refresh(); } });
+  el.on("cancel", () => { if (!busy && mine()) { now = null; refresh(); } });
 
   el.on("shippingaddresschange", async (e) => {
-    const o = now, a = e.address;
+    const o = mine() ? now : null, a = e.address;
     try {
       if (o) { o.ship = null; o.zip = null; }  // until this address has its own prices
       if (!o || a.country !== "US") return e.reject();
@@ -135,7 +148,7 @@ export async function setupExpress(ctx) {
     } catch (x) { console.error(x); e.reject(); }
   });
   el.on("shippingratechange", (e) => {
-    const r = now?.rates.find((x) => x.id === e.shippingRate.id);
+    const r = mine() && now.rates.find((x) => x.id === e.shippingRate.id);
     if (!r) return e.reject();
     now.ship = r; retax(now);
     elements.update({ amount: total(now) });
@@ -145,7 +158,7 @@ export async function setupExpress(ctx) {
   el.on("confirm", async (e) => {
     if (busy) return;
     busy = true;
-    const o = now, b = e.billingDetails || {}, sa = e.shippingAddress, ad = sa?.address;
+    const o = mine() ? now : null, b = e.billingDetails || {}, sa = e.shippingAddress, ad = sa?.address;
     let pay = null;
     const fail = (msg, reason = "fail") => { e.paymentFailed({ reason }); ctx.err.textContent = msg; };
     try {
@@ -182,10 +195,11 @@ export async function setupExpress(ctx) {
       // Lost connection part-way: don't invite a second payment when the first may have worked.
       fail(pay?.order_number ? `We lost the connection. Please check order #${pay.order_number} on the order page before trying again.`
         : "We lost the connection, and you weren't charged. Please try again, or use the form below.");
-    } finally { busy = false; now = null; refresh(); }
+    } finally { busy = false; if (!now || now === o) now = null; refresh(); }
   });
+  el.mount(box);
+  }
   if (cfg === known) fresh.then((c) => { if (c && !c.enabled) { ctx.off = true; refresh(); } });  // switched off since last time
-  el.mount(ctx.box.querySelector("[data-express]"));
   return { refresh, mode: cfg.mode };
 }
 const say = (ctx, msg) => { if (TEST) ctx.err.textContent = "Test link: " + msg; };
