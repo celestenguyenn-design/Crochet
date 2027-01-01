@@ -6,7 +6,7 @@
 <title>Cart</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261231223220">
+<link rel="stylesheet" href="assets/style.css?v=20270101052157">
 </head>
 <body>
 <header id="site-header"></header>
@@ -17,6 +17,12 @@
       <div><div id="items"></div><div class="summary card" id="summary" style="margin-top:18px"></div><div id="also" class="also-cart"></div></div>
       <form id="form" class="card">
         <h2>Checkout</h2>
+        <div id="express-box" class="express-box" hidden>
+          <p class="express-title"><b>Express checkout</b> <span class="muted" id="express-note"></span></p>
+          <div data-express></div>
+          <div class="express-or"><span>or fill in the form</span></div>
+        </div>
+        <p class="error" id="express-err" role="alert" style="margin:0"></p>
         <label>How would you like to get your order?</label>
         <div id="fulfill-options"></div>
         <p class="muted" id="pickup-info" style="margin:6px 0 0"></p>
@@ -55,8 +61,9 @@
   <div id="done-view" class="article" style="display:none"></div>
 </main>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession, pickSuggestions } from "./assets/common.js?v=20261231223220";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261231223220";
+import { sb, getSettings, renderChrome, esc, money, price, currency, safeUrl, cart, customerSession, pickSuggestions } from "./assets/common.js?v=20270101052157";
+import { setupExpress } from "./assets/express.js?v=20270101052157";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20270101052157";
 const s = await getSettings();
 renderChrome(s, "cart");
 const $ = (id) => document.getElementById(id);
@@ -91,16 +98,17 @@ function queueTax() {
   const k = taxKey();
   if (k == null || k === "ny" || k in taxRates) return;
   clearTimeout(taxTimer);
-  taxTimer = setTimeout(async () => {
-    let rate = null;
-    if (k === "pickup") rate = (await sb.from("tax_rates").select("rate").eq("county", s.tax_pickup_county || "").maybeSingle()).data?.rate;
-    else {
-      const z = (await sb.from("tax_zips").select("county, rate").eq("zip", k).maybeSingle()).data;
-      rate = z?.rate ?? (z ? (await sb.from("tax_rates").select("rate").eq("county", z.county).maybeSingle()).data?.rate : null);
-    }
-    taxRates[k] = Number(rate ?? s.tax_default_rate ?? 0);
-    render();
-  }, 250);
+  taxTimer = setTimeout(async () => { await lookupTax(k); render(); }, 250);
+}
+async function lookupTax(k) {  // k = "pickup" or a 5-digit NY ZIP
+  if (k in taxRates) return taxRates[k];
+  let rate = null;
+  if (k === "pickup") rate = (await sb.from("tax_rates").select("rate").eq("county", s.tax_pickup_county || "").maybeSingle()).data?.rate;
+  else {
+    const z = (await sb.from("tax_zips").select("county, rate").eq("zip", k).maybeSingle()).data;
+    rate = z?.rate ?? (z ? (await sb.from("tax_rates").select("rate").eq("county", z.county).maybeSingle()).data?.rate : null);
+  }
+  return (taxRates[k] = Number(rate ?? s.tax_default_rate ?? 0));
 }
 function paintAddressLabels() {
   $("state-label").textContent = isUS() ? "State *" : "State / Province";
@@ -274,8 +282,9 @@ $("apply-code").onclick = async () => {
 
 // ----- Cart + totals -----
 const line = (l, v, cls = "") => `<div class="sum-line ${cls}"><span>${l}</span><span>${v}</span></div>`;
+let express = null;  // express checkout buttons (assets/express.js), once they're ready
 function render() {
-  paintAlso();
+  paintAlso(); express?.refresh();
   const items = cart.get();
   if (!items.length) {
     $("items").innerHTML = `<div class="card center empty-cart"><img src="assets/art/girl-cart-anim.webp" data-fb="assets/art/apng/girl-cart-anim.png" alt="" width="150" height="219"><p>Your cart is empty!</p><a class="btn" href="shop.html">Go shopping</a></div>`;
@@ -343,6 +352,37 @@ $("items").addEventListener("click", (e) => {
   const idx = e.target.dataset.remove; if (idx === undefined) return;
   const items = cart.get(); items.splice(idx, 1); cart.save(items); paintFulfillOptions(); onFulfill();
 });
+
+// ----- Express checkout: Apple Pay, Google Pay, Link (hidden until it's switched on) -----
+if (s.card_enabled && cart.get().length && !Number(s.card_fee_percent) && !Number(s.card_fee_fixed_cents) && (allDigital() || (LIVE && s.allow_shipping))) {
+  const dig = allDigital();
+  $("express-note").textContent = dig ? "Digital download: unlocks on your order page once paid." : "Ships to you in the US · pays in full";
+  setupExpress({
+    box: $("express-box"), err: $("express-err"),
+    items: () => cart.get(),
+    discount: () => ({ code: discount?.code, off: discountFor(cart.get().reduce((t, i) => t + i.price_cents * i.quantity, 0)) }),
+    canShip: () => cart.get().filter((i) => !i.digital).every((i) => flags[i.product_id] && flags[i.product_id].allow_shipping !== false),
+    freeShip: (c) => s.free_shipping_over_cents != null && c >= s.free_shipping_over_cents,
+    taxFor: async (state, zip) => s.tax_enabled && ["NY", "NEW YORK"].includes(String(state || "").trim().toUpperCase().replace(/\./g, "")) ? lookupTax(zip) : 0,
+    notes: () => document.querySelector("[name=notes]").value,
+    rates: async (address) => {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/ship-rates`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+        body: JSON.stringify({ address, items: cart.get().map((i) => ({ product_id: i.product_id, quantity: i.quantity })) }) });
+      return (await res.json()).options || [];
+    },
+    onPaid: (o) => {
+      cart.clear();
+      $("checkout-view").style.display = "none";
+      const done = $("done-view"); done.style.display = "";
+      done.innerHTML = `<img class="thanks-mascot" src="assets/art/girl-thanks-anim.webp" data-fb="assets/art/apng/girl-thanks-anim.png" alt="" width="180" height="230"><h1>Thank you! 🧶</h1>
+        <div class="notice"><h2>Order #${o.order_number} is paid</h2><p>✅ <b>${money(o.total)}</b> received.</p>
+        ${o.has_digital ? `<p class="digital-box">📩 <b>Your download</b> is on your <a href="order.html?n=${o.order_number}">order page</a>. Use the email <b>${esc(o.email || "")}</b> to open it.</p>` : ""}
+        ${o.digital ? "" : `<p><b>Shipping:</b> I'll email you tracking when it ships.</p>`}
+        <p class="muted">Save your order number. <a href="order.html?n=${o.order_number}">Check your order status</a> anytime.</p></div>`;
+      window.scrollTo(0, 0);
+    },
+  }).then((x) => { express = x; x?.refresh(); if (x?.mode === "test") $("express-note").textContent += " · TEST MODE"; }).catch((e) => console.error(e));
+}
 
 // ----- Place order -----
 $("form").addEventListener("submit", async (e) => {

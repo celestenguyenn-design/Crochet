@@ -6,7 +6,7 @@
 <title>Order status</title>
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch.png">
-<link rel="stylesheet" href="assets/style.css?v=20261231223220">
+<link rel="stylesheet" href="assets/style.css?v=20270101052157">
 </head>
 <body>
 <header id="site-header"></header>
@@ -25,8 +25,8 @@
 </main>
 <footer id="site-footer"></footer>
 <script type="module">
-import { sb, getSettings, renderChrome, esc, money, safeUrl, customerSession } from "./assets/common.js?v=20261231223220";
-import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20261231223220";
+import { sb, getSettings, renderChrome, esc, money, safeUrl, customerSession } from "./assets/common.js?v=20270101052157";
+import { SUPABASE_URL, SUPABASE_KEY } from "./assets/config.js?v=20270101052157";
 const s = await getSettings();
 renderChrome(s, "");
 const STEPS = [["new", "Received", "📝"], ["in_progress", "Being made", "🧶"], ["ready", "Ready for pickup", "🎀"], ["picked_up", "Picked up", "💖"]];
@@ -40,6 +40,18 @@ const cardPay = async (body) => {
   const res = await fetch(`${SUPABASE_URL}/functions/v1/card-pay`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY }, body: JSON.stringify(body) });
   return res.json().catch(() => ({}));
 };
+// Express checkout payments (Apple Pay, Google Pay, Link) use their own function.
+const expressPay = async (body) => {
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/express-pay`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY }, body: JSON.stringify({ test: params.get("express") || undefined, ...body }) }).catch(() => null);
+  return res ? res.json().catch(() => ({})) : {};
+};
+if (params.get("payment_intent")) {
+  const note = document.createElement("p"); note.className = "notice center"; note.textContent = "Checking your payment…";
+  document.getElementById("form").before(note);
+  const r = await expressPay({ action: "confirm", payment_intent: params.get("payment_intent") });
+  note.innerHTML = r.payment_status ? `✅ <b>Payment received, thank you!</b> 💕 Enter your email below to see your order.` : `Your payment hasn't gone through yet. Enter your email below to check your order.`;
+  history.replaceState(null, "", `order.html?n=${encodeURIComponent(n || "")}`);
+}
 // Coming back from the Stripe payment page.
 if (params.get("session_id")) {
   const note = document.createElement("p"); note.className = "notice center"; note.textContent = "Checking your card payment…";
@@ -55,7 +67,7 @@ document.getElementById("form").addEventListener("submit", async (e) => {
   let { data: o, error } = await sb.rpc("lookup_order", { p_order_number: parseInt(f.get("n")), p_email: f.get("email") });
   if (error || !o) { err.textContent = "We couldn't find that order. Double-check the number and email."; return; }
   if (o.payment_method === "card" && o.payment_status !== "paid" && o.status !== "cancelled") {
-    await cardPay({ action: "check", order_number: o.order_number, email: f.get("email").trim() });
+    await Promise.all([cardPay, expressPay].map((check) => check({ action: "check", order_number: o.order_number, email: f.get("email").trim() }).catch(() => {})));
     ({ data: o } = await sb.rpc("lookup_order", { p_order_number: o.order_number, p_email: f.get("email") }));
   }
   const stepList = o.fulfillment === "digital" ? [STEPS[0], ["paid", "Payment confirmed", "💳"], ["dl", "Ready to download", "📄"]]

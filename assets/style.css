@@ -1106,3 +1106,10 @@ html.readable .product .stock { font-size: .92rem; font-weight: 500; }
   main:is(#shop-page, #home) .chips::-webkit-scrollbar { display: none; }
   main:is(#shop-page, #home) .chip { flex: none; }
 }
+
+/* Express checkout buttons at the top of the cart form */
+.express-box { margin: 4px 0 14px; }
+.express-title { margin: 0 0 8px; }
+.express-title .muted { font-size: .88rem; }
+.express-or { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--muted, #777); font-size: .88rem; }
+.express-or::before, .express-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
