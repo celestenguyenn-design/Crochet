@@ -1,5 +1,5 @@
-import { createClient } from "./vendor/supabase.js?v=20270101061055";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101061055";
+import { createClient } from "./vendor/supabase.js?v=20270101061632";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101061632";
 
 // Some phones can't open animated WebP files (for example iPhones in Lockdown Mode).
 // If an animation fails to load, swap in the animated-PNG copy instead.
@@ -675,10 +675,17 @@ export const cart = {
     if (ex) ex.quantity = p.digital ? 1 : ex.quantity + qty;
     else items.push({ key, product_id: p.id, name: p.name + (label ? ` (${label})` : ""), options, price_cents: price, image_url: p.image_url, quantity: p.digital ? 1 : qty, digital: !!p.digital });
     cart.save(items);
+    warmCart();
   },
   countOf(productId) { return cart.get().filter((i) => i.product_id === productId).reduce((n, i) => n + i.quantity, 0); },
   clear() { cart.save([]); },
 };
+// Something in the cart: get the express checkout buttons ready in the background, so they're quick when the cart opens.
+function warmCart() {
+  if (/(cart|admin)\.html$/.test(location.pathname) || !cart.get().length) return;
+  import("./express.js?v=20270101061632").then((m) => m.prefetchExpress()).catch(() => {});
+}
+if (document.readyState === "complete") setTimeout(warmCart, 1500); else addEventListener("load", () => setTimeout(warmCart, 1500));
 export function updateCartCount() {
   const el = document.getElementById("cart-count");
   if (el) el.textContent = cart.get().reduce((n, i) => n + i.quantity, 0);

@@ -1,7 +1,7 @@
 // Express checkout buttons (Apple Pay, Google Pay, Link) at the top of the cart form.
 // The server (supabase/functions/express-pay) decides whether they show, and re-checks every price before charging.
 // Always pays in full. Ships within the US (other countries use the form), or PDF-only orders. Pickup uses the form.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101061055";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20270101061632";
 
 const TEST = new URLSearchParams(location.search).get("express") || undefined;
 export async function expressPay(action, body = {}) {
@@ -9,23 +9,28 @@ export async function expressPay(action, body = {}) {
     headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY }, body: JSON.stringify({ action, test: TEST, ...body }) });
   return res.json();
 }
+const STRIPE_JS = "https://js.stripe.com/v3/";
 const loadStripe = () => new Promise((ok, no) => {
   if (window.Stripe) return ok(window.Stripe);
-  const t = document.createElement("script"); t.src = "https://js.stripe.com/v3/";
-  t.onload = () => ok(window.Stripe); t.onerror = no; document.head.append(t);
+  let t = document.querySelector(`script[src="${STRIPE_JS}"]`);  // cart.html already asks for it in its <head>
+  if (t?.dataset.failed) return no(new Error("Stripe didn't load"));
+  if (!t) { t = document.createElement("script"); t.src = STRIPE_JS; document.head.append(t); }
+  t.addEventListener("load", () => ok(window.Stripe)); t.addEventListener("error", no);
 });
 
-// Speed: ask the server and load Stripe at the same time, as soon as the cart page starts (not after the rest of it).
-// The last answer is remembered, so returning visitors see the space for the buttons right away. The server still decides.
-const KEEP = "express_cfg";
-const remembered = () => { try { return !TEST && localStorage.getItem(KEEP) === "on"; } catch { return false; } };
-let warm = null;
-export function warmExpress() {
-  if (warm) return warm;
-  const cfg = expressPay("config").catch(() => null).then((c) => { try { if (!TEST && c) localStorage.setItem(KEEP, c.enabled ? "on" : "off"); } catch {} return c; });
-  const js = remembered() ? loadStripe() : cfg.then((c) => (c?.enabled ? loadStripe() : null));
-  js.catch(() => {});  // reported where it's used
-  return (warm = { cfg, js });
+// Speed: the server's answer is remembered in this browser, and other pages fetch it as soon as something is in the cart
+// (prefetchExpress, called from common.js). So the cart can draw the buttons at once and double-check in the background.
+// The server still refuses payments when express checkout is switched off.
+const KEEP = "express_cfg2";
+const remembered = () => { try { return TEST ? null : JSON.parse(localStorage.getItem(KEEP)); } catch { return null; } };
+const askServer = () => expressPay("config").catch(() => null).then((c) => { try { if (!TEST && c && "enabled" in c) localStorage.setItem(KEEP, JSON.stringify({ ...c, at: Date.now() })); } catch {} return c; });
+export function prefetchExpress() {
+  const r = remembered();
+  const js = (c) => {
+    if (!c?.enabled || document.querySelector("link[data-stripe]")) return;
+    const l = document.createElement("link"); l.rel = "prefetch"; l.as = "script"; l.href = STRIPE_JS; l.dataset.stripe = "1"; document.head.append(l);
+  };
+  if (r && Date.now() - r.at < 36e5) js(r); else askServer().then(js);
 }
 
 // Same rounding as the database: physical items after their share of the discount, plus shipping.
@@ -36,15 +41,17 @@ export function taxCents(phys, sub, off, ship, rate) {
   return Number((2n * num + den) / (2n * den));
 }
 
-// ctx: { items(), discount() -> {code, off}, freeShip(cents), taxFor(state, zip) -> rate, canShip(), notes(), rates(address), onPaid(order), box, err }
+// The cart page calls this right away, before its settings are in. Nothing can be tapped until it sets ctx.live (or ctx.off).
+// ctx: { live, off, items(), discount() -> {code, off}, freeShip(cents), taxFor(state, zip) -> rate, canShip(), notes(), rates(address), onPaid(order), box, err }
 export async function setupExpress(ctx) {
-  const w = warmExpress();
-  if (remembered()) { ctx.box.classList.add("loading"); ctx.box.hidden = false; }
+  const known = remembered(), fresh = askServer(), js = loadStripe();
+  js.catch(() => {});  // reported below
+  if (known?.enabled) { ctx.box.classList.add("loading"); ctx.box.hidden = false; }
   const done = () => { ctx.box.classList.remove("loading"); ctx.box.hidden = true; };
-  const cfg = await w.cfg;
+  const cfg = known?.enabled ? known : await fresh;
   if (!cfg?.enabled) { done(); if (TEST) say(ctx, PROBLEMS[cfg?.problem] || "the payment server didn't answer. Please refresh."); return null; }
   let stripe;
-  try { stripe = (await w.js)(cfg.key); } catch (e) { console.error(e); done(); say(ctx, "Stripe itself didn't load. An ad blocker or content blocker may be stopping it."); return null; }
+  try { stripe = (await js)(cfg.key); } catch (e) { console.error(e); done(); say(ctx, "Stripe itself didn't load. An ad blocker or content blocker may be stopping it."); return null; }
 
   let now = null, busy = false;  // `now` = the order as shown in the payment window
   const digital = (items) => items.every((i) => i.digital);
@@ -66,13 +73,16 @@ export async function setupExpress(ctx) {
     appearance: { variables: { borderRadius: "14px" } } });
   const el = elements.create("expressCheckout", {
     emailRequired: true, shippingAddressRequired: !first.dig, ...(first.dig ? {} : { allowedShippingCountries: ["US"], shippingRates: [PENDING] }),
-    paymentMethods: { amazonPay: "never", paypal: "never", klarna: "never" },
+    // Wallets show even when they aren't set up yet: Apple Pay in Chrome on a Mac, Google Pay on Windows and Android.
+    paymentMethods: { applePay: "always", googlePay: /iPhone|iPad/.test(navigator.userAgent) ? "auto" : "always", link: "auto", amazonPay: "never", paypal: "never", klarna: "never" },
     buttonType: { applePay: "check-out", googlePay: "checkout" }, buttonHeight: 48,
   });
   let available = false, ready = false;
   ctx.box.classList.add("loading"); ctx.box.hidden = false;  // hold the space while Stripe draws the buttons
   setTimeout(() => { if (!ready) { ready = true; refresh(); } }, 8000);
   function refresh() {  // called whenever the cart changes
+    if (ctx.off) { ctx.box.classList.remove("loading"); ctx.box.hidden = true; return; }
+    if (!ctx.live) { if (ready && available) ctx.box.classList.remove("loading"); return; }  // visible already; taps count once the prices are in
     const o = snapshot();
     const show = available && o.items.length > 0 && total(o) >= 50 && (o.dig || ctx.canShip()) && o.dig === first.dig;
     if (ready) { ctx.box.classList.remove("loading"); ctx.box.hidden = !show; }
@@ -93,7 +103,7 @@ export async function setupExpress(ctx) {
   el.on("loaderror", (e) => { ready = true; available = false; refresh(); explain(`Stripe couldn't load the buttons: ${e?.error?.message || "unknown reason"}.`); });
 
   el.on("click", (e) => {
-    if (busy) return e.reject();
+    if (busy || !ctx.live || ctx.off) return e.reject();
     ctx.err.textContent = "";
     now = snapshot();
     elements.update({ amount: total(now) });
@@ -171,6 +181,7 @@ export async function setupExpress(ctx) {
         : "We lost the connection, and you weren't charged. Please try again, or use the form below.");
     } finally { busy = false; now = null; refresh(); }
   });
+  if (cfg === known) fresh.then((c) => { if (c && !c.enabled) { ctx.off = true; refresh(); } });  // switched off since last time
   el.mount(ctx.box.querySelector("[data-express]"));
   return { refresh, mode: cfg.mode };
 }
